@@ -278,7 +278,7 @@ File hi-fi: `[DiChoThongMinh] Hi-fi prototype (EDTEAM)`, file key `RlD7y6O8bkxfV
   - "Đi chợ cuối tuần": dự kiến mua 13/12/2025, Đang mua. Rau muống 2 bó (chưa mua); Thịt ba chỉ 0,5 kg (Hiếu mua 17:25, 60.000 ₫); Cà chua 1 kg (Hiếu mua 17:30, 25.000 ₫). Hai mặt hàng đã mua được cất vào tủ ở UC11-A.
   - "Chợ đầu tuần": dự kiến mua hôm nay, Đang mua.
   - "Mua cho tuần 08/12 – 14/12": tạo ở UC10-A, dự kiến mua 08/12/2025, Đang lập: Cá basa 0,5 kg, Cá lóc 0,5 kg, Me 30 g, Cà rốt 0,3 kg.
-- Tủ lạnh (UC11 B1, 9 lô): Đậu phụ 2 bìa HSD 07/12 (Đã hết hạn); Cà chua 1 kg, 2 lô, HSD gần nhất 09/12; Sữa tươi 2 hộp HSD 10/12; Thịt ba chỉ 0,5 kg Ngăn mát HSD 11/12; Rau muống 2 bó HSD 12/12; Trứng gà 10 quả HSD 15/12. Sau UC11-A có thêm Cà chua 1 kg Ngăn rau củ HSD 15/12. Cá lóc 500 g sắp hết hạn (còn 1 ngày) dùng ở UC10.
+- Tủ lạnh (UC11 B1, 9 lô · 5 sắp hết hạn · 1 đã hết hạn, cập nhật 15/11/2026): Đậu phụ 2 bìa HSD 07/12 (Đã hết hạn, 8.000 ₫/bìa); Cá lóc 500 g Ngăn mát HSD 09/12; Cà chua 1 kg, 2 lô, HSD gần nhất 09/12; Dứa 200 g Ngăn mát HSD 10/12; Sữa tươi 2 hộp HSD 10/12; Thịt ba chỉ 0,5 kg Ngăn mát HSD 11/12 (nhập 08/12); Rau muống 2 bó HSD 12/12; Trứng gà 10 quả HSD 15/12. Sau UC11-A có thêm Cà chua 1 kg Ngăn rau củ HSD 15/12. UC12–UC14 dùng trạng thái trước UC11-A.
 - Hạn gợi ý: cà chua Ngăn rau củ 7 ngày; thịt miếng Ngăn mát 3 ngày, Ngăn đông 120 ngày; sữa tươi Cánh tủ 7 ngày. Thực phẩm riêng mới tạo chưa có hạn gợi ý.
 - Công thức "Canh chua cá lóc": 30 phút, bữa trưa, tối, chuẩn 2 khẩu phần; ở 4 khẩu phần: Cá lóc 500 g (Đủ, sắp hết hạn), Dứa 200 g (Đủ), Cà chua 300 g (Đủ), Me 30 g (Không có), Giá đỗ (tùy chọn) 100 g (Không có).
 - Lịch tuần 08–14/12: Sáng T2 Bánh mì; Trưa T2 Trứng xào, T3 Rau xào, T6 Canh rau (thiếu); Tối T2 Thịt kho, T3 Cá kho (thiếu Cá basa), T4 Canh chua (thiếu), T5 Trứng xào, T7 Ăn ngoài (không gắn công thức).
@@ -331,7 +331,48 @@ File hi-fi: `[DiChoThongMinh] Hi-fi prototype (EDTEAM)`, file key `RlD7y6O8bkxfV
 - Câu `[Chưa có MSG – chờ chốt]` mới: UC19 · E01b ("0,2 kg dùng nguồn ngoài tủ."), UC19 · E04 ("Đức đã xác nhận nấu món này lúc 11:40 – không trừ kho lần nữa.").
 - "Bổ sung tồn kho" dùng hộp "Chuyển tới → UC11 · B2". Cần báo Hiếu các thay đổi dữ liệu và đánh số.
 
+## UC12–UC14 hi-fi (Bảo, vẽ xong 15/11/2026)
+
+- Trang hi-fi: UC12 `2281:4385`, UC13 `2281:4386`, UC14 `2281:4387`.
+- UC12: 9 màn (A1–A3; B1, B2, B2b; E01–E03), 18 liên kết, 3 flow (A, B, E01). B2b là trạng thái đã cuộn của B2 để thấy món gợi ý trên canvas. E02 mở bằng thao tác kéo (On drag) trên dòng Cà chua ở B2. A1 nhân bản từ UC11 · B1.
+- UC13: 11 màn (A1; B1–B4; C1–C3; E01–E03), 23 liên kết, 4 flow (A, B, C, E01). Đánh số lại so với lo-fi: 01 → A1, lo-fi B1 → B2, lo-fi C1 → C2; B1, C1 là màn chi tiết thực phẩm dựng lại để prototype liền mạch; chạm ⋮ trên lô đi thẳng tới sheet (giả lập, bỏ qua UC12 · A3). E01 dùng lô Thịt ba chỉ đổi sang Ngăn đông (hạn mới 07/04/2026).
+- UC14: 3 màn (01 Màn hình khóa, 02 Trang chủ có chuông, 03 Hộp thư), 2 liên kết, 2 flow (màn hình khóa; hộp thư). Đích UC12 · B2 dùng hộp "Chuyển tới".
+- Trang component: thêm Lot Row (3 variant theo Status), Recipe Suggestion Card, Notification Row (Chưa đọc, Đã đọc), Push Notification, Search Bar, Home Expiry Card. Status Bar trắng của kit: `144:379`. Icon ứng dụng lấy ảnh từ trang GreenMaple Logo (`222:1871`).
+- Lưu ý kỹ thuật: ID paint style có dấu phẩy ở cuối (`S:<key>,`), lấy bằng `getLocalPaintStylesAsync()` theo tên, không gõ tay. Gọi `resize()` trước rồi mới đặt `primaryAxisSizingMode`/`counterAxisSizingMode = 'AUTO'`. Nhân bản màn từ trang khác thì xóa các liên kết trỏ sang trang cũ (kể cả lớp con của instance). Đặt `flowStartingPoints` thì lọc trùng `nodeId`. Trigger On drag không nhận DISSOLVE.
+- Còn mở: UC13 · B4 "Xác nhận" chưa có màn kết quả riêng; UC13 · E03 "Vẫn dùng lô này" không có màn đích; báo cáo LaTeX cần sửa dòng 195 `pr-tu-lanh.tex` (UC13 tầng 2).
+- Câu `[Chưa có MSG – chờ chốt]` mới: UC12 · E01 (tủ trống), UC13 · E01 (hỏi cập nhật hạn khi đổi vị trí), UC13 · E03 (hỏi dùng lô quá hạn), UC13 · C3 (toast giá trị lãng phí), UC14 câu nhắc tổng hợp.
+- Dữ liệu tủ: bổ sung Cá lóc 500 g Ngăn mát HSD 09/12 (còn 1 ngày) và Dứa 200 g Ngăn mát HSD 10/12 (còn 2 ngày) để tủ đủ 9 lô (Đậu phụ 1, Cà chua 2, Sữa tươi 1, Thịt ba chỉ 1, Rau muống 1, Trứng gà 1, Cá lóc 1, Dứa 1). Thống kê: 9 lô · 5 sắp hết hạn · 1 đã hết hạn. Sửa UC11 · B1 cho khớp (đã duyệt).
+- Mốc dữ liệu UC12–14: trạng thái tủ **trước UC11-A** (Cà chua 1 kg, 2 lô 0,4 kg HSD 09/12 và 0,6 kg HSD 14/12).
+- UC12-B gợi ý 3 món: Canh chua cá lóc, Trứng xào cà chua, Thịt kho (đồng bộ UC18).
+- UC13 vẽ theo **tầng 2**: A, B, C, màn B3a "Dùng lô này", 3 ngoại lệ (B4a MSG17, B4b chỉ còn lô quá hạn, 3a đổi vị trí hỏi cập nhật hạn). Lo-fi `01` đổi thành `A1`.
+- UC13-C: giá trị lãng phí hiện **sau khi xác nhận** (bước C4), trong toast kèm MSG10, gắn `[Chưa có MSG – chờ chốt]`. Giả định Đậu phụ cất từ danh sách mua ngày 05/12, 8.000 ₫/bìa.
+- UC12 · E01 "Cất hàng vừa mua" → UC11 · A2 (đã xác nhận).
+- Menu ⋮ của lô và bộ chọn Sắp xếp dùng bottom sheet (Option Row).
+- Câu nhắc UC14: "6 thực phẩm cần dùng sớm: Đậu phụ (quá hạn 1 ngày), Cá lóc (còn 1 ngày), Cà chua (còn 1 ngày), Dứa (còn 2 ngày), Sữa tươi (còn 2 ngày) và 1 thực phẩm khác." Nhãn `[Chưa có MSG – chờ chốt]` hiện trong Hộp thư và ghi chú; màn hình khóa chỉ ghi ở ghi chú.
+
+## UC20–UC22 hi-fi (Bảo, vẽ xong 15/11/2026)
+
+- Trang hi-fi: UC20 `2281:2671`, UC21 `2281:2672`, UC22 `2281:2673`.
+- UC20 (tầng 3): 3 màn (01 Trang chủ, 02 Kết quả tìm "ca chua", 03 Bảng lọc), 8 liên kết, 1 flow.
+- UC21: 10 màn (A1 menu avatar, A2 tab Mua sắm, A3 tab Tiêu thụ; B1, B1b đã cuộn, B2 sheet khoảng ngày, B3 khoảng 01/09 – 08/12; E01 MSG25, E02 MSG26, E03 không có lô bị bỏ), 29 liên kết, 3 flow (A, B, E03). Ba tab chuyển qua lại bằng thanh tab.
+- UC22: 5 màn (01 action sheet, 02 bảng chia sẻ, E01 lỗi kết xuất, E02 xem trước PDF, E03 đóng không lưu), 5 liên kết, 3 flow (Chính, E01, E02). Nền các màn là UC21 · B1 nhân bản; "Hủy", "Đóng", lưu xong dẫn về UC21 · B1 bằng hộp "Chuyển tới".
+- Menu avatar gộp với lo-fi UC02 (đã duyệt): Hồ sơ cá nhân, Cài đặt, Đổi mật khẩu, Thống kê, Đăng xuất. Cần báo Mạnh thêm mục Thống kê khi vẽ hi-fi UC02. Hộp "Chuyển tới" trỏ UC04 · Profile, UC04 · Reminder Settings, UC03 · Đổi mật khẩu, UC02 · Logout Confirmation (tên màn lo-fi của Mạnh).
+- Tự điều chỉnh dữ liệu cho khớp sổ (ghi trong frame thông tin): tab Tiêu thụ vẽ xu hướng theo ngày, nhóm khối lượng (kg); E02 dùng Tuần này · Hải sản (tuần này đã có bữa nấu); E03 dùng khoảng 24/11 – 30/11/2025 (Đậu phụ bị bỏ 08/12). Khoảng 01/09 – 08/12: Rau muống 6 lần 60.000 ₫, Đậu phụ 3 lần 48.000 ₫, Sữa tươi 2 lần 100.000 ₫, Hành lá 2 lần thiếu giá, Bánh mì 1 lần 23.000 ₫; lý do Hết hạn 10 · Hỏng 3 · Khác 1.
+- Biểu đồ: một chuỗi dùng Green/Primary kèm nhãn số; nhiều nhóm dùng paint style mới Chart/Series 1–3 (bảng màu mẫu của skill dataviz, 3 màu đầu đã kiểm tra CVD; script kiểm tra không chạy được vì máy chưa có Node) và Gray/03 cho "Khác". Thịt = Series 1, Rau củ = Series 2, Trứng và sữa = Series 3 ở mọi biểu đồ.
+- Trang component: thêm Segmented Tabs (3 mục, variant Active=1/2/3), Metric Card, Report Row; Search Bar thêm thuộc tính "Hiện nút xóa"; Empty State: tiêu đề tự xuống dòng, căn giữa.
+- Câu `[Chưa có MSG – chờ chốt]` mới: UC21 · E03 (khích lệ khi không có lãng phí), UC22 · E01 (lỗi kết xuất).
+- Còn mở: UC20 không vẽ thẻ bộ lọc đang áp dụng (3a, tầng 3); báo cáo LaTeX cần sửa tên UC20 ở Phụ lục B và bước 5a của UC21.
+- UC20 · 02 tìm "ca chua": nhóm Công thức gồm 3 món xếp theo mức khớp: Cà chua nhồi thịt (tiền tố), Trứng xào cà chua (một phần), Canh chua cá lóc (khớp nguyên liệu).
+- UC20 · 03 Bảng lọc đặt trên kết quả tìm, số đếm theo kết quả (Rau củ 3, loại khác 0 thì mờ); giữ đủ ba nhóm loại, vị trí, trạng thái hạn dùng.
+- Số liệu lãng phí tháng 12: lô thiếu đơn giá là "Hành lá 1 bó" (nhập tay, Hết hạn), thay "Rau thơm các loại". Lý do: Hết hạn 4 · Hỏng 1 · Khác 0; 5 lô · 86.000 ₫ · 10% (5/50).
+- Biểu đồ UC21 và tệp PDF UC22 vẽ biểu đồ thật với số liệu mẫu khớp thẻ chỉ số.
+- Menu avatar (UC21 · A1) dùng bottom sheet.
+- "Bị bỏ nhiều nhất": tối đa 5 mục; tháng 12 có 4 (Hành lá ghi "chưa đủ thông tin giá").
+- Tên UC20 theo bảng 25 use case ("Tìm kiếm và lọc thực phẩm, món ăn"); Phụ lục B đặt tên "Lọc thực phẩm theo danh mục" – cần sửa báo cáo.
+
 ## Việc chờ ở các trang hi-fi tiếp theo
 
 - Khi vẽ UC08, UC09: dùng nhãn "Dự kiến mua"; các nút dẫn sang UC10, UC11 dùng hộp "Chuyển tới" (không liên kết được giữa các trang).
-- Danh sách câu chờ chốt của bản hi-fi cần duyệt rồi bổ sung Phụ lục C: UC11 · E04, UC11 · E09, chip "Riêng của nhóm" (UC11 · E05b), UC19 · E01b, UC19 · E04.
+- Danh sách câu chờ chốt của bản hi-fi cần duyệt rồi bổ sung Phụ lục C: UC11 · E04, UC11 · E09, chip "Riêng của nhóm" (UC11 · E05b), UC19 · E01b, UC19 · E04, UC12 · E01, UC13 · E01, UC13 · E03, UC13 · C3, UC14 câu nhắc, UC21 · E03, UC22 · E01.
+- UC16 · 01 và UC17 · A2 (đích của UC12 · B2) đang theo số màn lo-fi; khi vẽ hi-fi UC16, UC17 cần giữ số này hoặc sửa hộp "Chuyển tới" ở UC12.
+- Sổ dữ liệu: tủ có thêm Cá lóc 500 g (Ngăn mát, HSD 09/12) và Dứa 200 g (Ngăn mát, HSD 10/12); Đậu phụ có đơn giá 8.000 ₫/bìa (giả định cất từ danh sách mua 05/12). Gợi ý hàng đầu: Canh chua cá lóc (thiếu me), Trứng xào cà chua, Thịt kho.
