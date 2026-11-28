@@ -18129,10 +18129,9 @@
               }
             },
             "additionalProperties": false,
-            "description": "estimatedWasteCost là VND ước tính của lượng vừa bỏ, làm tròn như báo cáo lãng phí; null khi lô thiếu giá.",
+            "description": "estimatedWasteCost là VND ước tính của lượng vừa bỏ, làm tròn như báo cáo lãng phí; null khi lô thiếu giá. Có thể vắng mặt khi phát lại phản hồi đã lưu từ phiên bản cũ.",
             "required": [
-              "remainingQuantity",
-              "estimatedWasteCost"
+              "remainingQuantity"
             ]
           }
         },

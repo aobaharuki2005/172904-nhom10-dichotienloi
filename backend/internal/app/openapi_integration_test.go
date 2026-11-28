@@ -171,6 +171,18 @@ func TestOpenAPIOperationInventoryMatchesActualSystemMux(t *testing.T) {
 	}
 }
 
+func TestOpenAPIDiscardAcceptsLegacyIdempotentResponse(t *testing.T) {
+	contract, err := apicontract.New(api.Document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := "/it4788/v1/spaces/00000000-0000-7000-8000-000000000001/lots/00000000-0000-7000-8000-000000000002/discard"
+	legacy := []byte(`{"code":1000,"data":{"remainingQuantity":0.5}}`)
+	if err := contract.Response("POST", path, 200, http.Header{"Content-Type": {"application/json"}}, legacy); err != nil {
+		t.Fatalf("cached discard response must still conform after upgrade: %v", err)
+	}
+}
+
 func TestOpenAPIRealHTTPExchangesMatchTypedSchemas(t *testing.T) {
 	h := newAPIHarness(t)
 	ctx := context.Background()

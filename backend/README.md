@@ -31,7 +31,7 @@ S3 development dùng SeaweedFS tương thích S3, đã kiểm thử bằng AWS S
 
 ## API và cấu hình
 
-Hợp đồng tại `/openapi.json`, nguồn [api/build.py](api/build.py) và artifact [api/openapi.json](api/openapi.json). `make openapi` sinh lại và kiểm không có diff. Có101 operations,86 mã API trong phạm vi; Y01/Y02 hoãn, không có mã vạch/P08.
+Hợp đồng tại `/openapi.json`, nguồn [api/build.py](api/build.py) và artifact [api/openapi.json](api/openapi.json). `make openapi` sinh lại và kiểm không có diff. Có 106 thao tác và 86 mã API trong phạm vi. Y01/Y02 là định hướng và P08 đã bỏ. Xem thêm [hướng dẫn tích hợp cho frontend](../docs/FE-HANDOFF.md).
 
 - Base path `/it4788/v1`; JSON và `X-App-Version: 1.0.0`.
 - Authenticated commands dùng `Idempotency-Key` dạng UUID. Public auth và preview dryRun có ngoại lệ trong hợp đồng; logout vẫn cần khóa.
