@@ -855,3 +855,10 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 
 - [x] `GET /meals/{mealId}/cook-preview` trả tên nguyên liệu, lượng cần, thiếu, phần trừ mỗi lô theo FEFO và danh sách lô quá hạn. Dùng đơn vị cơ sở. Xem trước không ghi movement hay đổi phiên bản món. `POST …/cook` vẫn kiểm tra và ghi nhận theo hợp đồng M06.
 - [x] RED thiếu route, thiếu tên thực phẩm, và tính cùng lô hai lần khi nguyên liệu trỏ đến danh mục đang gộp. GREEN PostgreSQL với FEFO trùng ngày, dữ liệu hết hạn, thiếu tồn, xem trước rồi xác nhận, scope và alias. Nhóm `Cook|Allocate` chạy `-race` đạt trên planning và inventory.
+
+### F37 — kiểm chứng checkpoint bàn giao FE — 28/11/2026
+
+- [x] `009f7a1`: `make verify security` đạt format/staticcheck/vet, build, unit race và 8 test Python. `govulncheck` không phát hiện lỗ hổng. `make integration` với PostgreSQL, Redis, S3 và Mailpit local đạt 853 ca, 0 lỗi, 0 skip. Coverage tổng 86,48%, inventory 87,97% và planning 88,22%.
+- [x] Smoke K1–K5 qua backend TCP đạt 40 lượt gọi, gồm SMTP Mailpit, signed S3 và CSV/PDF. 21 lượt gọi bổ sung xác nhận origin mời cấu hình được, nhóm tủ lạnh, preview/confirm, tiền P06, lọc B02 và Swagger. Chứng cứ `fe-backend-final-smoke.json` và `fe-backend-final-probes.json` trong `output/backend-qa`.
+- [x] `c2453de`: chạy lại hai test schema và sáu test hợp đồng HTTP sau khi cho phép phát lại phản hồi P06 cũ. OpenAPI có 78 đường dẫn, 106 thao tác và 219 schema. Hướng dẫn tích hợp tại [FE-HANDOFF.md](../FE-HANDOFF.md).
+- [ ] Runner GitLab, staging, FCM và App Links/Universal Links trên thiết bị thật cần kiểm riêng.
