@@ -154,7 +154,7 @@ File Figma đang làm việc (từ 14/11/2026): `[DiChoThongMinh] Lo-fi wirefram
 ## Quy ước bổ sung (chốt 14/11/2026)
 
 - **Mã màu hạn dùng (NFR04) trong lo-fi:** ba mức xám, luôn kèm nhãn chữ. Còn hạn = chip nền trắng viền xám; Sắp hết hạn = chip nền xám nhạt viền đậm; Đã hết hạn = chip nền đen chữ trắng. Màu thật để dành cho bản hi-fi.
-- **Câu chữ chưa có mã MSG:** người vẽ được đề xuất câu cụ thể, nhưng phải gắn nhãn `[Chưa có MSG – chờ chốt]` trong màn và ghi chú. Các câu này cần được duyệt rồi bổ sung vào Phụ lục C.
+- **Câu chữ chưa có mã MSG:** người vẽ được đề xuất câu cụ thể, nhưng phải gắn nhãn `[Chưa có MSG – chờ chốt]` trong màn và ghi chú. Các câu này cần được duyệt rồi bổ sung vào Phụ lục C. *[Hết hiệu lực 28/11/2026: áp dụng cho hi-fi theo bốn loại a–d, không bổ sung Phụ lục C]*
 - **Biểu đồ trong lo-fi:** vẽ ô giữ chỗ có nhãn (ví dụ "Biểu đồ đường – xu hướng tiêu thụ theo tuần"), không vẽ dữ liệu giả.
 - **Header màn có thanh tab:** thêm biểu tượng chuông (hộp thư thông báo) bên trái avatar. Trang của Hiếu chưa có chuông.
 - **UC không có luồng chính riêng** (đặc tả chỉ có biến thể A, B như UC10, UC11, UC12, UC21) thì đặt tên section và màn theo A, B.
@@ -178,10 +178,10 @@ Tủ lạnh (UC11–UC14):
 
 Thống kê (UC21, UC22):
 - Tab Mua sắm là **một màn đặt đầu section A** (màn mặc định khi mở Thống kê), có ghi chú "tối giản". Section A là Tiêu thụ, B là Lãng phí.
-- **Nút "Xuất báo cáo" chỉ có ở tab Lãng phí**, theo điều kiện trước của UC22.
+- **Nút "Xuất báo cáo" chỉ có ở tab Lãng phí**, theo điều kiện trước của UC22. *[Hết hiệu lực 28/11/2026: UC21 · A3 cũng có "Xuất báo cáo" theo bước 5a và backend]*
 - Chọn định dạng xuất bằng **action sheet hai mục** (PDF có biểu đồ, CSV bảng dữ liệu), chạm là xuất ngay, rồi mở bảng chia sẻ của hệ điều hành.
 
-Mâu thuẫn trong đặc tả cần sửa ở báo cáo LaTeX (chưa sửa):
+Mâu thuẫn trong đặc tả cần sửa ở báo cáo LaTeX (chưa sửa): *[Hết hiệu lực 28/11/2026: không sửa LaTeX, hi-fi theo nguồn chuẩn]*
 - `chapters/c2/pr-tu-lanh.tex` dòng 83 ghi UC13 thuộc tầng 3, trong khi dòng 6 và bảng 25 use case ghi tầng 2. Wireflow tạm vẽ UC13 theo tầng 3.
 - UC21 bước 5a cho phép xuất báo cáo từ tab Tiêu thụ, nhưng điều kiện trước của UC22 chỉ cho xuất từ báo cáo lãng phí. Wireflow theo UC22.
 - UC12 bước 4a đặt thao tác Đã dùng ở cấp lô, còn UC13-B1 đặt ở cấp thực phẩm. Wireflow dùng cả hai: cấp thực phẩm (FEFO) và "Dùng lô này" (B3a).
@@ -224,14 +224,16 @@ File hi-fi: `[DiChoThongMinh] Hi-fi prototype (EDTEAM)`, file key `RlD7y6O8bkxfV
 
 - **Hi-fi là bản chuẩn.** Lo-fi giữ nguyên như mốc lịch sử, không cập nhật ngược. Chênh lệch giữa hi-fi và lo-fi ghi trong frame "Thông tin UC" của trang hi-fi và trong file này.
 - **Thứ tự ưu tiên khi mâu thuẫn:** đặc tả trong báo cáo (`chapters/c2/pr-*.tex`, Phụ lục B, Phụ lục C) > dữ liệu các trang hi-fi đã duyệt > lo-fi. Không tự quyết: liệt kê mâu thuẫn, hỏi người thiết kế, áp dụng phương án được chọn rồi ghi lại. Chỗ nào đặc tả đã quy định rõ thì áp dụng luôn và ghi vào frame thông tin.
-- **Câu chữ:** thông báo lấy nguyên văn từ Phụ lục C (`backmatter/pl/c-thong-diep.tex`). Câu chưa có mã MSG giữ nhãn `[Chưa có MSG – chờ chốt]` ngay trong giao diện và ghi chú. Nhãn giao diện mới (ví dụ chip "Riêng của nhóm") ghi vào danh sách cần duyệt.
-- **MSG35:** mọi dialog dùng chung tiêu đề "Dữ liệu đã thay đổi", nội dung nguyên văn MSG35 có tên người đổi, nút ghi rõ hành động ("Chọn lại danh sách", "Tải lại bảng xem trước").
+- **Từ 28/11/2026, đặc tả và backend đã chốt, cố định:** đặc tả trong báo cáo LaTeX (chương 2, chương 3, Phụ lục B, C, F) và backend đã hiện thực (`backend/api/openapi.json`, code trong `backend/internal/modules`) là nguồn chuẩn. Hi-fi bắt buộc refactor theo hai nguồn này. **Không sửa báo cáo LaTeX** để khớp hi-fi; các mục "cần sửa báo cáo LaTeX" ghi trong file này nay được xử lý bằng cách sửa hi-fi. Chữ do backend sinh (thông báo đẩy, hộp thư) lấy nguyên văn từ code backend. Màn hi-fi không hiển thị dữ liệu mà API không trả về.
+- **Câu chữ (sửa 28/11/2026):** thông báo lấy nguyên văn từ Phụ lục C (`backmatter/pl/c-thong-diep.tex`); chữ do backend sinh lấy nguyên văn từ code. Không dùng nhãn `[Chưa có MSG – chờ chốt]` và không thêm MSG vào Phụ lục C: câu không có MSG xử lý theo bốn loại a–d ở mục "Chữ đang gắn `[Chưa có MSG – chờ chốt]`" (phần Refactor).
+- **MSG35:** mọi dialog dùng chung tiêu đề "Dữ liệu đã thay đổi", nội dung nguyên văn MSG35 với `{tên}` luôn là "người khác" (lỗi 409 không trả tên, sửa 28/11/2026), nút ghi rõ hành động ("Chọn lại danh sách", "Tải lại bảng xem trước").
 - **Người phụ trách:** frame "Thông tin UC" chỉ ghi chủ trang theo tên trang, kể cả khi người khác vẽ hi-fi.
 
 ## Bộ component
 
 - Trang `[Template] Exclusive components for DiChoThongMinh` (id `2226:1836`), đặt ngay sau trang Logo. Được phép sửa và bổ sung; khi sửa một component phải kiểm tra lại các màn đang dùng nó.
 - Nội dung: 28 icon (Icon/<Tên>, có Heart, Image), 19 bộ component có variant, 16 component đơn: Chip, Button, Tab Pill, Checkbox, Avatar, Icon Button, Home Indicator, Overlay, Field, Stepper, Quantity Input, Dashed Add Row, Option Row, Date Navigator, Sort Button, Tab Item, Tab Bar, App Header, Sub Header, Bottom CTA Bar, Toast, Dialog, Bottom Sheet Header, Banner, Empty State, Stat Strip, Food Row, Shopping Item Row, Meal Card, Week Cell, Review Card, Batch Row, Shortage Row, Ingredient Row, Suggestion Row.
+- Bổ sung sau 15/11/2026: Lot Row, Recipe Suggestion Card, Notification Row, Push Notification, Search Bar (có "Hiện nút xóa"), Home Expiry Card (UC12–UC14); Segmented Tabs, Metric Card, Report Row (UC21); Switch, Slider (UC04); QR Code (UC06). Paint style Chart/Series 1–3 cho biểu đồ.
 - Thành phần kit dùng trực tiếp: Status Bar `iOS/Status Bar/Black` (`144:330`), Segmented Control/Left (`151:717`, đổi chữ trực tiếp), bàn phím `iOS/Keyboard/Light/Alphabetic` (`144:925`), Header nhóm (`144:165`).
 - Màu bổ sung (paint style): Amber/Primary, Amber/Light, Amber/Dark, Red/Primary, Red/Light, Red/Dark, Green/Light, Green/Dark. Không có variable; tô màu bằng paint style.
 - Trạng thái dùng chip, luôn kèm nhãn chữ: Còn hạn, Đủ, Đã nấu, Đang mua = Green; Sắp hết hạn, Thiếu = Amber; Đã hết hạn, Không có = Red; Dự kiến, Đang lập, Đã có trong tủ, Riêng của nhóm = Gray. Nút Danger nền Red/Dark.
@@ -272,16 +274,19 @@ File hi-fi: `[DiChoThongMinh] Hi-fi prototype (EDTEAM)`, file key `RlD7y6O8bkxfV
 
 ## Sổ dữ liệu mẫu hi-fi (giữ nhất quán giữa các trang)
 
-- Hôm nay T2 08/12/2025; "Nhóm Gia đình" (Hiếu – Trưởng nhóm, Đức, Mạnh); người thao tác mặc định Hiếu; ngưỡng nhắc N = 3.
+- Hôm nay T2 08/12/2025; "Nhóm Gia đình" (Hiếu – Trưởng nhóm, Đức, Mạnh; 3/10 thành viên); người thao tác mặc định Hiếu; ngưỡng nhắc N = 3.
+- Loại thực phẩm (seed backend, chốt 28/11/2026): chỉ **Rau củ** (Cà chua, Rau muống, Hành lá, Giá đỗ) và **Thực phẩm khác** (mọi thực phẩm còn lại). Biểu đồ: Rau củ = Chart/Series 2, Thực phẩm khác = Chart/Series 1.
+- Người dùng và tài khoản: Lan (lan@example.com, người dùng mới, kịch bản nối tiếp ngày 08/12 ở UC06-B → UC07-A → UC05-B → UC06 · E08 → UC07 · E03); "Nhóm Bạn cùng phòng" do Lan tạo; email hieu@, duc@, manh@example.com; quản trị viên avatar "A"; tài khoản Quân (quan@example.com, Bị khóa, UC24). Màn không hiển thị ngày tham gia, ngày tạo nhóm, ngày tạo tài khoản (API không trả).
+- Mã mời: A7K9 2MXQ (hết hạn 10:14 10/12/2025), mã mới R3T8 PL5D, mã hết hạn giả định KD82 PQ4M; liên kết `dctl.app/moi/A7K92MXQ`.
 - Danh sách mua sắm:
   - "Đi chợ cuối tuần": dự kiến mua 13/12/2025, Đang mua. Rau muống 2 bó (chưa mua); Thịt ba chỉ 0,5 kg (Hiếu mua 17:25, 60.000 ₫); Cà chua 1 kg (Hiếu mua 17:30, 25.000 ₫). Hai mặt hàng đã mua được cất vào tủ ở UC11-A.
-  - "Chợ đầu tuần": dự kiến mua hôm nay, Đang mua.
+  - "Chợ đầu tuần": dự kiến mua hôm nay, Đang mua. Giả định: Nước mắm 1 chai, Gạo 5 kg, Hành lá 1 bó (Mạnh mua 07:50, 10.000 ₫); sau UC10 · B3 có thêm Me 30 g (UC10 · B4).
   - "Mua cho tuần 08/12 – 14/12": tạo ở UC10-A, dự kiến mua 08/12/2025, Đang lập: Cá basa 0,5 kg, Cá lóc 0,5 kg, Me 30 g, Cà rốt 0,3 kg.
 - Tủ lạnh (UC11 B1, 9 lô · 5 sắp hết hạn · 1 đã hết hạn, cập nhật 15/11/2026): Đậu phụ 2 bìa HSD 07/12 (Đã hết hạn, 8.000 ₫/bìa); Cá lóc 500 g Ngăn mát HSD 09/12; Cà chua 1 kg, 2 lô, HSD gần nhất 09/12; Dứa 200 g Ngăn mát HSD 10/12; Sữa tươi 2 hộp HSD 10/12; Thịt ba chỉ 0,5 kg Ngăn mát HSD 11/12 (nhập 08/12); Rau muống 2 bó HSD 12/12; Trứng gà 10 quả HSD 15/12. Sau UC11-A có thêm Cà chua 1 kg Ngăn rau củ HSD 15/12. UC12–UC14 dùng trạng thái trước UC11-A.
 - Hạn gợi ý: cà chua Ngăn rau củ 7 ngày; thịt miếng Ngăn mát 3 ngày, Ngăn đông 120 ngày; sữa tươi Cánh tủ 7 ngày. Thực phẩm riêng mới tạo chưa có hạn gợi ý.
 - Công thức "Canh chua cá lóc": 30 phút, bữa trưa, tối, chuẩn 2 khẩu phần; ở 4 khẩu phần: Cá lóc 500 g (Đủ, sắp hết hạn), Dứa 200 g (Đủ), Cà chua 300 g (Đủ), Me 30 g (Không có), Giá đỗ (tùy chọn) 100 g (Không có).
 - Lịch tuần 08–14/12: Sáng T2 Bánh mì; Trưa T2 Trứng xào, T3 Rau xào, T6 Canh rau (thiếu); Tối T2 Thịt kho, T3 Cá kho (thiếu Cá basa), T4 Canh chua (thiếu), T5 Trứng xào, T7 Ăn ngoài (không gắn công thức).
-- Thực phẩm riêng của nhóm: "Sữa tươi thanh trùng" (Trứng và sữa, tạo ở UC11-E05).
+- Thực phẩm riêng của nhóm: "Sữa tươi thanh trùng" (Thực phẩm khác, tạo ở UC11-E05).
 - Hai lô cà chua cũ: 0,4 kg HSD 09/12 và 0,6 kg HSD 14/12 (dùng ở UC19). Trứng gà 10 quả là một lô HSD 15/12.
 - Lịch ngày T2 08/12 (UC19): Sáng "Bánh mì" 2 khẩu phần, Đã nấu; Trưa "Trứng xào cà chua" 3 khẩu phần (cần 0,5 kg cà chua, 4 quả trứng); Tối "Thịt kho" 4 khẩu phần, Dự kiến.
 - Màn ngoại lệ được phép dùng trạng thái tủ giả định khi sổ dữ liệu không tạo ra được nhánh đó; ghi rõ "giả định" trong ghi chú và frame thông tin (UC10 · E03 Nước dừa; UC19 · E01, E01b).
@@ -304,11 +309,11 @@ File hi-fi: `[DiChoThongMinh] Hi-fi prototype (EDTEAM)`, file key `RlD7y6O8bkxfV
   - E05 đồng bộ theo từ khóa "sữa t" (Sữa tươi thanh trùng, Trứng và sữa). Thêm màn E05b; Ngày hết hạn để trống, bắt buộc nhập.
   - E09 "Vẫn lưu" dẫn tới màn E09b (lô Đã hết hạn).
 - Food Row kiểu Card: chip nằm dưới dòng thông tin (đã sửa trên trang component).
-- Còn mở: nhãn chip "Riêng của nhóm" (E05b) cần duyệt; "Chọn thực phẩm" ở E01 chưa có màn đích; "Xác nhận" ở E01b và "Lưu" ở E05b chưa có màn kết quả riêng; "Xem tủ lạnh", "Về danh sách" chờ trang UC12, UC09 hi-fi.
+- Còn mở: nhãn chip "Riêng của nhóm" (E05b) cần duyệt; "Chọn thực phẩm" ở E01 chưa có màn đích; "Xác nhận" ở E01b và "Lưu" ở E05b chưa có màn kết quả riêng; "Xem tủ lạnh", "Về danh sách" chờ trang UC12, UC09 hi-fi. *[Hết hiệu lực 28/11/2026: chip "Riêng của nhóm" là chữ giao diện (loại c); các nút còn lại xem "Việc còn mở" ở giai đoạn 4]*
 
 ## UC10 hi-fi (vẽ 15/11/2026, trang của Hiếu)
 
-- Trang `Hiếu_Quản lý danh sách mua sắm (UC10)` (id `227:103`): 10 màn, 15 liên kết, 5 flow (A, B, E01, E03, E04). Ngoại lệ đánh số lại E01–E04 (lo-fi P2-01 → P2-04), tách section theo biến thể.
+- Trang `Hiếu_Quản lý danh sách mua sắm (UC10)` (id `227:103`): 10 màn, 15 liên kết, 5 flow (A, B, E01, E03, E04). *[28/11/2026: 11 màn, 17 liên kết sau khi thêm B4; "Mở danh sách" → B4]* Ngoại lệ đánh số lại E01–E04 (lo-fi P2-01 → P2-04), tách section theo biến thể.
 - Đã duyệt, khác lo-fi:
   - Ngày dự kiến mua đề xuất 08/12/2025 theo bước 5 (lo-fi 09/12).
   - Danh sách đích mặc định ở B2 là "Chợ đầu tuần" (ngày dự kiến mua gần nhất, bước B2).
@@ -327,7 +332,7 @@ File hi-fi: `[DiChoThongMinh] Hi-fi prototype (EDTEAM)`, file key `RlD7y6O8bkxfV
   - Thêm E01b (4a "Bỏ qua": 0,2 kg dùng nguồn ngoài tủ, có Hoàn tác) và E04 (6b: Đức đã xác nhận nấu lúc 11:40, banner).
   - 5a chỉ dùng toast MSG10; thẻ món ghi "Không trừ kho".
   - Dialog MSG35 tiêu đề "Dữ liệu đã thay đổi".
-- Câu `[Chưa có MSG – chờ chốt]` mới: UC19 · E01b ("0,2 kg dùng nguồn ngoài tủ."), UC19 · E04 ("Đức đã xác nhận nấu món này lúc 11:40 – không trừ kho lần nữa.").
+- Câu `[Chưa có MSG – chờ chốt]` mới: UC19 · E01b ("0,2 kg dùng nguồn ngoài tủ."), UC19 · E04 ("Đức đã xác nhận nấu món này lúc 11:40 – không trừ kho lần nữa."). *[Hết hiệu lực 28/11/2026: xem "Chữ đang gắn `[Chưa có MSG – chờ chốt]`" ở mục Refactor; nhãn đã gỡ ở giai đoạn 2; E04 bỏ tên và giờ]*
 - "Bổ sung tồn kho" dùng hộp "Chuyển tới → UC11 · B2". Cần báo Hiếu các thay đổi dữ liệu và đánh số.
 
 ## UC12–UC14 hi-fi (Bảo, vẽ xong 15/11/2026)
@@ -338,8 +343,8 @@ File hi-fi: `[DiChoThongMinh] Hi-fi prototype (EDTEAM)`, file key `RlD7y6O8bkxfV
 - UC14: 3 màn (01 Màn hình khóa, 02 Trang chủ có chuông, 03 Hộp thư), 2 liên kết, 2 flow (màn hình khóa; hộp thư). Đích UC12 · B2 dùng hộp "Chuyển tới".
 - Trang component: thêm Lot Row (3 variant theo Status), Recipe Suggestion Card, Notification Row (Chưa đọc, Đã đọc), Push Notification, Search Bar, Home Expiry Card. Status Bar trắng của kit: `144:379`. Icon ứng dụng lấy ảnh từ trang GreenMaple Logo (`222:1871`).
 - Lưu ý kỹ thuật: ID paint style có dấu phẩy ở cuối (`S:<key>,`), lấy bằng `getLocalPaintStylesAsync()` theo tên, không gõ tay. Gọi `resize()` trước rồi mới đặt `primaryAxisSizingMode`/`counterAxisSizingMode = 'AUTO'`. Nhân bản màn từ trang khác thì xóa các liên kết trỏ sang trang cũ (kể cả lớp con của instance). Đặt `flowStartingPoints` thì lọc trùng `nodeId`. Trigger On drag không nhận DISSOLVE.
-- Còn mở: UC13 · B4 "Xác nhận" chưa có màn kết quả riêng; UC13 · E03 "Vẫn dùng lô này" không có màn đích; báo cáo LaTeX cần sửa dòng 195 `pr-tu-lanh.tex` (UC13 tầng 2).
-- Câu `[Chưa có MSG – chờ chốt]` mới: UC12 · E01 (tủ trống), UC13 · E01 (hỏi cập nhật hạn khi đổi vị trí), UC13 · E03 (hỏi dùng lô quá hạn), UC13 · C3 (toast giá trị lãng phí), UC14 câu nhắc tổng hợp.
+- Còn mở: UC13 · B4 "Xác nhận" chưa có màn kết quả riêng; UC13 · E03 "Vẫn dùng lô này" không có màn đích; báo cáo LaTeX cần sửa dòng 195 `pr-tu-lanh.tex` (UC13 tầng 2). *[Hết hiệu lực 28/11/2026: không sửa LaTeX, hi-fi theo nguồn chuẩn]*
+- Câu `[Chưa có MSG – chờ chốt]` mới: UC12 · E01 (tủ trống), UC13 · E01 (hỏi cập nhật hạn khi đổi vị trí), UC13 · E03 (hỏi dùng lô quá hạn), UC13 · C3 (toast giá trị lãng phí), UC14 câu nhắc tổng hợp. *[Hết hiệu lực 28/11/2026: xem "Chữ đang gắn `[Chưa có MSG – chờ chốt]`" ở mục Refactor; nhãn đã gỡ ở giai đoạn 2]*
 - Dữ liệu tủ: bổ sung Cá lóc 500 g Ngăn mát HSD 09/12 (còn 1 ngày) và Dứa 200 g Ngăn mát HSD 10/12 (còn 2 ngày) để tủ đủ 9 lô (Đậu phụ 1, Cà chua 2, Sữa tươi 1, Thịt ba chỉ 1, Rau muống 1, Trứng gà 1, Cá lóc 1, Dứa 1). Thống kê: 9 lô · 5 sắp hết hạn · 1 đã hết hạn. Sửa UC11 · B1 cho khớp (đã duyệt).
 - Mốc dữ liệu UC12–14: trạng thái tủ **trước UC11-A** (Cà chua 1 kg, 2 lô 0,4 kg HSD 09/12 và 0,6 kg HSD 14/12).
 - UC12-B gợi ý 3 món: Canh chua cá lóc, Trứng xào cà chua, Thịt kho (đồng bộ UC18).
@@ -347,32 +352,32 @@ File hi-fi: `[DiChoThongMinh] Hi-fi prototype (EDTEAM)`, file key `RlD7y6O8bkxfV
 - UC13-C: giá trị lãng phí hiện **sau khi xác nhận** (bước C4), trong toast kèm MSG10, gắn `[Chưa có MSG – chờ chốt]`. Giả định Đậu phụ cất từ danh sách mua ngày 05/12, 8.000 ₫/bìa.
 - UC12 · E01 "Cất hàng vừa mua" → UC11 · A2 (đã xác nhận).
 - Menu ⋮ của lô và bộ chọn Sắp xếp dùng bottom sheet (Option Row).
-- Câu nhắc UC14: "6 thực phẩm cần dùng sớm: Đậu phụ (quá hạn 1 ngày), Cá lóc (còn 1 ngày), Cà chua (còn 1 ngày), Dứa (còn 2 ngày), Sữa tươi (còn 2 ngày) và 1 thực phẩm khác." Nhãn `[Chưa có MSG – chờ chốt]` hiện trong Hộp thư và ghi chú; màn hình khóa chỉ ghi ở ghi chú.
+- Câu nhắc UC14: "6 thực phẩm cần dùng sớm: Đậu phụ (quá hạn 1 ngày), Cá lóc (còn 1 ngày), Cà chua (còn 1 ngày), Dứa (còn 2 ngày), Sữa tươi (còn 2 ngày) và 1 thực phẩm khác." Nhãn `[Chưa có MSG – chờ chốt]` hiện trong Hộp thư và ghi chú; màn hình khóa chỉ ghi ở ghi chú. *[Hết hiệu lực 28/11/2026: câu nhắc lấy nguyên văn backend `notification/reminder.go`, xem giai đoạn 2]*
 
 ## UC20–UC22 hi-fi (Bảo, vẽ xong 15/11/2026)
 
 - Trang hi-fi: UC20 `2281:2671`, UC21 `2281:2672`, UC22 `2281:2673`.
 - UC20 (tầng 3): 3 màn (01 Trang chủ, 02 Kết quả tìm "ca chua", 03 Bảng lọc), 8 liên kết, 1 flow.
 - UC21: 10 màn (A1 menu avatar, A2 tab Mua sắm, A3 tab Tiêu thụ; B1, B1b đã cuộn, B2 sheet khoảng ngày, B3 khoảng 01/09 – 08/12; E01 MSG25, E02 MSG26, E03 không có lô bị bỏ), 29 liên kết, 3 flow (A, B, E03). Ba tab chuyển qua lại bằng thanh tab.
-- UC22: 5 màn (01 action sheet, 02 bảng chia sẻ, E01 lỗi kết xuất, E02 xem trước PDF, E03 đóng không lưu), 5 liên kết, 3 flow (Chính, E01, E02). Nền các màn là UC21 · B1 nhân bản; "Hủy", "Đóng", lưu xong dẫn về UC21 · B1 bằng hộp "Chuyển tới".
+- UC22: 5 màn (01 action sheet, 02 bảng chia sẻ, E01 lỗi kết xuất, E02 xem trước PDF, E03 đóng không lưu), 5 liên kết, 3 flow (Chính, E01, E02). *[28/11/2026: thêm 01b Đang tạo tệp, nay 6 màn, 7 liên kết, 4 flow]* Nền các màn là UC21 · B1 nhân bản; "Hủy", "Đóng", lưu xong dẫn về UC21 · B1 bằng hộp "Chuyển tới".
 - Menu avatar gộp với lo-fi UC02 (đã duyệt): Hồ sơ cá nhân, Cài đặt, Đổi mật khẩu, Thống kê, Đăng xuất. Cần báo Mạnh thêm mục Thống kê khi vẽ hi-fi UC02. Hộp "Chuyển tới" trỏ UC04 · Profile, UC04 · Reminder Settings, UC03 · Đổi mật khẩu, UC02 · Logout Confirmation (tên màn lo-fi của Mạnh).
 - Tự điều chỉnh dữ liệu cho khớp sổ (ghi trong frame thông tin): tab Tiêu thụ vẽ xu hướng theo ngày, nhóm khối lượng (kg); E02 dùng Tuần này · Hải sản (tuần này đã có bữa nấu); E03 dùng khoảng 24/11 – 30/11/2025 (Đậu phụ bị bỏ 08/12). Khoảng 01/09 – 08/12: Rau muống 6 lần 60.000 ₫, Đậu phụ 3 lần 48.000 ₫, Sữa tươi 2 lần 100.000 ₫, Hành lá 2 lần thiếu giá, Bánh mì 1 lần 23.000 ₫; lý do Hết hạn 10 · Hỏng 3 · Khác 1.
-- Biểu đồ: một chuỗi dùng Green/Primary kèm nhãn số; nhiều nhóm dùng paint style mới Chart/Series 1–3 (bảng màu mẫu của skill dataviz, 3 màu đầu đã kiểm tra CVD; script kiểm tra không chạy được vì máy chưa có Node) và Gray/03 cho "Khác". Thịt = Series 1, Rau củ = Series 2, Trứng và sữa = Series 3 ở mọi biểu đồ.
+- Biểu đồ: một chuỗi dùng Green/Primary kèm nhãn số; nhiều nhóm dùng paint style mới Chart/Series 1–3 (bảng màu mẫu của skill dataviz, 3 màu đầu đã kiểm tra CVD; script kiểm tra không chạy được vì máy chưa có Node) và Gray/03 cho "Khác". Thịt = Series 1, Rau củ = Series 2, Trứng và sữa = Series 3 ở mọi biểu đồ. *[Hết hiệu lực 28/11/2026: chỉ còn hai loại, Rau củ = Series 2, Thực phẩm khác = Series 1]*
 - Trang component: thêm Segmented Tabs (3 mục, variant Active=1/2/3), Metric Card, Report Row; Search Bar thêm thuộc tính "Hiện nút xóa"; Empty State: tiêu đề tự xuống dòng, căn giữa.
-- Câu `[Chưa có MSG – chờ chốt]` mới: UC21 · E03 (khích lệ khi không có lãng phí), UC22 · E01 (lỗi kết xuất).
-- Còn mở: UC20 không vẽ thẻ bộ lọc đang áp dụng (3a, tầng 3); báo cáo LaTeX cần sửa tên UC20 ở Phụ lục B và bước 5a của UC21.
+- Câu `[Chưa có MSG – chờ chốt]` mới: UC21 · E03 (khích lệ khi không có lãng phí), UC22 · E01 (lỗi kết xuất). *[Hết hiệu lực 28/11/2026: xem "Chữ đang gắn `[Chưa có MSG – chờ chốt]`" ở mục Refactor; nhãn đã gỡ ở giai đoạn 2]*
+- Còn mở: UC20 không vẽ thẻ bộ lọc đang áp dụng (3a, tầng 3); báo cáo LaTeX cần sửa tên UC20 ở Phụ lục B và bước 5a của UC21. *[Hết hiệu lực 28/11/2026: UC20 · 04 có thẻ bộ lọc; không sửa LaTeX, hi-fi theo nguồn chuẩn]*
 - UC20 · 02 tìm "ca chua": nhóm Công thức gồm 3 món xếp theo mức khớp: Cà chua nhồi thịt (tiền tố), Trứng xào cà chua (một phần), Canh chua cá lóc (khớp nguyên liệu).
 - UC20 · 03 Bảng lọc đặt trên kết quả tìm, số đếm theo kết quả (Rau củ 3, loại khác 0 thì mờ); giữ đủ ba nhóm loại, vị trí, trạng thái hạn dùng.
 - Số liệu lãng phí tháng 12: lô thiếu đơn giá là "Hành lá 1 bó" (nhập tay, Hết hạn), thay "Rau thơm các loại". Lý do: Hết hạn 4 · Hỏng 1 · Khác 0; 5 lô · 86.000 ₫ · 10% (5/50).
 - Biểu đồ UC21 và tệp PDF UC22 vẽ biểu đồ thật với số liệu mẫu khớp thẻ chỉ số.
 - Menu avatar (UC21 · A1) dùng bottom sheet.
 - "Bị bỏ nhiều nhất": tối đa 5 mục; tháng 12 có 4 (Hành lá ghi "chưa đủ thông tin giá").
-- Tên UC20 theo bảng 25 use case ("Tìm kiếm và lọc thực phẩm, món ăn"); Phụ lục B đặt tên "Lọc thực phẩm theo danh mục" – cần sửa báo cáo.
+- Tên UC20 theo bảng 25 use case ("Tìm kiếm và lọc thực phẩm, món ăn"); Phụ lục B đặt tên "Lọc thực phẩm theo danh mục" – cần sửa báo cáo. *[Hết hiệu lực 28/11/2026: không sửa LaTeX, hi-fi theo nguồn chuẩn]*
 
 ## Việc chờ ở các trang hi-fi tiếp theo
 
 - Khi vẽ UC08, UC09: dùng nhãn "Dự kiến mua"; các nút dẫn sang UC10, UC11 dùng hộp "Chuyển tới" (không liên kết được giữa các trang).
-- Danh sách câu chờ chốt của bản hi-fi cần duyệt rồi bổ sung Phụ lục C: UC11 · E04, UC11 · E09, chip "Riêng của nhóm" (UC11 · E05b), UC19 · E01b, UC19 · E04, UC12 · E01, UC13 · E01, UC13 · E03, UC13 · C3, UC14 câu nhắc, UC21 · E03, UC22 · E01.
+- Danh sách câu chờ chốt của bản hi-fi cần duyệt rồi bổ sung Phụ lục C: UC11 · E04, UC11 · E09, chip "Riêng của nhóm" (UC11 · E05b), UC19 · E01b, UC19 · E04, UC12 · E01, UC13 · E01, UC13 · E03, UC13 · C3, UC14 câu nhắc, UC21 · E03, UC22 · E01. *[Hết hiệu lực 28/11/2026: không duyệt bổ sung Phụ lục C; phân loại a–d, nhãn đã gỡ ở giai đoạn 2]*
 - UC16 · 01 và UC17 · A2 (đích của UC12 · B2) đang theo số màn lo-fi; khi vẽ hi-fi UC16, UC17 cần giữ số này hoặc sửa hộp "Chuyển tới" ở UC12.
 - Sổ dữ liệu: tủ có thêm Cá lóc 500 g (Ngăn mát, HSD 09/12) và Dứa 200 g (Ngăn mát, HSD 10/12); Đậu phụ có đơn giá 8.000 ₫/bìa (giả định cất từ danh sách mua 05/12). Gợi ý hàng đầu: Canh chua cá lóc (thiếu me), Trứng xào cà chua, Thịt kho.
 
@@ -403,6 +408,8 @@ Nhận xét:
 
 ## Mạnh: UC01–UC07, UC23–UC25 (chưa theo quy ước hi-fi của file)
 
+*[Hết hiệu lực 28/11/2026: cả 10 trang đã dựng lại hi-fi iPhone, bản Android đã xóa; bảng dưới là trạng thái lúc quét. Số hiện tại xem giai đoạn 4.]*
+
 Các trang của Mạnh dùng bộ khung khác hẳn quy ước: **màn Android 360×900** (appbar Roboto, system-bar), tên `UCxx - <tên tiếng Anh>`, không có frame "Thông tin UC", không có section, không đánh số `01/A1/E01`, hầu hết trang chưa có flow starting point, và dùng nhiều lớp "UI Kit / …" thay cho bộ component `[Template] Exclusive components`. Mũi tên và nhãn luồng là vector vẽ tay, ngoài ra có liên kết prototype thật.
 
 | Trang | Id | Màn | Liên kết | Flow | Nội dung |
@@ -432,6 +439,361 @@ Vấn đề cần xử lý với các trang của Mạnh (chưa sửa, cần h�
 
 ## Việc tiếp theo đề xuất (chờ xác nhận)
 
+*[Đã xử lý 28/11/2026: Mạnh dựng lại iPhone; UC15 · A1, B1 nối liên kết ở giai đoạn 1; UC18 xếp đúng 01–03. Mục ghi chú UC08, UC09, UC15–UC18 vẫn chờ Hiếu.]*
+
 - Hỏi Mạnh: dựng lại hi-fi theo quy ước iPhone 375×812 hay giữ nguyên bản Android; mức ưu tiên UC04, UC06 (tầng 1) trước.
 - Bổ sung vào file này các mục ghi chú cho UC08, UC09, UC15–UC18 sau khi Hiếu xác nhận quyết định thiết kế và câu `[Chưa có MSG – chờ chốt]`.
 - Nối liên kết cho UC15 · A1, B1; kiểm tra lại thứ tự màn ở UC18.
+
+## Quyết định đã chốt cho phần của Mạnh (28/11/2026)
+
+1. **QR trong UC06: giữ đúng đặc tả.** `pr-nhom.tex` yêu cầu mã QR kèm mã mời (biến thể A) và quét QR để tham gia (B3a). Việc bỏ quét mã vạch chỉ áp dụng cho MR04 (thực phẩm), QR mời nhóm không bị ảnh hưởng. Bỏ các màn vượt đặc tả khi dựng lại: nút "Chia sẻ QR" riêng và sheet "Lưu ảnh QR" (đặc tả chỉ có một nút "Chia sẻ" mở bảng chia sẻ của hệ điều hành, 5a đóng bảng thì không đổi dữ liệu).
+2. **UC23 và UC24: dọn tại chỗ, giữ số màn** (UC23 12 màn, UC24 9 màn; quy ước giữ trang vẽ nhiều hơn mức tầng). Xóa layer ẩn thừa của UC05, đổi tên layer và nút cho đúng ngữ cảnh (ví dụ `Join group` → nút xác nhận). Lưu ý: bản dọn này nằm trên khung Android; khi dựng lại iPhone (mục 3) UC23–UC25 làm sau cùng, nên chỉ dọn ở mức đủ dùng.
+3. **Android → iPhone: dựng lại theo quy ước hi-fi (375×812, bộ component dùng chung, Thông tin UC, section, đánh số màn, flow).** Thứ tự: tầng 1 (UC04, UC06) trước, rồi tầng 2 (UC01, UC02, UC03, UC05, UC07), cuối cùng tầng 3 (UC23–UC25). Bản Android giữ nguyên làm tham chiếu, không xóa.
+
+Điểm đặc tả cần sửa ở báo cáo LaTeX (chưa sửa): *[Hết hiệu lực 28/11/2026: không sửa LaTeX, hi-fi theo nguồn chuẩn; backend có `/admin/foods` nên UC23 giữ bốn danh mục, UC23-C giữ "Đã ẩn"]*
+- `pr-quan-tri.tex` và `gioi-thieu.tex` nói UC23 gồm bốn loại danh mục (thực phẩm, loại, đơn vị, công thức mẫu) nhưng Phụ lục B chỉ có ba biến thể (A loại mặt hàng, B đơn vị đo, C công thức mẫu). Cần chốt có "danh mục thực phẩm dùng chung" riêng hay không.
+- Phụ lục B (UC23-C) ghi trạng thái công thức mẫu là Công bố/Nháp, còn Figma UC23 dùng thêm "Đã ẩn" cho thao tác Ẩn: cần thống nhất.
+
+## Dọn UC23 và UC24 (Mạnh, 28/11/2026, bản Android)
+
+- **UC23** (`239:1840`): xóa 28 layer ẩn còn sót từ UC05 (thành viên, hành động trưởng nhóm, ô tên nhóm, chọn avatar, ghi chú trưởng nhóm); đổi tên 113 layer sang dạng `Loại · Nội dung`: `Group card N` → `Thẻ · <tên mục>`, `Role chip / …` → `Chip · <nhãn>`, các nút `Create group`, `Join group (UC06)`, `Join group`, `Submit create group`, `Cancel create`, `Choose avatar`, `Back to dashboard` → `Button · <nhãn hiển thị>`, `Group name field` → `Input · Tên`, `Leader note` → `Ghi chú · Quy tắc`, `UC23 / …` → `Khối · …`. Màn xác nhận dùng `Biểu tượng trạng thái`, `Câu hỏi xác nhận`, `Giải thích`; màn Action Success dùng `Thông báo kết quả`.
+- **UC24** (`239:1841`): xóa 122 layer ẩn (khung UC05, UC04, UC02 cũ và các chữ giữ chỗ dạng `[ XÁC NHẬN ]` đã được thay bằng nút thật, khối ẩn `TÁC VỤ & PHÂN TRANG`); đổi tên 61 layer: `UC24 / Button / X` → `Button · X`, `UC24 / Input / X` → `Input · X`, `UC24 / Header` → `Header`, `UC24 / …` → `Khối · …`.
+- Chữ hiển thị, vị trí và số màn không đổi (UC23 12 màn, UC24 9 màn). Tên frame màn (`UC23 - …`, `UC24 - …`) giữ nguyên vì sẽ dựng lại iPhone. Liên kết còn lại: UC23 41, UC24 37.
+- Liên kết mất khi xóa layer ẩn (vốn không bấm được vì layer ẩn): UC23 · Sample Recipe Management 6 liên kết trên các dòng thành viên ẩn; UC24 · User Detail 2 liên kết trên `Edit profile`, `Reminder settings`.
+- Còn mở, xử lý khi dựng lại iPhone:
+  - UC23 · Sample Recipe Management chỉ còn liên kết "Quay lại": chưa có lối sang Recipe Preview, Hide Recipe, Publish Recipe dù sơ đồ mũi tên trên trang có vẽ. Màn này và Recipe Preview cũng không có tiêu đề; danh sách công thức chỉ là khối chữ.
+  - UC23 · Catalog Dashboard ghi "3 PHÂN HỆ" nhưng chỉ có 2 thẻ (Danh mục thực phẩm, Đơn vị đo lường); công thức mẫu đi qua nút "Đơn vị / Công thức".
+  - Nhiều nội dung UC23, UC24 là khối chữ mô tả (`Khối · …`) thay vì thành phần giao diện thật.
+
+## UC04 hi-fi iPhone (Mạnh, quyết định 28/11/2026)
+
+Đối chiếu đặc tả `pr-tai-khoan.tex` với 11 màn Android `239:1839`. Bản Android giữ làm tham chiếu.
+
+Áp dụng theo đặc tả (khác Android):
+- B4 lưu ngay khi thay đổi: bỏ nút "Lưu" và màn "Saved". Hiện câu ví dụ theo sổ dữ liệu, dùng Trứng gà HSD 15/12 để ngày nhắc không rơi vào quá khứ: N = 3 → "Bạn sẽ được nhắc từ ngày 12/12 cho thực phẩm hết hạn ngày 15/12."; N = 5 → từ ngày 10/12.
+- Ngưỡng N là thanh trượt 1–7 (thêm component Slider), không dùng nút −/+. Khung giờ nhắc 08:00 chỉ đọc (BR13).
+- Ba loại thông báo đặt tên theo đặc tả: Nhắc hạn dùng, Phân công mua sắm, Hoạt động nhóm. Tắt nhắc hạn dùng không khóa ngưỡng N (N còn quyết định trạng thái hạn dùng, BR12).
+- B3a tắt cả ba loại: cảnh báo `[Chưa có MSG – chờ chốt]`. B4a MSG33, công tắc về giá trị đã lưu.
+- A: lưu thành công là toast MSG10 (không có màn thành công riêng); 4a MSG02 "Họ tên không hợp lệ: cần từ 2 đến 50 ký tự."; 3a MSG02 cho ảnh sai định dạng hoặc quá dung lượng, giữ ảnh cũ; chọn ảnh bằng action sheet "Chọn từ thư viện", "Chụp ảnh mới"; 4c MSG33 giữ biểu mẫu.
+- Dữ liệu mẫu: Hiếu, `hieu@example.com`, Nhóm Gia đình (thay "Nguyễn Minh Anh").
+
+Đã chốt với người thiết kế:
+- Lối vào: menu avatar của UC21 · A1, "Hồ sơ cá nhân" mở biến thể A, "Cài đặt" mở biến thể B; không có màn "Tài khoản" trung gian. Sửa hộp "Chuyển tới" ở UC21 theo số màn mới.
+- Hồ sơ là một biểu mẫu sửa tại chỗ, nút "Lưu" ở thanh dưới, chỉ bật khi có thay đổi.
+- B2a: banner trong màn Cài đặt thông báo với câu hướng dẫn ngắn và nút "Mở Cài đặt" (không vẽ trang iOS); có màn trạng thái đã cấp quyền.
+- 4b: vẽ một màn Hồ sơ bằng tiếng Anh sau khi lưu, toast "Changes saved." gắn `[Chưa có MSG – chờ chốt]`.
+
+### Kết quả dựng UC04 hi-fi (28/11/2026)
+
+- Trang `Mạnh_Xác thực và quản lý tài khoản (UC04)` (`239:1839`): Thông tin UC (`2419:2719`) và 4 section, 16 màn, 29 liên kết, 7 flow.
+  - `UC04 · A – Cập nhật hồ sơ`: A1 Menu avatar (nhân bản UC21 · A1), A2 Hồ sơ cá nhân, A3 Chọn nguồn ảnh (action sheet nhân bản từ UC22 · 01), A4 Đã chọn ảnh mới, A5 Đã lưu hồ sơ (MSG10), A6 Chọn English, A7 Giao diện tiếng Anh (4b).
+  - `UC04 · B – Thiết lập thông báo nhắc nhở`: B1 Menu avatar, B2 Cài đặt thông báo – chưa cấp quyền, B3 Đổi ngưỡng N = 5 (đã lưu, toast MSG10), B4 Đã cấp quyền thông báo.
+  - `UC04 · Ngoại lệ – Biến thể A`: E01 Họ tên không hợp lệ (MSG02), E02 Ảnh không hợp lệ (MSG02), E03 Mất kết nối khi lưu hồ sơ (MSG33).
+  - `UC04 · Ngoại lệ – Biến thể B`: E04 Tắt cả ba loại thông báo (B3a), E05 Mất kết nối khi lưu thiết lập (MSG33).
+  - Flow: A, B, E01–E05. Giả lập: A2 chạm trường họ tên → E01; B2 chạm thanh trượt = kéo tới 5; "Mở Cài đặt" = bật quyền trong Cài đặt iOS; B4 chạm công tắc Nhắc hạn dùng → E04, Hoạt động nhóm → E05.
+  - Bản Android cũ được gói vào section `UC04 · Bản Android (tham chiếu)` (`2419:2717`) ở x = 5200, giữ nguyên liên kết cũ.
+- Trang component: thêm **Switch** (`2418:2126`, State=On/Off) và **Slider** (`2418:2204`, Giá trị=1…7, mốc đang chọn in đậm) ở hàng y = 3112.
+- Chọn ngôn ngữ dùng hai Tab Pill (Segmented Control của kit có 3 ô). Toast MSG33 tắt icon (icon mặc định là dấu tích).
+- Họ tên giữ "Hiếu" ở luồng chính để đồng bộ dữ liệu mẫu; A4 minh họa đổi ảnh. Ảnh mới là khung giữ chỗ Gray/02 với icon Image.
+- UC21 · A1: hai hộp "Chuyển tới" đổi thành `→ UC04 · A2 Hồ sơ cá nhân` và `→ UC04 · B2 Cài đặt thông báo`.
+- Câu `[Chưa có MSG – chờ chốt]` mới: UC04 · B2 banner quyền thông báo đang tắt, UC04 · E04 (tắt cả ba loại), UC04 · A7 "Changes saved.". *[Hết hiệu lực 28/11/2026: xem "Chữ đang gắn `[Chưa có MSG – chờ chốt]`" ở mục Refactor; nhãn đã gỡ ở giai đoạn 2; A7 là MSG10 tiếng Anh]*
+- Còn mở: Quản trị viên dùng chung UC04 nhưng không thuộc nhóm nên hai công tắc Phân công mua sắm, Hoạt động nhóm không áp dụng; chưa vẽ biến thể cho quản trị viên. Toast MSG10 ở B3 là lựa chọn của bản hi-fi (đặc tả B4 chỉ nêu lưu ngay và hiện câu ví dụ).
+
+## UC06 hi-fi iPhone (Mạnh, quyết định 28/11/2026)
+
+Đối chiếu đặc tả `pr-nhom.tex` với 14 màn Android `239:1844`. Bản Android giữ làm tham chiếu.
+
+Áp dụng theo đặc tả (khác Android):
+- Một thông điệp lỗi MSG07 cho mã không tồn tại, hết hạn hoặc bị thu hồi, hiện ngay tại ô nhập mã rồi quay lại B3 (thay ba màn lỗi riêng).
+- Một nút "Chia sẻ" mở bảng chia sẻ iOS (mã kèm liên kết); bỏ "Tải/Chia sẻ QR", sheet "Lưu ảnh". 5a đóng bảng chia sẻ: mã vẫn còn hiệu lực.
+- "Tạo mã mới" và "Thu hồi" đều qua dialog MSG19. Bổ sung các nhánh 2a MSG13, 2b MSG09, 3b mã hết hạn, B3a xin quyền camera, B3b mở liên kết mời, B5a MSG08, B5b MSG09, B7a Hủy.
+- B8: chuyển không gian sang nhóm, toast MSG10 (thay màn thành công toàn trang).
+- Màn mời của trưởng nhóm bỏ "Tham gia nhóm bằng mã" (BR04). Mã mẫu chỉ dùng ký tự hợp lệ (BR06).
+
+Đã chốt với người thiết kế:
+- Màn Gia đình (thuộc UC05) mở từ bộ chọn không gian trên App Header ("Nhóm Gia đình ▾"): sheet gồm Cá nhân, Nhóm Gia đình, Quản lý nhóm. UC06 vẽ màn Gia đình rút gọn; người chưa có nhóm thấy "Tạo nhóm", "Tham gia nhóm". Khi vẽ hi-fi UC05 cần giữ lối vào này.
+- Người tham gia ở biến thể B là nhân vật mới **Lan** (chỉ có không gian cá nhân). Sổ dữ liệu: Nhóm Gia đình 3/10 thành viên trước khi Lan vào, 4 sau khi vào.
+- Bỏ nút "Sao chép mã"; bảng chia sẻ iOS đã có mục Sao chép.
+- Màn xác nhận tham gia (B6) chỉ hiện ba trường của đặc tả: tên nhóm, trưởng nhóm, số thành viên.
+
+### Kết quả dựng UC06 hi-fi (28/11/2026)
+
+- Trang `Mạnh_Quản lý nhóm GĐ (UC06)` (`239:1844`): Thông tin UC (`2428:2065`) và 4 section, 22 màn, 37 liên kết, 10 flow.
+  - `UC06 · A – Mời thành viên vào nhóm` (Hiếu): A1 Bộ chọn không gian, A2 Gia đình (UC05, rút gọn), A3 Mời thành viên – mã còn hiệu lực, A4 Bảng chia sẻ iOS, A5 Xác nhận tạo mã mới (MSG19), A6 Mã mới đã tạo (MSG10), A7 Xác nhận thu hồi mã (MSG19), A8 Không còn mã hiệu lực.
+  - `UC06 · B – Tham gia nhóm gia đình` (Lan): B1 Bộ chọn không gian, B2 Gia đình – chưa có nhóm (UC05, rút gọn), B3 Nhập mã mời, B4 Xác nhận tham gia, B5 Đã tham gia – Trang chủ của nhóm (MSG10).
+  - `UC06 · Ngoại lệ – Biến thể A`: E01 Không còn là trưởng nhóm (MSG13), E02 Nhóm đã đủ thành viên (MSG09), E03 Mã đã hết hạn (3b).
+  - `UC06 · Ngoại lệ – Biến thể B`: E04 Xin quyền camera, E05 Quét mã QR (B3a), E06 Mở liên kết mời từ Tin nhắn (B3b), E07 Mã không hợp lệ (MSG07), E08 Đang ở nhóm khác (MSG08), E09 Nhóm đã đủ thành viên (MSG09).
+  - Flow: A, B, E01, E02, E03, E04 (B3a), E06 (B3b), E07, E08, E09. Giả lập: B3 chạm ô mã mời → E07; E05 chạm QR = camera nhận mã.
+  - Bản Android cũ trong section `UC06 · Bản Android (tham chiếu)` (`2428:2063`) ở x = 5200.
+  - Hộp "Chuyển tới" ở B2: `→ UC05 · B2 Tạo nhóm` (đã sửa sau khi vẽ UC05).
+- Trang component: thêm **QR Code** (`2427:2150`, mẫu giả 21×21, không mã hóa dữ liệu). Bảng chia sẻ iOS, hộp thoại quyền camera, ứng dụng Tin nhắn và màn quét QR vẽ trực tiếp trong màn, không thành component.
+- Sổ dữ liệu bổ sung: Lan (người dùng mới, chỉ có không gian cá nhân); Nhóm Gia đình 3/10 thành viên trước khi Lan vào, 4/10 sau. Mã mời A7K9 2MXQ (tạo 10:14 08/12, hết hạn 10:14 10/12/2025), mã mới R3T8 PL5D, mã hết hạn giả định KD82 PQ4M. Liên kết mời giả `dctl.app/moi/A7K92MXQ`. Giả định ở E01 (Hiếu vừa chuyển quyền), E02, E09 (nhóm 10/10), E08 (Lan thuộc "Nhóm Bạn cùng phòng").
+- Lựa chọn của bản hi-fi (đặc tả không nêu): toast MSG10 sau tạo mã mới (A6) và sau thu hồi (A8); tạo mã khi đã hết hạn hoặc không còn mã thì không hỏi MSG19.
+- Câu `[Chưa có MSG – chờ chốt]` mới: UC06 · A4 lời mời trong bảng chia sẻ, A8 trạng thái không còn mã, B2 màn Gia đình chưa có nhóm, E04 câu xin quyền camera. *[Hết hiệu lực 28/11/2026: xem "Chữ đang gắn `[Chưa có MSG – chờ chốt]`" ở mục Refactor; nhãn đã gỡ ở giai đoạn 2]*
+- Còn mở: A3 "Thu hồi" và A8 "Tạo mã mới" chưa có liên kết (A7 vẽ thu hồi trên mã R3T8 PL5D; mã mới sau A8 không vẽ). Thông báo đẩy tới trưởng nhóm ở B8 không vẽ. Đặc tả dùng MSG10 "Đã lưu thay đổi." cho B8, câu chữ chưa sát nghĩa "đã tham gia nhóm": cân nhắc thêm MSG riêng ở Phụ lục C.
+
+## Đợt tầng 2 của Mạnh và UC03 (quyết định 28/11/2026)
+
+- Đính chính: UC03 thuộc **tầng 3** (bảng 25 use case), không phải tầng 2. Tầng 2 gồm UC01, UC02, UC05, UC07. UC03 làm cùng đợt này ở mức tầng 3 (1–3 màn chính, dùng lại màn OTP của UC01 bằng hộp "Chuyển tới").
+- Phạm vi hi-fi đúng mức tầng: luồng chính, biến thể, tối đa 3 ngoại lệ mỗi trang. Các trạng thái Android còn lại nằm trong section tham chiếu, không xóa.
+- Ngoại lệ chọn vẽ: UC01 email đã dùng (MSG03), OTP sai (MSG04), OTP hết hạn; UC02 sai thông tin (MSG05), khóa tạm 15 phút, tài khoản chưa xác thực; UC05 tên nhóm không hợp lệ (MSG02), chưa thuộc nhóm (2b); UC07 xóa khi không còn quyền (MSG13), người nhận quyền vừa rời nhóm (B4a), trưởng nhóm rời khi nhóm còn người (MSG24).
+- Vẽ một **màn chào** chung ở UC02 (logo GreenMaple, "Đăng nhập", "Tạo tài khoản"); UC01 bắt đầu từ đây qua hộp "Chuyển tới"; đăng xuất quay về màn chào.
+- Đăng xuất đi từ mục "Đăng xuất" của menu avatar (không có màn Tài khoản). Cảnh báo thay đổi ngoại tuyến (UC02 bước 2, 2a) không vẽ (định hướng phát triển).
+- UC07 gán vai: A Hiếu xóa Lan (Lan có 1 mặt hàng được giao trả về Cần mua); B Hiếu chuyển quyền cho Đức; C Mạnh rời nhóm; C2a Hiếu chọn Rời nhóm → MSG24; C2b giải tán dùng giả định nhóm chỉ còn một người.
+- Đặc tả lệch cần sửa ở báo cáo (chưa sửa): Phụ lục B bảng UC01 tên "Xác thực mã OTP" và ghi "được bao gồm bởi UC01 và UC03" (sót từ mô hình cũ); bảng UC02 chỉ đặc tả đăng xuất, bảng UC05 chỉ đặc tả phần xem; đăng nhập và tạo nhóm chỉ có đoạn văn. *[Hết hiệu lực 28/11/2026: không sửa LaTeX, hi-fi theo nguồn chuẩn]*
+
+### Kết quả đợt tầng 2 và UC03 (28/11/2026)
+
+Mỗi trang: bản Android cũ gói vào section `UCxx · Bản Android (tham chiếu)` ở x = 5200; frame Thông tin UC ở (0, 0); màn 375×812 dùng bộ component dùng chung.
+
+| Trang | Id | Màn | Liên kết | Flow | Section và màn |
+|---|---|---|---|---|---|
+| UC01 | `239:1836` | 6 | 7 | 4 | Chính: 01 Đăng ký, 02 Nhập mã xác thực, 03 Trang chủ – Cá nhân; Ngoại lệ: E01 Email đã được sử dụng (MSG03), E02 Mã xác thực sai (MSG04), E03 Mã hết hạn (MSG04) |
+| UC02 | `239:1837` | 8 | 12 | 5 | A Đăng nhập: A1 Màn chào, A2 Đăng nhập, A3 Trang chủ; B Đăng xuất: B1 Menu avatar, B2 Xác nhận đăng xuất; Ngoại lệ: E01 MSG05, E02 Khóa tạm 15 phút (MSG06), E03 Chưa xác thực (MSG34) |
+| UC03 (tầng 3) | `239:1838` | 3 | 1 | 2 | A Khôi phục: A1 Quên mật khẩu, A2 Đặt mật khẩu mới; B Đổi mật khẩu: B1. Bước nhập mã dùng lại UC01 · 02 |
+| UC05 | `239:1843` | 7 | 7 | 4 | A Xem nhóm: A1 Bộ chọn không gian, A2 Gia đình – trưởng nhóm (2a), A3 Gia đình – thành viên (Mạnh); B Tạo nhóm: B1 Chưa có nhóm (2b), B2 Tạo nhóm, B3 Nhóm vừa tạo (MSG10); Ngoại lệ: E01 Tên nhóm không hợp lệ (MSG02) |
+| UC07 | `239:1845` | 13 | 17 | 6 | A Xóa Lan: A1–A4; B Chuyển quyền cho Đức: B1–B3; C Mạnh rời nhóm: C1–C3; Ngoại lệ: E01 MSG13, E02 MSG24, E03 Giải tán nhóm (C2b) |
+
+- Màn chào dùng logo GreenMaple (ảnh từ `222:1873`), là đích sau đăng xuất và lối vào UC01 (hộp "Chuyển tới").
+- Màn Gia đình đầy đủ (UC05 · A2) gồm: tên, ảnh nhóm, số thành viên, danh sách có ngày tham gia (trưởng nhóm đầu tiên), hoạt động gần đây, "Rời nhóm"; trưởng nhóm có thêm "Mời thành viên" và trình đơn ⋮. Bỏ màn Group Activity riêng của Android.
+- Tạo nhóm có tùy chọn sao chép dữ liệu cá nhân, mặc định không chọn (BR04).
+- UC07: thay ngoại lệ B4a (người nhận vừa rời nhóm, đặc tả ghi tối giản) bằng C2b giải tán nhóm, vì quyết định số 5 bắt buộc trường hợp trưởng nhóm duy nhất giải tán. B4a chỉ ghi trong ghi chú B3.
+- Hộp "Chuyển tới" đã cập nhật: UC21 · A1 → `UC03 · B1 Đổi mật khẩu`, `UC02 · B2 Xác nhận đăng xuất`; UC06 · B2 → `UC05 · B2 Tạo nhóm`.
+- Sổ dữ liệu bổ sung: Lan đăng ký bằng lan@example.com (UC01, UC02 · E03 khi chưa xác thực). Nhóm Gia đình tạo 01/11/2025; Hiếu tham gia 01/11, Đức 02/11, Mạnh 03/11, Lan 08/12/2025. Lan được giao Rau muống 2 bó (Đi chợ cuối tuần) ở UC07 · A. "Nhóm Bạn cùng phòng" do Lan tạo 08/12/2025 (UC05 · B), chỉ có Lan (UC07 · E03, UC06 · E08).
+- Lựa chọn của bản hi-fi (đặc tả không nêu): kích hoạt tài khoản xong mở thẳng Trang chủ cá nhân, không có thông báo; tạo nhóm, xóa thành viên, chuyển quyền, rời nhóm dùng toast MSG10; hộp thoại đăng xuất và chuyển quyền theo mẫu MSG19.
+- Câu `[Chưa có MSG – chờ chốt]` mới: UC02 · A1 khẩu hiệu màn chào; UC01 · E03 câu nhắc gửi lại mã. *[Hết hiệu lực 28/11/2026: xem "Chữ đang gắn `[Chưa có MSG – chờ chốt]`" ở mục Refactor; nhãn đã gỡ ở giai đoạn 2]*
+- Còn mở: nút quay lại trên các màn Gia đình (UC05, UC07) chưa nối liên kết; UC07 · E03 không có màn kết quả riêng; còn tầng 3 UC23–UC25 chưa dựng lại iPhone (UC23, UC24 mới dọn tại chỗ trên bản Android).
+
+## Đợt tầng 3 của Mạnh: UC23–UC25 (quyết định 28/11/2026)
+
+- Mức tầng 3: 1–3 màn chính mỗi trang, không vẽ ngoại lệ. Bản Android (UC23, UC24 đã dọn tại chỗ) gói vào section tham chiếu.
+- Quản trị viên sau đăng nhập vào **trang Quản trị riêng, không có thanh tab** (BR23): Danh mục dùng chung (4 mục), Tài khoản người dùng, Cấu hình hệ thống; avatar mở menu rút gọn (Hồ sơ cá nhân, Đổi mật khẩu, Đăng xuất – không vẽ). Trang này vẽ một lần ở UC23 · 01; UC24, UC25 trỏ về bằng hộp "Chuyển tới".
+- UC23: màn tổng hiện **bốn danh mục theo chương 2** (Thực phẩm dùng chung, Loại mặt hàng, Đơn vị đo, Công thức mẫu); vẽ 01 Quản trị, 02 Loại mặt hàng, 03 Sửa loại mặt hàng (biến thể A). Cần bổ sung biến thể "thực phẩm dùng chung" vào Phụ lục B. *[Hết hiệu lực 28/11/2026: backend có `/admin/foods`, giữ bốn danh mục; không sửa LaTeX, hi-fi theo nguồn chuẩn]*
+- UC24: 01 Danh sách tài khoản, 02 Chi tiết tài khoản, 03 Khóa tài khoản (sheet có lý do, MSG19).
+- UC25: **chỉ đọc**, một màn liệt kê 10 tham số (giá trị, miền hợp lệ, use case ảnh hưởng). Đoạn "Cấu hình vận hành" (chỉnh tham số, MSG27) trong `pr-quan-tri.tex` mâu thuẫn với câu "tham số đọc từ tệp cấu hình" – cần sửa báo cáo. *[Hết hiệu lực 28/11/2026: UC25 sửa được (MSG27, API D09), 3 màn, xem giai đoạn 2]*
+
+### Kết quả dựng UC23–UC25 hi-fi (28/11/2026)
+
+| Trang | Id | Màn | Liên kết | Flow | Màn |
+|---|---|---|---|---|---|
+| UC23 | `239:1840` | 3 | 5 | 1 | 01 Trang Quản trị, 02 Loại mặt hàng, 03 Sửa loại mặt hàng (Rau củ) |
+| UC24 | `239:1841` | 3 | 6 | 1 | 01 Tài khoản người dùng, 02 Chi tiết tài khoản – Đức, 03 Khóa tài khoản (sheet có lý do, MSG19) |
+| UC25 | `239:1842` | 1 | 0 | 1 | 01 Cấu hình hệ thống (chỉ đọc, 10 tham số) |
+
+- Trang Quản trị (UC23 · 01): header "Quản trị" + avatar A, nhóm Danh mục dùng chung (Thực phẩm dùng chung, Loại mặt hàng, Đơn vị đo, Công thức mẫu) và nhóm Hệ thống (Tài khoản người dùng, Cấu hình hệ thống); hai mục sau dùng hộp "Chuyển tới" sang UC24, UC25. Số lượng trong mô tả là giả định.
+- Dữ liệu giả định: 6 loại mặt hàng (Rau củ, Thịt, Hải sản, Trứng và sữa, Đồ khô, Đồ uống – ngừng sử dụng) kèm vị trí mặc định và số thực phẩm; tài khoản Quân (quan@example.com, Bị khóa) để có trạng thái khóa; email duc@, manh@example.com.
+- Câu `[Chưa có MSG – chờ chốt]` mới: UC24 · 02 dòng nhắc BR23, UC25 · 01 banner chỉ đọc. *[Hết hiệu lực 28/11/2026: xem "Chữ đang gắn `[Chưa có MSG – chờ chốt]`" ở mục Refactor; nhãn đã gỡ ở giai đoạn 2; banner chỉ đọc đã bỏ]*
+- Bản Android UC23–UC25 gói vào section tham chiếu (UC25 ở x = 2400).
+- Như vậy cả 10 trang của Mạnh đã dựng lại hi-fi iPhone. Mục "Vấn đề cần xử lý với các trang của Mạnh" phía trên đã giải quyết các điểm 1–9; điểm 10 (tên trang) giữ nguyên.
+
+# Refactor hi-fi theo đặc tả và backend (chốt 28/11/2026)
+
+Nguồn chuẩn: đặc tả LaTeX (chương 2, 3, Phụ lục B, C, F) và backend (`backend/api/openapi.json`, `backend/internal/modules`). Không sửa LaTeX. Rà soát 25 trang hi-fi ngày 28/11/2026 bằng script chỉ đọc; kế hoạch gồm giai đoạn 0 (chốt), 1 (lỗi chặn prototype), 2 (refactor theo nguồn chuẩn), 3 (chuẩn hóa trình bày), 4 (cập nhật file này), 5 (kiểm chứng).
+
+## Quy tắc khi đặc tả và backend khác nhau
+
+- Backend quyết định dữ liệu nào hiển thị được; đặc tả quyết định luồng và câu chữ. Chỗ giản lược theo API ghi vào frame "Thông tin UC" (mục quyết định riêng của bản hi-fi).
+- UC05 · A2 và các màn Gia đình: **bỏ ngày tham gia** của thành viên (`Member` không có trường này) và bỏ ngày tạo nhóm.
+- UC24: **bỏ ngày tạo tài khoản** (`AdminUser` chỉ có `lastLoginAt`). Danh sách hiện email, họ tên, trạng thái, lần đăng nhập gần nhất; bộ lọc thêm "Chờ xác thực" (`status=pending`).
+- UC23-A Loại mặt hàng: **chỉ tên và trạng thái** Đang dùng/Ngừng sử dụng (`AdminCategory` chỉ có `name`, `active`). Bỏ biểu tượng, vị trí mặc định, số thực phẩm.
+- MSG35: tiêu đề dialog "Dữ liệu đã thay đổi", nội dung nguyên văn MSG35 với `{tên}` **luôn là "người khác"** ở mọi màn (UC09 · E03, UC10 · E04, UC19 · E03…), vì lỗi 409 không trả tên.
+
+## Xóa tài khoản (A16, NFR18)
+
+- Thêm section `UC04 · Xóa tài khoản (A16)` ở trang UC04: mục trong Hồ sơ cá nhân, sheet nhập lại mật khẩu kèm xác nhận MSG19, ngoại lệ trưởng nhóm còn thành viên bị chặn (MSG24). Sai mật khẩu theo A16: 400, 2002.
+
+## Chữ đang gắn `[Chưa có MSG – chờ chốt]`
+
+Không thêm MSG vào Phụ lục C. Phân loại từng câu:
+- (a) Có MSG sẵn: dùng nguyên văn MSG đó. Ví dụ UC04 · A7 là MSG10 ở tiếng Anh (NFR07). (Đính chính: UC01 · E03 nhắc yêu cầu mã mới khi mã hết hạn, không phải MSG30 – MSG30 chỉ dùng khi gửi lại quá sớm; câu này thuộc loại c.)
+- (b) Chữ do backend sinh: lấy nguyên văn từ code. Ví dụ UC14 nhắc hạn (`notification/reminder.go`): tiêu đề "Nhắc hạn thực phẩm", nội dung "Có {n} lô thực phẩm sắp hoặc vừa hết hạn: {tối đa 5 tên} và {k} lô khác".
+- (c) Đặc tả có tình huống nhưng không gắn MSG (trạng thái rỗng, banner, lời mời chia sẻ, chip, câu hỏi xác nhận): coi là chữ giao diện, bỏ nhãn, giữ câu và liệt kê ở đây khi xử lý.
+- (d) Tình huống không có trong đặc tả lẫn backend: bỏ màn.
+- Quy tắc cũ "câu chưa có MSG cần duyệt rồi bổ sung Phụ lục C" không còn áp dụng.
+
+## Điểm đã quyết theo nguồn chuẩn (không cần hỏi)
+
+- UC14 · 03: bỏ thông báo "Đức đã giao cho bạn…" (chỉ trưởng nhóm được phân công); dùng thông báo Hiếu thực sự nhận, ví dụ "Thành viên mới – Một thành viên đã tham gia nhóm Nhóm Gia đình". Thông báo phân công gửi người được giao: "Phân công mua sắm – Bạn được giao mua {n} mặt hàng trong danh sách {tên}".
+- UC10 · B1 nhân bản lại từ UC16 · 01 (đánh dấu lô sắp hết hạn).
+- UC16 · "Thêm vào lịch" → UC17 · A2. "Đã nấu" trên công thức phải chọn một món Dự kiến (hôm nay hoặc đã qua) dùng công thức đó; không có thì vô hiệu (backend chỉ có `meals/{mealId}/cook`).
+- UC12 có bảng lọc riêng trên danh sách tủ; UC12 và UC20 có màn kết quả kèm thẻ bộ lọc (Phụ lục B UC20 bước 4).
+- UC21 · A3 thêm "Xuất báo cáo" (UC21 bước 5a; backend nhận `reportType=consumption`). Bỏ quyết định 14/11 "chỉ ở tab Lãng phí".
+- UC22 thêm trạng thái đang tạo tệp (xuất bất đồng bộ `pending → ready/failed`); `failed` dẫn tới E01.
+- UC25 sửa được (mục "Cấu hình vận hành", MSG27, API D09): 01 sửa tham số, 02 xem cũ/mới và xác nhận, 03 đã lưu (MSG10).
+- UC05 · B2: ba lựa chọn sao chép Danh sách mua sắm, Tủ lạnh, Công thức (`copyPersonalData.lists/lots/recipes`).
+- UC19 · E04: bỏ tên người nấu và giờ (`Meal` không lưu).
+- UC23-C giữ trạng thái "Đã ẩn" (backend `hidden`).
+- Không vẽ gợi ý món bằng AI (AI01, AI02 là phần mở rộng của backend).
+
+## Dữ liệu mẫu đã chốt ở giai đoạn 0
+
+- **Loại thực phẩm theo seed backend** (`migrations/010_accounts.sql`): chỉ hai loại **Rau củ** và **Thực phẩm khác**. Mọi màn có loại (bộ lọc UC12, UC20 · 03; cơ cấu theo loại ở UC21; danh sách loại UC23 · 02 và 03; loại của thực phẩm mới ở UC11 · E05, E05b) sửa theo hai loại này. Cà chua, Rau muống, Hành lá, Giá đỗ thuộc Rau củ; các thực phẩm còn lại (thịt, cá, trứng, sữa, đậu phụ, dứa, me…) thuộc Thực phẩm khác. Paint style Chart/Series dùng: Rau củ = Series 2, Thực phẩm khác = Series 1.
+- **Kịch bản của Lan là một mạch nối tiếp ngày 08/12/2025:** UC06-B Lan tham gia Nhóm Gia đình → UC07-A Hiếu xóa Lan → UC05-B Lan tạo "Nhóm Bạn cùng phòng" → UC06 · E08 Lan thử vào Nhóm Gia đình, bị chặn MSG08 → UC07 · E03 Lan rời, nhóm bị giải tán. Ghi chú các màn liên quan nêu vị trí trong mạch này.
+
+## Kết quả giai đoạn 1 (28/11/2026)
+
+- UC02 · A2: hộp đổi thành `→ UC03 · A1 Quên mật khẩu`.
+- UC03 · B1: xóa hộp "Chuyển tới" không trỏ màn nào; kết quả (ở lại màn, toast MSG10, thu hồi phiên khác) chuyển vào ghi chú.
+- UC05 · B1: bỏ 2 liên kết prototype sang trang UC06 (nút quay lại, "Tham gia nhóm"); giữ "Tạo nhóm" → B2; ghi chú nêu đích bằng hộp "Chuyển tới".
+- UC08 · E08: ghi chú thêm "Rẽ từ / Sau đó".
+- UC13: giả lập ô Vị trí lưu trữ ở A1 → E01; hai nút dialog E01 → A1. A1 còn 1 liên kết trong trang, E01 có 2.
+- UC15: xóa hộp "Đến từ"; B1 tab "Của tôi" và ♡ Thịt kho → 01; 01 tab "Yêu thích" → B1, tab "Công thức mẫu" → E03; E03 ghi chú thêm "Rẽ từ / Sau đó"; hộp ở A1 ghi `Chạm "Lưu" (kèm Toast MSG10) hoặc nút đóng`. A1 và 02b không có đích trong trang (A1 đi sang UC16 bằng hộp; 02b là màn kết thúc).
+- UC16 · E02: ghi chú thêm "Sau đó".
+
+## Kết quả giai đoạn 2 – trang của Bảo (28/11/2026)
+
+Kiểm tra sau khi sửa: 7 trang không còn nhãn `[Chưa có MSG – chờ chốt]`, không còn tên loại cũ trên màn (chỉ còn trong ghi chú lịch sử), không có liên kết hỏng hay trỏ sang trang khác. Số liên kết: UC11 35, UC12 27, UC13 26, UC14 2, UC20 10, UC21 29, UC22 7.
+
+- **UC14:** câu nhắc trên màn hình khóa và hộp thư theo backend ("Nhắc hạn thực phẩm" / "Có 6 lô thực phẩm sắp hoặc vừa hết hạn: Đậu phụ, Cá lóc, Cà chua, Dứa, Sữa tươi và 1 lô khác"). Thông báo "Đức đã giao…" thay bằng "Báo cáo đã sẵn sàng – Tệp báo cáo của bạn đã được tạo. Mở báo cáo để tải về." (Hôm qua 17:10).
+- **UC11:** E04 bỏ tên và giờ ("Mặt hàng này đã được cất vào tủ trước đó – không tạo lô thứ hai."); B2 và E05 đổi loại sang Thực phẩm khác; ghi chú sửa "vị trí theo loại" thành vị trí mặc định của thực phẩm (thực phẩm riêng mới chỉ có tên và loại); hộp A3 ghi "(trạng thái tủ trước UC11-A)".
+- **UC12:** thêm E04 Bảng lọc trên tủ lạnh (Rau củ 3, Thực phẩm khác 6 theo lô) và E05 Kết quả lọc – Rau củ (thẻ "Rau củ ×"); biểu tượng lọc ở A1, E05 → E04; bỏ hộp sang UC20 · 03; section ngoại lệ đổi tên "…, sắp xếp, lọc", rộng 2675.
+- **UC13:** bỏ nhãn chờ chốt ở C3, E01, E03 (chữ giao diện theo C4, 3a, B4b); frame thông tin bỏ câu "cần sửa báo cáo".
+- **UC20:** bảng lọc 03 còn Rau củ (3), Thực phẩm khác (0); thêm 04 Kết quả đã lọc (thẻ Rau củ ×, Sắp hết hạn ×; chỉ còn lô Cà chua 0,4 kg vì backend chỉ áp trạng thái hạn dùng cho lô); "Áp dụng" → 04; section rộng 2140.
+- **UC21:** biểu đồ cơ cấu A2 (Thực phẩm khác 76%, Rau củ 24%) và A3 (Rau củ 35%, Thực phẩm khác 65%); E02 đổi sang "Tuần này · Rau củ"; A3 có thanh "Xuất báo cáo" và hộp `→ UC22 · 01 Chọn định dạng (báo cáo tiêu thụ)`.
+- **UC22:** thêm 01b Đang tạo tệp (toast "Đang tạo tệp PDF…", sau 1,5 giây → 02; chạm toast = failed → E01); PDF/CSV ở 01 và "Thử lại" ở E01 → 01b; 02 dời sang x = 1150; section rộng 1765; frame thông tin ghi lối vào từ tab Tiêu thụ.
+- Chữ giao diện đã bỏ nhãn (loại c): UC11 · E04, E09, chip "Riêng của nhóm"; UC12 · E01; UC13 · C3, E01, E03; UC21 · E03; UC22 · E01, 01b toast.
+
+## Kết quả giai đoạn 2 – trang của Hiếu (28/11/2026)
+
+Kiểm tra sau khi sửa: 8 trang không còn nhãn `[Chưa có MSG – chờ chốt]`, không còn MSG35 mang tên người, không có liên kết hỏng hay trỏ sang trang khác. Số liên kết: UC08 26, UC09 9, UC10 17, UC15 11, UC16 5, UC17 16, UC18 7, UC19 13.
+
+- **UC10:** mọi dòng nguyên liệu Cá lóc, Dứa, Cà chua ở biến thể B đồng bộ UC16 · 01 ("Sắp hết hạn · Còn 1 ngày", "Sắp hết hạn · Còn 2 ngày", "Lô 0,4 kg sắp hết hạn · Còn 1 ngày"); nút "Đã nấu" mờ (opacity 0,4), bỏ liên kết; thêm **B4 Chợ đầu tuần – đã thêm Me** (nhân bản UC09 · 03) làm đích của "Mở danh sách" ở B3, bỏ hộp sang UC09 · 03; section B rộng 2140. Dữ liệu giả định của "Chợ đầu tuần": Nước mắm 1 chai, Gạo 5 kg, Hành lá 1 bó (Đã mua bởi Mạnh · 07:50 · 10.000 ₫), thêm Me 30 g → 1/4 đã mua.
+- **UC16:** "Thêm vào lịch" → `UC17 · A2 Chọn món (điền sẵn công thức)`; "Đã nấu" mờ ở 01, 01b, 02, E02 (Canh chua cá lóc dự kiến T4, Cá kho dự kiến T3), giữ bật ở E01 (Thịt kho có món Dự kiến Tối T2 hôm nay); hộp "Đã nấu" ghi điều kiện bật.
+- **UC15 · E02:** nút "Đã nấu" ở nền mờ theo UC16.
+- **UC09 · E03, UC10 · E04, UC19 · E03:** MSG35 "Dữ liệu vừa được người khác thay đổi…".
+- **UC19 · E04:** "Món này đã được xác nhận nấu – không trừ kho lần nữa." (bỏ tên và giờ).
+- Chữ giao diện đã bỏ nhãn (loại c): UC08 · E05, E08; UC17 · E02, E03; UC18 · E01; UC19 · E01b, E04.
+
+## Kết quả giai đoạn 2 – trang của Mạnh (28/11/2026)
+
+Kiểm tra sau khi sửa (không tính section Android tham chiếu): 10 trang không còn nhãn `[Chưa có MSG – chờ chốt]`, không còn ngày tham gia, ngày tạo nhóm, ngày tạo tài khoản trên màn, không có liên kết hỏng hay trỏ sang trang khác. Số liên kết: UC01 7, UC02 12, UC04 37, UC05 7, UC06 37, UC07 17, UC23 5, UC24 6, UC25 6.
+
+- **UC04:** thêm section `UC04 · C – Xóa tài khoản (A16)` ở y = 6516 (C1 Hồ sơ cá nhân của Mạnh có nút Danger "Xóa tài khoản"; C2 sheet xác nhận theo mẫu MSG19 kèm ô nhập lại mật khẩu, nút Hủy và Xóa tài khoản; hộp `→ UC02 · A1 Màn chào`) và `UC04 · Ngoại lệ – Xóa tài khoản` ở y = 7936 (E06 Hiếu là trưởng nhóm, dialog "Chưa thể xóa tài khoản" với MSG24 nguyên văn, "Đã hiểu" → A2). Thêm 2 flow. A7 ghi rõ "Changes saved." là MSG10 tiếng Anh; B2 banner, E04 là chữ giao diện.
+- **UC05:** bỏ ngày tham gia và ngày tạo nhóm ở A2, A3; B2 và E01 có ba lựa chọn sao chép Danh sách mua sắm, Tủ lạnh, Công thức (Checkbox chưa chọn).
+- **UC07:** bỏ 44 dòng ngày tham gia và "· tạo 01/11/2025" ở mọi màn Gia đình.
+- **UC06:** bỏ nhãn chờ chốt (lời mời chia sẻ, A8, B2, E04 là chữ giao diện).
+- **UC23:** loại mặt hàng theo seed (Rau củ, Thực phẩm khác), mỗi dòng chỉ tên và trạng thái; màn sửa chỉ còn Tên, Lưu, Ngừng sử dụng; trang Quản trị ghi "2 loại".
+- **UC24:** danh sách hiện "Đăng nhập gần nhất …" thay "Tạo … · đăng nhập …"; chi tiết bỏ dòng Ngày tạo; bộ lọc thêm "Chờ xác thực (0)" (hàng tự xuống dòng).
+- **UC25:** bỏ chế độ chỉ đọc; 01 danh sách tham số có mũi tên sửa; 02 sheet sửa "Số thành viên tối đa mỗi nhóm" 10 → 12 kèm giá trị hiện tại, Hủy/Xác nhận; 03 giá trị 12 với toast MSG10. Section đổi tên `UC25 · Chính – Chỉnh tham số`, rộng 1605; flow đổi tên tương ứng.
+- **UC01, UC02:** bỏ nhãn chờ chốt (UC01 · E03 câu nhắc mã hết hạn, UC02 · A1 khẩu hiệu là chữ giao diện).
+
+## Xóa bản Android tham chiếu (28/11/2026)
+
+- Theo yêu cầu (Mạnh đã giữ bản sao riêng), đã xóa section `UCxx · Bản Android (tham chiếu)` trên cả 10 trang của Mạnh: UC01 (45 phần tử con), UC02 (55), UC03 (109), UC04 (62), UC05 (50), UC06 (17), UC07 (67), UC23 (14), UC24 (11), UC25 (2). Trước khi xóa đã kiểm tra: không có liên kết prototype hay flow nào từ màn hi-fi trỏ vào các section này.
+- Đã bỏ dòng "Bản Android cũ nằm trong section … bên phải" trong frame "Thông tin UC" của 9 trang (UC25 không có). Các câu nhắc tới bản Android như lịch sử quyết định (ví dụ "bỏ màn … của bản Android") được giữ.
+- Các mục cũ trong file này nhắc "bản Android giữ nguyên làm tham chiếu, không xóa" không còn hiệu lực. Giai đoạn 3 bỏ việc dời section Android của UC25.
+
+## Kết quả giai đoạn 3 – chuẩn hóa trình bày (28/11/2026)
+
+Chạy cùng một script trên 25 trang (`p3.js` trong scratchpad của phiên; không lưu lâu dài):
+- **Khoảng cách section:** section đầu đặt ở `Thông tin UC.y + height + 120`, các section sau cách nhau 120 px. Đã dời section ở cả 25 trang (trước đó khoảng cách từ frame thông tin dao động 84–170 px, còn lệch thêm vì frame thông tin dài ra sau giai đoạn 2).
+- **Status Bar luôn trên cùng:** đưa Status Bar thành layer cuối (trên cùng) ở 129 màn, phần lớn là màn có overlay, sheet, dialog, toast, Tab Bar hoặc thanh nút phía trên. Màn cuộn: Status Bar vốn đã nằm trong nhóm layer cố định nên không cần đổi `numberOfFixedChildren` (0 màn phải chỉnh).
+- **Tên phụ trách theo tên trang:** "Lê Hiếu" → "Hiếu" (8 trang), "Trần Gia Bảo" → "Bảo" (7 trang); trang của Mạnh đã đúng.
+- **Dòng "Liên kết:" tự sinh từ liên kết prototype thật** cho 21 ghi chú còn thiếu: UC09 · 03; UC10 · E01, E03, E04; UC11 · E01, E02, E03, B4, E06–E09, E09b; UC12 · B2b, E02; UC13 · E02; UC19 · E01, E03; UC21 · E01, E02; UC22 · E01. Nhãn lấy theo tên layer `Loại · Nội dung` hoặc chữ đầu tiên của phần tử; `leading` = nút quay lại, `close` = nút đóng, `Overlay` = lớp phủ.
+
+## Kết quả giai đoạn 4 – cập nhật file này (28/11/2026)
+
+- Các quy tắc đang áp dụng đã sửa tại chỗ: "Câu chữ" và "MSG35" (mục Nguyên tắc chung), danh sách component bổ sung, sổ dữ liệu mẫu (hai loại thực phẩm theo seed, Lan, mã mời, "Chợ đầu tuần", không hiển thị ngày API không trả).
+- Các ghi chú cũ đã hết hiệu lực được giữ làm lịch sử và gắn nhãn `*[Hết hiệu lực 28/11/2026: …]*`: câu chờ chốt và danh sách cần duyệt Phụ lục C, các mục "cần sửa báo cáo LaTeX", nút xuất chỉ ở tab Lãng phí, màu Thịt/Trứng và sữa, UC25 chỉ đọc, câu nhắc UC14 cũ, bảng trang Android của Mạnh, số màn cũ của UC10, UC22.
+- Backend có `/admin/foods`, nên UC23 giữ bốn danh mục (Thực phẩm dùng chung, Loại mặt hàng, Đơn vị đo, Công thức mẫu).
+
+### Trạng thái hiện tại của 25 trang hi-fi (quét chỉ đọc 28/11/2026, sau giai đoạn 3)
+
+Màn là frame 375×812 trong section. Liên kết là số action điều hướng trên màn và lớp con. Trên cả 25 trang: không có liên kết hỏng, không có liên kết trỏ sang trang khác, không còn chữ "Chưa có MSG", trang nào cũng có frame "Thông tin UC".
+
+| UC | Phụ trách | Id trang | Section | Màn | Liên kết | Flow |
+|---|---|---|---|---|---|---|
+| UC01 | Mạnh | `239:1836` | 2 | 6 | 7 | 4 |
+| UC02 | Mạnh | `239:1837` | 3 | 8 | 12 | 5 |
+| UC03 | Mạnh | `239:1838` | 2 | 3 | 1 | 2 |
+| UC04 | Mạnh | `239:1839` | 6 | 19 | 37 | 9 |
+| UC05 | Mạnh | `239:1843` | 3 | 7 | 9 | 4 |
+| UC06 | Mạnh | `239:1844` | 4 | 22 | 39 | 10 |
+| UC07 | Mạnh | `239:1845` | 4 | 13 | 19 | 6 |
+| UC08 | Hiếu | `227:101` | 7 | 24 | 29 | 13 |
+| UC09 | Hiếu | `227:102` | 2 | 7 | 9 | 5 |
+| UC10 | Hiếu | `227:103` | 4 | 11 | 19 | 5 |
+| UC11 | Bảo | `2223:1836` | 4 | 19 | 38 | 4 |
+| UC12 | Bảo | `2281:4385` | 3 | 11 | 27 | 3 |
+| UC13 | Bảo | `2281:4386` | 4 | 11 | 28 | 4 |
+| UC14 | Bảo | `2281:4387` | 1 | 3 | 2 | 2 |
+| UC15 | Hiếu | `2281:5266` | 4 | 8 | 11 | 6 |
+| UC16 | Hiếu | `227:104` | 2 | 5 | 5 | 3 |
+| UC17 | Hiếu | `227:105` | 4 | 12 | 16 | 7 |
+| UC18 | Hiếu | `227:106` | 2 | 5 | 7 | 3 |
+| UC19 | Hiếu | `227:107` | 3 | 8 | 13 | 4 |
+| UC20 | Bảo | `2281:2671` | 1 | 4 | 10 | 1 |
+| UC21 | Bảo | `2281:2672` | 3 | 10 | 29 | 3 |
+| UC22 | Bảo | `2281:2673` | 2 | 6 | 7 | 3 |
+| UC23 | Mạnh | `239:1840` | 1 | 3 | 5 | 1 |
+| UC24 | Mạnh | `239:1841` | 1 | 3 | 6 | 1 |
+| UC25 | Mạnh | `239:1842` | 1 | 3 | 6 | 1 |
+| **Tổng** | | | **73** | **231** | **391** | **109** |
+
+So với số ghi ở các mục trước: UC04 nay 19 màn, 9 flow (thêm C1, C2, E06). Số flow UC12, UC22 trong bảng là sau khi xóa flow trùng ở giai đoạn 5 (lúc quét giai đoạn 4 là 4 và 4, tổng 111). Số liên kết UC05, UC06, UC07, UC10, UC11, UC13 là sau khi nối các nút còn thiếu đích (lúc quét giai đoạn 4 tổng là 375). UC18 đã xếp section Chính theo 01, 02, 03.
+
+### Việc còn mở (chuyển sang giai đoạn 5 hoặc chờ người phụ trách)
+
+- ~~Nút chưa có màn đích trong trang~~: đã xử lý, xem mục "Nối các nút chưa có màn đích".
+- ~~Đối chiếu hộp "Chuyển tới"~~ (đạt ở giai đoạn 5): sang UC11 (từ UC09, UC10, UC19), sang UC16 · 01 và UC17 · A2 (từ UC12 · B2), sang UC12, UC09 (từ UC11 · A3 "Xem tủ lạnh", "Về danh sách"). Giai đoạn 5 kiểm tra bằng script: mọi chuỗi `→ UCxx · <số> <tên>` phải khớp tên một màn có thật.
+- UC04: quản trị viên dùng chung UC04 nhưng không thuộc nhóm; chưa vẽ biến thể ẩn hai công tắc Phân công mua sắm, Hoạt động nhóm.
+- UC06 · B8: thông báo đẩy tới trưởng nhóm không vẽ.
+- Hiếu: chưa có mục ghi chú riêng cho UC08, UC09, UC15–UC18 trong file này; ba trang Task flow, User flow, Information Architecture vẫn trống. Cần báo Hiếu và Mạnh các thay đổi dữ liệu mẫu và đánh số ở giai đoạn 2–3.
+
+## Kết quả giai đoạn 5 – kiểm chứng (28/11/2026)
+
+Kiểm tra bằng script chỉ đọc trên cả 25 trang (`check2.js` trong scratchpad của phiên, không lưu lâu dài), rồi chụp 4 section để kiểm tra hiển thị. Chỉ sửa trên Figma hai flow trùng; không sửa màn nào.
+
+Các mục kiểm tra và kết quả:
+
+| Mục kiểm tra | Kết quả |
+|---|---|
+| Tên màn dạng `UCxx · <số> <tên>`, đúng mã UC của trang | Đạt, 228/228 màn |
+| Màn ở y = 150, x = 80 + 535·i trong section | Đạt |
+| Mỗi màn có `Ghi chú · <tên màn>` ở y = 986, cùng x | Đạt |
+| Màn ngoại lệ (Exx) có "Rẽ từ" và "Sau đó" trong ghi chú | Đạt |
+| Màn có liên kết thì ghi chú có dòng "Liên kết" | Đạt |
+| Status Bar là layer trên cùng của màn | Đạt |
+| Nhãn section trùng tên section; section đầu cách frame "Thông tin UC" 120 px, các section sau cách nhau 120 px | Đạt |
+| Liên kết prototype: không hỏng, không trỏ sang trang khác | Đạt, 375 liên kết |
+| Flow: nút đích tồn tại, không trùng `nodeId` | Đạt sau khi sửa (xem dưới) |
+| Hộp "Chuyển tới" và các chuỗi `→ UCxx · <số> <tên>` trong ghi chú: mã màn tồn tại ở trang đích, tên là phần đầu tên màn thật | Đạt, mọi đích trên 22 trang có hộp (UC07, UC08, UC10 không có) |
+| Không còn "Chưa có MSG", "Trứng và sữa", "Hải sản", "Ngày tham gia", "Lê Hiếu", "Trần Gia Bảo", "P2-", "P1 ·" trên màn | Đạt |
+| MSG35 nguyên văn với "người khác"; MSG33 nguyên văn Phụ lục C | Đạt |
+
+- **Đã sửa:** xóa flow trùng "UC12 · A – Xem danh sách thực phẩm trong tủ" bắt đầu ở UC12 · E05 và flow trùng "UC22 · Chính – Xuất báo cáo lãng phí" bắt đầu ở UC22 · 01b. Nguyên nhân: nhân bản (`clone`) một màn đang là điểm bắt đầu flow thì Figma chép luôn flow. Nay UC12 có 3 flow (A, B, E01), UC22 có 3 flow (Chính, E01, E02); tổng 109 flow. Lưu ý kỹ thuật: sau khi nhân bản màn, đọc lại `flowStartingPoints` và lọc theo màn.
+- **Không phải lỗi:** UC11 · E01 có "Rau thơm các loại · 1 bó". Đây là mặt hàng tên tự do (nhánh của chính E01), khác số liệu lãng phí UC21 đã đổi sang Hành lá.
+- **Ảnh chụp kiểm tra** (không thấy chữ tràn, sheet lệch đáy, chồng lấn sai): UC12 · Ngoại lệ (E01–E05), UC22 · Chính (01, 01b, 02), UC25 · Chính (01–03), UC04 · C (C1, C2). Các section khác chưa chụp lại sau giai đoạn 3; giai đoạn 3 chỉ dời section và đổi thứ tự layer Status Bar, không đổi bố cục màn.
+- **Giới hạn:** script chỉ so mã và phần đầu tên màn trong hộp "Chuyển tới", không kiểm tra nghĩa của nút được chạm. Chưa chạy thử từng flow trong chế độ Present. Kiểu thiết bị trình chiếu (iPhone) phải chọn tay, script không đọc được.
+- **Vẫn mở** (không thuộc phạm vi kiểm chứng, cần người phụ trách quyết định): các nút chưa có màn đích và các việc khác ở mục "Việc còn mở" của giai đoạn 4.
+
+## Nối các nút chưa có màn đích (28/11/2026)
+
+Bảo chốt năm câu hỏi: **không thêm màn mới**. Nút nối sang màn kết quả gần đúng đã có, ghi chú ghi rõ "(minh họa)" và chỗ khác số liệu. Đích ở trang khác dùng hộp "Chuyển tới".
+
+| Trang | Nút | Đích | Ghi chú màn nguồn |
+|---|---|---|---|
+| UC11 | E01 "Chọn thực phẩm" | B2 (MOVE_IN) | Minh họa bằng bộ chọn của biến thể B; thực tế chọn xong quay về A2 |
+| UC11 | E01b "Xác nhận" | A3 | Thực tế chỉ tạo 1 lô Cà chua |
+| UC11 | E05b "Lưu" | B4 | B4 là lô của luồng B, số liệu khác |
+| UC10 | E02 "Gộp" | A3 | A3 là danh sách mới, không phải danh sách được gộp |
+| UC10 | E03 "Thêm" | B3 | B3 thêm vào "Chợ đầu tuần", nhánh B2a tạo danh sách mới |
+| UC13 | B4 "Xác nhận" | B3 | B3 là kết quả trừ theo FEFO |
+| UC13 | E03 "Vẫn dùng lô này" | B4 | B4 là lô Cà chua HSD 09/12; thực tế là lô Đậu phụ HSD 07/12 |
+| UC06 | A3 "Thu hồi" | A7 | A7 hỏi thu hồi R3T8 PL5D; từ A3 là A7K9 2MXQ |
+| UC06 | A8 "Tạo mã mới" | A6 | A6 hiện R3T8 PL5D; thực tế là mã khác |
+| UC05 | Quay lại ở A3, B3 | A1 (MOVE_OUT) | Như A2 |
+| UC07 | Quay lại ở A4, B3 | A1 (MOVE_OUT) | |
+| UC07 | Quay lại ở A1, C1 | Hộp `→ UC05 · A1 Bộ chọn không gian` | Dòng "Chuyển tới" trong ghi chú |
+| UC07 | E03 "Giải tán nhóm" | Hộp `→ UC07 · C3 Trang chủ – Cá nhân` | Cùng dạng, người dùng là Lan |
+| UC07 | E03 "Hủy" | Hộp `→ UC05 · B3 Nhóm vừa tạo` | |
+
+- Chuyển cảnh: kết quả sau xác nhận dùng DISSOLVE 0,2 s; nút quay lại MOVE_OUT phải 0,3 s; E01 "Chọn thực phẩm" MOVE_IN trái 0,3 s. Liên kết gắn lên chính nút (Button trong sheet, nút trong Bottom CTA Bar, `leading`).
+- Hộp "Chuyển tới" mới ở UC07 dựng theo mẫu hộp của UC05 (rộng 140, viền nét đứt 6/4 xám, chữ 12 Regular và 14 Semi Bold), đặt cách cạnh phải màn 12 px, ngang phần tử được chạm.
+- Sửa kèm:
+  - UC10 · Ngoại lệ – Biến thể B nới cao 1300 → 1338 vì ghi chú E03 dài thêm (section cuối trang, không phải dời section nào).
+  - UC11 · E05b: câu "chip Riêng của nhóm cần duyệt" đổi thành "chữ giao diện (loại c)".
+  - UC07 · A2, B1: phụ đề sheet "Thành viên · tham gia …" đổi thành "Thành viên", vì `Member` không có ngày tham gia. Giai đoạn 2 bỏ sót chỗ này; script giai đoạn 5 chỉ dò chuỗi "Ngày tham gia" nên cũng không bắt được. Mục "Hoạt động gần đây" vẫn giữ ngày, vì `Activity` có `createdAt`.
+- Kiểm chứng: quét lại 6 trang (UC05 9, UC06 39, UC07 19, UC10 19, UC11 38, UC13 28 liên kết), không có liên kết hỏng hay trỏ sang trang khác. Chụp lại hai section UC07 (A, Ngoại lệ), các hộp mới hiển thị đúng chỗ. Các trang khác không chụp lại, vì chỉ thêm liên kết và sửa chữ ghi chú, không có chữ tràn khỏi ghi chú (đã kiểm tra bằng script).
+- Không còn nút nào trong danh sách giai đoạn 4 chưa có đích.
