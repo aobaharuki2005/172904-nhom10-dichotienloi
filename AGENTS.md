@@ -5,7 +5,6 @@ Tệp này ghi lại các quyết định phạm vi và thay đổi đã thực 
 - Nguời thực hiện: Trần Gia Bảo
 - Thời gian thực hiện: 2026-10-30 15:37
 - Agent: Claude Code
-- Commit: ...
 
 ## Cách làm việc
 
@@ -376,3 +375,63 @@ File hi-fi: `[DiChoThongMinh] Hi-fi prototype (EDTEAM)`, file key `RlD7y6O8bkxfV
 - Danh sách câu chờ chốt của bản hi-fi cần duyệt rồi bổ sung Phụ lục C: UC11 · E04, UC11 · E09, chip "Riêng của nhóm" (UC11 · E05b), UC19 · E01b, UC19 · E04, UC12 · E01, UC13 · E01, UC13 · E03, UC13 · C3, UC14 câu nhắc, UC21 · E03, UC22 · E01.
 - UC16 · 01 và UC17 · A2 (đích của UC12 · B2) đang theo số màn lo-fi; khi vẽ hi-fi UC16, UC17 cần giữ số này hoặc sửa hộp "Chuyển tới" ở UC12.
 - Sổ dữ liệu: tủ có thêm Cá lóc 500 g (Ngăn mát, HSD 09/12) và Dứa 200 g (Ngăn mát, HSD 10/12); Đậu phụ có đơn giá 8.000 ₫/bìa (giả định cất từ danh sách mua 05/12). Gợi ý hàng đầu: Canh chua cá lóc (thiếu me), Trứng xào cà chua, Thịt kho.
+
+# Tiến độ hi-fi của Hiếu và Mạnh (quét 28/11/2026)
+
+Nguồn: quét chỉ đọc file `RlD7y6O8bkxfVWAnRNlSQ6` bằng `get_metadata` và `use_figma`, không sửa gì trên Figma. "Liên kết" là tổng số reaction prototype trên màn và các lớp con, tính cả lớp ẩn nên chỉ là số xấp xỉ. Chưa chụp ảnh kiểm tra nội dung từng màn. Trang của Bảo đã ghi ở các mục UC11 đến UC22 phía trên, không quét lại.
+
+Ba trang `Hiếu_Task flow`, `Hiếu_User flow`, `Hiếu_Information Architecture` (id `2408:2123`, `2408:2122`, `2408:2124`) hiện **trống** (0 node).
+
+## Hiếu: UC08–UC10, UC15–UC19 (đúng quy ước hi-fi: section, màn 375×812, flow, liên kết)
+
+| Trang | Id | Màn | Liên kết | Flow | Ghi chú |
+|---|---|---|---|---|---|
+| UC08 Quản lý danh sách mua sắm | `227:101` | 21 | 26 | 13 | Section: Chính (01–04b), A Sao chép (A1, A1b), B Phân công (B1, B1b, B2), C Lịch sử (C1, C2), 3 section Ngoại lệ (E01–E09). Đã đổi số màn theo quy ước A/B/C. |
+| UC09 Đánh dấu đã mua | `227:102` | 7 | 9 | 5 | Chính 01–03; Ngoại lệ E01–E04 (MSG12, MSG35, MSG33, hoàn tác). |
+| UC10 Bổ sung nguyên liệu thiếu | `227:103` | 10 | 15 | 5 | Đã ghi ở mục "UC10 hi-fi" phía trên. |
+| UC15 Quản lý công thức | `2281:5266` | 8 | 7 | 6 | Chính (01, 02b, 02), A1, B1, Ngoại lệ E01–E03. **A1 (Sửa công thức) và B1 (Yêu thích) chưa có liên kết nào.** |
+| UC16 Xem công thức, đối chiếu | `227:104` | 5 | 5 | 3 | Chính 01, 01b, 02 (đổi khẩu phần 4 → 6); E01, E02. |
+| UC17 Quản lý lịch bữa ăn | `227:105` | 12 | 16 | 7 | A1–A3, B1, C1, C1b, C2, C2b, E01, E02, E02b, E03. |
+| UC18 Gợi ý món ăn | `227:106` | 5 | 7 | 3 | Chính 02, 01, 03 (thứ tự section chưa theo số); E01, E02 (MSG31). |
+| UC19 Xác nhận đã nấu | `227:107` | 8 | 13 | 4 | Đã ghi ở mục "UC19 hi-fi" phía trên. |
+
+Nhận xét:
+- UC10 và UC19 khớp số liệu đã ghi. UC08, UC09, UC15, UC16, UC17, UC18 **chưa có mục ghi chú riêng** trong file này: cần ghi quyết định khác lo-fi, câu `[Chưa có MSG – chờ chốt]` và việc còn mở của từng trang khi Hiếu xác nhận.
+- Việc tồn đọng ở mục "Việc tồn đọng trên trang của Hiếu" (đổi P1/P2, đánh số lại UC08) có vẻ đã được xử lý: tên section và màn đã theo `UCxx · A/B/C/Exx`. Chưa kiểm tra dòng "Rẽ từ / Sau đó", hộp "Chuyển tới" và frame "Thông tin UC" (có ở cả 8 trang, cao 523 đến 714 px).
+- UC18 để màn 02 trước màn 01 trong section Chính; kiểm tra lại thứ tự đọc.
+- Hộp "Chuyển tới" sang UC11 (UC09, UC10, UC19) cần đối chiếu số màn với trang UC11 của Bảo.
+
+## Mạnh: UC01–UC07, UC23–UC25 (chưa theo quy ước hi-fi của file)
+
+Các trang của Mạnh dùng bộ khung khác hẳn quy ước: **màn Android 360×900** (appbar Roboto, system-bar), tên `UCxx - <tên tiếng Anh>`, không có frame "Thông tin UC", không có section, không đánh số `01/A1/E01`, hầu hết trang chưa có flow starting point, và dùng nhiều lớp "UI Kit / …" thay cho bộ component `[Template] Exclusive components`. Mũi tên và nhãn luồng là vector vẽ tay, ngoài ra có liên kết prototype thật.
+
+| Trang | Id | Màn | Liên kết | Flow | Nội dung |
+|---|---|---|---|---|---|
+| UC01 Đăng ký và xác thực | `239:1836` | 10 | 49 | 1 (`Flow 1`) | Đăng ký, OTP, thành công, đăng nhập; lỗi dữ liệu, email trùng, OTP sai, OTP hết hạn; gửi lại OTP (2 trạng thái). |
+| UC02 Đăng nhập, đăng xuất | `239:1837` | 10 | 76 | 3 | Đăng nhập, lỗi, chưa xác thực, khóa tài khoản, đang tải, hiện mật khẩu, Trang chủ, menu tài khoản, xác nhận đăng xuất, sau đăng xuất. Ba khung "handoff" sang UC01, UC03. |
+| UC03 Đặt lại, đổi mật khẩu | `239:1838` | 20 | 117 | 2 (A Quên mật khẩu, B Đổi mật khẩu) | 18 màn UC03 (quên, OTP, đặt lại, đổi, các lỗi, bảo mật tài khoản) và 2 màn UC02 đăng nhập lại sau đặt lại/đổi. |
+| UC04 Hồ sơ, nhắc nhở | `239:1839` | 11 | 68 | 0 | Hồ sơ, sửa, lỗi, chọn avatar, thiết lập nhắc nhở (4 trạng thái), hướng dẫn cấp quyền thông báo, Trang chủ trước. |
+| UC05 Tạo nhóm, xem thành viên | `239:1843` | 7 | 21 | 0 | Dashboard (có/không có nhóm), tạo nhóm (+lỗi), chi tiết nhóm (2 trạng thái), hoạt động nhóm. Khung đích UC06, UC07 là hộp chữ. |
+| UC06 Mời, tham gia nhóm | `239:1844` | 14 màn thật (16 khung, gồm 1 khung ẩn `Navigation Connectors` và 1 khung `.` chứa mũi tên) | 40 | 0 | Nhập mã, quét QR, xem trước nhóm, thành công, 3 lỗi (không hợp lệ, hết hạn, thu hồi), màn mã mời + 5 trạng thái (đã chép, chia sẻ mã, chia sẻ QR, tạo lại mã, xác nhận thu hồi, đã thu hồi). |
+| UC07 Rời nhóm, xóa thành viên, chuyển quyền | `239:1845` | 24 (gắn nhãn `Hi-fi`) | 55 | 0 | Quản lý thành viên (nhiều trạng thái trưởng nhóm), xóa, rời, chuyển quyền (Hà, An), giải tán, kết quả, menu hành động, quay về UC05. |
+| UC23 Danh mục dùng chung | `239:1840` | 12 màn thật (13 khung, gồm khung `.` chứa mũi tên) | 47 | 0 | Danh mục thực phẩm, đơn vị, công thức mẫu: danh sách, sửa, ngừng dùng/ẩn, xuất bản, xem trước, kết quả. |
+| UC24 Quản lý tài khoản người dùng | `239:1841` | 9 màn thật (10 khung, gồm khung `.`) | 39 | 0 | Danh sách, tìm kiếm, chi tiết, khóa (lý do bắt buộc, lỗi thiếu lý do), mở khóa, cấp/thu hồi Admin, chặn Admin cuối cùng, kết quả. |
+| UC25 Cấu hình hệ thống | `239:1842` | 1 | 0 | 0 | Màn chỉ đọc giải thích cơ chế cấu hình. Đủ cho tầng 3. |
+
+Vấn đề cần xử lý với các trang của Mạnh (chưa sửa, cần hỏi Mạnh hoặc người thiết kế trước):
+1. **Khác quy ước hi-fi**: kích thước màn (360×900 so với 375×812), nền tảng Android so với iPhone, thiếu "Thông tin UC", thiếu section, không đánh số màn, chưa dùng bộ component dùng chung và font Inter. Cần quyết định dựng lại hay chấp nhận ngoại lệ cho các trang UC01–UC07, UC23–UC25 (và khi vẽ UC02 hi-fi phải thêm mục Thống kê vào menu avatar, theo ghi chú ở mục UC20–UC22).
+2. **Thiếu flow starting point** ở UC04 đến UC07, UC23 đến UC25. UC01 chỉ có `Flow 1`; UC02 có 3 flow tên `… 1/2/3`.
+3. **UC06 có quét mã QR và chia sẻ mã QR** để mời nhóm. Đây khác với quét mã vạch thực phẩm (MR04, đã bỏ), nhưng cần xác nhận đặc tả UC06 (`pr-*.tex`) có yêu cầu QR không; nếu không thì thuộc ngoài phạm vi.
+4. **UC23 và UC24 dựng từ khung của UC05 (nhân bản)**: còn nhiều lớp ẩn mang tên cũ (`Group card`, `Leader note`, `Create group`, `Join group (UC06)`), một số màn xác nhận vẫn giữ tên nút cũ (`Submit create group`, `Cancel create`), và màn UC23 · Recipe Preview có nút `Join group`. Nội dung hiển thị là khối chữ, chưa là thành phần giao diện thật. Cần dọn lớp thừa và đổi tên layer.
+5. **UC23 trên Figma có phạm vi lớn hơn bảng 25 use case** (danh mục thực phẩm, đơn vị, công thức mẫu; trạng thái Ngừng dùng/Ẩn/Xuất bản): kiểm tra đối chiếu Phụ lục B. UC23 và UC24 là tầng 3, quy ước chỉ vẽ 1 đến 3 màn chính, không ngoại lệ; hiện vẽ 12 và 9 màn.
+6. **UC24 · User Detail ghi "Không xem dữ liệu nhóm gia đình"** và có nhánh Admin cuối cùng: đối chiếu BR23 và đặc tả UC24.
+7. **UC03 chứa 2 màn UC02** (`Login - Reauthentication After Reset/Change`) như đích điều hướng; theo quy ước nên là hộp "Chuyển tới → UC02 · …".
+8. **UC07 có 24 màn nhưng không có flow nào**, dù UC07 là tầng 2 (tối đa 3 ngoại lệ): trang vẽ nhiều hơn mức này thì giữ, không xóa bớt.
+9. **UC04 là use case tầng 1** (đặc tả và kiểm thử đầy đủ) nhưng chưa có flow và nhiều màn trạng thái; cần đối chiếu với mọi nhánh mở rộng trong đặc tả (ngưỡng nhắc N, quyền thông báo).
+10. Tên trang UC05–UC07 là "Quản lý nhóm GĐ", UC01–UC04 là "Xác thực và quản lý tài khoản", UC23–UC25 là "Quản trị hệ thống": chưa khớp tên trong bảng 25 use case (ví dụ UC05 "Tạo nhóm và xem thành viên"). Tên trang theo quy ước là `<Người phụ trách>_<Nhóm chức năng> (UCxx)` nên có thể giữ.
+
+## Việc tiếp theo đề xuất (chờ xác nhận)
+
+- Hỏi Mạnh: dựng lại hi-fi theo quy ước iPhone 375×812 hay giữ nguyên bản Android; mức ưu tiên UC04, UC06 (tầng 1) trước.
+- Bổ sung vào file này các mục ghi chú cho UC08, UC09, UC15–UC18 sau khi Hiếu xác nhận quyết định thiết kế và câu `[Chưa có MSG – chờ chốt]`.
+- Nối liên kết cho UC15 · A1, B1; kiểm tra lại thứ tự màn ở UC18.
