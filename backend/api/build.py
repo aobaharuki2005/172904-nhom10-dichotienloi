@@ -208,7 +208,7 @@ op('P03','GET',base+'/lots/{lotId}','Chi tiết lô và biến động',ref('Lot
 p04=op('P04','PATCH',base+'/lots/{lotId}','Điều chỉnh lô thực phẩm',ref('LotPatchResult'),ref('LotPatch'),uc=['UC13'],match=True,description='Thay lượng kiểm phiên bản nghiêm ngặt. Các trường mô tả dùng phiên bản nền và báo overwrittenFields khi ghi đè trường đã đổi.')
 
 op('P05','POST',base+'/lots/{lotId}/consume','Sử dụng thực phẩm theo FEFO hoặc chọn lô',obj({'foodId':uuid}),obj({'quantity':qi,'unitId':uuid,'strategy':enum('fefo','lot')},['quantity','unitId']),uc=['UC13'])
-op('P06','POST',base+'/lots/{lotId}/discard','Loại bỏ thực phẩm',obj({'remainingQuantity':qo}),obj({'quantity':qi,'reason':st(minLength=1,maxLength=200)}),uc=['UC13'])
+op('P06','POST',base+'/lots/{lotId}/discard','Loại bỏ thực phẩm',obj({'remainingQuantity':qo,'estimatedWasteCost':nullable(money)},description='estimatedWasteCost là VND ước tính của lượng vừa bỏ, làm tròn như báo cáo lãng phí; null khi lô thiếu giá.'),obj({'quantity':qi,'reason':st(minLength=1,maxLength=200)}),uc=['UC13'])
 op('P07','GET',base+'/lots/expiring','Xem lô sắp hoặc đã hết hạn',lot_list,uc=['UC12'],queries=filters)
 op('S01','GET',base+'/shopping-lists','Xem danh sách và lịch sử mua sắm',obj({'lists':array(ref('ShoppingListSummary')),'months':array(ref('ShoppingMonth'))},['lists']),uc=['UC08','UC10'],queries=[par('limit',integer(minimum=1,maximum=100),20),par('cursor',st(maxLength=4096),description='Giữ nguyên đường dẫn, người dùng và bộ lọc của trang trước; có thể đổi limit.'),par('status',array(enum('draft','shopping','completed'))),par('from',date),par('to',date),par('groupBy',enum('month'))])
 op('S02','POST',base+'/shopping-lists','Tạo danh sách mua sắm',ref('ShoppingList'),ref('ListInput'),201,['UC08'])

@@ -217,7 +217,18 @@ func TestOpenAPIRealHTTPExchangesMatchTypedSchemas(t *testing.T) {
 	h.call(t, "GET", base+"/shopping-lists", nil, token, "", 200)
 	h.call(t, "GET", base+"/shopping-lists/"+listID, nil, token, "", 200)
 	h.call(t, "POST", base+"/shopping-items/purchase", map[string]any{"items": []any{map[string]any{"itemId": itemID, "unitPrice": 12000}}}, token, "", 200)
-	h.call(t, "POST", base+"/shopping-items/stock", map[string]any{"items": []any{map[string]any{"itemId": itemID, "storageLocation": "chill", "expiresOn": h.system.DB.Today().AddDate(0, 0, 3).Format("2006-01-02")}}}, token, "", 200)
+	stocked := h.call(t, "POST", base+"/shopping-items/stock", map[string]any{"items": []any{map[string]any{"itemId": itemID, "storageLocation": "chill", "expiresOn": h.system.DB.Today().AddDate(0, 0, 3).Format("2006-01-02")}}}, token, "", 200)
+	purchasedLot := stocked["data"].(map[string]any)["results"].([]any)[0].(map[string]any)["lotId"].(string)
+	for _, example := range []struct {
+		lotID string
+		cost  any
+	}{{purchasedLot, float64(1200)}, {lotID, nil}} {
+		discard := h.call(t, "POST", base+"/lots/"+example.lotID+"/discard", map[string]any{"quantity": "0.1", "reason": "spoiled"}, token, "", 200)
+		got := discard["data"].(map[string]any)["estimatedWasteCost"]
+		if got != example.cost {
+			t.Fatalf("discard estimatedWasteCost: got %v, want %v", got, example.cost)
+		}
+	}
 	recipeIn := map[string]any{"name": "Canh cà rốt", "servings": 1, "ingredients": []any{map[string]any{"foodId": food, "unitId": unit, "quantity": "0.2"}}}
 	recipe := h.call(t, "POST", base+"/recipes", recipeIn, token, "", 201)
 	rid := field(recipe, "id")

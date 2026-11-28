@@ -17460,11 +17460,25 @@
             "properties": {
               "remainingQuantity": {
                 "$ref": "#/components/schemas/QuantityOutput"
+              },
+              "estimatedWasteCost": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "additionalProperties": false,
+            "description": "estimatedWasteCost là VND ước tính của lượng vừa bỏ, làm tròn như báo cáo lãng phí; null khi lô thiếu giá.",
             "required": [
-              "remainingQuantity"
+              "remainingQuantity",
+              "estimatedWasteCost"
             ]
           }
         },

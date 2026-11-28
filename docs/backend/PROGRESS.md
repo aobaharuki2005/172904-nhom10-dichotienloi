@@ -833,3 +833,8 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 - [x] Runtime chấp nhận `INVITE_BASE_URL` là URL HTTPS có host, không có thông tin đăng nhập, query hoặc fragment. Chuẩn hóa dấu `/` cuối. G05 tạo và đọc mã đều dùng `${INVITE_BASE_URL}/join/{code}`. Cấu hình trống giữ URL mẫu cũ.
 - [x] RED `TestRuntimeConfigurationRejectsMalformedInviteBaseURL`: bảy URL không hợp lệ từng được bỏ qua. GREEN cùng test, kiểm thử nhóm/mã mời PostgreSQL, và `TestOpenAPIInviteLifecycleAndJoinPreviewMatchSchemas` xác nhận link có tiền tố tùy chọn, cùng code và hạn ở lần đọc lại, hết hạn và thu hồi.
 - [ ] Tên miền staging/App Links/Universal Links cần cấu hình và kiểm trên thiết bị thật.
+
+### F17 — giá trị ước tính sau khi loại bỏ UC13 — 28/11/2026
+
+- [x] P06 giữ `remainingQuantity` và bổ sung `estimatedWasteCost` dạng số nguyên VND hoặc `null` nếu lô chưa có giá. Tính tỷ lệ trên lượng gốc, dùng cùng quy tắc làm tròn với B03 trong giao dịch cập nhật lô và movement.
+- [x] `TestDiscardReturnsRoundedWasteCostAndDistinguishesMissingPrice` RED vì thiếu trường. GREEN trên PostgreSQL với ba ca có giá, giá 0 và thiếu giá. `TestOpenAPIRealHTTPExchangesMatchTypedSchemas` kiểm cả VND và `null` qua HTTP.

@@ -381,6 +381,7 @@ func (s *Service) discardLot(w http.ResponseWriter, r *http.Request) error {
 	}
 	sid, uid, id := r.PathValue("sid"), platform.Current(r).UserID, r.PathValue("lotId")
 	var remaining kernel.Quantity
+	var estimatedWasteCost *int64
 	err := s.db.Tx(r.Context(), func(tx pgx.Tx) error {
 		if _, err := s.db.LockMember(r.Context(), tx, sid, uid); err != nil {
 			return err
@@ -407,7 +408,8 @@ func (s *Service) discardLot(w http.ResponseWriter, r *http.Request) error {
 		if remaining == 0 {
 			life = "discarded"
 		}
-		if _, err = tx.Exec(r.Context(), `UPDATE pantry.food_lots SET remaining_qty=$3,base_remaining=$4,lifecycle=$5,version=version+1 WHERE id=$1 AND space_id=$2`, id, sid, remaining.String(), base.String(), life); err != nil {
+		if err = tx.QueryRow(r.Context(), `UPDATE pantry.food_lots SET remaining_qty=$3,base_remaining=$4,lifecycle=$5,version=version+1 WHERE id=$1 AND space_id=$2
+		 RETURNING round(total_cost*$6::numeric/(initial_qty*unit_factor))::bigint`, id, sid, remaining.String(), base.String(), life, delta.String()).Scan(&estimatedWasteCost); err != nil {
 			return err
 		}
 		if _, err = tx.Exec(r.Context(), `INSERT INTO pantry.stock_movements(id,space_id,lot_id,food_id,kind,quantity,reason,actor_id,occurred_at) VALUES($1,$2,$3,$4,'discard',$5,$6,$7,$8)`, platform.ID(), sid, id, food, delta.String(), c.Reason, uid, s.db.Clock.Now()); err != nil {
@@ -418,7 +420,7 @@ func (s *Service) discardLot(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	platform.Write(w, 200, map[string]any{"remainingQuantity": remaining})
+	platform.Write(w, 200, map[string]any{"remainingQuantity": remaining, "estimatedWasteCost": estimatedWasteCost})
 	return nil
 }
 
