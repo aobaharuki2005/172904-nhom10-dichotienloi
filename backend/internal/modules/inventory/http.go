@@ -31,6 +31,7 @@ func (s *Service) Register(m *http.ServeMux) {
 	}))
 	m.HandleFunc("GET "+base+"/lots", platform.Handle(s.listLots))
 	m.HandleFunc("GET "+base+"/lots/expiring", platform.Handle(s.listLots))
+	m.HandleFunc("GET "+base+"/lots/summary", platform.Handle(s.summarizeLots))
 	m.HandleFunc("GET "+base+"/lots/{lotId}", platform.Handle(s.getLot))
 	m.HandleFunc("PATCH "+base+"/lots/{lotId}", platform.Handle(s.patchLot))
 	m.HandleFunc("POST "+base+"/lots/{lotId}/consume", platform.Handle(s.consumeLot))

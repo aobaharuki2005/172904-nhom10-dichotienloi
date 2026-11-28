@@ -843,3 +843,9 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 
 - [x] B02 nhận một `categoryId` UUID tùy chọn. Lọc movement trước khi tổng hợp cả hai kỳ. `cookedMeals` vẫn đếm toàn kỳ. Bỏ tham số giữ báo cáo toàn bộ, loại hợp lệ không có dòng trả báo cáo rỗng, giá trị sai/rỗng/lặp trả 400. B01, B03 và hợp đồng export giữ hành vi cũ.
 - [x] `TestConsumptionReportCategory` RED vì báo cáo bỏ qua query. GREEN trên PostgreSQL, gồm khác kỳ, không có dữ liệu, UUID viết hoa, sai quyền, query sai. Nhóm regression planning/export đạt 12 test chính và 4 subtest với PostgreSQL/S3, kể cả `-race`.
+
+### F16 — danh sách tủ lạnh gộp nhóm UC12 — 28/11/2026
+
+- [x] `GET /lots/summary` gộp lô đang hoạt động theo thực phẩm và đại lượng, trả tổng lượng cơ sở, hạn gần nhất, lần nhập mới nhất, số lô và vị trí. Sắp xếp `expiry`, `name` hoặc `intake`. Bộ đếm nhìn toàn bộ tập đã lọc trước khi phân trang nhóm.
+- [x] P01/P07 giữ thứ tự mặc định theo ID và hỗ trợ lọc `foodId`, `dimension`, cùng `sort=expiry` khi cần thứ tự hạn dùng. Cursor giữ phạm vi user, đường dẫn và bộ lọc.
+- [x] RED vì thiếu route nhóm và P07 bỏ qua thứ tự mới. GREEN PostgreSQL với nhiều vị trí, khác đại lượng, nhiều trang, cursor đổi điều kiện và quyền ngoài không gian.

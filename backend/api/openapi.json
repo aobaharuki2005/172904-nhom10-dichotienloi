@@ -3031,6 +3031,42 @@
               }
             },
             "description": "Nhiều giá trị ngăn bằng dấu phẩy hoặc lặp tham số; OR trong trường, AND giữa các trường."
+          },
+          {
+            "name": "foodId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": ""
+          },
+          {
+            "name": "dimension",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mass",
+                "volume",
+                "count"
+              ]
+            },
+            "description": ""
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "expiry"
+              ]
+            },
+            "description": "Sắp hạn dùng tăng dần. Bỏ qua để giữ thứ tự ID."
           }
         ],
         "responses": {
@@ -3203,6 +3239,218 @@
             }
           }
         }
+      }
+    },
+    "/it4788/v1/spaces/{sid}/lots/summary": {
+      "get": {
+        "operationId": "P01_summary_get",
+        "summary": "Xem thực phẩm trong tủ theo nhóm",
+        "tags": [
+          "P"
+        ],
+        "x-api-code": "P01",
+        "x-use-case": [
+          "UC12"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AppVersion"
+          },
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "description": ""
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "description": "Giữ nguyên đường dẫn, người dùng và bộ lọc của trang trước; có thể đổi limit."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": ""
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Nhiều giá trị ngăn bằng dấu phẩy hoặc lặp tham số; OR trong trường, AND giữa các trường."
+          },
+          {
+            "name": "storageLocation",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Nhiều giá trị ngăn bằng dấu phẩy hoặc lặp tham số; OR trong trường, AND giữa các trường."
+          },
+          {
+            "name": "expiryState",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Nhiều giá trị ngăn bằng dấu phẩy hoặc lặp tham số; OR trong trường, AND giữa các trường."
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Nhiều giá trị ngăn bằng dấu phẩy hoặc lặp tham số; OR trong trường, AND giữa các trường."
+          },
+          {
+            "name": "foodId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": ""
+          },
+          {
+            "name": "dimension",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mass",
+                "volume",
+                "count"
+              ]
+            },
+            "description": ""
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "expiry",
+                "name",
+                "intake"
+              ],
+              "default": "expiry"
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/P01_summary_getResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-Trace-ID": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "description": "Mã trace OpenTelemetry để đối chiếu log; runtime trả trong X-Trace-ID."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "423": {
+            "$ref": "#/components/responses/Error"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Sắp xếp theo hạn gần nhất, tên hoặc thời điểm nhập gần nhất. Facets đếm lô trên toàn tập đã lọc; cursor phân trang theo nhóm."
       }
     },
     "/it4788/v1/spaces/{sid}/lots/{lotId}": {
@@ -3815,6 +4063,42 @@
               }
             },
             "description": "Nhiều giá trị ngăn bằng dấu phẩy hoặc lặp tham số; OR trong trường, AND giữa các trường."
+          },
+          {
+            "name": "foodId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": ""
+          },
+          {
+            "name": "dimension",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mass",
+                "volume",
+                "count"
+              ]
+            },
+            "description": ""
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "expiry"
+              ]
+            },
+            "description": "Sắp hạn dùng tăng dần. Bỏ qua để giữ thứ tự ID."
           }
         ],
         "responses": {
@@ -17306,6 +17590,77 @@
           "data"
         ]
       },
+      "PantryGroup": {
+        "type": "object",
+        "properties": {
+          "foodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "mass",
+              "volume",
+              "count"
+            ]
+          },
+          "baseQuantity": {
+            "$ref": "#/components/schemas/QuantityOutput"
+          },
+          "nearestExpiresOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "latestIntakeAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiryState": {
+            "type": "string",
+            "enum": [
+              "fresh",
+              "expiring",
+              "expired"
+            ]
+          },
+          "lotCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chill",
+                "freezer",
+                "crisper",
+                "door",
+                "pantry_shelf"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Nhóm theo foodId và dimension. baseQuantity dùng g/ml/cái tương ứng, chỉ gồm các lô khớp bộ lọc.",
+        "required": [
+          "foodId",
+          "name",
+          "dimension",
+          "baseQuantity",
+          "nearestExpiresOn",
+          "latestIntakeAt",
+          "expiryState",
+          "lotCount",
+          "locations"
+        ]
+      },
       "P01_getResponse": {
         "type": "object",
         "properties": {
@@ -17361,6 +17716,76 @@
             "additionalProperties": false,
             "required": [
               "lots",
+              "facets",
+              "nextCursor"
+            ]
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "data",
+          "meta"
+        ]
+      },
+      "P01_summary_getResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "const": 1000
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "groups": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PantryGroup"
+                }
+              },
+              "facets": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "expiryState": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "categoryId": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "location",
+                  "expiryState",
+                  "categoryId"
+                ]
+              },
+              "nextCursor": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "groups",
               "facets",
               "nextCursor"
             ]
