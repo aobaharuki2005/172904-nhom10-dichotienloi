@@ -43,6 +43,11 @@ type apiHarness struct {
 
 func newAPIHarness(t *testing.T) *apiHarness {
 	t.Helper()
+	return newAPIHarnessWithInviteBaseURL(t, "")
+}
+
+func newAPIHarnessWithInviteBaseURL(t *testing.T, inviteBaseURL string) *apiHarness {
+	t.Helper()
 	ctx := context.Background()
 	db := testutil.NewDB(t)
 	_, key, err := ed25519.GenerateKey(rand.Reader)
@@ -58,7 +63,7 @@ func newAPIHarness(t *testing.T) *apiHarness {
 		}
 	}
 	mail := &apiInbox{messages: make(chan apiMail, 20)}
-	sys, err := NewSystem(ctx, db, Options{SigningKey: key, QueueKey: bytes.Repeat([]byte{9}, 32), MediaStore: media.NewS3(client, mediaBucket), ExportStore: media.NewS3(client, exportBucket), Email: mail, HTTP: Config{MinimumAppVersion: "1.0.0"}})
+	sys, err := NewSystem(ctx, db, Options{SigningKey: key, QueueKey: bytes.Repeat([]byte{9}, 32), MediaStore: media.NewS3(client, mediaBucket), ExportStore: media.NewS3(client, exportBucket), Email: mail, InviteBaseURL: inviteBaseURL, HTTP: Config{MinimumAppVersion: "1.0.0"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -166,6 +171,18 @@ func TestOpenAPIOperationInventoryMatchesActualSystemMux(t *testing.T) {
 	}
 }
 
+func TestOpenAPIDiscardAcceptsLegacyIdempotentResponse(t *testing.T) {
+	contract, err := apicontract.New(api.Document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := "/it4788/v1/spaces/00000000-0000-7000-8000-000000000001/lots/00000000-0000-7000-8000-000000000002/discard"
+	legacy := []byte(`{"code":1000,"data":{"remainingQuantity":0.5}}`)
+	if err := contract.Response("POST", path, 200, http.Header{"Content-Type": {"application/json"}}, legacy); err != nil {
+		t.Fatalf("cached discard response must still conform after upgrade: %v", err)
+	}
+}
+
 func TestOpenAPIRealHTTPExchangesMatchTypedSchemas(t *testing.T) {
 	h := newAPIHarness(t)
 	ctx := context.Background()
@@ -202,8 +219,10 @@ func TestOpenAPIRealHTTPExchangesMatchTypedSchemas(t *testing.T) {
 	lot := h.call(t, "POST", base+"/lots", map[string]any{"foodId": food, "unitId": unit, "quantity": "1", "storageLocation": "chill", "purchasedOn": today, "expiresOn": h.system.DB.Today().AddDate(0, 0, 3).Format("2006-01-02")}, token, "", 201)
 	lotID := field(lot, "id")
 	h.call(t, "GET", base+"/lots?limit=10&location=chill", nil, token, "", 200)
+	h.call(t, "GET", base+"/lots/summary?location=chill&sort=intake", nil, token, "", 200)
+	h.call(t, "GET", base+"/lots/summary?foodId="+platform.ID(), nil, token, "", 200)
 	h.call(t, "GET", base+"/lots/"+lotID, nil, token, "", 200)
-	h.call(t, "GET", base+"/lots/expiring", nil, token, "", 200)
+	h.call(t, "GET", base+"/lots/expiring?sort=expiry&dimension=mass&foodId="+food, nil, token, "", 200)
 	list := h.call(t, "POST", base+"/shopping-lists", map[string]any{"name": "Đi chợ tuần này", "plannedDate": today}, token, "", 201)
 	listID := field(list, "id")
 	h.call(t, "PATCH", base+"/shopping-lists/"+listID, map[string]any{"notes": "Mua rau tươi"}, token, "1", 200)
@@ -212,7 +231,18 @@ func TestOpenAPIRealHTTPExchangesMatchTypedSchemas(t *testing.T) {
 	h.call(t, "GET", base+"/shopping-lists", nil, token, "", 200)
 	h.call(t, "GET", base+"/shopping-lists/"+listID, nil, token, "", 200)
 	h.call(t, "POST", base+"/shopping-items/purchase", map[string]any{"items": []any{map[string]any{"itemId": itemID, "unitPrice": 12000}}}, token, "", 200)
-	h.call(t, "POST", base+"/shopping-items/stock", map[string]any{"items": []any{map[string]any{"itemId": itemID, "storageLocation": "chill", "expiresOn": h.system.DB.Today().AddDate(0, 0, 3).Format("2006-01-02")}}}, token, "", 200)
+	stocked := h.call(t, "POST", base+"/shopping-items/stock", map[string]any{"items": []any{map[string]any{"itemId": itemID, "storageLocation": "chill", "expiresOn": h.system.DB.Today().AddDate(0, 0, 3).Format("2006-01-02")}}}, token, "", 200)
+	purchasedLot := stocked["data"].(map[string]any)["results"].([]any)[0].(map[string]any)["lotId"].(string)
+	for _, example := range []struct {
+		lotID string
+		cost  any
+	}{{purchasedLot, float64(1200)}, {lotID, nil}} {
+		discard := h.call(t, "POST", base+"/lots/"+example.lotID+"/discard", map[string]any{"quantity": "0.1", "reason": "spoiled"}, token, "", 200)
+		got := discard["data"].(map[string]any)["estimatedWasteCost"]
+		if got != example.cost {
+			t.Fatalf("discard estimatedWasteCost: got %v, want %v", got, example.cost)
+		}
+	}
 	recipeIn := map[string]any{"name": "Canh cà rốt", "servings": 1, "ingredients": []any{map[string]any{"foodId": food, "unitId": unit, "quantity": "0.2"}}}
 	recipe := h.call(t, "POST", base+"/recipes", recipeIn, token, "", 201)
 	rid := field(recipe, "id")
@@ -226,12 +256,26 @@ func TestOpenAPIRealHTTPExchangesMatchTypedSchemas(t *testing.T) {
 	h.call(t, "GET", base+"/meals?from="+today+"&to="+today, nil, token, "", 200)
 	h.call(t, "POST", base+"/shopping-lists/generate", map[string]any{"from": today, "to": today, "dryRun": true}, token, "", 200)
 	h.call(t, "GET", base+"/recipe-suggestions?servings=1&limit=3", nil, token, "", 200)
+	preview := h.call(t, "GET", base+"/meals/"+mid+"/cook-preview?servings=2", nil, token, "", 200)["data"].(map[string]any)
+	lines := preview["lines"].([]any)
+	if len(lines) != 1 || preview["meal"].(map[string]any)["status"] != "planned" {
+		t.Fatalf("cooking preview should return the planned meal and one ingredient: %v", preview)
+	}
+	line := lines[0].(map[string]any)
+	if line["name"] != "Cà rốt" || line["requiredQuantity"] != float64(400) || line["shortQuantity"] != float64(0) {
+		t.Fatalf("unexpected forecast: %v", line)
+	}
 	h.call(t, "POST", base+"/meals/"+mid+"/cook", map[string]any{}, token, "2", 200)
+	h.call(t, "GET", base+"/meals/"+mid+"/cook-preview", nil, token, "", 422)
 	h.call(t, "GET", base+"/search?q=ca%20rot", nil, token, "", 200)
 	h.call(t, "GET", base+"/foods/suggest?q=ca", nil, token, "", 200)
 	for _, kind := range []string{"spending", "consumption", "waste"} {
 		h.call(t, "GET", base+"/reports/"+kind+"?from="+today+"&to="+today, nil, token, "", 200)
 	}
+	consumption := base + "/reports/consumption?from=" + today + "&to=" + today
+	h.call(t, "GET", consumption+"&categoryId=00000000-0000-7000-8000-000000000001", nil, token, "", 200)
+	h.call(t, "GET", consumption+"&categoryId="+platform.ID(), nil, token, "", 200)
+	h.call(t, "GET", consumption+"&categoryId=abc", nil, token, "", 400)
 	exported := h.call(t, "POST", base+"/reports/exports", map[string]any{"reportType": "consumption", "from": today, "to": today, "format": "csv"}, token, "", 202)
 	h.call(t, "GET", base+"/reports/exports/"+field(exported, "exportId"), nil, token, "", 200)
 	var picture bytes.Buffer

@@ -3,6 +3,7 @@ package inventory
 import (
 	"dicho/internal/platform"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 	"net/http"
 	"sort"
 	"strconv"
@@ -25,45 +26,94 @@ const lotScopeSQL = ` FROM pantry.food_lots l JOIN catalog.foods f ON f.id=l.foo
  AND (cardinality($3::text[])=0 OR (` + expirySQL + `)=ANY($3))
  AND (cardinality($4::text[])=0 OR COALESCE(f.category_id::text,'')=ANY($4))
  AND ($7='' OR strpos(lower(f.name),lower($7))>0)
- AND (NOT $8::boolean OR l.expires_on<=$5::date+$6::int)`
+ AND (NOT $8::boolean OR l.expires_on<=$5::date+$6::int)
+ AND ($9='' OR l.food_id=NULLIF($9,'')::uuid)
+ AND ($10='' OR l.dimension=$10)`
 
-func (s *Service) listLots(w http.ResponseWriter, r *http.Request) error {
-	if err := s.member(r); err != nil {
-		return err
+func lotScopeArgs(r *http.Request, today time.Time, days int) ([]any, error) {
+	q := r.URL.Query()
+	foodID, dimension := q.Get("foodId"), q.Get("dimension")
+	if values, present := q["foodId"]; present {
+		var id pgtype.UUID
+		if len(values) != 1 || len(foodID) != 36 || foodID[8] != '-' || foodID[13] != '-' || foodID[18] != '-' || foodID[23] != '-' || id.Scan(foodID) != nil {
+			return nil, platform.Invalid("Mã thực phẩm không hợp lệ")
+		}
 	}
-	page, err := platform.ReadPage(r, platform.PageUUID)
-	if err != nil {
-		return err
+	if values, present := q["dimension"]; present && (len(values) != 1 || (dimension != "mass" && dimension != "volume" && dimension != "count")) {
+		return nil, platform.Invalid("Nhóm đại lượng không hợp lệ")
 	}
 	locations := filters(r, "location")
 	for value := range filters(r, "storageLocation") {
 		locations[value] = true
 	}
+	return []any{r.PathValue("sid"), filterValues(locations), filterValues(filters(r, "expiryState")), filterValues(filters(r, "categoryId")), today, days, q.Get("q"), strings.HasSuffix(r.URL.Path, "/expiring"), foodID, dimension}, nil
+}
+
+type lotFacet struct {
+	Location   string `json:"location"`
+	Expiry     string `json:"expiry"`
+	CategoryID string `json:"category_id"`
+	Count      int    `json:"count"`
+}
+
+type lotFacets map[string]map[string]int
+
+func newLotFacets() lotFacets {
+	return lotFacets{"location": {}, "expiryState": {}, "categoryId": {}}
+}
+
+func (f lotFacets) add(row lotFacet) {
+	f["location"][row.Location] += row.Count
+	f["expiryState"][row.Expiry] += row.Count
+	f["categoryId"][row.CategoryID] += row.Count
+}
+
+func (s *Service) listLots(w http.ResponseWriter, r *http.Request) error {
+	if err := s.member(r); err != nil {
+		return err
+	}
+	sortMode := r.URL.Query().Get("sort")
+	if len(r.URL.Query()["sort"]) > 1 || (sortMode != "" && sortMode != "expiry") {
+		return platform.Invalid("Cách sắp xếp không hợp lệ")
+	}
+	keys := []platform.PageKey{platform.PageUUID}
+	selector := ` AND ($11='' OR l.id>NULLIF($11,'')::uuid) ORDER BY l.id LIMIT $12`
+	if sortMode == "expiry" {
+		keys = []platform.PageKey{platform.PageDate, platform.PageUUID}
+		selector = ` AND ($11='' OR (l.expires_on,l.id)>(NULLIF($11,'')::date,NULLIF($12,'')::uuid)) ORDER BY l.expires_on,l.id LIMIT $13`
+	}
+	page, err := platform.ReadPage(r, keys...)
+	if err != nil {
+		return err
+	}
 	today := s.db.Today()
 	n := s.reminderDays(r.Context(), s.db.Pool, platform.Current(r).UserID)
-	args := []any{r.PathValue("sid"), filterValues(locations), filterValues(filters(r, "expiryState")), filterValues(filters(r, "categoryId")), today, n, r.URL.Query().Get("q"), strings.HasSuffix(r.URL.Path, "/expiring")}
-	facets := map[string]map[string]int{"location": {}, "expiryState": {}, "categoryId": {}}
+	args, err := lotScopeArgs(r, today, n)
+	if err != nil {
+		return err
+	}
+	facets := newLotFacets()
 	rows, err := s.db.Pool.Query(r.Context(), `SELECT l.storage_location,`+expirySQL+`,COALESCE(f.category_id::text,''),count(*)`+lotScopeSQL+` GROUP BY 1,2,3`, args...)
 	if err != nil {
 		return err
 	}
 	for rows.Next() {
-		var location, state, category string
-		var count int
-		if err = rows.Scan(&location, &state, &category, &count); err != nil {
+		var row lotFacet
+		if err = rows.Scan(&row.Location, &row.Expiry, &row.CategoryID, &row.Count); err != nil {
 			rows.Close()
 			return err
 		}
-		facets["location"][location] += count
-		facets["expiryState"][state] += count
-		facets["categoryId"][category] += count
+		facets.add(row)
 	}
 	rows.Close()
 	if err = rows.Err(); err != nil {
 		return err
 	}
-	args = append(args, page.After[0], page.Limit+1)
-	rows, err = s.db.Pool.Query(r.Context(), `SELECT `+lotColumns+lotScopeSQL+` AND ($9='' OR l.id>NULLIF($9,'')::uuid) ORDER BY l.id LIMIT $10`, args...)
+	for _, key := range page.After {
+		args = append(args, key)
+	}
+	args = append(args, page.Limit+1)
+	rows, err = s.db.Pool.Query(r.Context(), `SELECT `+lotColumns+lotScopeSQL+selector, args...)
 	if err != nil {
 		return err
 	}
@@ -87,7 +137,12 @@ func (s *Service) listLots(w http.ResponseWriter, r *http.Request) error {
 	next := ""
 	if len(out) > page.Limit {
 		out = out[:page.Limit]
-		next = page.Next(out[len(out)-1].ID)
+		last := out[len(out)-1]
+		if sortMode == "expiry" {
+			next = page.Next(last.ExpiresOn, last.ID)
+		} else {
+			next = page.Next(last.ID)
+		}
 	}
 	platform.WritePage(w, map[string]any{"lots": out, "facets": facets, "nextCursor": next}, next, s.db.Clock.Now())
 	return nil

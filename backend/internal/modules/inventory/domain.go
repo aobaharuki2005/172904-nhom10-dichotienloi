@@ -22,6 +22,14 @@ func Allocate(lots []AllocationLot, needed kernel.Quantity, today time.Time, exp
 	if needed <= 0 {
 		return nil, platform.Invalid("Số lượng phải dương")
 	}
+	result, short := allocateFEFO(lots, needed, today, explicit)
+	if short != 0 {
+		return nil, platform.Err(422, 2003, "Số lượng vượt lượng còn lại")
+	}
+	return result, nil
+}
+
+func allocateFEFO(lots []AllocationLot, needed kernel.Quantity, today time.Time, explicit string) ([]Allocation, kernel.Quantity) {
 	sorted := append([]AllocationLot(nil), lots...)
 	sort.Slice(sorted, func(i, j int) bool {
 		if sorted[i].ExpiresOn.Equal(sorted[j].ExpiresOn) {
@@ -41,10 +49,10 @@ func Allocate(lots []AllocationLot, needed kernel.Quantity, today time.Time, exp
 		result = append(result, Allocation{lot.ID, take})
 		needed -= take
 		if needed == 0 {
-			return result, nil
+			break
 		}
 	}
-	return nil, platform.Err(422, 2003, "Số lượng vượt lượng còn lại")
+	return result, needed
 }
 
 func ExpiryState(expires, today time.Time, n int) string {

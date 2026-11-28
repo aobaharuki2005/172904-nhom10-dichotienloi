@@ -4,6 +4,7 @@ import (
 	"dicho/internal/platform"
 	"github.com/jackc/pgx/v5"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 )
@@ -84,26 +85,39 @@ func (s *Service) RegisterSuggestions(mux *http.ServeMux) {
 func (s *Service) RegisterReports(mux *http.ServeMux) {
 	for _, kind := range []string{"spending", "consumption", "waste"} {
 		mux.HandleFunc("GET /it4788/v1/spaces/{sid}/reports/"+kind, platform.Handle(func(w http.ResponseWriter, r *http.Request) error {
+			query, queryErr := url.ParseQuery(r.URL.RawQuery)
+			categoryID := ""
+			if kind == "consumption" {
+				if queryErr != nil {
+					return platform.Invalid("Tham số báo cáo không hợp lệ")
+				}
+				if values, ok := query["categoryId"]; ok {
+					if len(values) != 1 || !searchUUID.MatchString(values[0]) {
+						return platform.Invalid("Loại thực phẩm không hợp lệ")
+					}
+					categoryID = values[0]
+				}
+			}
 			to := s.db.Today()
 			from := to.AddDate(0, 0, 1-to.Day())
 			var err error
-			if v := r.URL.Query().Get("from"); v != "" {
+			if v := query.Get("from"); v != "" {
 				from, err = parseDate(v)
 				if err != nil {
 					return err
 				}
 			}
-			if v := r.URL.Query().Get("to"); v != "" {
+			if v := query.Get("to"); v != "" {
 				to, err = parseDate(v)
 				if err != nil {
 					return err
 				}
 			}
-			group := r.URL.Query().Get("groupBy")
+			group := query.Get("groupBy")
 			if group == "" {
 				group = "day"
 			}
-			out, err := s.Report(r.Context(), platform.Current(r).UserID, r.PathValue("sid"), kind, from, to, group)
+			out, err := s.report(r.Context(), platform.Current(r).UserID, r.PathValue("sid"), kind, from, to, group, categoryID)
 			if err != nil {
 				return err
 			}

@@ -134,7 +134,7 @@ func run() error {
 		return int64(stats.TotalConns()), int64(stats.AcquiredConns()), int64(stats.MaxConns())
 	}})
 	limiter := platform.NewRateLimiter(redisClient, db.Clock)
-	system, err := app.NewSystem(initCtx, db, app.Options{SigningKey: key, QueueKey: queueKey, MediaStore: media.NewS3(s3client, cfg.MediaBucket).WithPublicClient(publicClient), ExportStore: media.NewS3(s3client, cfg.ExportBucket).WithPublicClient(publicClient), Email: notification.SMTP{Addr: cfg.SMTPAddr, From: cfg.SMTPFrom, User: cfg.SMTPUser, Password: cfg.SMTPPassword, RequireTLS: !cfg.Development}, Push: push, AIProvider: aiProvider, HTTP: app.Config{MinimumAppVersion: cfg.MinimumAppVersion, Limiter: limiter, TrustedProxies: cfg.TrustedProxies, Observer: observer}})
+	system, err := app.NewSystem(initCtx, db, app.Options{SigningKey: key, QueueKey: queueKey, MediaStore: media.NewS3(s3client, cfg.MediaBucket).WithPublicClient(publicClient), ExportStore: media.NewS3(s3client, cfg.ExportBucket).WithPublicClient(publicClient), Email: notification.SMTP{Addr: cfg.SMTPAddr, From: cfg.SMTPFrom, User: cfg.SMTPUser, Password: cfg.SMTPPassword, RequireTLS: !cfg.Development}, Push: push, AIProvider: aiProvider, InviteBaseURL: cfg.InviteBaseURL, HTTP: app.Config{MinimumAppVersion: cfg.MinimumAppVersion, Limiter: limiter, TrustedProxies: cfg.TrustedProxies, Observer: observer}})
 	if err != nil {
 		return err
 	}

@@ -47,6 +47,22 @@ func TestRuntimeConfigurationRejectsInvalidPublicStorageEndpoint(t *testing.T) {
 		t.Fatal("production public storage without TLS accepted")
 	}
 }
+
+func TestRuntimeConfigurationRejectsMalformedInviteBaseURL(t *testing.T) {
+	for _, raw := range []string{
+		"http://app.example.test", "https://", "https://:443", "https://user:secret@app.example.test",
+		"https://app.example.test/base?", "https://app.example.test/base?ref=ignored", "https://app.example.test/base#fragment",
+	} {
+		t.Run(raw, func(t *testing.T) {
+			env := developmentEnv()
+			env["INVITE_BASE_URL"] = raw
+			_, err := LoadRuntimeConfig(func(k string) string { return env[k] })
+			if err == nil || err.Error() != "invalid INVITE_BASE_URL" {
+				t.Fatalf("expected a config error without URL data, got %v", err)
+			}
+		})
+	}
+}
 func TestRuntimeConfigurationValidatesWithoutLeakingSecrets(t *testing.T) {
 	env := developmentEnv()
 	cfg, err := LoadRuntimeConfig(func(k string) string { return env[k] })

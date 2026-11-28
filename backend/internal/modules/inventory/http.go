@@ -31,6 +31,7 @@ func (s *Service) Register(m *http.ServeMux) {
 	}))
 	m.HandleFunc("GET "+base+"/lots", platform.Handle(s.listLots))
 	m.HandleFunc("GET "+base+"/lots/expiring", platform.Handle(s.listLots))
+	m.HandleFunc("GET "+base+"/lots/summary", platform.Handle(s.summarizeLots))
 	m.HandleFunc("GET "+base+"/lots/{lotId}", platform.Handle(s.getLot))
 	m.HandleFunc("PATCH "+base+"/lots/{lotId}", platform.Handle(s.patchLot))
 	m.HandleFunc("POST "+base+"/lots/{lotId}/consume", platform.Handle(s.consumeLot))
@@ -347,14 +348,14 @@ func (s *Service) consumeLot(w http.ResponseWriter, r *http.Request) error {
 		}
 		if explicit == "" {
 			var expiredOnly bool
-			if err := tx.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM pantry.food_lots WHERE space_id=$1 AND food_id=$2 AND lifecycle='active') AND NOT EXISTS(SELECT 1 FROM pantry.food_lots WHERE space_id=$1 AND food_id=$2 AND lifecycle='active' AND expires_on>=$3::date)`, sid, fid, s.db.Today().Format("2006-01-02")).Scan(&expiredOnly); err != nil {
+			if err := tx.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM pantry.food_lots WHERE space_id=$1 AND food_id=$2 AND dimension=$4 AND lifecycle='active' AND deleted_at IS NULL) AND NOT EXISTS(SELECT 1 FROM pantry.food_lots WHERE space_id=$1 AND food_id=$2 AND dimension=$4 AND lifecycle='active' AND deleted_at IS NULL AND expires_on>=$3::date)`, sid, fid, s.db.Today().Format("2006-01-02"), dimension).Scan(&expiredOnly); err != nil {
 				return err
 			}
 			if expiredOnly {
 				return platform.Rule("BR15: Cần chọn rõ lô đã hết hạn")
 			}
 		}
-		if err = s.Consume(r.Context(), tx, sid, "", []platform.Consumption{{FoodID: fid, LotID: explicit, Quantity: base, AllowExpired: c.Strategy == "lot"}}); err != nil {
+		if err = s.Consume(r.Context(), tx, sid, "", []platform.Consumption{{FoodID: fid, Dimension: dimension, LotID: explicit, Quantity: base, AllowExpired: c.Strategy == "lot"}}); err != nil {
 			return err
 		}
 		return s.db.Activity(r.Context(), tx, sid, uid, "lot.consumed", id, c)
@@ -381,6 +382,7 @@ func (s *Service) discardLot(w http.ResponseWriter, r *http.Request) error {
 	}
 	sid, uid, id := r.PathValue("sid"), platform.Current(r).UserID, r.PathValue("lotId")
 	var remaining kernel.Quantity
+	var estimatedWasteCost *int64
 	err := s.db.Tx(r.Context(), func(tx pgx.Tx) error {
 		if _, err := s.db.LockMember(r.Context(), tx, sid, uid); err != nil {
 			return err
@@ -407,7 +409,8 @@ func (s *Service) discardLot(w http.ResponseWriter, r *http.Request) error {
 		if remaining == 0 {
 			life = "discarded"
 		}
-		if _, err = tx.Exec(r.Context(), `UPDATE pantry.food_lots SET remaining_qty=$3,base_remaining=$4,lifecycle=$5,version=version+1 WHERE id=$1 AND space_id=$2`, id, sid, remaining.String(), base.String(), life); err != nil {
+		if err = tx.QueryRow(r.Context(), `UPDATE pantry.food_lots SET remaining_qty=$3,base_remaining=$4,lifecycle=$5,version=version+1 WHERE id=$1 AND space_id=$2
+		 RETURNING round(total_cost*$6::numeric/(initial_qty*unit_factor))::bigint`, id, sid, remaining.String(), base.String(), life, delta.String()).Scan(&estimatedWasteCost); err != nil {
 			return err
 		}
 		if _, err = tx.Exec(r.Context(), `INSERT INTO pantry.stock_movements(id,space_id,lot_id,food_id,kind,quantity,reason,actor_id,occurred_at) VALUES($1,$2,$3,$4,'discard',$5,$6,$7,$8)`, platform.ID(), sid, id, food, delta.String(), c.Reason, uid, s.db.Clock.Now()); err != nil {
@@ -418,7 +421,7 @@ func (s *Service) discardLot(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	platform.Write(w, 200, map[string]any{"remainingQuantity": remaining})
+	platform.Write(w, 200, map[string]any{"remainingQuantity": remaining, "estimatedWasteCost": estimatedWasteCost})
 	return nil
 }
 

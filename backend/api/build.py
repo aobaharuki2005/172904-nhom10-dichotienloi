@@ -24,7 +24,8 @@ put('QuantityOutput',number(multipleOf=.000001,description='Giá trị fixed-poi
 qi=ref('QuantityInput');qo=ref('QuantityOutput');qmap={'type':'object','propertyNames':dimension,'additionalProperties':qo}
 put('FactorInput',{'oneOf':[number(exclusiveMinimum=0,multipleOf=.0001),st(pattern=r'^[0-9]+(?:\.[0-9]{1,4})?$')],'description':'Hệ số dương với tối đa bốn chữ số thập phân.'})
 traceid=st(pattern=r'^[0-9a-f]{32}$',description='Mã trace OpenTelemetry để đối chiếu log; runtime trả trong X-Trace-ID.')
-put('Error',obj({'code':integer(),'message':st(minLength=1),'traceId':traceid},['code','message'],description='Lỗi thật của backend; không có data. Mã được dùng để quyết định thử lại.',examples=[{'code':4001,'message':'Không tìm thấy dữ liệu'}]))
+put('StockLevel',obj({'foodId':uuid,'lotId':uuid,'dimension':dimension,'baseQuantity':qo},description='Lượng tồn khả dụng hiện tại theo đơn vị cơ sở g/ml/cái, trong không gian của người gọi.'))
+put('Error',obj({'code':integer(),'message':st(minLength=1),'traceId':traceid,'current':array(ref('StockLevel'))},['code','message'],description='Lỗi thật của backend; không có data. M06 thiếu tồn trả409/4002 kèm current sau rollback trừ kho.',examples=[{'code':4001,'message':'Không tìm thấy dữ liệu'}]))
 put('Session',obj({'accessToken':text,'refreshToken':text,'expiresIn':integer(const=1800),'deviceId':uuid,'sessionId':uuid,'userId':uuid,'spaceId':uuid},['accessToken','refreshToken','expiresIn','deviceId','sessionId','userId']))
 put('Password',st(minLength=8,maxLength=32,format='password',allOf=[{'pattern':r'\p{Lu}'},{'pattern':r'\p{Ll}'},{'pattern':r'\p{Nd}'}],description='8–32 ký tự, có chữ hoa, chữ thường và chữ số Unicode.'))
 put('RegisterInput',obj({'fullName':st(minLength=2,maxLength=50),'email':st(format='email',maxLength=100),'password':ref('Password'),'acceptTerms':boolean()},['fullName','email','password'],examples=[{'fullName':'Nguyễn An','email':'an@example.com','password':'MatKhau123','acceptTerms':True}]))
@@ -80,9 +81,16 @@ put('TemplateInput',obj(dict(recipe_fields,status=enum('draft','published','hidd
 meal_fields={'id':uuid,'recipeId':uuid,'name':st(minLength=2,maxLength=100),'date':date,'mealSlot':slot,'servings':integer(minimum=1,maximum=20)}
 put('MealInput',obj(meal_fields,['date','mealSlot','servings'],anyOf=[{'required':['recipeId']},{'required':['name']}]))
 put('MealPatch',obj({k:nullable(v) for k,v in meal_fields.items() if k!='id'},[]))
-put('Meal',obj(dict(meal_fields,recipeId=nullable(uuid),status=enum('planned','cooked'),version=version)))
-put('CookLine',obj({'foodId':uuid,'unitId':uuid,'quantity':qi,'lotId':uuid,'allowExpired':boolean()},['foodId','unitId','quantity']))
-put('CookInput',obj({'servings':integer(minimum=1,maximum=20),'skipStock':boolean(),'lines':nullable(array(ref('CookLine')))},[]))
+put('Meal',obj(dict(meal_fields,recipeId=nullable(uuid),status=enum('planned','cooked'),version=version,cookedAt=nullable(timestamp),cookedBy=nullable(uuid),skippedStock=boolean())))
+nonnegative_quantity={'oneOf':[number(minimum=0,maximum=9999999999.99,multipleOf=.01),st(pattern=r'^(?:0|[1-9][0-9]{0,9})(?:\.[0-9]{1,2})?$')],'description':'0 là nguyên liệu lấy ngoài tủ, không tạo biến động; lượng dương có tối đa2 chữ số thập phân.'}
+put('CookLine',obj({'foodId':uuid,'unitId':uuid,'quantity':nonnegative_quantity,'lotId':uuid,'lotIds':array(uuid,maxItems=100,uniqueItems=True),'allowExpired':boolean()},['foodId','unitId','quantity']))
+S['CookLine']['allOf']=[{'not':{'allOf':[{'required':['lotId']},{'required':['lotIds'],'properties':{'lotIds':{'minItems':1}}}]}},{'if':{'properties':{'quantity':{'anyOf':[{'const':0},st(pattern=r'^0(?:\.0{1,2})?$')]}},'required':['quantity']},'then':{'not':{'anyOf':[{'required':['lotId']},{'required':['lotIds'],'properties':{'lotIds':{'minItems':1}}}]}}}]
+put('StockDeduction',obj({'foodId':uuid,'lotId':uuid,'unitId':uuid,'dimension':dimension,'quantity':qo},description='Lượng đã trừ theo đơn vị cơ sở g/ml/cái; unitId là đơn vị cơ sở của dimension.'))
+put('CookResult',obj(dict(S['Meal']['properties'],meal=ref('Meal'),deductions=array(ref('StockDeduction')),alreadyCooked=boolean()),description='Giữ trường Meal dạng phẳng để tương thích; meal/deductions/actor/time luôn lấy dữ liệu đã lưu khi replay.'))
+put('CookInput',obj({'servings':integer(minimum=1,maximum=20),'skipStock':boolean(),'lines':nullable(array(ref('CookLine'),maxItems=100))},[]))
+put('CookPreviewLot',obj({'lotId':uuid,'expiresOn':date,'quantity':qo}))
+put('CookPreviewLine',obj({'foodId':uuid,'name':text,'unitId':uuid,'dimension':dimension,'optional':boolean(),'requiredQuantity':qo,'shortQuantity':qo,'deductions':array(ref('CookPreviewLot')),'expiredLots':array(ref('CookPreviewLot'))},description='Lượng tính theo đơn vị cơ sở của dòng. deductions là lượng dự kiến trừ theo FEFO; expiredLots là lượng khả dụng của lô đã hết hạn. Nguyên liệu tùy chọn không tự trừ và có shortQuantity bằng 0.'))
+put('CookPreview',obj({'meal':ref('Meal'),'servings':integer(minimum=1,maximum=20),'lines':array(ref('CookPreviewLine'))}))
 put('ConfirmLine',obj({'foodId':uuid,'unitId':uuid,'quantity':qi}))
 missing_fields={'dryRun':boolean(),'targetListId':uuid,'plannedDate':date,'name':st(maxLength=100),'lines':array(ref('ConfirmLine'),minItems=1,maxItems=100)}
 put('GenerateInput',obj(dict(missing_fields,**{'from':date,'to':date}),['from','to'],description='dryRun=true chỉ xem trước, không cần Idempotency-Key. Xác nhận dùng lines do người dùng giữ/chỉnh và chọn targetListId hoặc plannedDate.'))
@@ -143,14 +151,14 @@ def par(name,schema,default=None,required=False,description=''):
  if default is not None:schema=dict(schema,default=default)
  return {'name':name,'in':'query','required':required,'schema':schema,'description':description}
 def envelope(data,code=1000):return obj({'code':integer(const=code),'data':data})
-def op(code,method,path,summary,response,request=None,status=200,uc=(),public=False,queries=(),match=False,preview=False,extra_status=None,description=''):
+def op(code,method,path,summary,response,request=None,status=200,uc=(),public=False,queries=(),match=False,preview=False,extra_status=None,description='',operation_id=None):
  path=path if path.startswith('/') else prefix+path;method=method.lower();h=[]
  if path not in ['/healthz','/readyz','/openapi.json']:h.append({'$ref':'#/components/parameters/AppVersion'})
  if method not in ['get','head','options'] and not public and code!='A11':h.append({'$ref':'#/components/parameters/'+('PreviewIdempotencyKey' if preview else 'IdempotencyKey')})
  if match:h.append({'$ref':'#/components/parameters/IfMatch'})
  for name in re.findall(r'\{([^}]+)\}',path):h.append({'name':name,'in':'path','required':True,'schema':uuid})
  h.extend(queries)
- name=code+'_'+method;data_schema=put(name+'Response',envelope(response,1001 if status==202 else 1000))
+ name=operation_id or code+'_'+method;data_schema=put(name+'Response',envelope(response,1001 if status==202 else 1000))
  responses={str(status):{'description':'Thành công','content':{'application/json':{'schema':data_schema}}}}
  for extra,sch in (extra_status or {}).items():responses[str(extra)]={'description':'Thành công','content':{'application/json':{'schema':put(name+'Response'+str(extra),envelope(sch))}}}
  for error in [400,401,403,404,409,413,415,422,423,426,429,500,503]:responses[str(error)]={'$ref':'#/components/responses/Error'}
@@ -186,8 +194,8 @@ op('G01','GET',prefix+'/spaces','Liệt kê không gian của người dùng',ob
 op('G02','POST',prefix+'/spaces','Tạo nhóm gia đình',obj({'id':uuid,'kind':enum('family'),'name':text}),ref('SpaceInput'),201,['UC05'])
 op('G03','GET',base,'Xem nhóm và hoạt động gần đây',ref('SpaceDetail'),uc=['UC05'])
 op('G04','PATCH',base,'Đổi tên hoặc ảnh nhóm',obj({'id':uuid,'version':version,'overwrittenFields':array(text)}),ref('SpacePatch'),uc=['UC05'],match=True)
-op('G05','POST',base+'/invites','Tạo mã mời mới',obj({'code':text,'expiresAt':timestamp,'link':st(format='uri')}),status=201,uc=['UC06'])
-op('G05','GET',base+'/invites/current','Xem mã mời hiện tại và trạng thái hết hạn',ref('InviteState'),uc=['UC06'],description='Chỉ trưởng nhóm. Không tạo hoặc rotate khi đọc; code/expiresAt/link null khi không có mã chưa thu hồi. Nhóm đầy trả422 trước hiển thị mã; thu hồi vẫn có thể thực hiện.')
+op('G05','POST',base+'/invites','Tạo mã mời mới',obj({'code':text,'expiresAt':timestamp,'link':st(format='uri')}),status=201,uc=['UC06'],description='Chia sẻ nguyên URL trong link. Môi trường tích hợp dùng tên miền HTTPS cấu hình bằng INVITE_BASE_URL để mở app.')
+op('G05','GET',base+'/invites/current','Xem mã mời hiện tại và trạng thái hết hạn',ref('InviteState'),uc=['UC06'],description='Chỉ trưởng nhóm. Không tạo hoặc rotate khi đọc; code/expiresAt/link null khi không có mã chưa thu hồi. Link dùng cùng cấu hình với thao tác tạo. Nhóm đầy trả422 trước hiển thị mã; thu hồi vẫn có thể thực hiện.')
 op('G06','DELETE',base+'/invites/current','Thu hồi mã mời hiện tại',flag('revoked'),uc=['UC06'])
 op('G07','POST',prefix+'/spaces/join','Xem trước hoặc tham gia nhóm',ref('JoinResult'),ref('JoinInput'),uc=['UC06'],preview=True)
 op('G08','DELETE',base+'/members/{userId}','Xóa thành viên',flag('removed'),uc=['UC07'])
@@ -196,15 +204,20 @@ op('G10','POST',base+'/leave','Rời hoặc giải tán nhóm khi là người c
 # Pantry and shopping.
 page_queries=[par('limit',integer(minimum=1,maximum=100),20),par('cursor',st(maxLength=4096),description='Giữ nguyên đường dẫn, người dùng và bộ lọc của trang trước; có thể đổi limit.')]
 filters=[par('limit',integer(minimum=1,maximum=100),20),par('cursor',st(maxLength=4096),description='Giữ nguyên đường dẫn, người dùng và bộ lọc của trang trước; có thể đổi limit.'),par('q',st()),*[par(k,array(st()),description='Nhiều giá trị ngăn bằng dấu phẩy hoặc lặp tham số; OR trong trường, AND giữa các trường.') for k in ['location','storageLocation','expiryState','categoryId']]]
-lot_list=obj({'lots':array(ref('Lot')),'facets':obj({k:{'type':'object','additionalProperties':integer(minimum=0)} for k in ['location','expiryState','categoryId']}),'nextCursor':text})
-op('P01','GET',base+'/lots','Xem và lọc lô thực phẩm',lot_list,uc=['UC12','UC20'],queries=filters)
+filters += [par('foodId',uuid),par('dimension',dimension)]
+raw_lot_queries=filters+[par('sort',enum('expiry'),description='Sắp hạn dùng tăng dần. Bỏ qua để giữ thứ tự ID.')]
+lot_facets=obj({k:{'type':'object','additionalProperties':integer(minimum=0)} for k in ['location','expiryState','categoryId']})
+lot_list=obj({'lots':array(ref('Lot')),'facets':lot_facets,'nextCursor':text})
+put('PantryGroup',obj({'foodId':uuid,'name':text,'dimension':dimension,'baseQuantity':qo,'nearestExpiresOn':date,'latestIntakeAt':timestamp,'expiryState':enum('fresh','expiring','expired'),'lotCount':integer(minimum=1),'locations':array(location,minItems=1,uniqueItems=True)},description='Nhóm theo foodId và dimension. baseQuantity dùng g/ml/cái tương ứng, chỉ gồm các lô khớp bộ lọc.'))
+op('P01','GET',base+'/lots','Xem và lọc lô thực phẩm',lot_list,uc=['UC12','UC20'],queries=raw_lot_queries)
+op('P01','GET',base+'/lots/summary','Xem thực phẩm trong tủ theo nhóm',obj({'groups':array(ref('PantryGroup')),'facets':lot_facets,'nextCursor':text}),uc=['UC12'],queries=filters+[par('sort',enum('expiry','name','intake'),'expiry')],operation_id='P01_summary_get',description='Sắp xếp theo hạn gần nhất, tên hoặc thời điểm nhập gần nhất. Facets đếm lô trên toàn tập đã lọc; cursor phân trang theo nhóm.')
 op('P02','POST',base+'/lots','Nhập thực phẩm thủ công',ref('Lot'),ref('LotInput'),201,['UC11'])
 op('P03','GET',base+'/lots/{lotId}','Chi tiết lô và biến động',ref('LotDetail'),uc=['UC12'],queries=page_queries,description='movements phân trang theo occurredAt ASC/id ASC; metadata thuộc lịch sử, data vẫn gồm chi tiết lô hiện tại và ETag.')
 p04=op('P04','PATCH',base+'/lots/{lotId}','Điều chỉnh lô thực phẩm',ref('LotPatchResult'),ref('LotPatch'),uc=['UC13'],match=True,description='Thay lượng kiểm phiên bản nghiêm ngặt. Các trường mô tả dùng phiên bản nền và báo overwrittenFields khi ghi đè trường đã đổi.')
 
 op('P05','POST',base+'/lots/{lotId}/consume','Sử dụng thực phẩm theo FEFO hoặc chọn lô',obj({'foodId':uuid}),obj({'quantity':qi,'unitId':uuid,'strategy':enum('fefo','lot')},['quantity','unitId']),uc=['UC13'])
-op('P06','POST',base+'/lots/{lotId}/discard','Loại bỏ thực phẩm',obj({'remainingQuantity':qo}),obj({'quantity':qi,'reason':st(minLength=1,maxLength=200)}),uc=['UC13'])
-op('P07','GET',base+'/lots/expiring','Xem lô sắp hoặc đã hết hạn',lot_list,uc=['UC12'],queries=filters)
+op('P06','POST',base+'/lots/{lotId}/discard','Loại bỏ thực phẩm',obj({'remainingQuantity':qo,'estimatedWasteCost':nullable(money)},['remainingQuantity'],description='estimatedWasteCost là VND ước tính của lượng vừa bỏ, làm tròn như báo cáo lãng phí; null khi lô thiếu giá. Có thể vắng mặt khi phát lại phản hồi đã lưu từ phiên bản cũ.'),obj({'quantity':qi,'reason':st(minLength=1,maxLength=200)}),uc=['UC13'])
+op('P07','GET',base+'/lots/expiring','Xem lô sắp hoặc đã hết hạn',lot_list,uc=['UC12'],queries=raw_lot_queries)
 op('S01','GET',base+'/shopping-lists','Xem danh sách và lịch sử mua sắm',obj({'lists':array(ref('ShoppingListSummary')),'months':array(ref('ShoppingMonth'))},['lists']),uc=['UC08','UC10'],queries=[par('limit',integer(minimum=1,maximum=100),20),par('cursor',st(maxLength=4096),description='Giữ nguyên đường dẫn, người dùng và bộ lọc của trang trước; có thể đổi limit.'),par('status',array(enum('draft','shopping','completed'))),par('from',date),par('to',date),par('groupBy',enum('month'))])
 op('S02','POST',base+'/shopping-lists','Tạo danh sách mua sắm',ref('ShoppingList'),ref('ListInput'),201,['UC08'])
 op('S03','GET',base+'/shopping-lists/{listId}','Chi tiết danh sách mua sắm',obj({'list':ref('ShoppingList'),'items':array(ref('ShoppingItem'))}),uc=['UC08'])
@@ -237,11 +250,16 @@ op('M04','DELETE',base+'/meals/{mealId}','Xóa món chưa nấu',flag('deleted')
 op('M05','GET',base+'/recipe-suggestions','Gợi ý món từ thực phẩm sẵn có',ref('Suggestions'),uc=['UC12','UC18'],queries=[par('date',date),par('mealSlot',slot),par('servings',integer(minimum=1,maximum=20)),par('limit',integer(minimum=1,maximum=30)),par('expiringOnly',boolean(),False)])
 op('AI01','POST',base+'/ai-recommendations','Yêu cầu AI xếp hạng công thức hợp lệ',ref('AIRecommendationJob'),ref('AIRecommendationInput'),202,['UC18'],description='Opt-in gửi tên món và nguyên liệu tối thiểu tới OpenAI. Tối đa10 job/người/ngày UTC; replay không tăng quota. Job hết hạn24 giờ, provider chưa cấu hình trả503 sau kiểm quyền.')
 op('AI02','GET',base+'/ai-recommendations/{jobId}','Đọc gợi ý AI thuộc người gọi',ref('AIRecommendationJob'),uc=['UC18'],description='Chỉ chủ job đang là thành viên được đọc. Công thức không còn hiển thị được loại khỏi items. Không thay đổi tồn kho hoặc lịch bữa ăn.')
-op('M06','POST',base+'/meals/{mealId}/cook','Xác nhận đã nấu và trừ kho nguyên tử',ref('Meal'),ref('CookInput'),uc=['UC19'],match=True)
+op('M06','GET',base+'/meals/{mealId}/cook-preview','Xem trước lượng trừ kho theo lô',ref('CookPreview'),uc=['UC19'],queries=[par('servings',integer(minimum=1,maximum=20),description='Bỏ qua để dùng khẩu phần trong lịch.')],description='Chỉ đọc. FEFO theo hạn tăng dần và ID khi trùng hạn. Lô đã hết hạn nằm ở expiredLots, không vào kế hoạch tự động. Món đã nấu, món tương lai hoặc món không có công thức trả422. Khi xác nhận, dùng meal.version cho If-Match; backend kiểm tra lại tồn kho.')
+op('M06','POST',base+'/meals/{mealId}/cook','Xác nhận đã nấu và trừ kho nguyên tử',ref('CookResult'),ref('CookInput'),uc=['UC19'],match=True,description='CookLine0 lấy ngoài tủ; lotIds chọn tối đa100 lô tường minh (kể cả quá hạn), chỉ dùng các lô đã chọn. Omitted lines giữ FEFO tương thích ADR12. Thiếu tồn trả409/current sau rollback; P05 vẫn422. If-Match vẫn cần đúng cú pháp; cooked replay xét trước so sánh phiên bản cũ, không trừ lại hoặc đổi actor/time.')
 op('Q01','GET',base+'/search','Tìm thực phẩm, công thức và lô trong không gian',ref('SearchPage'),uc=['UC20'],queries=page_queries+[par('q',st(maxLength=100)),par('categoryId',array(uuid)),par('location',array(location)),par('expiryState',array(enum('fresh','expiring','expired')))],description='Tìm literal không dấu/case-insensitive; OR trong từng bộ lọc, AND giữa các bộ lọc. categoryId áp dụng food/lot; location/expiryState chỉ áp dụng lot thực tế; công thức bị loại khi có bộ lọc này. facets và filterFacets tính toàn tập đã lọc, trước cursor/limit. Sắp xếp name/type/id ASC. Xem ADR09 trong backend search plan.')
 op('Q02','GET',base+'/foods/suggest','Gợi ý tên thực phẩm khi gõ',ref('Search'),uc=['UC11','UC20'],queries=[par('q',st(minLength=2,maxLength=100),required=True),par('limit',integer(minimum=1,maximum=10),10)])
 q03=op('Q03','GET',prefix+'/catalog','Danh mục chung và đơn vị đo',ref('Catalog'),uc=['UC11','UC20']);q03['parameters'].append({'$ref':'#/components/parameters/IfNoneMatch'});q03['responses']['304']={'description':'ETag không đổi; không có body.'}
-for code,kind,summary in [('B01','spending','Báo cáo chi tiêu'),('B02','consumption','Báo cáo tiêu thụ'),('B03','waste','Báo cáo lãng phí')]:op(code,'GET',base+'/reports/'+kind,summary,ref('Report'),uc=['UC21'],queries=[par('from',date),par('to',date),par('groupBy',enum('day','week','month'),'day')],description='Ngày Việt Nam, từ đầu ngày from đến hết ngày to; tối đa12 tháng. previous có cùng số ngày, change là chênh lệch tuyệt đối. Lô không giá chỉ tính lượng và unpricedLots.')
+for code,kind,summary in [('B01','spending','Báo cáo chi tiêu'),('B02','consumption','Báo cáo tiêu thụ'),('B03','waste','Báo cáo lãng phí')]:
+ report_queries=[par('from',date),par('to',date),par('groupBy',enum('day','week','month'),'day')]
+ if code=='B02':
+  report_queries.append(par('categoryId',uuid,description='Lọc thực phẩm theo loại cho cả kỳ hiện tại và kỳ trước. Bỏ qua để xem tất cả. Số bữa đã nấu vẫn tính theo toàn kỳ.'))
+ op(code,'GET',base+'/reports/'+kind,summary,ref('Report'),uc=['UC21'],queries=report_queries,description='Ngày Việt Nam, từ đầu ngày from đến hết ngày to; tối đa12 tháng. previous có cùng số ngày, change là chênh lệch tuyệt đối. Lô không giá chỉ tính lượng và unpricedLots.')
 op('B04','POST',base+'/reports/exports','Yêu cầu xuất báo cáo bất đồng bộ',ref('Export'),ref('ExportInput'),202,['UC22'])
 op('B05','GET',base+'/reports/exports/{exportId}','Trạng thái và URL tải báo cáo',ref('Export'),uc=['UC22'])
 op('Y03','POST',prefix+'/media/upload-urls','Cấp URL tải ảnh riêng tư',ref('MediaGrant'),ref('MediaInput'),201,['UC04','UC11','UC15'])
@@ -266,7 +284,7 @@ op('OPS-READY','GET','/readyz','Kiểm tra PostgreSQL và trạng thái limiter'
 doc={'openapi':'3.1.2','jsonSchemaDialect':'https://json-schema.org/draft/2020-12/schema','info':{'title':'Đi Chợ – Backend API','version':'1.0.0','description':'Hợp đồng của backend hiện hành. Bao phủ 86 mã API đang trong phạm vi; Y01/Y02 là định hướng, P08 đã bỏ. Thời gian nghiệp vụ theo Asia/Ho_Chi_Minh. Thành viên ngoài không gian nhận404; quản trị không được đọc dữ liệu nhóm qua quyền quản trị. Lượng fixed-point6, hệ số4, lượng nhập API tối đa2 chữ số; tiền VND số nguyên.'},'servers':[{'url':'/'}],'security':[{'BearerAuth':[]}],'tags':[{'name':k,'description':v} for k,v in {'A':'Tài khoản và thông báo','G':'Không gian và nhóm','S':'Mua sắm','P':'Tủ lạnh','R':'Công thức','M':'Kế hoạch bữa ăn','Q':'Tìm kiếm và danh mục','B':'Báo cáo và xuất tệp','Y':'Tải ảnh','D':'Quản trị','AI':'Gợi ý AI hỗ trợ UC18','Vận hành':'Sức khỏe và trợ giúp'}.items()],'paths':P,'components':{'securitySchemes':{'BearerAuth':{'type':'http','scheme':'bearer','bearerFormat':'JWT','description':'JWT EdDSA, phiên được kiểm tra lại từ PostgreSQL.'}},'parameters':params,'schemas':S,'responses':{'Error':{'description':'Lỗi có mã nghiệp vụ; 429 hoặc lỗi bận có thể kèm Retry-After.','headers':{'Retry-After':{'schema':st()},'X-Request-ID':{'schema':uuid},'X-Trace-ID':{'schema':traceid}},'content':{'application/json':{'schema':ref('Error'),'example':{'code':4001,'message':'Không tìm thấy dữ liệu'}}}}}},'x-api-coverage':{'specifiedCodes':88,'implementedCodes':86,'deferredCodes':['Y01','Y02'],'removedCodes':['P08'],'extensionCodes':['AI01','AI02'],'source':'chapters/c3/api.tex; backmatter/pl/f-dac-ta-api.tex; current Go registrations'},'x-implementation-notes':['Thông báo trả data.items cùng meta.nextCursor và meta.serverTime; shopping dùng data.lists, pantry dùng data.lots và data.nextCursor.','GET danh mục có304 không body. Pantry/shopping/inbox/recipe/meal/admin collections có cursor default20/max100; search có cursor và full-filter facets; autocomplete giữ tối đa10.','Các API xác nhận dryRun miễn Idempotency-Key khi chỉ xem trước.','Các mutation cần quyền đang kiểm lại membership/admin trong dịch vụ và transaction.']}
 S['A17_getResponse']['properties']['meta']=obj({'nextCursor':text,'serverTime':timestamp})
 put('PageMeta',obj({'nextCursor':text,'serverTime':timestamp}))
-for name in ['P01_getResponse','P03_getResponse','P07_getResponse','S01_getResponse','R01_getResponse','M01_getResponse','D01_getResponse','D03_getResponse','D05_getResponse','D06_getResponse','D07_getResponse','D10_getResponse','Q01_getResponse']:
+for name in ['P01_getResponse','P01_summary_getResponse','P03_getResponse','P07_getResponse','S01_getResponse','R01_getResponse','M01_getResponse','D01_getResponse','D03_getResponse','D05_getResponse','D06_getResponse','D07_getResponse','D10_getResponse','Q01_getResponse']:
  S[name]['properties']['meta']=ref('PageMeta');S[name]['required'].append('meta')
 put('ClientResourceID',{'anyOf':[st(format='uuid',pattern=r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'),{'const':''},{'type':'null'}],'description':'ID do client sinh phải là UUIDv7. Bỏ qua, null hoặc chuỗi rỗng để máy chủ sinh mới; ID đã tồn tại nhận409/4003.'})
 for name in ['LotInput','ListInput','ItemInput','RecipeInput','TemplateInput','MealInput']:

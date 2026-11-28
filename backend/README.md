@@ -31,7 +31,7 @@ S3 development dùng SeaweedFS tương thích S3, đã kiểm thử bằng AWS S
 
 ## API và cấu hình
 
-Hợp đồng tại `/openapi.json`, nguồn [api/build.py](api/build.py) và artifact [api/openapi.json](api/openapi.json). `make openapi` sinh lại và kiểm không có diff. Có101 operations,86 mã API trong phạm vi; Y01/Y02 hoãn, không có mã vạch/P08.
+Hợp đồng tại `/openapi.json`, nguồn [api/build.py](api/build.py) và artifact [api/openapi.json](api/openapi.json). `make openapi` sinh lại và kiểm không có diff. Có 106 thao tác và 86 mã API trong phạm vi. Y01/Y02 là định hướng và P08 đã bỏ. Xem thêm [hướng dẫn tích hợp cho frontend](../docs/FE-HANDOFF.md).
 
 - Base path `/it4788/v1`; JSON và `X-App-Version: 1.0.0`.
 - Authenticated commands dùng `Idempotency-Key` dạng UUID. Public auth và preview dryRun có ngoại lệ trong hợp đồng; logout vẫn cần khóa.
@@ -44,7 +44,11 @@ Hợp đồng tại `/openapi.json`, nguồn [api/build.py](api/build.py) và ar
 
 AI hỗ trợ UC18 qua job chạy nền, dùng OpenAI Responses và key từ `OPENAI_API_KEY_FILE` (file0400/0600, tối đa4KiB); không có key thì trả503. `OPENAI_MODEL` mặc định `gpt-5.6-terra`. Xem [cấu hình mail/AI/push](../docs/backend/runbooks/integrations.md) về endpoints, quota, dữ liệu gửi provider và các credential/đích staging cần cung cấp.
 
+M06 hỗ trợ nguyên liệu lấy ngoài tủ (lượng0), chọn nhiều lô, actor/thời điểm đã nấu và replay không trừ kho lần nữa. Xem [hợp đồng xác nhận nấu](../docs/backend/runbooks/cooking.md) về lượng cơ sở trong deductions, lỗi409/current và tương thích client cũ.
+
 `S3_ENDPOINT` dùng cho I/O nội bộ. `S3_PUBLIC_ENDPOINT` dùng khi ký URL cho client, mặc định bằng endpoint nội bộ. Cả hai dùng cùng bucket/key/region/credentials; không sửa host của URL sau khi ký. Compose đặt internal=`http://s3:8333`, public=`http://127.0.0.1:59000`.
+
+Đặt `INVITE_BASE_URL` thành tên miền HTTPS đã cấu hình App Links hoặc Universal Links để G05 trả URL có thể mở từ thiết bị. Có thể thêm tiền tố đường dẫn. Backend nối `/join/{code}` và mặc định dùng `https://dicho.example` khi biến này để trống.
 
 Ảnh được kiểm quyền theo vai trò hiện tại trong DB. Admin quản lý ảnh template và ảnh đại diện của mình; membership cũ không cho admin truy cập ảnh gia đình/ảnh thực phẩm riêng.
 

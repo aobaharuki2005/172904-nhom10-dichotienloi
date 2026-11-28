@@ -25,6 +25,7 @@ type RuntimeConfig struct {
 	SigningKeyFile, QueueKeyFile                                              string
 	S3Endpoint, S3Region, S3AccessKey, S3SecretKey, MediaBucket, ExportBucket string
 	S3PublicEndpoint                                                          string
+	InviteBaseURL                                                             string
 	SMTPAddr, SMTPFrom, SMTPUser, SMTPPassword                                string
 	FCMProject, FCMCredentialFile, MinimumAppVersion                          string
 	OpenAIKeyFile, OpenAIModel                                                string
@@ -113,6 +114,19 @@ func LoadRuntimeConfig(get func(string) string) (RuntimeConfig, error) {
 	c.S3PublicEndpoint = value("S3_PUBLIC_ENDPOINT", c.S3Endpoint)
 	if !validURL(c.S3PublicEndpoint, "http", "https") {
 		return c, errors.New("invalid S3_PUBLIC_ENDPOINT")
+	}
+	if raw := get("INVITE_BASE_URL"); raw != "" {
+		u, err := url.Parse(raw)
+		if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.ForceQuery || u.RawQuery != "" || strings.Contains(raw, "#") {
+			return c, errors.New("invalid INVITE_BASE_URL")
+		}
+		if p := u.Port(); p != "" {
+			n, err := strconv.Atoi(p)
+			if err != nil || n < 1 || n > 65535 {
+				return c, errors.New("invalid INVITE_BASE_URL")
+			}
+		}
+		c.InviteBaseURL = strings.TrimRight(u.String(), "/")
 	}
 	if _, _, err := net.SplitHostPort(c.SMTPAddr); err != nil {
 		return c, errors.New("invalid SMTP_ADDR")
