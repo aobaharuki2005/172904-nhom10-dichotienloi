@@ -2322,7 +2322,8 @@
           "503": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Chia sẻ nguyên URL trong link. Môi trường tích hợp dùng tên miền HTTPS cấu hình bằng INVITE_BASE_URL để mở app."
       }
     },
     "/it4788/v1/spaces/{sid}/invites/current": {
@@ -2416,7 +2417,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Chỉ trưởng nhóm. Không tạo hoặc rotate khi đọc; code/expiresAt/link null khi không có mã chưa thu hồi. Nhóm đầy trả422 trước hiển thị mã; thu hồi vẫn có thể thực hiện."
+        "description": "Chỉ trưởng nhóm. Không tạo hoặc rotate khi đọc; code/expiresAt/link null khi không có mã chưa thu hồi. Link dùng cùng cấu hình với thao tác tạo. Nhóm đầy trả422 trước hiển thị mã; thu hồi vẫn có thể thực hiện."
       },
       "delete": {
         "operationId": "G06_delete",

@@ -19,14 +19,15 @@ import (
 )
 
 type Options struct {
-	SigningKey  ed25519.PrivateKey
-	QueueKey    []byte
-	MediaStore  *media.S3Store
-	ExportStore exports.Store
-	Email       notification.EmailSender
-	Push        notification.PushSender
-	AIProvider  mealai.Provider
-	HTTP        Config
+	SigningKey    ed25519.PrivateKey
+	QueueKey      []byte
+	MediaStore    *media.S3Store
+	ExportStore   exports.Store
+	Email         notification.EmailSender
+	Push          notification.PushSender
+	AIProvider    mealai.Provider
+	InviteBaseURL string
+	HTTP          Config
 }
 type System struct {
 	DB            *platform.DB
@@ -46,6 +47,7 @@ func NewSystem(ctx context.Context, db *platform.DB, opts Options) (*System, err
 		return nil, errors.New("database, storage and valid signing/queue keys are required")
 	}
 	a := accounts.New(db, opts.SigningKey)
+	a.InviteBaseURL = opts.InviteBaseURL
 	i := inventory.New(db, a)
 	p := planning.New(db, i, i, a)
 	m := media.New(db, opts.MediaStore)

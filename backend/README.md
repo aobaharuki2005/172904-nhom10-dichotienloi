@@ -48,6 +48,8 @@ M06 hỗ trợ nguyên liệu lấy ngoài tủ (lượng0), chọn nhiều lô,
 
 `S3_ENDPOINT` dùng cho I/O nội bộ. `S3_PUBLIC_ENDPOINT` dùng khi ký URL cho client, mặc định bằng endpoint nội bộ. Cả hai dùng cùng bucket/key/region/credentials; không sửa host của URL sau khi ký. Compose đặt internal=`http://s3:8333`, public=`http://127.0.0.1:59000`.
 
+Đặt `INVITE_BASE_URL` thành tên miền HTTPS đã cấu hình App Links hoặc Universal Links để G05 trả URL có thể mở từ thiết bị. Có thể thêm tiền tố đường dẫn. Backend nối `/join/{code}` và mặc định dùng `https://dicho.example` khi biến này để trống.
+
 Ảnh được kiểm quyền theo vai trò hiện tại trong DB. Admin quản lý ảnh template và ảnh đại diện của mình; membership cũ không cho admin truy cập ảnh gia đình/ảnh thực phẩm riêng.
 
 `TRUSTED_PROXIES` là danh sách CIDR của proxy thực sự tin cậy. Chuỗi X-Forwarded-For được đọc từ phía proxy về client đầu tiên không tin cậy. Bỏ trống để dùng địa chỉ kết nối trực tiếp.

@@ -9,7 +9,13 @@ import (
 )
 
 func TestOpenAPIInviteLifecycleAndJoinPreviewMatchSchemas(t *testing.T) {
-	h := newAPIHarness(t)
+	env := developmentEnv()
+	env["INVITE_BASE_URL"] = "https://invite.example.test/mobile///"
+	config, err := LoadRuntimeConfig(func(key string) string { return env[key] })
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := newAPIHarnessWithInviteBaseURL(t, config.InviteBaseURL)
 	owner, _, _ := h.user(t, "invite-contract-owner@example.test")
 	guest, _, _ := h.user(t, "invite-contract-guest@example.test")
 	group := h.call(t, "POST", "/it4788/v1/spaces", map[string]any{"name": "Gia đình kiểm thử"}, owner, "", 201)
@@ -21,13 +27,17 @@ func TestOpenAPIInviteLifecycleAndJoinPreviewMatchSchemas(t *testing.T) {
 	}
 	created := h.call(t, "POST", "/it4788/v1/spaces/"+sid+"/invites", map[string]any{}, owner, "", 201)
 	code := field(created, "code")
+	link := "https://invite.example.test/mobile/join/" + code
+	if field(created, "link") != link {
+		t.Fatal("invite creation did not use the configured HTTPS base URL")
+	}
 	var firstExpiry any
 	for attempt := range 2 {
 		active := h.call(t, "GET", path, nil, owner, "", 200)["data"].(map[string]any)
 		if attempt == 0 {
 			firstExpiry = active["expiresAt"]
 		}
-		if active["status"] != "active" || active["code"] != code || active["expiresAt"] != firstExpiry {
+		if active["status"] != "active" || active["code"] != code || active["expiresAt"] != firstExpiry || active["link"] != link {
 			t.Fatal("invite reload rotated or extended the current code")
 		}
 	}
@@ -50,7 +60,7 @@ func TestOpenAPIInviteLifecycleAndJoinPreviewMatchSchemas(t *testing.T) {
 		t.Fatal(err)
 	}
 	expired := h.call(t, "GET", path, nil, owner, "", 200)["data"].(map[string]any)
-	if expired["status"] != "expired" || expired["code"] != code {
+	if expired["status"] != "expired" || expired["code"] != code || expired["link"] != link {
 		t.Fatal("expired invite was replaced or hidden without an explicit action")
 	}
 	h.call(t, "DELETE", path, nil, owner, "", 200)

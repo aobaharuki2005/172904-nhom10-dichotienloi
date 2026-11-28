@@ -43,6 +43,11 @@ type apiHarness struct {
 
 func newAPIHarness(t *testing.T) *apiHarness {
 	t.Helper()
+	return newAPIHarnessWithInviteBaseURL(t, "")
+}
+
+func newAPIHarnessWithInviteBaseURL(t *testing.T, inviteBaseURL string) *apiHarness {
+	t.Helper()
 	ctx := context.Background()
 	db := testutil.NewDB(t)
 	_, key, err := ed25519.GenerateKey(rand.Reader)
@@ -58,7 +63,7 @@ func newAPIHarness(t *testing.T) *apiHarness {
 		}
 	}
 	mail := &apiInbox{messages: make(chan apiMail, 20)}
-	sys, err := NewSystem(ctx, db, Options{SigningKey: key, QueueKey: bytes.Repeat([]byte{9}, 32), MediaStore: media.NewS3(client, mediaBucket), ExportStore: media.NewS3(client, exportBucket), Email: mail, HTTP: Config{MinimumAppVersion: "1.0.0"}})
+	sys, err := NewSystem(ctx, db, Options{SigningKey: key, QueueKey: bytes.Repeat([]byte{9}, 32), MediaStore: media.NewS3(client, mediaBucket), ExportStore: media.NewS3(client, exportBucket), Email: mail, InviteBaseURL: inviteBaseURL, HTTP: Config{MinimumAppVersion: "1.0.0"}})
 	if err != nil {
 		t.Fatal(err)
 	}

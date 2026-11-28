@@ -19,6 +19,7 @@ type Service struct {
 	key           ed25519.PrivateKey
 	pepper        []byte
 	dummyHash     string
+	InviteBaseURL string
 	ValidateMedia func(context.Context, pgx.Tx, string, string, string, string) error
 }
 

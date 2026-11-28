@@ -253,6 +253,13 @@ func randomInvite() (string, error) {
 	}
 	return string(b), nil
 }
+func (s *Service) inviteLink(code string) string {
+	base := s.InviteBaseURL
+	if base == "" {
+		base = "https://dicho.example"
+	}
+	return base + "/join/" + code
+}
 func (s *Service) inviteCapacity(ctx context.Context, tx pgx.Tx, sid string) (int, int, error) {
 	var count int
 	if err := tx.QueryRow(ctx, "SELECT count(*) FROM household.space_members WHERE space_id=$1", sid).Scan(&count); err != nil {
@@ -292,7 +299,7 @@ func (s *Service) currentInvite(w http.ResponseWriter, r *http.Request) error {
 		if err != nil {
 			return err
 		}
-		out["status"], out["code"], out["expiresAt"], out["link"] = "active", code, expires, "https://dicho.example/join/"+code
+		out["status"], out["code"], out["expiresAt"], out["link"] = "active", code, expires, s.inviteLink(code)
 		if !s.db.Clock.Now().Before(expires) {
 			out["status"] = "expired"
 		}
@@ -335,7 +342,7 @@ func (s *Service) createInvite(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	platform.Write(w, 201, map[string]any{"code": code, "expiresAt": expires, "link": "https://dicho.example/join/" + code})
+	platform.Write(w, 201, map[string]any{"code": code, "expiresAt": expires, "link": s.inviteLink(code)})
 	return nil
 }
 func (s *Service) revokeInvite(w http.ResponseWriter, r *http.Request) error {
