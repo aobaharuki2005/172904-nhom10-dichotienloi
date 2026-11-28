@@ -838,3 +838,8 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 
 - [x] P06 giữ `remainingQuantity` và bổ sung `estimatedWasteCost` dạng số nguyên VND hoặc `null` nếu lô chưa có giá. Tính tỷ lệ trên lượng gốc, dùng cùng quy tắc làm tròn với B03 trong giao dịch cập nhật lô và movement.
 - [x] `TestDiscardReturnsRoundedWasteCostAndDistinguishesMissingPrice` RED vì thiếu trường. GREEN trên PostgreSQL với ba ca có giá, giá 0 và thiếu giá. `TestOpenAPIRealHTTPExchangesMatchTypedSchemas` kiểm cả VND và `null` qua HTTP.
+
+### F30 — lọc báo cáo tiêu thụ theo loại UC21 — 28/11/2026
+
+- [x] B02 nhận một `categoryId` UUID tùy chọn. Lọc movement trước khi tổng hợp cả hai kỳ. `cookedMeals` vẫn đếm toàn kỳ. Bỏ tham số giữ báo cáo toàn bộ, loại hợp lệ không có dòng trả báo cáo rỗng, giá trị sai/rỗng/lặp trả 400. B01, B03 và hợp đồng export giữ hành vi cũ.
+- [x] `TestConsumptionReportCategory` RED vì báo cáo bỏ qua query. GREEN trên PostgreSQL, gồm khác kỳ, không có dữ liệu, UUID viết hoa, sai quyền, query sai. Nhóm regression planning/export đạt 12 test chính và 4 subtest với PostgreSQL/S3, kể cả `-race`.

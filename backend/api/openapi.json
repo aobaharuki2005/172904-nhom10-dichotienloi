@@ -8201,6 +8201,16 @@
               "default": "day"
             },
             "description": ""
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Lọc thực phẩm theo loại cho cả kỳ hiện tại và kỳ trước. Bỏ qua để xem tất cả. Số bữa đã nấu vẫn tính theo toàn kỳ."
           }
         ],
         "responses": {

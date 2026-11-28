@@ -99,6 +99,10 @@ func reportPeriod(on time.Time, group string) string {
 }
 
 func (s *Service) Report(ctx context.Context, user, sid, kind string, from, to time.Time, groupBy string) (ReportResult, error) {
+	return s.report(ctx, user, sid, kind, from, to, groupBy, "")
+}
+
+func (s *Service) report(ctx context.Context, user, sid, kind string, from, to time.Time, groupBy, categoryID string) (ReportResult, error) {
 	out := ReportResult{Type: kind, From: from.Format("2006-01-02"), To: to.Format("2006-01-02"), GroupBy: groupBy, Quantities: map[string]kernel.Quantity{}, Series: []ReportPoint{}, TopFoods: []ReportFood{}, Reasons: []ReportReason{}}
 	if from.IsZero() || to.IsZero() || dateUTC(to).Before(dateUTC(from)) || !dateUTC(to).Before(dateUTC(from).AddDate(0, 12, 0)) {
 		return out, platform.Invalid("Khoảng báo cáo tối đa12 tháng")
@@ -119,6 +123,9 @@ func (s *Service) Report(ctx context.Context, user, sid, kind string, from, to t
 	default:
 		return out, platform.Invalid("Loại báo cáo không hợp lệ")
 	}
+	if categoryID != "" {
+		source += " AND v.category_id=$5::uuid"
+	}
 	loc, _ := time.LoadLocation("Asia/Ho_Chi_Minh")
 	start := time.Date(from.Year(), from.Month(), from.Day(), 0, 0, 0, 0, loc)
 	end := time.Date(to.Year(), to.Month(), to.Day(), 0, 0, 0, 0, loc).AddDate(0, 0, 1)
@@ -132,7 +139,11 @@ func (s *Service) Report(ctx context.Context, user, sid, kind string, from, to t
 		out.Previous = ReportSummary{From: previousStart.Format("2006-01-02"), To: start.AddDate(0, 0, -1).Format("2006-01-02"), Quantities: map[string]kernel.Quantity{}}
 		out.Change.Quantities = map[string]kernel.Quantity{}
 		sql := `WITH src AS (` + source + `) SELECT COALESCE(jsonb_agg(to_jsonb(src)) FILTER(WHERE occurredat >= $4),'[]'::jsonb),COALESCE(jsonb_agg(to_jsonb(src)) FILTER(WHERE occurredat < $4),'[]'::jsonb),(SELECT count(DISTINCT lot_id) FROM report.v_movements WHERE space_id=$1 AND occurred_at >= $4 AND occurred_at < $3 AND kind='stock_in'),(SELECT count(*) FROM mealplan.meal_entries WHERE space_id=$1 AND cooked_at >= $4 AND cooked_at < $3 AND status='cooked'),(SELECT count(DISTINCT lot_id) FROM report.v_movements WHERE space_id=$1 AND occurred_at >= $2 AND occurred_at < $4 AND kind='stock_in'),(SELECT count(*) FROM mealplan.meal_entries WHERE space_id=$1 AND cooked_at >= $2 AND cooked_at < $4 AND status='cooked') FROM src`
-		if err := tx.QueryRow(ctx, sql, sid, previousStart, end, start).Scan(&data, &previousData, &imported, &out.CookedMeals, &previousImported, &out.Previous.CookedMeals); err != nil {
+		args := []any{sid, previousStart, end, start}
+		if categoryID != "" {
+			args = append(args, categoryID)
+		}
+		if err := tx.QueryRow(ctx, sql, args...).Scan(&data, &previousData, &imported, &out.CookedMeals, &previousImported, &out.Previous.CookedMeals); err != nil {
 			return err
 		}
 		var rows []reportRow

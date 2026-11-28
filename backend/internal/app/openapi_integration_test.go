@@ -248,6 +248,10 @@ func TestOpenAPIRealHTTPExchangesMatchTypedSchemas(t *testing.T) {
 	for _, kind := range []string{"spending", "consumption", "waste"} {
 		h.call(t, "GET", base+"/reports/"+kind+"?from="+today+"&to="+today, nil, token, "", 200)
 	}
+	consumption := base + "/reports/consumption?from=" + today + "&to=" + today
+	h.call(t, "GET", consumption+"&categoryId=00000000-0000-7000-8000-000000000001", nil, token, "", 200)
+	h.call(t, "GET", consumption+"&categoryId="+platform.ID(), nil, token, "", 200)
+	h.call(t, "GET", consumption+"&categoryId=abc", nil, token, "", 400)
 	exported := h.call(t, "POST", base+"/reports/exports", map[string]any{"reportType": "consumption", "from": today, "to": today, "format": "csv"}, token, "", 202)
 	h.call(t, "GET", base+"/reports/exports/"+field(exported, "exportId"), nil, token, "", 200)
 	var picture bytes.Buffer
