@@ -849,3 +849,8 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 - [x] `GET /lots/summary` gộp lô đang hoạt động theo thực phẩm và đại lượng, trả tổng lượng cơ sở, hạn gần nhất, lần nhập mới nhất, số lô và vị trí. Sắp xếp `expiry`, `name` hoặc `intake`. Bộ đếm nhìn toàn bộ tập đã lọc trước khi phân trang nhóm.
 - [x] P01/P07 giữ thứ tự mặc định theo ID và hỗ trợ lọc `foodId`, `dimension`, cùng `sort=expiry` khi cần thứ tự hạn dùng. Cursor giữ phạm vi user, đường dẫn và bộ lọc.
 - [x] RED vì thiếu route nhóm và P07 bỏ qua thứ tự mới. GREEN PostgreSQL với nhiều vị trí, khác đại lượng, nhiều trang, cursor đổi điều kiện và quyền ngoài không gian.
+
+### F28 — xem trước lượng trừ kho theo từng lô UC19 — 28/11/2026
+
+- [x] `GET /meals/{mealId}/cook-preview` trả tên nguyên liệu, lượng cần, thiếu, phần trừ mỗi lô theo FEFO và danh sách lô quá hạn. Dùng đơn vị cơ sở. Xem trước không ghi movement hay đổi phiên bản món. `POST …/cook` vẫn kiểm tra và ghi nhận theo hợp đồng M06.
+- [x] RED thiếu route, thiếu tên thực phẩm, và tính cùng lô hai lần khi nguyên liệu trỏ đến danh mục đang gộp. GREEN PostgreSQL với FEFO trùng ngày, dữ liệu hết hạn, thiếu tồn, xem trước rồi xác nhận, scope và alias. Nhóm `Cook|Allocate` chạy `-race` đạt trên planning và inventory.

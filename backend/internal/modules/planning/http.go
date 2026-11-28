@@ -96,6 +96,7 @@ func (s *Service) RegisterMeals(mux *http.ServeMux) {
 		platform.Write(w, 200, map[string]bool{"deleted": true})
 		return nil
 	}))
+	mux.HandleFunc("GET "+base+"/meals/{mealId}/cook-preview", platform.Handle(s.previewCookHTTP))
 	mux.HandleFunc("POST "+base+"/meals/{mealId}/cook", platform.Handle(func(w http.ResponseWriter, r *http.Request) error {
 		var in CookInput
 		if err := platform.Decode(r, &in); err != nil {

@@ -7796,6 +7796,120 @@
         "description": "Chỉ chủ job đang là thành viên được đọc. Công thức không còn hiển thị được loại khỏi items. Không thay đổi tồn kho hoặc lịch bữa ăn."
       }
     },
+    "/it4788/v1/spaces/{sid}/meals/{mealId}/cook-preview": {
+      "get": {
+        "operationId": "M06_get",
+        "summary": "Xem trước lượng trừ kho theo lô",
+        "tags": [
+          "M"
+        ],
+        "x-api-code": "M06",
+        "x-use-case": [
+          "UC19"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AppVersion"
+          },
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "mealId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "servings",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "description": "Bỏ qua để dùng khẩu phần trong lịch."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/M06_getResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-Trace-ID": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "description": "Mã trace OpenTelemetry để đối chiếu log; runtime trả trong X-Trace-ID."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "423": {
+            "$ref": "#/components/responses/Error"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Chỉ đọc. FEFO theo hạn tăng dần và ID khi trùng hạn. Lô đã hết hạn nằm ở expiredLots, không vào kế hoạch tự động. Món đã nấu, món tương lai hoặc món không có công thức trả422. Khi xác nhận, dùng meal.version cho If-Match; backend kiểm tra lại tồn kho."
+      }
+    },
     "/it4788/v1/spaces/{sid}/meals/{mealId}/cook": {
       "post": {
         "operationId": "M06_post",
@@ -14676,6 +14790,111 @@
         },
         "additionalProperties": false
       },
+      "CookPreviewLot": {
+        "type": "object",
+        "properties": {
+          "lotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expiresOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/QuantityOutput"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "lotId",
+          "expiresOn",
+          "quantity"
+        ]
+      },
+      "CookPreviewLine": {
+        "type": "object",
+        "properties": {
+          "foodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "mass",
+              "volume",
+              "count"
+            ]
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "requiredQuantity": {
+            "$ref": "#/components/schemas/QuantityOutput"
+          },
+          "shortQuantity": {
+            "$ref": "#/components/schemas/QuantityOutput"
+          },
+          "deductions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CookPreviewLot"
+            }
+          },
+          "expiredLots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CookPreviewLot"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Lượng tính theo đơn vị cơ sở của dòng. deductions là lượng dự kiến trừ theo FEFO; expiredLots là lượng khả dụng của lô đã hết hạn. Nguyên liệu tùy chọn không tự trừ và có shortQuantity bằng 0.",
+        "required": [
+          "foodId",
+          "name",
+          "unitId",
+          "dimension",
+          "optional",
+          "requiredQuantity",
+          "shortQuantity",
+          "deductions",
+          "expiredLots"
+        ]
+      },
+      "CookPreview": {
+        "type": "object",
+        "properties": {
+          "meal": {
+            "$ref": "#/components/schemas/Meal"
+          },
+          "servings": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CookPreviewLine"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "meal",
+          "servings",
+          "lines"
+        ]
+      },
       "ConfirmLine": {
         "type": "object",
         "properties": {
@@ -18718,6 +18937,23 @@
           },
           "data": {
             "$ref": "#/components/schemas/AIRecommendationJob"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "data"
+        ]
+      },
+      "M06_getResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "const": 1000
+          },
+          "data": {
+            "$ref": "#/components/schemas/CookPreview"
           }
         },
         "additionalProperties": false,

@@ -185,6 +185,26 @@ func (s *Service) DeleteMeal(ctx context.Context, user, sid, id string) error {
 	})
 }
 
+func cookServings(meal Meal, today time.Time, servings int) (int, error) {
+	on, err := parseDate(meal.Date)
+	if err != nil {
+		return 0, err
+	}
+	if on.After(dateUTC(today)) {
+		return 0, platform.Rule("Không xác nhận nấu món trong tương lai")
+	}
+	if meal.RecipeID == nil {
+		return 0, platform.Rule("Món không có công thức")
+	}
+	if servings == 0 {
+		servings = meal.Servings
+	}
+	if servings < 1 || servings > 20 {
+		return 0, platform.Invalid("Khẩu phần từ 1–20")
+	}
+	return servings, nil
+}
+
 // Cook commits meal state and all stock movements in one transaction.
 func (s *Service) Cook(ctx context.Context, user, sid, id string, in CookInput) (CookResult, error) {
 	var out CookResult
@@ -203,22 +223,9 @@ func (s *Service) Cook(ctx context.Context, user, sid, id string, in CookInput) 
 		if in.Version != 0 && in.Version != m.Version {
 			return platform.Conflict()
 		}
-		on, err := parseDate(m.Date)
+		servings, err := cookServings(m, s.db.Today(), in.Servings)
 		if err != nil {
 			return err
-		}
-		if on.After(dateUTC(s.db.Today())) {
-			return platform.Rule("Không xác nhận nấu món trong tương lai")
-		}
-		if m.RecipeID == nil {
-			return platform.Rule("Món không có công thức")
-		}
-		servings := in.Servings
-		if servings == 0 {
-			servings = m.Servings
-		}
-		if servings < 1 || servings > 20 {
-			return platform.Invalid("Khẩu phần từ 1–20")
 		}
 		if !in.SkipStock {
 			ingredients, err := s.Ingredients(ctx, tx, sid, *m.RecipeID, kernel.Quantity(int64(servings)*kernel.Scale))

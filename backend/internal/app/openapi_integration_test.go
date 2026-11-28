@@ -244,7 +244,17 @@ func TestOpenAPIRealHTTPExchangesMatchTypedSchemas(t *testing.T) {
 	h.call(t, "GET", base+"/meals?from="+today+"&to="+today, nil, token, "", 200)
 	h.call(t, "POST", base+"/shopping-lists/generate", map[string]any{"from": today, "to": today, "dryRun": true}, token, "", 200)
 	h.call(t, "GET", base+"/recipe-suggestions?servings=1&limit=3", nil, token, "", 200)
+	preview := h.call(t, "GET", base+"/meals/"+mid+"/cook-preview?servings=2", nil, token, "", 200)["data"].(map[string]any)
+	lines := preview["lines"].([]any)
+	if len(lines) != 1 || preview["meal"].(map[string]any)["status"] != "planned" {
+		t.Fatalf("cooking preview should return the planned meal and one ingredient: %v", preview)
+	}
+	line := lines[0].(map[string]any)
+	if line["name"] != "Cà rốt" || line["requiredQuantity"] != float64(400) || line["shortQuantity"] != float64(0) {
+		t.Fatalf("unexpected forecast: %v", line)
+	}
 	h.call(t, "POST", base+"/meals/"+mid+"/cook", map[string]any{}, token, "2", 200)
+	h.call(t, "GET", base+"/meals/"+mid+"/cook-preview", nil, token, "", 422)
 	h.call(t, "GET", base+"/search?q=ca%20rot", nil, token, "", 200)
 	h.call(t, "GET", base+"/foods/suggest?q=ca", nil, token, "", 200)
 	for _, kind := range []string{"spending", "consumption", "waste"} {
