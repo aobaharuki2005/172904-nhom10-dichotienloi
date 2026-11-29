@@ -55,15 +55,21 @@ export PATH="$(/opt/local/bin/ruby3.4 -e 'print Gem.user_dir')/bin:$PATH"   # po
 cd backend && make init && make deps && make run
 # app
 cd frontend && npm install && cp .env.example .env
-npm run android   # máy Android thật cắm USB; trước đó: adb reverse tcp:58080 tcp:58080 && adb reverse tcp:59000 tcp:59000
+for p in 8082 58080 59000; do adb reverse tcp:$p tcp:$p; done   # Metro 8082 (8081 là cổng vận hành của backend), API, S3
+npm run android   # máy Android thật cắm USB
 npm run ios       # iPhone thật; cần iOS platform trong Xcode và Apple ID ở Xcode > Settings > Accounts
 npm test && npm run typecheck
+npm run test:integration   # cần backend đang chạy; tạo tài khoản thử trên DB local
 ```
 
 ## Ghi nhận build
 
 - 29/11/2026: `npx expo prebuild -p android` + `./gradlew assembleDebug` thành công (BUILD SUCCESSFUL in 1h 6s, `app-debug.apk` 293 MB). Lần build đầu tải Gradle 9.4.1 và biên dịch C++ của React Native nên mất khoảng 1 giờ trên máy i3; các lần sau dùng cache nhanh hơn nhiều. Chưa cài lên thiết bị.
 - iOS chưa build được: thiếu iOS platform trong Xcode (xem trên).
+
+- 29/11/2026 (sau khi cài MacPorts): colima 0.10.3, docker 29.10.1, docker-compose-plugin 5.5.1, ruby34 3.4.13; CocoaPods 1.17.0 (`gem3.4 --user-install`); Colima chạy Docker 29.5.2; iOS 26.5 SDK có trong Xcode. Backend `make run` chạy, `/readyz` ok. `npm run test:integration` pass với backend thật.
+- Thiết bị Android: Samsung Galaxy J7 Prime (SM-G610F), Android 8.1 (API 27), armeabi-v7a; minSdk của app là 24 nên cài được. Đã cài APK debug và chạy JS bundle (log `Running "main"`); máy cần mở khóa để xem giao diện. Máy 32-bit đời cũ nên chậm; khi build lại có thể chỉ build một ABI: `npx expo run:android --port 8082 -- -PreactNativeArchitectures=armeabi-v7a` (chưa thử).
+- iPhone: chưa cắm (`xcrun devicectl list devices` không thấy thiết bị).
 
 ## Gỡ bỏ khi kết thúc dự án
 

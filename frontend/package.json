@@ -24,26 +24,31 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@babel/plugin-transform-modules-commonjs": "^7.29.16",
+    "@babel/preset-typescript": "^7.29.16",
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "start": "expo start --dev-client",
-    "android": "expo run:android",
-    "ios": "expo run:ios",
+    "start": "expo start --dev-client --port 8082",
+    "android": "expo run:android --port 8082",
+    "ios": "expo run:ios --port 8082",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "gen:api": "npx -y openapi-typescript@7.13.0 ../backend/api/openapi.json -o src/api/schema.d.ts"
+    "gen:api": "npx -y openapi-typescript@7.13.0 ../backend/api/openapi.json -o src/api/schema.d.ts",
+    "test:integration": "jest --config jest.integration.config.js --runInBand"
   },
   "private": true,
   "jest": {
     "preset": "jest-expo",
     "testPathIgnorePatterns": [
-      "/node_modules/"
+      "/node_modules/",
+      "\\.integration\\.test\\.ts$"
     ]
   }
 }
