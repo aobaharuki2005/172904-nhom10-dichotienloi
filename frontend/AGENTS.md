@@ -39,6 +39,53 @@ Dự án build dev client cục bộ bằng `npx expo run:android|ios` (Xcode/Gr
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
+## Hạng mục chưa kiểm tra (dành cho tester)
+
+Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiểm tra theo kịch bản sau (chi tiết ở mục "Quyết định ưu tiên" bên dưới). Mục này là **nơi duy nhất** liệt kê những gì đã dựng nhưng **chưa được kiểm trên thiết bị hoặc chưa chạy thật**, để tester đọc và thực hiện.
+
+**Quy tắc cho mọi model (bắt buộc, áp dụng từ các phiên sau):**
+1. Khi dựng hoặc sửa tính năng mà có phần chưa kiểm trên máy (ngoại lệ, mất mạng, thiết bị thứ hai, cử chỉ, nền tảng iOS, dịch vụ ngoài như FCM), **thêm ngay vào bảng bên dưới** trong cùng phiên, theo nhóm UC/pha: mã kịch bản, cách thực hiện hoặc điều kiện dữ liệu, kết quả mong đợi (chữ MSG nguyên văn Phụ lục C nếu có).
+2. **Không** ghi "đã kiểm" cho kịch bản chưa chạy thật. Test đơn vị (Jest) không thay được kiểm trên máy; test mock đã nhiều lần che lỗi tích hợp và cử chỉ.
+3. Không rải danh sách chưa kiểm ở các mục khác của tệp này; mục khác chỉ trỏ về đây. Báo cáo cho người thực hiện cuối mỗi pha phải nêu phần nào đã thêm vào mục này.
+4. Khi một kịch bản được kiểm xong: xóa dòng khỏi bảng và ghi kết quả (ngày, thiết bị, đạt hoặc lỗi) vào nhật ký kiểm tra của pha tương ứng; nếu lỗi, ghi lỗi vào nhật ký (không bỏ lẫn trong bảng này) và sửa theo quy trình bình thường.
+5. Lỗi thấy được trên máy nhưng chưa sửa thì ghi vào nhật ký của pha đó dưới tiêu đề "Còn mở", không giấu trong báo cáo hội thoại.
+
+**Gợi ý khi kiểm trên máy (Android SM-G610F, API 27):** khởi động theo mục "Khởi động phiên mới"; thao tác bằng `adb shell input tap/text/keyevent/swipe` (`input text` chỉ nhận ASCII, dùng `%s` cho khoảng trắng); nhấn giữ bằng `adb shell input swipe X Y X Y 900`; Enter = `keyevent 66`; mở thẳng một màn bằng deep link `dichothongminh://<route>?<tham số>`. Giả lập mất mạng: gỡ `adb reverse tcp:58080` **chỉ có tác dụng với kết nối mới** (kết nối đang mở của app vẫn chạy), nên gỡ rồi khởi động lại app; không tắt tiến trình backend của người khác. Đừng chạm vào vùng nút nổi của dev menu (góc phải, khoảng giữa màn). Dữ liệu mẫu: `npm run seed` (mật khẩu `MatKhau123`); khôi phục dữ liệu sau khi thử.
+
+### Nhóm K1 · Tài khoản và nhóm (UC01–UC07)
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| K1-01 | UC01 · E01 email đã đăng ký | Đăng ký bằng email đã có tài khoản kích hoạt | MSG03, kèm nút "Đăng nhập bằng email này" |
+| K1-02 | UC01 · E03 mã hết hạn hoặc sai đủ 5 lần; gửi lại mã | Chờ quá 5 phút, hoặc nhập sai 5 lần; thử "Gửi lại mã" trước và sau 60 giây | Thông báo hết hạn; nút gửi lại mờ tới 60 giây rồi gửi được |
+| K1-03 | UC02 · E02, E03, mất kết nối | Đăng nhập tài khoản bị khóa (Quân); đăng nhập khi mất mạng | MSG06; MSG33 |
+| K1-04 | UC03 · hết hạn/gửi lại OTP, lỗi token | Đặt lại mật khẩu với mã hết hạn, mã sai, liên kết/token sai | Lỗi theo từng ô, đúng chữ Phụ lục C |
+| K1-05 | UC04 · ảnh đại diện | Chụp ảnh bằng camera; chọn ảnh sai định dạng hoặc quá 5 MB (E02) | Tải được; lỗi E02 đúng chữ |
+| K1-06 | UC04 · mất mạng khi lưu hồ sơ/cài đặt (E03, E05) | Lưu hồ sơ hoặc đổi cài đặt khi API không tới được | MSG33, dữ liệu giữ nguyên để thử lại |
+| K1-07 | UC04 · tài khoản quản trị viên | Đăng nhập `admin` (dùng `scripts/make-admin.sh`) | Ẩn hai công tắc Phân công mua sắm và Hoạt động nhóm |
+| K1-08 | UC04 · xóa tài khoản thành công; MSG24 khi xóa | Xóa tài khoản thử (không dùng tài khoản mẫu chính); thử khi là trưởng nhóm còn thành viên | Xóa được và về Màn chào; MSG24 chặn |
+| K1-09 | UC05–UC06 · quét QR bằng camera | Quét mã mời hiển thị trên máy khác | Điền mã và vào bước xem trước (nên chọn nơi quét không lộ cảnh xung quanh) |
+| K1-10 | UC05 · tạo nhóm kèm ảnh nhóm | Chọn ảnh khi tạo nhóm | Ảnh được tải và gắn vào nhóm |
+| K1-11 | UC06 · mã hết hạn, thành viên thứ 10 (MSG09), đã ở nhóm khác (MSG08) | Mã đã hết hạn; nhóm đủ 10 người; người đã thuộc nhóm khác nhập mã | MSG07; MSG09; MSG08 |
+| K1-12 | UC06 · chia sẻ mã | Bấm "Chia sẻ" ở màn mời | Mở bảng chia sẻ hệ điều hành; nút có icon chia sẻ (K2.0) |
+| K1-13 | UC07 · "Chuyển quyền" ở hộp thoại MSG24 (K2.0) | Trưởng nhóm còn một thành viên khác bấm "Rời nhóm" rồi "Chuyển quyền"; lặp lại khi còn từ hai thành viên | Một thành viên: mở thẳng hộp thoại chuyển quyền cho người đó. Nhiều thành viên: đóng hộp thoại và toast "Chọn thành viên nhận quyền ở trình đơn ⋮ cạnh tên họ." |
+| K1-14 | Toàn bộ K1 trên iOS | Build và chạy iPhone thật | Các luồng K1 chạy như Android |
+
+### Nhóm K2 · Mua sắm (UC08)
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| K2-01 | UC08 · tạo danh sách thành công; link "Hoặc tạo từ danh sách cũ ›" | Nhập tên và ngày hợp lệ rồi "Tạo"; mở link trong sheet khi đã có lịch sử | Mở chi tiết danh sách mới (Đang lập); link mở màn sao chép với nguồn là danh sách hoàn tất gần nhất |
+| K2-02 | UC08 · E09 lưu form khi mất kết nối | Mở form thêm mặt hàng (đã tải danh mục đơn vị), điền đủ, ngắt API bằng cách khởi động lại app sau khi gỡ reverse hoặc cách khác không tắt backend, bấm "Lưu" | Banner MSG33 cùng "Thử lại", dữ liệu trên form giữ nguyên; khôi phục mạng rồi "Thử lại" lưu được |
+| K2-03 | UC08 · MSG35 ở thao tác có `If-Match` | Hai thiết bị cùng sửa một mặt hàng hoặc cùng đánh dấu mua | Hộp thoại "Dữ liệu đã thay đổi" (backend sửa danh sách thì ghi đè theo trường và không trả 409; chỉ kiểm ở mặt hàng) |
+| K2-04 | UC08 · sửa mặt hàng trong form | Chạm mặt hàng chưa mua, đổi lượng và ghi chú, lưu; xóa mặt hàng qua hộp thoại | Cập nhật đúng (ô đơn vị chỉ đọc ở chế độ sửa); mặt hàng bị xóa; mặt hàng đã cất tủ không mở form (MSG32) |
+| K2-05 | UC08 · sao chép có sửa số lượng | Ở màn "Tạo từ danh sách cũ" sửa số lượng một dòng sang giá trị sai rồi đúng | Sai: MSG16 dưới dòng đó, không gọi API; đúng: danh sách mới mang số lượng đã sửa |
+| K2-06 | UC08 · đổi ngày dự kiến mua | Menu ⋮ → "Đổi ngày dự kiến mua" với ngày quá khứ rồi ngày hợp lệ | MSG02 dưới ô; hợp lệ lưu và toast MSG10 |
+| K2-07 | UC08-B · phân công nhiều mặt hàng một lần, thành viên thường | Chọn từ hai mặt hàng trở lên giao cho một người; đăng nhập Đức (thành viên) mở cùng danh sách | Tất cả mặt hàng nhận người được giao; thành viên thường không vào được chế độ chọn nhiều |
+| K2-08 | UC08-B · MSG13 mất quyền trưởng nhóm | Trên thiết bị A mở chế độ chọn; trên thiết bị B chuyển quyền trưởng nhóm; trên A bấm "Giao việc" | Hộp thoại "Không có quyền" với MSG13 "Bạn không có quyền thực hiện thao tác này." và nút "Đã hiểu"; không lưu |
+| K2-09 | UC08-B · lỗi mạng giữa chừng khi giao | Giao nhiều mặt hàng rồi cắt kết nối giữa chừng | Banner MSG33 trong sheet, phần đã giao được làm mới sau khi thử lại |
+| K2-10 | UC08-B · thông báo cho người được giao | Hiếu giao việc cho Đức; mở hộp thư của Đức sau khoảng 5 giây | Thông báo trong hộp thư "Bạn được giao mua k mặt hàng trong danh sách <tên>" (push thật chờ FCM, chưa kiểm được) |
+
 ## Quy trình multi-agent (THỬ NGHIỆM, người thực hiện chốt 29/11/2026)
 
 > **Trạng thái: thử nghiệm.** Quy tắc này có thể được chỉnh sửa ở các phiên sau, hoặc bị loại bỏ nếu không còn phù hợp với bối cảnh công việc. Khi áp dụng, ghi nhận chỗ hiệu quả và chỗ vướng (chất lượng kết quả Worker, số vòng sửa, chi phí) để người thực hiện đánh giá. Không coi là bắt buộc lâu dài cho tới khi người thực hiện xác nhận.
@@ -64,7 +111,7 @@ Khi implement frontend, model đang chạy phiên là **Orchestrator** (điều 
 
 **Vấn đề mở:** Orchestrator gom lại, liệt kê, hỏi người thực hiện (tối đa 4 câu mỗi lượt, kèm phương án khuyến nghị), áp dụng phương án được chọn và ghi vào `../AGENTS.md`.
 
-**Báo cáo cho người thực hiện:** nêu tác vụ nào giao Worker nào, Orchestrator đã tự kiểm gì (lệnh, kết quả, thiết bị), phần nào chưa kiểm.
+**Báo cáo cho người thực hiện:** nêu tác vụ nào giao Worker nào, Orchestrator đã tự kiểm gì (lệnh, kết quả, thiết bị), phần nào chưa kiểm. Phần chưa kiểm phải được thêm vào mục "Hạng mục chưa kiểm tra (dành cho tester)" (xem quy tắc ở mục đó).
 
 **Nhật ký thử nghiệm multi-agent** (cập nhật mỗi lần áp dụng)
 - 29/11/2026, UC02 · B (đăng xuất): 2 Worker Haiku chạy song song (A: `AccountSheet` + test; B: test `logout` và tông danger của Dialog), mỗi Worker khoảng 70k token, 1 vòng, không phải gửi lại. Orchestrator tự làm: thiết kế/trích thông số Figma, logic `logout.ts`, Button/Dialog danger, ráp `TabHeader`, kiểm tra trên máy. Kết quả: đạt, test và `tsc` tự chạy lại đều sạch. Vướng: Worker A hỏi lại một điểm đã có trong thiết kế (brief nên đính kèm ảnh/thông số đầy đủ hơn); Worker B phải thêm mock `expo-crypto` cục bộ vì jest-expo trả `undefined` cho `randomUUID` (đã chuyển vào `jest.setup.js` dùng chung, 29/11/2026: `randomUUID` trả UUID tăng dần; test không cần tự mock nữa). Chi phí brief (viết thông số chi tiết) gần bằng tự viết các tệp nhỏ; có lợi hơn với tác vụ lặp lại hoặc nhiều tệp.
@@ -83,16 +130,16 @@ Khi implement frontend, model đang chạy phiên là **Orchestrator** (điều 
 - UC04: hồ sơ (E01 tên ngắn, lưu hợp lệ MSG10, chọn ảnh từ thư viện và tải lên Y03 → PUT → Y04, backend ghi `avatarObjectId`), Cài đặt (ngưỡng nhắc, công tắc, lưu ngay), Hộp thư (thông báo nhắc hạn thật, đánh dấu đã đọc), sheet xóa tài khoản (mật khẩu sai hiện lỗi, **chưa** thử xóa thành công).
 - UC05–UC07: màn Gia đình (chưa có nhóm, thành viên, trưởng nhóm), tạo nhóm (E01 tên ngắn, sao chép tủ lạnh), mời (mã, QR, thời hạn, thu hồi), nhập mã (MSG07 từ máy chủ, xem trước, tham gia thật), thành viên rời nhóm, trưởng nhóm duy nhất giải tán, xóa thành viên, chuyển quyền, MSG24 khi trưởng nhóm rời. Dữ liệu mẫu đã khôi phục sau khi thử (Hiếu là trưởng nhóm, Lan chỉ có không gian cá nhân, ngưỡng nhắc của Lan về mặc định; Lan còn ảnh đại diện thử).
 - Lỗi phát hiện nhờ chạy máy thật và đã sửa: (1) client không gắn `Idempotency-Key` cho PATCH/POST không khai báo khóa nên lưu hồ sơ và xem trước tham gia nhóm bị 400 → client giờ tự gắn khóa cho mọi thao tác ghi đã xác thực; (2) backend `PUT /me/settings` đặt lại `reminderDays` về mặc định nếu thiếu trường → app luôn gửi kèm ngưỡng hiện tại; (3) bàn phím Android che sheet xóa tài khoản → bật `KeyboardAvoidingView` cho cả Android; (4) banner MSG10 dính ở màn Gia đình → dùng toast; (5) hộp thư hiện mã kỹ thuật `expiry`; (6) danh sách hoạt động quá dài và dùng sai tên loại sự kiện.
-- **Chưa thử trên thiết bị:** quét QR thật bằng camera (đã thử xin quyền, từ chối và đường nhập tay; không bật camera để khỏi chiếu cảnh xung quanh), chụp ảnh bằng camera, ảnh sai định dạng/quá 5 MB (E02), mất mạng khi lưu hồ sơ/cài đặt (E03, E05), tài khoản quản trị viên (ẩn hai công tắc), xóa tài khoản thành công và MSG24 khi xóa, thành viên thứ 10 (MSG09), MSG08 khi đã ở nhóm khác, mã mời hết hạn, tạo nhóm kèm ảnh nhóm, chia sẻ mã (bảng chia sẻ hệ điều hành), iOS.
+- **Chưa thử trên thiết bị:** xem mục "Hạng mục chưa kiểm tra (dành cho tester)", nhóm K1.
 - Lệch còn lại: màn mời không có dòng phụ tên nhóm dưới tiêu đề (thiết kế có); "Chia sẻ" chưa có icon; A7 giao diện tiếng Anh, B2/B4 xin quyền thông báo (chờ FCM); ảnh đại diện/ảnh nhóm chưa hiện ở header và danh sách thành viên; điểm lệch kỹ thuật UC05–UC07 (phân loại lỗi theo chữ do mã 4004 dùng chung, tối đa 10 thành viên là hằng số, nút "Chuyển quyền" ở hộp thoại MSG24 chỉ đóng hộp thoại).
 
-**Việc còn treo ngoài K1:** trang Quản trị riêng (UC23–25) làm sau cùng trong K6–K7; push FCM (A14/A15) và Universal/App Links chờ credential; iOS chưa build/chạy thử (Xcode đã có iOS 26.5 SDK nhưng chưa cắm iPhone và chưa thêm Apple ID); chưa chạy lại E01, E03 và gửi lại mã của UC01 và E02/E03/offline của UC02 trên máy; lint frontend chưa chạy do chưa có cấu hình ESLint; chưa push nhánh `frontend` (cần người thực hiện bảo).
+**Việc còn treo ngoài K1:** trang Quản trị riêng (UC23–25) làm sau cùng trong K6–K7; push FCM (A14/A15) và Universal/App Links chờ credential; iOS chưa build/chạy thử (Xcode đã có iOS 26.5 SDK nhưng chưa cắm iPhone và chưa thêm Apple ID); lint frontend chưa chạy do chưa có cấu hình ESLint; chưa push nhánh `frontend` (cần người thực hiện bảo).
 
 **Khởi động phiên mới:** `cd backend && make deps && make run` (cần Colima: `colima start`), Metro `cd frontend && npm start < /dev/null` (không đặt `CI=1`), `adb reverse` các cổng 8082, 58080, 59000, mở app bằng `adb shell am start -a android.intent.action.VIEW -d "dichothongminh://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8082" com.nhom7.dichothongminh`; dữ liệu mẫu `npm run seed` (mật khẩu `MatKhau123`). Môi trường: `../docs/frontend/dev-environment.md`. Thêm `PATH` Go và MacPorts theo mục "Biến môi trường" của tài liệu đó. Quy trình multi-agent (thử nghiệm) ở trên.
 
 ## Quyết định ưu tiên (người thực hiện chốt 01/12/2026) và nhật ký kiểm tra K2.0–K2.1
 
-**Quyết định:** kiểm tra thủ công trên máy từng tính năng và từng ngoại lệ tốn quá nhiều thời gian (phiên kiểm tra K2.0–K2.1 đã bị ngắt vì lý do này). Từ nay **ưu tiên dựng toàn bộ frontend trước** (K2 → K7), sau đó **xây dựng kịch bản testing cho từng kịch bản có giá trị** và kiểm trên máy theo kịch bản đó. Trong lúc dựng: mỗi bước vẫn phải chạy `npx tsc --noEmit` và `npx jest`; chỉ mở máy thật khi cần xác nhận bố cục hoặc hành vi nền tảng; không rà hết ngoại lệ trên máy sau từng pha. Các mục "chưa kiểm tra trên máy" bên dưới và ở mục "Trạng thái" được gom lại cho đợt kiểm thử theo kịch bản.
+**Quyết định:** kiểm tra thủ công trên máy từng tính năng và từng ngoại lệ tốn quá nhiều thời gian (phiên kiểm tra K2.0–K2.1 đã bị ngắt vì lý do này). Từ nay **ưu tiên dựng toàn bộ frontend trước** (K2 → K7), sau đó **xây dựng kịch bản testing cho từng kịch bản có giá trị** và kiểm trên máy theo kịch bản đó. Trong lúc dựng: mỗi bước vẫn phải chạy `npx tsc --noEmit` và `npx jest`; chỉ mở máy thật khi cần xác nhận bố cục hoặc hành vi nền tảng; không rà hết ngoại lệ trên máy sau từng pha. Mọi mục chưa kiểm tra được gom ở mục "Hạng mục chưa kiểm tra (dành cho tester)" (sau mục Rules) cho đợt kiểm thử theo kịch bản.
 
 ### Nhật ký kiểm tra K2.0–K2.1 (30/11/2026, Android SM-G610F, API 27, tài khoản Hiếu)
 
@@ -110,16 +157,13 @@ Khi implement frontend, model đang chạy phiên là **Orchestrator** (điều 
 
 Không phải lỗi: ký hiệu ₫ hiển thị gạch dưới là đúng hình dạng ký hiệu đồng (hi-fi cũng vậy); nút nổi dev menu chỉ có ở bản dev; MSG35 không xảy ra khi sửa danh sách vì backend ghi đè theo từng trường và trả `overwrittenFields` thay vì 409.
 
-Còn mở / chưa kiểm tra trên máy (gom cho đợt kiểm thử theo kịch bản):
-- E09: lưu form khi mất kết nối chưa thử được (gỡ `adb reverse` không cắt kết nối đang mở; danh mục đơn vị không tải được khi offline nên không chọn được đơn vị; tắt tiến trình backend bị chặn quyền).
-- MSG35 ở các thao tác khác (sửa mặt hàng, đánh dấu đã mua); app chưa hiển thị gì khi backend trả `overwrittenFields` khác rỗng.
-- Sửa mặt hàng trong form (patch + xóa mặt hàng), sao chép với sửa số lượng, đổi ngày dự kiến mua, nhập OTP/ngày sai định dạng.
-- K2.0: nút "Chuyển quyền" ở hộp thoại MSG24 (một hoặc nhiều thành viên) và icon "Chia sẻ" chưa xem trên máy.
+Còn mở (không phải kiểm tra; các kịch bản chưa chạy ở nhóm K2 của mục "Hạng mục chưa kiểm tra (dành cho tester)"):
+- App chưa hiển thị gì khi backend trả `overwrittenFields` khác rỗng.
 - Header trống (tên không gian, chữ cái avatar) khi mở app lúc mất mạng.
 - Lỗi trong sheet tạo danh sách chỉ cập nhật khi bấm lại "Tạo" (còn hiện lỗi cũ khi đang sửa).
 - Ngày seed tính theo hôm nay (2026), không khớp mốc 08/12/2025 của hi-fi (đúng quy ước "giữ khoảng cách ngày"; chưa có xác nhận mới).
 - Dữ liệu thử còn lại trên DB dev: danh sách "Đi chợ cuối tuần" (04/12) có thêm "dau phu" và Thịt ba chỉ đã cất vào tủ (S14); "Chợ đầu tuần" đã khôi phục tên; danh sách thử "Mua lai t3" đã xóa.
 
-**K2.2 (UC08-B phân công người mua) đã dựng (01/12/2026)** và đã chạy thử trên Android thật: nhấn giữ vào chế độ chọn, sheet chọn người với số mặt hàng đang giao, giao việc kèm toast "Đã giao 1 mặt hàng. Bỏ qua 1 mặt hàng đã mua." (E05), "Bỏ phân công" (E04) và MSG10. Chưa thử trên máy: MSG13 (mất quyền trưởng nhóm, cần hai thiết bị hoặc đổi quyền giữa chừng), lỗi mạng giữa chừng, thông báo đẩy tới người được giao (chờ FCM; thông báo vào hộp thư gộp sau 5 giây). Lệch hi-fi: không vẽ chip "Đã phân công" (hi-fi không nhất quán, dòng "Giao cho …" là nhãn chữ); mặt hàng đã giao hiện avatar chỉ ngoài chế độ chọn.
+**K2.2 (UC08-B phân công người mua) đã dựng (01/12/2026)** và đã chạy thử trên Android thật: nhấn giữ vào chế độ chọn, sheet chọn người với số mặt hàng đang giao, giao việc kèm toast "Đã giao 1 mặt hàng. Bỏ qua 1 mặt hàng đã mua." (E05), "Bỏ phân công" (E04) và MSG10. Phần chưa thử trên máy (MSG13, lỗi mạng giữa chừng, thông báo tới người được giao, nhiều mặt hàng một lần, thành viên thường) nằm ở mục "Hạng mục chưa kiểm tra (dành cho tester)", nhóm K2. Lệch hi-fi: không vẽ chip "Đã phân công" (hi-fi không nhất quán, dòng "Giao cho …" là nhãn chữ); mặt hàng đã giao hiện avatar chỉ ngoài chế độ chọn.
 
 **Bước kế tiếp:** K2.3 (UC09 đánh dấu đã mua), K2.4 (UC12), K2.5 (UC11), K2.6 (UC13), theo kế hoạch đã nêu; sau đó K3 → K7, rồi kịch bản testing.
