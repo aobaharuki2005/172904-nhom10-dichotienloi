@@ -38,3 +38,29 @@ Dự án build dev client cục bộ bằng `npx expo run:android|ios` (Xcode/Gr
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Quy trình multi-agent (người thực hiện chốt 29/11/2026)
+
+Khi implement frontend, model đang chạy phiên là **Orchestrator** (điều phối), các việc cụ thể giao cho **Worker** (model nhẹ hơn, mặc định `haiku`, tạo bằng công cụ Agent với `model: "haiku"`). Quy tắc chung ở `../AGENTS.md` (hỏi người thực hiện khi có vấn đề mở, không báo pass khi chưa chạy) áp dụng cho cả hai vai.
+
+**Orchestrator làm**
+- Đọc đặc tả, backend, Figma (`get_design_context`), chốt thiết kế và hợp đồng API; chia việc thành các tác vụ nhỏ, độc lập, mỗi tác vụ một bản giao việc (brief).
+- Tự làm: quyết định kỹ thuật, diễn giải thiết kế còn nhập nhằng, sửa Figma, cài đặt/build/môi trường/native, chạy Metro và kiểm tra trên thiết bị, commit, cập nhật `AGENTS.md` và tài liệu, trao đổi với người thực hiện. Việc nhỏ (khoảng dưới 10 dòng) tự sửa, không giao.
+- Kiểm tra mọi kết quả Worker trả về: đọc diff, tự chạy `npx tsc --noEmit` và `npx jest`, đối chiếu thiết kế/đặc tả, xem trên thiết bị khi là giao diện. Không tin báo cáo của Worker khi chưa tự kiểm.
+- Không đạt thì gửi lại Worker kèm lỗi cụ thể (tối đa 2 vòng), sau đó tự sửa hoặc hỏi người thực hiện.
+
+**Worker làm**
+- Chỉ làm đúng tác vụ trong brief, chỉ sửa các đường dẫn được liệt kê. Không commit, không push, không cài thêm thư viện, không sửa `AGENTS.md`, `backend/`, `android/`, `ios/`, `package.json`, Figma.
+- Thuộc phạm vi giao: viết màn hoặc component từ thông số đã trích sẵn, viết test, sửa lặp lại hàng loạt, tìm kiếm và đọc mã, đối chiếu chữ MSG với Phụ lục C.
+- Gặp mâu thuẫn, thiếu thông tin hoặc phải chọn giữa các hướng: **dừng và báo lại**, không tự quyết.
+
+**Brief gồm:** mục tiêu; tệp được tạo/sửa; nguồn thiết kế (node id Figma kèm thông số đã trích: kích thước, màu, chữ, trạng thái); hợp đồng API và kiểu `Schemas[...]` liên quan; component/hook có sẵn cần dùng lại; chữ giao diện nguyên văn (MSG); tiêu chí hoàn thành; lệnh phải chạy (`npx tsc --noEmit`, `npx jest <đường dẫn>`); quy ước (comment hạn chế, tiếng Việt, `@/` alias, không để mã debug).
+
+**Báo cáo của Worker gồm:** tệp đã đổi; lệnh đã chạy và kết quả nguyên văn (kể cả lỗi); chỗ lệch so với brief; câu hỏi/vấn đề mở. Không ghi "pass" cho phần chưa chạy.
+
+**Chạy song song:** chỉ khi các Worker sửa tập tệp rời nhau. Chỉ Orchestrator dùng Metro, adb, thiết bị và backend local.
+
+**Vấn đề mở:** Orchestrator gom lại, liệt kê, hỏi người thực hiện (tối đa 4 câu mỗi lượt, kèm phương án khuyến nghị), áp dụng phương án được chọn và ghi vào `../AGENTS.md`.
+
+**Báo cáo cho người thực hiện:** nêu tác vụ nào giao Worker nào, Orchestrator đã tự kiểm gì (lệnh, kết quả, thiết bị), phần nào chưa kiểm.
+
