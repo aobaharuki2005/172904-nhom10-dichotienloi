@@ -41,7 +41,8 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "gen:api": "npx -y openapi-typescript@7.13.0 ../backend/api/openapi.json -o src/api/schema.d.ts",
-    "test:integration": "jest --config jest.integration.config.js --runInBand"
+    "test:integration": "jest --config jest.integration.config.js --runInBand",
+    "seed": "node scripts/seed.mjs"
   },
   "private": true,
   "jest": {
