@@ -1,5 +1,5 @@
-import { PlaceholderTab } from '@/features/home/PlaceholderTab';
+import { ShoppingTab } from '@/features/shopping/ShoppingTab';
 
 export default function Screen() {
-  return <PlaceholderTab title="Mua sắm" />;
+  return <ShoppingTab />;
 }

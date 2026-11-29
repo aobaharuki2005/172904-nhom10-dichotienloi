@@ -75,6 +75,7 @@ async function login(key) {
   try {
     return (await call(null, 'POST', '/auth/login', { body, auth: false })).data;
   } catch (e) {
+    if (e.code === 3005) return null;
     if (e.status !== 401 && e.status !== 403) throw e;
   }
   try {
@@ -155,6 +156,9 @@ async function main() {
     await seedFamily(s.hieu, sid, food, unit);
   }
 
+  family = items(await call(s.hieu, 'GET', '/spaces')).find((x) => x.kind === 'family' && x.name === 'Nhóm Gia đình');
+  await seedHistory(s, family.id, food, unit);
+
   console.log('Tài khoản bị khóa (Quân)');
   const users = items(await call(s.admin, 'GET', '/admin/users', { query: { q: USERS.quan.email } }));
   const quan = users.find((u) => u.email === USERS.quan.email);
@@ -165,6 +169,25 @@ async function main() {
 
   console.log(`\nXong. Mật khẩu mọi tài khoản mẫu: ${PASSWORD}`);
   console.log('Lan (lan@example.com) không nạp sẵn: đăng ký bằng app để thử UC01/UC06-B.');
+}
+
+/** unitPrice là giá theo đơn vị; thành tiền = số lượng thực tế × đơn giá. */
+async function seedHistory(s, sid, food, unit) {
+  const base = `/spaces/${sid}`;
+  const existing = (await call(s.hieu, 'GET', `${base}/shopping-lists`, { query: { status: 'completed', limit: '1' } })).data.lists;
+  if (existing.length) return;
+  console.log('Lịch sử mua sắm (2 danh sách hoàn tất)');
+  const mk = async (who, name, lines) => {
+    const list = (await call(s.hieu, 'POST', `${base}/shopping-lists`, { body: { name, plannedDate: day(0) } })).data;
+    const itemIds = [];
+    for (const [item, quantity, u, price] of lines) {
+      const r = await call(s.hieu, 'POST', `${base}/shopping-lists/${list.id}/items`, { body: { foodId: food[item], unitId: unit[u], quantity } });
+      itemIds.push({ itemId: (r.data.item ?? r.data).id, unitPrice: price });
+    }
+    await call(who, 'POST', `${base}/shopping-items/purchase`, { body: { items: itemIds } });
+  };
+  await mk(s.hieu, 'Đi chợ cuối tuần', [['Thịt ba chỉ', 0.5, 'kg', 130000], ['Rau muống', 2, 'bó', 10000], ['Cà chua', 1, 'kg', 25000], ['Trứng gà', 10, 'quả', 3000]]);
+  await mk(s.duc, 'Chợ giữa tuần', [['Gạo', 10, 'kg', 25000], ['Nước mắm', 500, 'ml', 80], ['Sữa tươi', 2, 'hộp', 18000]]);
 }
 
 async function seedFamily(hieu, sid, food, unit) {

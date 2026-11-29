@@ -1,0 +1,312 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { isApiError } from '@/api';
+import { Banner } from '@/components/Banner';
+import { BottomSheet } from '@/components/BottomSheet';
+import { Button } from '@/components/Button';
+import { Dialog } from '@/components/Dialog';
+import { Icon } from '@/components/Icon';
+import { StatusChip } from '@/components/StatusChip';
+import { TextButton } from '@/components/TextButton';
+import { unitName, useCatalog } from '@/features/catalog/queries';
+import { listStatusChip } from '@/features/fridge/status';
+import { formatDate } from '@/features/shared/format';
+import { useActiveSpace } from '@/features/home/queries';
+import { EditListSheet, type EditMode } from '@/features/shopping/EditListSheet';
+import { ItemRow } from '@/features/shopping/ItemRow';
+import { useShoppingList } from '@/features/shopping/queries';
+import { addItem, deleteList, mergedMessage, parseQuickAdd, progress, SHOPPING_MSG, updateList, wasMerged, type ShoppingItem } from '@/features/shopping/shopping';
+import { useToastStore } from '@/state/toast';
+import { colors } from '@/theme/colors';
+import { font } from '@/theme/typography';
+
+const OFFLINE = 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.';
+const GENERIC = 'Không thể thực hiện thao tác. Vui lòng thử lại.';
+const CONFLICT = 'Dữ liệu vừa được người khác thay đổi. Vui lòng xem lại trước khi tiếp tục.';
+
+/** Chi tiết danh sách mua sắm (UC08 · 03, 04b): thêm nhanh, danh sách mặt hàng, menu ⋮ đổi tên, đổi ngày, xóa. */
+export default function ShoppingListScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const listId = id;
+  const { top } = useSafeAreaInsets();
+  const queryClient = useQueryClient();
+  const showToast = useToastStore((s) => s.show);
+  const { spaceId, space } = useActiveSpace();
+  const catalog = useCatalog().data;
+  const query = useShoppingList(listId);
+  const list = query.data?.list;
+  const items = query.data?.items ?? [];
+
+  const [quick, setQuick] = useState('');
+  const [banner, setBanner] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [edit, setEdit] = useState<EditMode | null>(null);
+  const [sheetError, setSheetError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [conflict, setConflict] = useState(false);
+
+  const completed = list?.status === 'completed';
+  const spaceLabel = space?.kind === 'personal' ? 'Cá nhân' : (space?.name ?? '');
+
+  async function refresh() {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['shopping-list', spaceId, listId] }),
+      queryClient.invalidateQueries({ queryKey: ['shopping-lists', spaceId] }),
+    ]);
+  }
+
+  function failed(e: unknown): string {
+    if (isApiError(e) && e.isOffline) return OFFLINE;
+    return GENERIC;
+  }
+
+  async function quickAdd() {
+    const text = quick.trim();
+    if (!text || !spaceId || !list || adding) return;
+    const parsed = parseQuickAdd(text, catalog?.units ?? []);
+    if (!parsed) {
+      router.push({ pathname: '/shopping-item-add', params: { listId, name: text } });
+      return;
+    }
+    const before = items;
+    setAdding(true);
+    setBanner(null);
+    try {
+      const item = await addItem(spaceId, listId, parsed);
+      if (wasMerged(before, item)) showToast(mergedMessage(item, unitName(catalog, item.unitId)));
+      else showToast(SHOPPING_MSG.saved);
+      setQuick('');
+      await refresh();
+    } catch (e) {
+      if (isApiError(e) && e.isConflict) setConflict(true);
+      else setBanner(failed(e));
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  function openItem(item: ShoppingItem) {
+    if (item.status === 'stocked') {
+      showToast(SHOPPING_MSG.stocked);
+      return;
+    }
+    if (completed) return;
+    router.push({ pathname: '/shopping-item-add', params: { listId, itemId: item.id } });
+  }
+
+  async function submitEdit(patch: { name?: string; plannedDate?: string }) {
+    if (!spaceId || !list || busy) return;
+    setBusy(true);
+    setSheetError(null);
+    try {
+      await updateList(spaceId, listId, list.version, patch);
+      setEdit(null);
+      showToast(SHOPPING_MSG.saved);
+      await refresh();
+    } catch (e) {
+      if (isApiError(e) && e.isConflict) {
+        setEdit(null);
+        setConflict(true);
+      } else setSheetError(failed(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeList() {
+    if (!spaceId || busy) return;
+    setBusy(true);
+    try {
+      await deleteList(spaceId, listId);
+      setConfirmDelete(false);
+      await queryClient.invalidateQueries({ queryKey: ['shopping-lists', spaceId] });
+      router.back();
+    } catch (e) {
+      setConfirmDelete(false);
+      if (isApiError(e) && e.isConflict) setConflict(true);
+      else setBanner(failed(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function openEdit(mode: EditMode) {
+    setMenuOpen(false);
+    setSheetError(null);
+    setEdit(mode);
+  }
+
+  const header = (
+    <View style={[styles.header, { paddingTop: top + 8 }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.iconButton} onPress={() => router.back()}>
+        <Icon name="chevronLeft" />
+      </Pressable>
+      <View style={styles.titles}>
+        <Text accessibilityRole="header" style={styles.title} numberOfLines={1}>{list?.name ?? ''}</Text>
+        <Text style={styles.subtitle} numberOfLines={1}>{spaceLabel}</Text>
+      </View>
+      {list && list.status !== 'completed' ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Trình đơn danh sách" style={styles.iconButton} onPress={() => setMenuOpen(true)}>
+          <Text style={styles.menuDots}>⋮</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+
+  if (!list) {
+    return (
+      <View style={styles.screen}>
+        {header}
+        {query.isError ? (
+          <View style={styles.centered}>
+            <Banner message={OFFLINE} />
+            <Button label="Thử lại" variant="secondary" onPress={() => void query.refetch()} />
+          </View>
+        ) : (
+          <ActivityIndicator style={styles.loading} color={colors.green.primary} />
+        )}
+      </View>
+    );
+  }
+
+  const { done, total } = progress(items);
+  const percent = total ? (done / total) * 100 : 0;
+  const chip = listStatusChip(list.status);
+  const sorted = [...items].sort((a, b) => rank(a.status) - rank(b.status));
+
+  return (
+    <View style={styles.screen}>
+      {header}
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {banner ? <Banner message={banner} /> : null}
+        {query.isError ? (
+          <View style={styles.inlineError}>
+            <Banner message={OFFLINE} />
+            <Button label="Thử lại" variant="secondary" onPress={() => void query.refetch()} />
+          </View>
+        ) : null}
+
+        <View style={styles.infoRow}>
+          <View style={styles.infoLeft}>
+            <Text style={styles.plannedDate}>{`Dự kiến mua: ${formatDate(list.plannedDate)}`}</Text>
+            <StatusChip label={chip.label} tone={chip.tone} />
+          </View>
+          <Text style={styles.progressText}>{`${done}/${total} đã mua`}</Text>
+        </View>
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${percent}%` }]} />
+        </View>
+
+        {!completed ? (
+          <View style={styles.quickRow}>
+            <View style={styles.quickBox}>
+              <TextInput
+                underlineColorAndroid="transparent"
+                accessibilityLabel="Thêm nhanh"
+                placeholder="Thêm nhanh: vd. 2 bó rau muống"
+                placeholderTextColor={colors.gray.g03}
+                value={quick}
+                onChangeText={setQuick}
+                onSubmitEditing={() => void quickAdd()}
+                returnKeyType="done"
+                editable={!adding}
+                style={styles.quickInput}
+              />
+              <Pressable accessibilityRole="button" accessibilityLabel="Thêm" accessibilityState={{ busy: adding }} disabled={adding} style={styles.plus} onPress={() => void quickAdd()}>
+                <Text style={styles.plusText}>+</Text>
+              </Pressable>
+            </View>
+            <TextButton label="Chi tiết" onPress={() => router.push({ pathname: '/shopping-item-add', params: { listId } })} />
+          </View>
+        ) : null}
+
+        {sorted.length === 0 ? (
+          <Text style={styles.empty}>Chưa có mặt hàng nào. Thêm nhanh hoặc chạm “Chi tiết”.</Text>
+        ) : (
+          sorted.map((item) => (
+            <ItemRow key={item.id} item={item} unit={unitName(catalog, item.unitId)} onPress={() => openItem(item)} />
+          ))
+        )}
+      </ScrollView>
+
+      <BottomSheet visible={menuOpen} title={list.name} onClose={() => setMenuOpen(false)}>
+        <MenuRow label="Đổi tên" onPress={() => openEdit('name')} />
+        <MenuRow label="Đổi ngày dự kiến mua" onPress={() => openEdit('date')} />
+        <MenuRow label="Xóa danh sách" danger onPress={() => { setMenuOpen(false); setConfirmDelete(true); }} />
+      </BottomSheet>
+
+      {edit ? <EditListSheet mode={edit} list={list} busy={busy} error={sheetError} onClose={() => setEdit(null)} onSubmit={(patch) => void submitEdit(patch)} /> : null}
+
+      <Dialog
+        visible={confirmDelete}
+        title="Xóa danh sách?"
+        message={`Bạn có chắc chắn muốn xóa danh sách “${list.name}”? Các mặt hàng trong danh sách sẽ bị xóa theo.`}
+        primaryLabel="Xóa danh sách"
+        tone="danger"
+        primaryLoading={busy}
+        onPrimary={() => void removeList()}
+        secondaryLabel="Hủy"
+        onSecondary={() => setConfirmDelete(false)}
+      />
+      <Dialog
+        visible={conflict}
+        title="Dữ liệu đã thay đổi"
+        message={CONFLICT}
+        primaryLabel="Tải lại"
+        onPrimary={() => {
+          setConflict(false);
+          void refresh();
+        }}
+      />
+    </View>
+  );
+}
+
+/** Mặt hàng cần mua/đã phân công đứng trước; đã mua, đã nhập tủ, bỏ qua đứng sau. */
+function rank(status: ShoppingItem['status']): number {
+  return status === 'to_buy' || status === 'assigned' ? 0 : 1;
+}
+
+function MenuRow({ label, danger, onPress }: { label: string; danger?: boolean; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]} onPress={onPress}>
+      <Text style={[styles.menuText, danger && styles.menuDanger]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.white },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 8, paddingRight: 8, paddingBottom: 8, backgroundColor: colors.white },
+  iconButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  titles: { flex: 1, gap: 2 },
+  title: { fontFamily: font.semibold, fontSize: 18, lineHeight: 24, color: colors.black },
+  subtitle: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
+  menuDots: { fontFamily: font.bold, fontSize: 20, color: colors.black },
+  loading: { marginTop: 32 },
+  centered: { padding: 16, gap: 12 },
+  content: { padding: 16, gap: 12 },
+  inlineError: { gap: 8 },
+  infoRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8, rowGap: 4 },
+  infoLeft: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4, flexShrink: 1 },
+  plannedDate: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.black },
+  progressText: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.green.secondary },
+  track: { height: 6, borderRadius: 3, backgroundColor: colors.gray.g02, overflow: 'hidden' },
+  fill: { height: 6, borderRadius: 3, backgroundColor: colors.green.primary },
+  quickRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  quickBox: { flex: 1, flexDirection: 'row', alignItems: 'center', height: 50, paddingLeft: 16, paddingRight: 4, borderRadius: 12, backgroundColor: colors.gray.g01 },
+  quickInput: { flex: 1, padding: 0, fontFamily: font.medium, fontSize: 16, color: colors.black },
+  plus: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  plusText: { fontFamily: font.bold, fontSize: 22, color: colors.green.secondary },
+  empty: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04, textAlign: 'center', paddingVertical: 32 },
+  menuRow: { height: 52, justifyContent: 'center', paddingHorizontal: 16 },
+  pressed: { backgroundColor: colors.gray.g01 },
+  menuText: { fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.black },
+  menuDanger: { color: colors.red.dark },
+});
