@@ -71,6 +71,7 @@ npm run test:integration   # cần backend đang chạy; tạo tài khoản th�
 - Thiết bị Android: Samsung Galaxy J7 Prime (SM-G610F), Android 8.1 (API 27), armeabi-v7a; minSdk của app là 24 nên cài được. Đã cài APK debug và chạy JS bundle (log `Running "main"`); máy cần mở khóa để xem giao diện. Máy 32-bit đời cũ nên chậm; khi build lại có thể chỉ build một ABI: `npx expo run:android --port 8082 -- -PreactNativeArchitectures=armeabi-v7a` (chưa thử).
 - iPhone: chưa cắm (`xcrun devicectl list devices` không thấy thiết bị).
 
+- 29/11/2026: sau khi thêm `expo-image-picker` và `expo-camera`, build lại bằng `npx expo prebuild -p android --no-install` rồi `ORG_GRADLE_PROJECT_reactNativeArchitectures=armeabi-v7a npx expo run:android --port 8082 < /dev/null` (biến môi trường thay cho cú pháp `-- -P…`, `expo run:android` không nhận `--`): BUILD SUCCESSFUL in 13m 19s, cài tự động lên SM-G610F; prebuild xóa và sinh lại `android/` (thư mục này bị gitignore). Thao tác máy bằng `adb shell input tap/text/keyevent` và `screencap`; bộ chọn ảnh hệ thống hiện cả ảnh cá nhân trong máy nên chỉ đẩy ảnh thử vào `/sdcard/DCIM` rồi xóa sau khi thử.
 - Metro: chạy `npm start < /dev/null` (hoặc nohup) và **không đặt `CI=1`**: CI mode tắt reload nên thiết bị chạy bản cũ dù đã sửa tệp. Sau khi thêm/đổi route, khởi động lại Metro để sinh `.expo/types/router.d.ts`.
 - adb nhập chữ: `adb shell input text` chỉ nhận ASCII; Enter = `keyevent 66`.
 
