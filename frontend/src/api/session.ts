@@ -76,3 +76,8 @@ export const secureTokenStore: TokenStore = {
     await SecureStore.deleteItemAsync(SESSION_KEY);
   },
 };
+
+/** Kết thúc phiên trên thiết bị: xóa bộ nhớ và bản đã lưu (không gọi API). */
+export async function endSession(): Promise<void> {
+  await secureTokenStore.clearSession();
+}

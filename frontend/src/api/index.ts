@@ -18,4 +18,4 @@ export const api = createApiClient({
 export * from './client';
 export * from './errors';
 export { newIdempotencyKey } from './ids';
-export { useSessionStore, hydrateSession, startSession } from './session';
+export { useSessionStore, hydrateSession, startSession, endSession } from './session';

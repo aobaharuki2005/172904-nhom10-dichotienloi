@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, type PressableProps } f
 import { colors } from '@/theme/colors';
 import { text } from '@/theme/typography';
 
-type Variant = 'primary' | 'secondary';
+type Variant = 'primary' | 'secondary' | 'danger';
 
 interface Props extends Omit<PressableProps, 'children'> {
   label: string;
@@ -13,7 +13,7 @@ interface Props extends Omit<PressableProps, 'children'> {
 
 /** Nút pill theo kit Figma, kéo giãn hết chiều ngang; secondary là nút chữ không nền. */
 export function Button({ label, variant = 'primary', loading, disabled: disabledProp, style, ...rest }: Props) {
-  const primary = variant === 'primary';
+  const primary = variant !== 'secondary';
   const disabled = disabledProp || loading;
   return (
     <Pressable
@@ -23,8 +23,8 @@ export function Button({ label, variant = 'primary', loading, disabled: disabled
       disabled={disabled}
       style={(s) => [
         styles.base,
-        primary && styles.primary,
-        s.pressed && (primary ? styles.primaryPressed : styles.secondaryPressed),
+        primary && (variant === 'danger' ? styles.danger : styles.primary),
+        s.pressed && (variant === 'danger' ? styles.dangerPressed : primary ? styles.primaryPressed : styles.secondaryPressed),
         disabledProp && styles.disabled,
         typeof style === 'function' ? style(s) : style,
       ]}
@@ -49,6 +49,8 @@ const styles = StyleSheet.create({
     borderRadius: 100,
   },
   primary: { backgroundColor: colors.green.primary },
+  danger: { backgroundColor: colors.red.dark },
+  dangerPressed: { opacity: 0.85 },
   primaryPressed: { backgroundColor: colors.green.secondary },
   secondaryPressed: { backgroundColor: colors.green.light },
   disabled: { opacity: 0.4 },

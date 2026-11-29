@@ -13,10 +13,13 @@ interface Props {
   onPrimary: () => void;
   secondaryLabel?: string;
   onSecondary?: () => void;
+  /** danger: nút chính nền Red/Dark. */
+  tone?: 'default' | 'danger';
+  primaryLoading?: boolean;
 }
 
 /** Hộp thoại giữa màn (Dialog Default) trên nền Overlay đen 40%. */
-export function Dialog({ visible, title, message, primaryLabel, onPrimary, secondaryLabel, onSecondary }: Props) {
+export function Dialog({ visible, title, message, primaryLabel, onPrimary, secondaryLabel, onSecondary, tone = 'default', primaryLoading }: Props) {
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onSecondary}>
       <View style={styles.overlay}>
@@ -24,7 +27,7 @@ export function Dialog({ visible, title, message, primaryLabel, onPrimary, secon
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.message}>{message}</Text>
           <View style={styles.actions}>
-            <Button label={primaryLabel} onPress={onPrimary} />
+            <Button label={primaryLabel} variant={tone === 'danger' ? 'danger' : 'primary'} loading={primaryLoading} onPress={onPrimary} />
             {secondaryLabel ? <Button label={secondaryLabel} variant="secondary" onPress={onSecondary} /> : null}
           </View>
         </View>
