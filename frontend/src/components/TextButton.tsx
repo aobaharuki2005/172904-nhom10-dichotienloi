@@ -4,9 +4,14 @@ import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
 /** Nút chữ nhỏ (Ghost/Small trong kit): chữ Green/Secondary 14px semibold. */
-export function TextButton({ label, ...rest }: Omit<PressableProps, 'children'> & { label: string }) {
+export function TextButton({ label, style, ...rest }: Omit<PressableProps, 'children'> & { label: string }) {
   return (
-    <Pressable accessibilityRole="button" style={({ pressed }) => [styles.base, pressed && styles.pressed]} {...rest}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!rest.disabled }}
+      style={(s) => [styles.base, s.pressed && styles.pressed, typeof style === 'function' ? style(s) : style]}
+      {...rest}
+    >
       <Text style={styles.text}>{label}</Text>
     </Pressable>
   );

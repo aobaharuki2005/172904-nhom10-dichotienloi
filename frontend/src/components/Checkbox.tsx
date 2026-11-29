@@ -29,7 +29,7 @@ export function Checkbox({ checked, onChange, label, disabled }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start', paddingVertical: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'stretch', paddingVertical: 4 },
   box: {
     width: 24,
     height: 24,
@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checked: { backgroundColor: colors.green.primary, borderColor: colors.green.primary },
-  label: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.black },
+  label: { flex: 1, fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.black },
 });

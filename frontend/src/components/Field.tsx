@@ -9,12 +9,14 @@ import { Icon } from './Icon';
 interface Props extends Omit<TextInputProps, 'style'> {
   label: string;
   error?: string;
+  /** Gợi ý xám 12px dưới ô khi không có lỗi (ví dụ quy tắc mật khẩu). */
+  hint?: string;
   trailing?: ReactNode;
 }
 
 /** Ô nhập theo kit Figma (Field): nhãn, hộp 50px, viền xanh khi focus, viền đỏ và gợi ý khi lỗi. */
 export const Field = forwardRef<ComponentRef<typeof TextInput>, Props>(function Field(
-  { label, error, trailing, editable = true, onFocus, onBlur, ...rest },
+  { label, error, hint, trailing, editable = true, onFocus, onBlur, ...rest },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
@@ -46,6 +48,8 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, Props>(function 
           <Icon name="alert" size={14} color={colors.red.dark} />
           <Text style={styles.helperText}>{error}</Text>
         </View>
+      ) : hint ? (
+        <Text style={styles.hint}>{hint}</Text>
       ) : null}
     </View>
   );
@@ -67,5 +71,6 @@ const styles = StyleSheet.create({
   input: { flex: 1, padding: 0, fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.black },
   disabled: { opacity: 0.5 },
   helper: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  hint: { fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: colors.gray.g04 },
   helperText: { flex: 1, fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: colors.red.dark },
 });
