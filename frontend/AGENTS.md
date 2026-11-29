@@ -39,7 +39,9 @@ Dự án build dev client cục bộ bằng `npx expo run:android|ios` (Xcode/Gr
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
-## Quy trình multi-agent (người thực hiện chốt 29/11/2026)
+## Quy trình multi-agent (THỬ NGHIỆM, người thực hiện chốt 29/11/2026)
+
+> **Trạng thái: thử nghiệm.** Quy tắc này có thể được chỉnh sửa ở các phiên sau, hoặc bị loại bỏ nếu không còn phù hợp với bối cảnh công việc. Khi áp dụng, ghi nhận chỗ hiệu quả và chỗ vướng (chất lượng kết quả Worker, số vòng sửa, chi phí) để người thực hiện đánh giá. Không coi là bắt buộc lâu dài cho tới khi người thực hiện xác nhận.
 
 Khi implement frontend, model đang chạy phiên là **Orchestrator** (điều phối), các việc cụ thể giao cho **Worker** (model nhẹ hơn, mặc định `haiku`, tạo bằng công cụ Agent với `model: "haiku"`). Quy tắc chung ở `../AGENTS.md` (hỏi người thực hiện khi có vấn đề mở, không báo pass khi chưa chạy) áp dụng cho cả hai vai.
 
