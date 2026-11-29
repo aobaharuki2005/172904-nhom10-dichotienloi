@@ -6,7 +6,6 @@ import { logout } from '@/features/auth/logout';
 import { useSpaceStore } from '@/state/space';
 
 jest.mock('expo-router', () => ({ router: { replace: jest.fn() } }));
-jest.mock('expo-crypto', () => ({ randomUUID: jest.fn(() => 'idem-key-1') }));
 jest.mock('expo-secure-store', () => ({
   setItemAsync: jest.fn(async () => {}),
   getItemAsync: jest.fn(async () => null),
@@ -61,7 +60,7 @@ describe('Đăng xuất (UC02 · B)', () => {
       expect.objectContaining({
         method: 'POST',
         path: '/auth/logout',
-        idempotencyKey: 'idem-key-1',
+        idempotencyKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
       }),
     );
     expectLoggedOutLocally();
