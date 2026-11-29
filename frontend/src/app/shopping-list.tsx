@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { isApiError } from '@/api';
+import { isApiError, useSessionStore } from '@/api';
 import { Banner } from '@/components/Banner';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
@@ -16,13 +16,14 @@ import { TextButton } from '@/components/TextButton';
 import { unitName, useCatalog } from '@/features/catalog/queries';
 import { listStatusChip } from '@/features/fridge/status';
 import { formatDate } from '@/features/shared/format';
-import { useActiveSpace } from '@/features/home/queries';
+import { useActiveSpace, useProfile } from '@/features/home/queries';
 import { useSpaceDetail } from '@/features/groups/queries';
 import { AssignSheet } from '@/features/shopping/AssignSheet';
 import { EditListSheet, type EditMode } from '@/features/shopping/EditListSheet';
 import { ItemRow } from '@/features/shopping/ItemRow';
+import { PurchaseSheet, type PurchaseInput } from '@/features/shopping/PurchaseSheet';
 import { useShoppingList } from '@/features/shopping/queries';
-import { addItem, assignItems, assignResultMessage, deleteList, mergedMessage, parseQuickAdd, progress, SHOPPING_MSG, updateList, wasMerged, type ShoppingItem } from '@/features/shopping/shopping';
+import { addItem, assignItems, assignResultMessage, classifyPurchase, deleteList, mergedMessage, needsOnBehalf, parseQuickAdd, progress, PURCHASE_MSG, purchaseItem, savePurchaseDetails, SHOPPING_MSG, undoPurchase, updateList, wasMerged, type ShoppingItem } from '@/features/shopping/shopping';
 import { useToastStore } from '@/state/toast';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
@@ -30,6 +31,7 @@ import { font } from '@/theme/typography';
 const OFFLINE = 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.';
 const GENERIC = 'Không thể thực hiện thao tác. Vui lòng thử lại.';
 const CONFLICT = 'Dữ liệu vừa được người khác thay đổi. Vui lòng xem lại trước khi tiếp tục.';
+const RELOAD = 'Tải lại';
 
 /** Chi tiết danh sách mua sắm (UC08 · 03, 04b): thêm nhanh, danh sách mặt hàng, menu ⋮ đổi tên, đổi ngày, xóa. */
 export default function ShoppingListScreen() {
@@ -39,6 +41,8 @@ export default function ShoppingListScreen() {
   const queryClient = useQueryClient();
   const showToast = useToastStore((s) => s.show);
   const { spaceId, space } = useActiveSpace();
+  const userId = useSessionStore((s) => s.session?.userId);
+  const profile = useProfile().data;
   const catalog = useCatalog().data;
   const query = useShoppingList(listId);
   const list = query.data?.list;
@@ -60,11 +64,18 @@ export default function ShoppingListScreen() {
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [conflict, setConflict] = useState(false);
+  const [conflictLabel, setConflictLabel] = useState(RELOAD);
+  const [busyItemId, setBusyItemId] = useState<string | null>(null);
+  const [purchase, setPurchase] = useState<ShoppingItem | null>(null);
+  const [onBehalfItem, setOnBehalfItem] = useState<ShoppingItem | null>(null);
+  const [saveBusy, setSaveBusy] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const completed = list?.status === 'completed';
   const spaceLabel = space?.kind === 'personal' ? 'Cá nhân' : (space?.name ?? '');
   const canAssign = space?.kind === 'family' && space?.role === 'leader' && !!list && list.status !== 'completed';
-  const memberName = (userId: string | null) => members.find((m) => m.userId === userId)?.fullName;
+  const memberName = (id: string | null) => members.find((m) => m.userId === id)?.fullName;
+  const buyerOf = (id: string | null) => (id ? (memberName(id) ?? (id === userId ? profile?.fullName : undefined)) : undefined);
 
   async function refresh() {
     await Promise.all([
@@ -145,6 +156,89 @@ export default function ShoppingListScreen() {
       else setBanner(failed(e));
     } finally {
       setAdding(false);
+    }
+  }
+
+  function openPurchaseConflict() {
+    setConflictLabel(PURCHASE_MSG.conflictAction);
+    setConflict(true);
+  }
+
+  function toggle(item: ShoppingItem) {
+    if (!spaceId || busyItemId === item.id) return;
+    if (item.status === 'stocked') {
+      showToast(SHOPPING_MSG.stocked);
+      return;
+    }
+    if (item.status === 'skipped') return;
+    if (item.status === 'purchased') {
+      void undo(item);
+      return;
+    }
+    if (needsOnBehalf(item, userId)) {
+      setOnBehalfItem(item);
+      return;
+    }
+    void doPurchase(item, false);
+  }
+
+  function failedAction(e: unknown, retry: () => void) {
+    if (isApiError(e) && e.isOffline) showToast(OFFLINE, { label: 'Thử lại', onPress: retry });
+    else if (isApiError(e) && e.isConflict) {
+      void refresh();
+      openPurchaseConflict();
+    } else showToast(GENERIC);
+  }
+
+  async function undo(item: ShoppingItem) {
+    if (!spaceId) return;
+    setBusyItemId(item.id);
+    try {
+      await undoPurchase(spaceId, item.id);
+      showToast(SHOPPING_MSG.saved);
+      await refresh();
+    } catch (e) {
+      failedAction(e, () => void undo(item));
+    } finally {
+      setBusyItemId(null);
+    }
+  }
+
+  async function doPurchase(item: ShoppingItem, onBehalf: boolean) {
+    if (!spaceId) return;
+    setBusyItemId(item.id);
+    try {
+      const r = await purchaseItem(spaceId, item.id, onBehalf ? { onBehalf: true } : {});
+      await refresh();
+      if (classifyPurchase(r, userId) === 'taken') {
+        openPurchaseConflict();
+      } else {
+        setSaveError(null);
+        setPurchase(r.current);
+      }
+    } catch (e) {
+      failedAction(e, () => void doPurchase(item, onBehalf));
+    } finally {
+      setBusyItemId(null);
+    }
+  }
+
+  async function saveDetails(input: PurchaseInput) {
+    if (!spaceId || !purchase || saveBusy) return;
+    setSaveBusy(true);
+    setSaveError(null);
+    try {
+      await savePurchaseDetails(spaceId, purchase, input);
+      setPurchase(null);
+      showToast(SHOPPING_MSG.saved);
+      await refresh();
+    } catch (e) {
+      if (isApiError(e) && e.isConflict) {
+        setPurchase(null);
+        openPurchaseConflict();
+      } else setSaveError(failed(e));
+    } finally {
+      setSaveBusy(false);
     }
   }
 
@@ -302,10 +396,12 @@ export default function ShoppingListScreen() {
               item={item}
               unit={unitName(catalog, item.unitId)}
               assigneeName={memberName(item.assigneeId)}
+              buyerName={buyerOf(item.purchasedBy)}
               selectMode={selecting}
               selected={selectedIds.includes(item.id)}
               onPress={() => (selecting ? toggleSelect(item) : openItem(item))}
               onLongPress={canAssign ? () => (selecting ? undefined : startSelect(item)) : undefined}
+              onToggle={!completed && !selecting ? () => toggle(item) : undefined}
             />
           ))
         )}
@@ -360,11 +456,34 @@ export default function ShoppingListScreen() {
         visible={conflict}
         title="Dữ liệu đã thay đổi"
         message={CONFLICT}
-        primaryLabel="Tải lại"
+        primaryLabel={conflictLabel}
         onPrimary={() => {
           setConflict(false);
+          setConflictLabel(RELOAD);
           void refresh();
         }}
+      />
+      <Dialog
+        visible={!!onBehalfItem}
+        title={PURCHASE_MSG.onBehalfTitle}
+        message={PURCHASE_MSG.onBehalf(memberName(onBehalfItem?.assigneeId ?? null) ?? 'thành viên khác')}
+        primaryLabel="Mua thay"
+        onPrimary={() => {
+          const target = onBehalfItem;
+          setOnBehalfItem(null);
+          if (target) void doPurchase(target, true);
+        }}
+        secondaryLabel="Hủy"
+        onSecondary={() => setOnBehalfItem(null)}
+      />
+      <PurchaseSheet
+        visible={!!purchase}
+        item={purchase}
+        unit={purchase ? unitName(catalog, purchase.unitId) : ''}
+        busy={saveBusy}
+        error={saveError}
+        onClose={() => setPurchase(null)}
+        onDone={(input) => void saveDetails(input)}
       />
     </View>
   );

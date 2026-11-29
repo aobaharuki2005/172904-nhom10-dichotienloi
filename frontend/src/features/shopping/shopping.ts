@@ -1,5 +1,5 @@
 import { api, newIdempotencyKey, type Schemas } from '@/api';
-import { formatQuantity, parseQuantity } from '@/features/shared/format';
+import { formatQuantity, formatTime, formatVnd, parseQuantity } from '@/features/shared/format';
 
 export type ShoppingList = Schemas['ShoppingList'];
 export type ShoppingListSummary = Schemas['ShoppingListSummary'];
@@ -152,7 +152,7 @@ export async function addItem(spaceId: string, listId: string, input: { foodId?:
   return (await api.request<ShoppingItem>({ method: 'POST', path: `${base(spaceId)}/shopping-lists/${listId}/items`, body: input, idempotencyKey: newIdempotencyKey() })).data;
 }
 
-export async function patchItem(spaceId: string, itemId: string, version: number, patch: { name?: string; quantity?: string; notes?: string; status?: 'skipped' }) {
+export async function patchItem(spaceId: string, itemId: string, version: number, patch: { name?: string; quantity?: string; notes?: string; status?: 'skipped'; actualQuantity?: string; unitPrice?: number }) {
   return (await api.request<ShoppingItem>({ method: 'PATCH', path: `${base(spaceId)}/shopping-items/${itemId}`, body: patch, ifMatch: version, idempotencyKey: newIdempotencyKey() })).data;
 }
 
@@ -198,4 +198,60 @@ export async function assignItems(spaceId: string, items: ShoppingItem[], userId
     done++;
   }
   return { done, skipped: skipped.length };
+}
+
+export const PURCHASE_MSG = {
+  onBehalfTitle: 'Mua thay?',
+  onBehalf: (name: string) => `Mặt hàng này đang được giao cho ${name}. Bạn có muốn đánh dấu mua thay không?`,
+  conflictTitle: 'Dữ liệu đã thay đổi',
+  conflict: 'Dữ liệu vừa được người khác thay đổi. Vui lòng xem lại trước khi tiếp tục.',
+  conflictAction: 'Xem lại danh sách',
+} as const;
+
+/** Mặt hàng đang giao cho người khác: đánh dấu mua cần xác nhận mua thay (BR10, MSG12). */
+export function needsOnBehalf(item: Pick<ShoppingItem, 'status' | 'assigneeId'>, userId: string | undefined): boolean {
+  return item.status === 'assigned' && !!item.assigneeId && item.assigneeId !== userId;
+}
+
+export interface PurchaseOutcome {
+  outcome: 'purchased' | 'already_purchased';
+  current: ShoppingItem;
+}
+
+export async function purchaseItem(spaceId: string, itemId: string, opts: { onBehalf?: boolean } = {}): Promise<PurchaseOutcome> {
+  const r = await api.request<{ results: PurchaseOutcome[] }>({
+    method: 'POST',
+    path: `${base(spaceId)}/shopping-items/purchase`,
+    body: { items: [{ itemId, ...(opts.onBehalf ? { onBehalf: true } : {}) }] },
+    idempotencyKey: newIdempotencyKey(),
+  });
+  return r.data.results[0];
+}
+
+/** Kết quả đánh dấu: người khác đã mua trước (MSG35) hay thành công (kể cả chính mình đã mua, ví dụ thử lại). */
+export function classifyPurchase(r: PurchaseOutcome, userId: string | undefined): 'purchased' | 'taken' {
+  return r.outcome === 'already_purchased' && r.current.purchasedBy !== userId ? 'taken' : 'purchased';
+}
+
+export async function undoPurchase(spaceId: string, itemId: string) {
+  await api.request({ method: 'POST', path: `${base(spaceId)}/shopping-items/${itemId}/undo-purchase`, idempotencyKey: newIdempotencyKey() });
+}
+
+/** Lưu số lượng thực tế và đơn giá sau khi đánh dấu; chỉ gửi phần thay đổi, null nếu không có gì đổi. */
+export async function savePurchaseDetails(spaceId: string, item: ShoppingItem, input: { actualQuantity: string; unitPrice: number | null }): Promise<ShoppingItem | null> {
+  const patch: { actualQuantity?: string; unitPrice?: number } = {};
+  const currentQuantity = item.actualQuantity ?? item.quantity;
+  if (Number(input.actualQuantity) !== currentQuantity) patch.actualQuantity = input.actualQuantity;
+  if (input.unitPrice !== null && input.unitPrice !== item.unitPrice) patch.unitPrice = input.unitPrice;
+  if (Object.keys(patch).length === 0) return null;
+  return patchItem(spaceId, item.id, item.version, patch);
+}
+
+/** Dòng phụ mặt hàng đã mua: "Đã mua bởi Hiếu · 17:25 · 60.000 ₫", bỏ phần thiếu dữ liệu. */
+export function purchaseSummary(item: Pick<ShoppingItem, 'purchasedAt' | 'unitPrice' | 'actualQuantity' | 'quantity'>, buyerName: string | undefined): string {
+  const parts = [buyerName ? `Đã mua bởi ${buyerName}` : 'Đã mua'];
+  if (item.purchasedAt) parts.push(formatTime(item.purchasedAt));
+  const cost = lineCost(item);
+  if (cost != null) parts.push(formatVnd(cost));
+  return parts.join(' · ');
 }

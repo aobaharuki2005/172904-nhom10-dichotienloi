@@ -12,7 +12,7 @@ jest.mock('@/features/shopping/queries', () => ({ useShoppingList: jest.fn() }))
 jest.mock('@/features/shopping/shopping', () => ({ ...jest.requireActual('@/features/shopping/shopping'), assignItems: jest.fn() }));
 jest.mock('@/features/groups/queries', () => ({ useSpaceDetail: jest.fn() }));
 jest.mock('@/features/catalog/queries', () => ({ ...jest.requireActual('@/features/catalog/queries'), useCatalog: jest.fn() }));
-jest.mock('@/features/home/queries', () => ({ useActiveSpace: jest.fn() }));
+jest.mock('@/features/home/queries', () => ({ useActiveSpace: jest.fn(), useProfile: jest.fn(() => ({ data: undefined })) }));
 
 const { router } = jest.requireMock('expo-router');
 const shoppingQueries = jest.requireMock('@/features/shopping/queries');

@@ -151,15 +151,17 @@ export default function ShoppingCopy() {
                     <View style={styles.check}>
                       <Checkbox label={item.name} checked={on} onChange={(v) => toggle(item.id, v)} />
                     </View>
-                    <TextInput
-                      underlineColorAndroid="transparent"
-                      accessibilityLabel={`Số lượng ${item.name}`}
-                      editable={on}
-                      keyboardType="decimal-pad"
-                      value={edit?.quantity ?? ''}
-                      onChangeText={(v) => setQuantity(item.id, v)}
-                      style={[styles.qty, !on && styles.qtyOff]}
-                    />
+                    <View style={[styles.qty, !on && styles.qtyOff]}>
+                      <TextInput
+                        underlineColorAndroid="transparent"
+                        accessibilityLabel={`Số lượng ${item.name}`}
+                        editable={on}
+                        keyboardType="decimal-pad"
+                        value={edit?.quantity ?? ''}
+                        onChangeText={(v) => setQuantity(item.id, v)}
+                        style={styles.qtyInput}
+                      />
+                    </View>
                     <Text style={styles.unit}>{unitName(catalog.data, item.unitId)}</Text>
                   </View>
                   {rowErrors[item.id] ? <Text style={styles.rowError}>{rowErrors[item.id]}</Text> : null}
@@ -193,7 +195,8 @@ const styles = StyleSheet.create({
   rowWrap: { gap: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   check: { flex: 1 },
-  qty: { width: 64, height: 40, borderWidth: 1, borderColor: colors.gray.g03, borderRadius: 8, textAlign: 'center', fontFamily: font.medium, fontSize: 15, color: colors.black, padding: 0 },
+  qty: { width: 64, height: 40, borderWidth: 1, borderColor: colors.gray.g03, borderRadius: 8, justifyContent: 'center', paddingHorizontal: 4 },
+  qtyInput: { padding: 0, textAlign: 'center', fontFamily: font.medium, fontSize: 15, color: colors.black },
   qtyOff: { opacity: 0.4 },
   unit: { width: 40, fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
   rowError: { fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: colors.red.dark },
