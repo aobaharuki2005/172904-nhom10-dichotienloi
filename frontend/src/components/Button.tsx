@@ -1,5 +1,6 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
 
+import { Icon, type IconName } from '@/components/Icon';
 import { colors } from '@/theme/colors';
 import { text } from '@/theme/typography';
 
@@ -9,10 +10,11 @@ interface Props extends Omit<PressableProps, 'children'> {
   label: string;
   variant?: Variant;
   loading?: boolean;
+  icon?: IconName;
 }
 
 /** Nút pill theo kit Figma, kéo giãn hết chiều ngang; secondary là nút chữ không nền. */
-export function Button({ label, variant = 'primary', loading, disabled: disabledProp, style, ...rest }: Props) {
+export function Button({ label, variant = 'primary', loading, icon, disabled: disabledProp, style, ...rest }: Props) {
   const primary = variant !== 'secondary';
   const disabled = disabledProp || loading;
   return (
@@ -33,7 +35,10 @@ export function Button({ label, variant = 'primary', loading, disabled: disabled
       {loading ? (
         <ActivityIndicator color={primary ? colors.white : colors.green.secondary} />
       ) : (
-        <Text style={[text.button, { color: primary ? colors.white : colors.green.secondary }]}>{label}</Text>
+        <View style={styles.content}>
+          {icon ? <Icon name={icon} size={20} color={primary ? colors.white : colors.green.secondary} /> : null}
+          <Text style={[text.button, { color: primary ? colors.white : colors.green.secondary }]}>{label}</Text>
+        </View>
       )}
     </Pressable>
   );
@@ -48,6 +53,7 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     borderRadius: 100,
   },
+  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   primary: { backgroundColor: colors.green.primary },
   danger: { backgroundColor: colors.red.dark },
   dangerPressed: { opacity: 0.85 },

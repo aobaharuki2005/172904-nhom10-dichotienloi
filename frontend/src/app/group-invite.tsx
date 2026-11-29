@@ -92,7 +92,7 @@ export default function GroupInvite() {
         {state && isLeader ? (
           <View style={styles.actions}>
             {active ? (
-              <Button label="Chia sẻ" onPress={() => void share()} />
+              <Button label="Chia sẻ" icon="share" onPress={() => void share()} />
             ) : null}
             <View style={styles.row}>
               <View style={styles.flex}><Button label="Tạo mã mới" variant="secondary" style={styles.secondaryFill} onPress={() => (active ? setConfirm('create') : void createNow())} /></View>

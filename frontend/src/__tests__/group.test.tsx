@@ -90,6 +90,22 @@ describe('UC07 · xóa, chuyển quyền, rời nhóm', () => {
     expect(groups.leaveGroup).not.toHaveBeenCalled();
   });
 
+  it('MSG24 với một thành viên khác: "Chuyển quyền" mở thẳng hộp thoại chuyển quyền cho người đó', async () => {
+    await setup();
+    await fireEvent.press(screen.getByRole('button', { name: 'Rời nhóm' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Chuyển quyền' }));
+    expect(screen.getByText('Chuyển quyền trưởng nhóm?')).toBeTruthy();
+    expect(screen.getByText(/chuyển quyền trưởng nhóm cho Đức/)).toBeTruthy();
+  });
+
+  it('MSG24 với nhiều thành viên: đóng hộp thoại và nhắc chọn người ở trình đơn ⋮', async () => {
+    await setup({ members: [...members, { userId: 'u-manh', role: 'member', fullName: 'Mạnh', avatarObjectId: null }] });
+    await fireEvent.press(screen.getByRole('button', { name: 'Rời nhóm' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Chuyển quyền' }));
+    expect(screen.queryByText('Chưa thể rời nhóm')).toBeNull();
+    expect(useToastStore.getState().message).toMatch(/trình đơn ⋮/);
+  });
+
   it('trưởng nhóm duy nhất rời nhóm là giải tán, rồi về Trang chủ', async () => {
     (groups.leaveGroup as jest.Mock).mockResolvedValue(undefined);
     await setup({ members: [members[0]] });

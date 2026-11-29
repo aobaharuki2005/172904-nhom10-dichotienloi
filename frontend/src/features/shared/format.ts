@@ -1,0 +1,63 @@
+const VN_OFFSET_MS = 7 * 3600 * 1000;
+
+/** Chuỗi thập phân gửi API ("0.50") từ chữ người dùng nhập ("0,5"); null nếu không hợp lệ (số dương, tối đa 2 chữ số thập phân). */
+export function parseQuantity(input: string): string | null {
+  const t = input.trim().replace(',', '.');
+  if (!/^\d{1,10}(\.\d{1,2})?$/.test(t)) return null;
+  const n = Number(t);
+  if (!(n > 0)) return null;
+  return n.toFixed(2);
+}
+
+/** Hiển thị lượng theo kiểu Việt Nam: 0,5 · 1.250 · tối đa 2 chữ số thập phân. */
+export function formatQuantity(n: number): string {
+  const rounded = Math.round(n * 100) / 100;
+  const [int, frac] = rounded.toFixed(2).split('.');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const f = frac.replace(/0+$/, '');
+  return f ? `${grouped},${f}` : grouped;
+}
+
+/** Tiền VND: 60.000 ₫. */
+export function formatVnd(n: number): string {
+  return `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')} ₫`;
+}
+
+/** Số nguyên VND từ chữ nhập ("25.000"); null nếu rỗng hoặc không hợp lệ. */
+export function parseVnd(input: string): number | null {
+  const t = input.replace(/[.\s₫]/g, '');
+  if (!/^\d{1,12}$/.test(t)) return null;
+  return Number(t);
+}
+
+/** Ngày hôm nay YYYY-MM-DD theo giờ Việt Nam. */
+export function todayVn(now: number = Date.now()): string {
+  return new Date(now + VN_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** Cộng ngày vào YYYY-MM-DD. */
+export function addDays(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Số ngày từ a đến b (b − a). */
+export function diffDays(a: string, b: string): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+}
+
+/** YYYY-MM-DD → dd/MM/yyyy. */
+export function formatDate(iso: string): string {
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+/** dd/MM/yyyy → YYYY-MM-DD; null nếu không phải ngày có thật. */
+export function parseDate(input: string): string | null {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(input.trim());
+  if (!m) return null;
+  const iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  const d = new Date(`${iso}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso ? null : iso;
+}

@@ -69,6 +69,15 @@ export default function GroupScreen() {
     }
   }
 
+  function startTransfer() {
+    const candidates = members.filter((m) => m.userId !== userId);
+    if (candidates.length === 1) setPending({ kind: 'transfer', member: candidates[0] });
+    else {
+      setPending(null);
+      showToast('Chọn thành viên nhận quyền ở trình đơn ⋮ cạnh tên họ.');
+    }
+  }
+
   const name = family?.name ?? '';
   const dialog = (() => {
     if (!pending) return null;
@@ -158,7 +167,7 @@ export default function GroupScreen() {
           message={dialog.message}
           primaryLabel={dialog.primary}
           primaryLoading={busy}
-          onPrimary={() => (pending?.kind === 'mustTransfer' ? setPending(null) : void confirm())}
+          onPrimary={() => (pending?.kind === 'mustTransfer' ? startTransfer() : void confirm())}
           secondaryLabel="Hủy"
           onSecondary={() => setPending(null)}
         />
