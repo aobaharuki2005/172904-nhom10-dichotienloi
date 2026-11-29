@@ -35,6 +35,7 @@ export function TabHeader({ title }: { title: string }) {
         initial={profile.data?.fullName?.trim().charAt(0).toUpperCase()}
         hasUnread={(unread.data ?? 0) > 0}
         onPressSpace={() => setSpaceSheet(true)}
+        onPressBell={() => router.push('/inbox')}
         onPressAvatar={() => setAccount(true)}
       />
       <SpaceSheet visible={spaceSheet} onClose={() => setSpaceSheet(false)} />
@@ -43,6 +44,14 @@ export function TabHeader({ title }: { title: string }) {
         onClose={() => setAccount(false)}
         name={profile.data?.fullName ?? ''}
         subtitle={subtitle}
+        onProfile={() => {
+          setAccount(false);
+          router.push('/profile');
+        }}
+        onSettings={() => {
+          setAccount(false);
+          router.push('/settings');
+        }}
         onChangePassword={() => {
           setAccount(false);
           router.push('/change-password');

@@ -23,7 +23,15 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Cho phép Đi chợ tiện lợi truy cập ảnh để đặt ảnh đại diện.",
+          "cameraPermission": "Cho phép Đi chợ tiện lợi dùng camera để chụp ảnh đại diện.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "dichothongminh",
     "experiments": {

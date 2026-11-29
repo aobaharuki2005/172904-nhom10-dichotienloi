@@ -53,6 +53,9 @@ export default function RootLayout() {
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="(app)" />
             <Stack.Screen name="change-password" />
+            <Stack.Screen name="profile" />
+            <Stack.Screen name="settings" />
+            <Stack.Screen name="inbox" />
           </Stack.Protected>
         </Stack>
       </QueryClientProvider>
