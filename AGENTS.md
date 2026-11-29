@@ -705,31 +705,31 @@ Màn là frame 375×812 trong section. Liên kết là số action điều hư�
 | UC | Phụ trách | Id trang | Section | Màn | Liên kết | Flow |
 |---|---|---|---|---|---|---|
 | UC01 | Mạnh | `239:1836` | 2 | 6 | 7 | 4 |
-| UC02 | Mạnh | `239:1837` | 3 | 8 | 12 | 5 |
+| UC02 | Mạnh | `239:1837` | 3 | 9 | 13 | 5 |
 | UC03 | Mạnh | `239:1838` | 2 | 3 | 1 | 2 |
-| UC04 | Mạnh | `239:1839` | 6 | 19 | 37 | 9 |
+| UC04 | Mạnh | `239:1839` | 6 | 20 | 38 | 9 |
 | UC05 | Mạnh | `239:1843` | 3 | 7 | 9 | 4 |
-| UC06 | Mạnh | `239:1844` | 4 | 22 | 39 | 10 |
-| UC07 | Mạnh | `239:1845` | 4 | 13 | 19 | 6 |
+| UC06 | Mạnh | `239:1844` | 4 | 24 | 41 | 10 |
+| UC07 | Mạnh | `239:1845` | 4 | 14 | 20 | 6 |
 | UC08 | Hiếu | `227:101` | 7 | 24 | 29 | 13 |
 | UC09 | Hiếu | `227:102` | 2 | 7 | 9 | 5 |
-| UC10 | Hiếu | `227:103` | 4 | 11 | 19 | 5 |
-| UC11 | Bảo | `2223:1836` | 4 | 19 | 38 | 4 |
-| UC12 | Bảo | `2281:4385` | 3 | 11 | 27 | 3 |
+| UC10 | Hiếu | `227:103` | 4 | 13 | 21 | 5 |
+| UC11 | Bảo | `2223:1836` | 4 | 20 | 39 | 4 |
+| UC12 | Bảo | `2281:4385` | 3 | 12 | 28 | 3 |
 | UC13 | Bảo | `2281:4386` | 4 | 11 | 28 | 4 |
 | UC14 | Bảo | `2281:4387` | 1 | 3 | 2 | 2 |
-| UC15 | Hiếu | `2281:5266` | 4 | 8 | 11 | 6 |
-| UC16 | Hiếu | `227:104` | 2 | 5 | 5 | 3 |
-| UC17 | Hiếu | `227:105` | 4 | 12 | 16 | 7 |
-| UC18 | Hiếu | `227:106` | 2 | 5 | 7 | 3 |
+| UC15 | Hiếu | `2281:5266` | 4 | 9 | 12 | 6 |
+| UC16 | Hiếu | `227:104` | 2 | 7 | 7 | 3 |
+| UC17 | Hiếu | `227:105` | 4 | 15 | 19 | 7 |
+| UC18 | Hiếu | `227:106` | 2 | 7 | 9 | 3 |
 | UC19 | Hiếu | `227:107` | 3 | 8 | 13 | 4 |
 | UC20 | Bảo | `2281:2671` | 1 | 4 | 10 | 1 |
-| UC21 | Bảo | `2281:2672` | 3 | 10 | 29 | 3 |
+| UC21 | Bảo | `2281:2672` | 3 | 11 | 32 | 3 |
 | UC22 | Bảo | `2281:2673` | 2 | 6 | 7 | 3 |
 | UC23 | Mạnh | `239:1840` | 1 | 3 | 5 | 1 |
 | UC24 | Mạnh | `239:1841` | 1 | 3 | 6 | 1 |
 | UC25 | Mạnh | `239:1842` | 1 | 3 | 6 | 1 |
-| **Tổng** | | | **73** | **231** | **391** | **109** |
+| **Tổng** | | | **73** | **247** | **414** | **109** |
 
 So với số ghi ở các mục trước: UC04 nay 19 màn, 9 flow (thêm C1, C2, E06). Số flow UC12, UC22 trong bảng là sau khi xóa flow trùng ở giai đoạn 5 (lúc quét giai đoạn 4 là 4 và 4, tổng 111). Số liên kết UC05, UC06, UC07, UC10, UC11, UC13 là sau khi nối các nút còn thiếu đích (lúc quét giai đoạn 4 tổng là 375). UC18 đã xếp section Chính theo 01, 02, 03.
 
@@ -797,3 +797,165 @@ Bảo chốt năm câu hỏi: **không thêm màn mới**. Nút nối sang màn 
   - UC07 · A2, B1: phụ đề sheet "Thành viên · tham gia …" đổi thành "Thành viên", vì `Member` không có ngày tham gia. Giai đoạn 2 bỏ sót chỗ này; script giai đoạn 5 chỉ dò chuỗi "Ngày tham gia" nên cũng không bắt được. Mục "Hoạt động gần đây" vẫn giữ ngày, vì `Activity` có `createdAt`.
 - Kiểm chứng: quét lại 6 trang (UC05 9, UC06 39, UC07 19, UC10 19, UC11 38, UC13 28 liên kết), không có liên kết hỏng hay trỏ sang trang khác. Chụp lại hai section UC07 (A, Ngoại lệ), các hộp mới hiển thị đúng chỗ. Các trang khác không chụp lại, vì chỉ thêm liên kết và sửa chữ ghi chú, không có chữ tràn khỏi ghi chú (đã kiểm tra bằng script).
 - Không còn nút nào trong danh sách giai đoạn 4 chưa có đích.
+
+# Mũi tên trực quan hóa liên kết trên hi-fi (từ 28/11/2026)
+
+Thử trên UC08 trước, chưa áp dụng cho các trang khác. Phần này tách khỏi đợt refactor hi-fi theo đặc tả và backend ở trên.
+
+## Quy ước
+
+- Mũi tên sinh tự động, không vẽ tay, từ hai nguồn:
+  - **Liên kết prototype đi tới** (khớp dòng "Liên kết" trong ghi chú).
+  - **Mũi tên rẽ** vào màn ngoại lệ, lấy từ dòng "Rẽ từ" trong ghi chú: từ phần tử gây ra nhánh tới màn Exx. Đây không phải liên kết prototype (một nút chỉ có một đích, ví dụ 04 "Lưu" → 04b) nên danh sách điểm rẽ khai báo tay trong script; tên layer thêm hậu tố ` (rẽ)`.
+- Mỗi mũi tên gồm `Vùng chạm · <màn> "<nút>"` (viền quanh phần tử, một viền cho mỗi phần tử dù có nhiều mũi tên) và `Mũi tên · <màn> "<nút>" → <màn đích>`.
+- **Chỉ vẽ chiều đi tới.** Nút quay lại, đóng (`leading`, `close` của Sub Header và sheet) không vẽ mũi tên, vì làm rối bản vẽ; đích của chúng chỉ ghi ở dòng "Liên kết" trong ghi chú. Nút "Thử lại", "Đã hiểu" trên màn ngoại lệ vẫn vẽ. Ngoại lệ: nút đóng hoặc quay lại mà chính nó gây ra nhánh ngoại lệ (dẫn tới màn Exx, ví dụ UC22 · 02 nút đóng → E03 "đóng không lưu") thì vẫn vẽ, dưới dạng mũi tên rẽ (chốt 28/11/2026). Chạm lớp phủ (`Overlay`) đóng sheet cũng tính là quay lại.
+- Màu theo **section của màn đích**: xanh dương `#2563EB` = luồng thành công; cam `#EA580C` = luồng thay thế.
+  - Trang **có** section Chính (như UC08): chỉ màn trong section Chính là luồng thành công; biến thể A/B/C và Ngoại lệ là luồng thay thế.
+  - Trang **không có** section Chính (chỉ có A/B/C và Ngoại lệ): A/B/C là luồng thành công, Ngoại lệ là luồng thay thế (chốt 28/11/2026).
+  - **Hộp "Chuyển tới"** (đích ở trang UC khác): vẽ mũi tên từ phần tử được chạm tới hộp, màu theo loại của màn đích ở trang kia, áp đúng hai quy tắc trên cho trang đích (chốt 28/11/2026).
+- Mũi tên rẽ dùng cùng kiểu với mũi tên liên kết. Nét liền dày 2,5, đầu mũi tên `ARROW_LINES`, góc bo 8; vùng chạm viền 1,5 cùng màu.
+- **Khi nguồn rẽ chưa được vẽ** (trạng thái nguồn khác dữ liệu các màn đã có), **hoặc nguồn ở trang UC khác hay ngoài ứng dụng** (chốt 28/11/2026): không trỏ mũi tên từ màn gần đúng. Thay vào đó thêm màn minh họa `Exxa` đứng trước, đổi màn ngoại lệ cũ thành `Exxb`, nối liên kết prototype `Exxa → Exxb` (DISSOLVE 0,2 s), dời flow `UCxx · Exx …` sang bắt đầu ở `Exxa`. Ghi chú `Exxa` mở đầu bằng "Rẽ từ: <màn thật>, bước …"; ghi chú `Exxb` ghi "Rẽ từ: Exxa". Nếu trang đã có sẵn màn `Exxb` không liên quan (ví dụ UC11 E01b, UC17 E02b) thì chỉ thêm `Exxa` đứng trước và giữ nguyên tên `Exx`, không đổi tên màn nào (chốt 29/11/2026).
+- Định tuyến: màn kế bên phải thì mũi tên thẳng; cùng section thì đi qua khe giữa màn, lên rãnh phía trên màn (y 94–142 trong section), thả xuống cạnh trên màn đích; khác section thì đi vòng lề trái trang (x < 0), vào cạnh trái nếu đích ở cột đầu, còn lại vào cạnh trên qua rãnh. Nút ở nửa dưới màn thoát qua rãnh dưới màn (giữa màn và ghi chú).
+- Tất cả nằm trong group cấp trang `Liên kết · Mũi tên (tự sinh)` (đã khóa), kèm frame `Chú giải · Mũi tên liên kết` ở (1680, 0). Dời màn hoặc section thì phải sinh lại (script xóa group và chú giải cũ rồi vẽ lại).
+- Lưu ý kỹ thuật: `get_screenshot` không hiện lớp cấp trang chồng lên section; kiểm tra bằng `section.screenshot({contentsOnly:false})` trong `use_figma`. Nhân bản màn đang là điểm bắt đầu flow thì Figma chép luôn flow: đọc `flowStartingPoints` trước khi nhân bản rồi đặt lại toàn bộ danh sách.
+
+## Kết quả trên UC08 (28/11/2026)
+
+- 21 mũi tên: 15 liên kết đi tới và 6 mũi tên rẽ (02 "Tạo" → E01; 04 "Lưu" → E02, E03, E09; B1b "Giao việc" → E06; C1 bộ chuyển không gian "Nhóm Gia đình ▾" → E08).
+- Thêm 3 màn minh họa nguồn rẽ, đổi tên màn cũ:
+  - `E04a Chọn lại mặt hàng đã giao` (`2576:3372`): nhân bản B1b; Cá basa, Cá lóc "Đã giao cho Đức"; sheet thêm dòng "Bỏ phân công" (Option Row, bước B3a) → `E04b Bỏ phân công`.
+  - `E05a Chọn mặt hàng đã mua để giao` (`2576:3512`): nhân bản B1b, danh sách "Đi chợ cuối tuần" (Đang mua, 1/3), chọn Rau muống và Thịt ba chỉ đã mua, giao Đức; "Giao việc" → `E05b Phân công có mặt hàng đã mua`.
+  - `E07a Chạm sửa mặt hàng đã nhập tủ` (`2576:3630`): nhân bản E07b bỏ toast MSG32; dòng Thịt ba chỉ → `E07b Sửa mặt hàng đã nhập tủ (MSG32)`.
+- Section `Ngoại lệ – Phân công và quyền` nay 5 màn (E04a, E04b, E05a, E05b, E06), rộng 2675; `Ngoại lệ – Trạng thái khác` 4 màn (E07a, E07b, E08, E09), rộng 2140. Flow E04, E05, E07 bắt đầu ở màn "a". Ghi chú B1b sửa "(xem E04a, E04b)"; frame Thông tin UC sửa "E05b, E08".
+- Trang UC08: 24 màn, 29 liên kết, 13 flow.
+- Bảng "Trạng thái hiện tại của 25 trang hi-fi" (giai đoạn 4) đã cập nhật theo đợt này: UC08 từ 21 lên 24 màn, 26 lên 29 liên kết; tổng 231 màn, 391 liên kết.
+
+## Kế hoạch cho 24 trang còn lại (chốt 28/11/2026)
+
+Thứ tự ưu tiên theo mức độc lập: số UC khác mà trang gọi tới qua hộp "Chuyển tới" (quét chỉ đọc 28/11/2026). Trong mỗi đợt, trang ít màn và ít ngoại lệ làm trước.
+
+| Đợt | Trang (UC được gọi) |
+|---|---|
+| 0 | Chuẩn bị (xem dưới) |
+| 1 – không gọi UC nào | UC10 |
+| 2 – gọi 1 UC | UC24 (UC23), UC25 (UC23), UC14 (UC12), UC22 (UC21), UC13 (UC12), UC09 (UC11), UC19 (UC11), UC15 (UC16), UC01 (UC02), UC04 (UC02), UC07 (UC05), UC06 (UC05) |
+| 3 – gọi 2 UC | UC23, UC03, UC02, UC05, UC17, UC11 |
+| 4 – gọi từ 3 UC | UC20, UC16, UC18, UC21, UC12 |
+
+Đợt 0:
+- Viết lại script UC08 thành script dùng chung (tham số: id trang, mã UC, danh sách điểm rẽ khai báo tay; tự nhận biết trang có hay không có section Chính; xử lý hộp "Chuyển tới"). Script chỉ lưu trong scratchpad của phiên; phiên sau dựng lại theo mục "Quy ước" ở trên.
+- Quét chỉ đọc cả 25 trang, lập bảng `UCxx · <số màn>` → luồng thành công/thay thế, để tô màu mũi tên tới hộp "Chuyển tới".
+- Chạy lại trên UC08: phải giữ nguyên 21 mũi tên.
+
+Mỗi trang:
+1. Quét liên kết đi tới, hộp "Chuyển tới", dòng "Rẽ từ" của từng màn ngoại lệ.
+2. Phân loại dòng "Rẽ từ":
+   - (a) phần tử nguồn có trên màn trong trang, kể cả ca chỉ khác trạng thái máy chủ không nhìn thấy ("giả định", như UC08 E06): vẽ mũi tên rẽ.
+   - (b) nguồn đã là liên kết prototype (E01b ← E01, UC12 E05 ← E04): không thêm.
+   - (c) nguồn ở trang khác hoặc ngoài ứng dụng: dựng màn `Exxa`. Đã thấy: UC06 E06 (Tin nhắn), UC07 E03 (UC05 · B3), UC15 E02 (UC16 · 01b), UC16 E02 (công thức mẫu).
+   - (d) nguồn chưa vẽ (dữ liệu nhìn thấy khác): đề xuất `Exxa`.
+3. Hỏi người thiết kế các ca (c), (d) và phần tử nguồn chưa rõ trước khi dựng (tối đa 4 câu mỗi lượt). Ví dụ UC21 E03 có hai nguồn B1 hoặc B3.
+4. Dựng các màn `Exxa` được duyệt; dời màn, ghi chú, flow.
+5. Sinh mũi tên và chú giải; chụp từng section bằng `section.screenshot({contentsOnly:false})`.
+6. Ghi kết quả trang vào mục này; cập nhật bảng trạng thái 25 trang nếu số màn hoặc liên kết đổi.
+
+Số liệu quét (liên kết đi tới / số màn ngoại lệ): UC01 6/3, UC02 9/3, UC03 1/0, UC04 25/6, UC05 5/1, UC06 31/9, UC07 17/3, UC09 7/4, UC10 13/4, UC11 31/12, UC12 19/5, UC13 23/3, UC14 1/0, UC15 9/3, UC16 4/2, UC17 14/4, UC18 2/2, UC19 10/5, UC20 9/0, UC21 23/3, UC22 6/3, UC23 3/0, UC24 5/0, UC25 5/0.
+
+## Kết quả vòng 0 (28/11/2026)
+
+- Phân loại màn trên 25 trang (quét chỉ đọc). Trang có section Chính: UC01, UC08, UC09, UC14, UC15, UC16, UC18, UC19, UC20, UC22, UC23, UC24, UC25; ở các trang này màn mã số (01, 02b…) là luồng thành công, màn A/B/C và Exx là luồng thay thế. Các trang còn lại: màn A/B/C là luồng thành công, Exx là luồng thay thế. Script dùng đúng quy tắc này (danh sách `MAIN_PAGES`) cho cả màn trong trang lẫn đích của hộp "Chuyển tới".
+- Script dùng chung `link-arrows.js` (scratchpad của phiên). Tham số: `PAGE_ID`, `BRANCHES = [[id phần tử nguồn, id màn đích, nhãn?]]`, `BOX_SRC = {id hộp: id phần tử nguồn}` (tùy chọn, khi dò tự động sai), `SHOTS` (id section cần chụp). Không vẽ: `leading`, `close`, `Overlay` (chạm lớp phủ đóng sheet) và phần tử có nhãn "Quay lại", "Đóng", "Hủy".
+- Hộp "Chuyển tới": script tìm frame cấp section có dòng `→ UCxx · <số màn>`, lấy nhãn `Chạm "<nút>"` (và tiền tố `Exx ·` nếu có) để dò phần tử nguồn trên màn gần nhất bên trái, chọn phần tử cùng nhãn gần độ cao hộp nhất. Hộp nào không dò được thì báo `unresolved`; khi đó khai báo `BOX_SRC`. Phần này chưa chạy thật (UC08, UC10 không có hộp); kiểm chứng ở UC24.
+- Chạy lại trên UC08: giữ nguyên 21 mũi tên.
+
+## Kết quả vòng 1 – UC10 (28/11/2026)
+
+- Phân loại "Rẽ từ": E02 ← A2 "Gộp vào danh sách có sẵn" đã là liên kết prototype; E04 ← B2 "Thêm" (B4a, trạng thái máy chủ) là mũi tên rẽ; E01, E03 dựng màn minh họa (đã chốt).
+- Thêm 2 màn, đổi tên màn cũ:
+  - `E01a Chọn khoảng ngày đã đủ nguyên liệu` (`2587:2843`): nhân bản A1, Date Navigator "T2 08/12 – T2 08/12", các cột T3–CN mờ 30%. Trong ngày T2: Bánh mì đã nấu, Trứng xào và Thịt kho đủ, nên khớp 5a. "Tạo danh sách mua sắm" → `E01b Tủ đã đủ nguyên liệu (MSG15)`.
+  - `E03a Công thức có nguyên liệu khác đơn vị` (`2587:3033`): nhân bản B1 ở trạng thái đã cuộn tới danh sách nguyên liệu; thêm dòng Nước dừa 200 ml, chip "Thiếu", ghi chú "Tủ lạnh tính theo quả" (giả định như E03b). "Thêm phần thiếu vào danh sách mua sắm" → `E03b Không quy đổi được, chưa có danh sách`.
+- Section `Ngoại lệ – Biến thể A` nay E01a, E01b, E02; `Ngoại lệ – Biến thể B` nay E03a, E03b, E04; cả hai rộng 1605. Flow E01, E03 bắt đầu ở màn "a". Ghi chú E01b, E03b sửa "Rẽ từ", bỏ dòng "Giả lập: mở từ flow"; ghi chú A2 sửa "→ E01b (nguồn rẽ minh họa ở E01a)".
+- 13 mũi tên: 12 liên kết đi tới và 1 mũi tên rẽ (B2 "Thêm" → E04). Trang UC10: 13 màn, 21 liên kết, 5 flow (đã cập nhật bảng trạng thái).
+
+## Kết quả vòng 2 (28/11/2026)
+
+Thứ tự đã làm: UC24, UC25, UC14 (không có ngoại lệ), rồi UC22, UC13, UC09, UC19, UC15, UC01, UC04, UC07, UC06. Mọi trang chụp lại từng section bằng `section.screenshot`; không còn điểm rẽ hay hộp "Chuyển tới" nào không dò được.
+
+Bổ sung cho script dùng chung (scratchpad):
+- Điểm rẽ khai báo theo mã màn: `{from:'<mã màn nguồn>', linkTo:'<mã màn>'|name:'<regex tên layer>'|text:'<regex chữ>', to:'<mã Exx>', label?}`. `linkTo` lấy phần tử của màn nguồn đang có liên kết tới màn đó (ví dụ nút "Xác nhận" của 02 → 03 cũng là nguồn rẽ của E03, E04).
+- Hộp "Chuyển tới": đọc dòng `Chạm …` (nhãn trong ngoặc kép có thể đứng sau chữ khác, ví dụ `Chạm thẻ "Sắp hết hạn"`); hộp "Chạm nút quay lại/đóng/hủy" bỏ qua theo quy ước. Hộp mô tả kết quả, không có thao tác chạm (UC22 "Lưu tệp xong…", "Màn báo cáo giữ nguyên") thì khai báo `BOX_SRC` trỏ vào chính màn nguồn; mũi tên đi từ cạnh phải màn, không vẽ vùng chạm.
+- Liên kết gắn lên cả màn (chuyển màn hẹn giờ, UC22 · 01b → 02 sau 1,5 giây): mũi tên đi từ cạnh màn, nhãn "Sau 1,5 giây", không vẽ vùng chạm.
+
+Màn minh họa nguồn rẽ đã dựng (đều nối liên kết a → b, DISSOLVE 0,2 s; flow Exx chuyển sang màn "a"; ghi chú "b" sửa "Rẽ từ: Exxa …"):
+- UC15 `E02a Chi tiết công thức của tôi` (`2592:2576`): nhân bản E02b bỏ lớp phủ và hộp thoại; nút ⋮ → E02b (gộp bước chọn "Xóa"). Nguồn thật ở UC16 · 01b.
+- UC07 `E03a Gia đình – Nhóm Bạn cùng phòng` (`2592:3458`): nhân bản E03b bỏ hộp thoại; "Rời nhóm" → E03b. Nguồn thật ở UC05 · B3.
+- UC04 `E06a Xác nhận xóa tài khoản – Hiếu` (`2592:4775`): nhân bản C2, đổi sang dữ liệu Hiếu (avatar H, họ tên, hieu@example.com trong sheet); "Xóa tài khoản" → E06b (MSG24).
+- UC06 `E02a Gia đình – nhóm đã đủ 10/10` (`2592:6754`): nhân bản E02b bỏ hộp thoại; "Mời thành viên" → E02b.
+- UC06 `E06a Màn hình khóa – tin nhắn mời từ Hiếu` (`2592:6832`): nhân bản màn hình khóa UC14 · 01 (khác trang), giờ 10:20, thông báo "TIN NHẮN · Hiếu" với lời mời và mã A7K9 2MXQ, biểu tượng xanh giữ chỗ; chạm thông báo → E06b.
+
+Mũi tên rẽ theo từng trang (ngoài các liên kết đi tới):
+- UC22: 02 nút đóng → E03; 02 dòng tệp `.pdf` → E02 (xem trước tệp, 2b); hai hộp kết quả → UC21 · B1.
+- UC09: 01 ô đánh dấu Rau muống → E03 (6b); 01 ô đánh dấu Cà chua → E04 (6a).
+- UC19: 01 "Đã nấu" → E01 (4a, 4b); 02 "Xác nhận" → E03, E04.
+- UC15: 02 "Lưu" → E01.
+- UC01: 02 ô nhập mã → E02, E03.
+- UC04: A3 "Chọn từ thư viện" → E02; A4 "Lưu" → E03.
+- UC07: A3 "Xóa khỏi nhóm" → E01.
+- UC06: A2 "Mời thành viên" → E01, E03; B3 "Tiếp tục" → E08, E09.
+- UC13, UC14, UC24, UC25: không cần mũi tên rẽ (ngoại lệ đã có liên kết, hoặc không có ngoại lệ). UC14: ba hộp sang UC12 · B2 khai báo `BOX_SRC` (thông báo trên màn hình khóa, thẻ "Sắp hết hạn", dòng thông báo trong hộp thư).
+
+Số mũi tên (liên kết + rẽ + hộp): UC24 3, UC25 3, UC14 4, UC22 10, UC13 19, UC09 10, UC19 14, UC15 12, UC01 9, UC04 25, UC07 14, UC06 33. Bảng trạng thái 25 trang đã cập nhật: UC04 20 màn/38 liên kết, UC06 24/41, UC07 14/20, UC15 9/12; tổng 238 màn, 398 liên kết.
+
+~~Còn để ý: nhãn vùng chạm chưa đẹp ("4", "more")~~: đã sửa ở lượt rà soát dưới đây.
+
+### Rà soát vòng 2 (29/11/2026)
+
+Quét chỉ đọc 12 trang của vòng 2 (nhóm mũi tên, chú giải, flow, màn ngoại lệ chưa có mũi tên vào, chữ còn nhắc mã màn cũ), rồi quét chéo cả 25 trang tìm chỗ nhắc `UCxx · Exx` đã đổi tên ở vòng 1–2 và trên UC08.
+
+Đạt, không phải sửa:
+- Mọi trang có group mũi tên và chú giải; chú giải không chồng lên frame nào; flow không hỏng, không trùng, không trỏ ra ngoài trang (kể cả UC14, nơi E06a của UC06 được nhân bản từ đó).
+- Mọi màn ngoại lệ đều có mũi tên đi vào, trừ các màn "a" (đúng thiết kế: điểm bắt đầu nhánh, như UC08).
+
+Đã sửa:
+- Chữ còn nhắc mã cũ: frame Thông tin UC của UC15 ("MSG19 ở E02b"), UC07 ("E03a, E03b dùng Nhóm Bạn cùng phòng"), UC04 ("ngoại lệ E06a, E06b"); ghi chú UC04 · C1 "(xem E06a, E06b)"; ghi chú UC05 · B3 "UC07 · E03a, E03b"; ghi chú UC09 · E02 "UC08 · E07b"; hộp "Chuyển tới" ở UC16 nay trỏ `→ UC15 · E02b Xóa công thức (MSG19)` (cả tên layer hộp). Dòng `• Flow: "UCxx · Exx …"` trong ghi chú màn "a" là tên flow, giữ nguyên.
+- Frame Thông tin UC của 6 trang có màn "a" (UC08, UC10, UC15, UC07, UC04, UC06): thêm một dòng cuối mục "Quyết định riêng của bản hi-fi" ghi màn minh họa mới, màn đổi tên và flow bắt đầu ở màn "a". Thay chữ bằng `insertCharacters`/`deleteCharacters` để giữ định dạng.
+- Frame Thông tin UC dùng auto-layout nên cao thêm; đã dời mọi section và group mũi tên cùng một khoảng để section đầu lại cách frame 120 px (UC08 +18, UC10 +24, UC15 +18, UC04 +24, UC06 +24, UC07 +48 – UC07 vốn lệch 24 px từ trước).
+- Nhãn mũi tên (tên layer): `more` → "⋮", `Heart` → "♡", `QR Code` → "Mã QR"; nhãn chỉ là số thì lấy tên lớp ("Ô mã" ở UC01) hoặc "Thanh trượt (giá trị 3)" (UC04). Sinh lại mũi tên UC01, UC04, UC06, UC13, UC15; số mũi tên không đổi.
+
+Lưu ý quy trình:
+- Scratchpad bị dọn giữa hai phiên làm mất `link-arrows.js`; đã dựng lại từ bản chạy vòng 2 kèm luật nhãn mới. Phiên sau nên kiểm tra tệp còn không trước khi chạy.
+- Khi dời section (ví dụ vì frame Thông tin UC cao thêm), dời group mũi tên cùng khoảng (mở khóa, dời, khóa lại) hoặc sinh lại mũi tên.
+
+## Kết quả vòng 3 (29/11/2026)
+
+Thứ tự: UC23, UC03 (không có ngoại lệ), UC02, UC05, UC17, UC11. Mọi trang chụp lại từng section; không còn điểm rẽ hay hộp nào không dò được.
+
+Phân loại "Rẽ từ":
+- Đã có liên kết sẵn: UC02 E01, E02; UC05 E01; UC17 E02; UC11 E01b, E02, E03, E05, E05b, E06–E09b.
+- Mũi tên rẽ (trạng thái máy chủ không nhìn thấy): UC11 A2 "Xác nhận" → E04 (5b, đã nhập từ thiết bị khác).
+- Dựng màn minh họa (đã chốt):
+  - UC02 `E03a Đăng nhập – tài khoản Lan` (`2613:2410`): nhân bản E03b bỏ hộp thoại (email lan@example.com); "Đăng nhập" → `E03b Tài khoản chưa xác thực (MSG34)`.
+  - UC17 `E01a Kế hoạch – tuần trước` (`2614:3407`): nhân bản E01b bỏ toast và viền ô vừa chạm; "+" Tối T5 04/12 → `E01b Ngày ngoài giới hạn (MSG28)`.
+  - UC17 `E03a Thêm Thịt kho vào bữa tối T2` (`2614:3597`): nhân bản E03b bỏ hộp thoại; "Thêm" → `E03b Món đã có trong bữa`. Tiêu đề sheet ở cả E03a, E03b sửa "Tối T6 12/12" thành "Tối T2 08/12" cho khớp hộp thoại (trước đó lệch).
+  - UC17 `E02a Nhập tên món tự do` (`2614:3850`): nhân bản A2, sheet "Thêm món · Tối T7 13/12" bỏ danh sách công thức, thêm Field (State=Filled) "Tên món tự do *" = "Ăn ngoài", gợi ý "Món không gắn công thức, không đối chiếu nguyên liệu", khẩu phần 3; "Thêm" → `E02b Món tự do` (giữ tên).
+  - UC11 `E01a Danh sách có mặt hàng tên tự do` (`2613:4212`): nhân bản A1, Thịt ba chỉ thay bằng "Rau thơm các loại · 1 bó" (Đã mua bởi Hiếu · 17:20 · tên tự do); "Cất 2 mặt hàng đã mua vào tủ" → `E01 Mặt hàng tên tự do` (giữ tên vì đã có E01b).
+- Flow UC02 E03, UC17 E01, E02b, E03, UC11 E01 bắt đầu ở màn "a". Frame Thông tin UC của UC02, UC17, UC11 thêm dòng ghi màn mới; dời section và group mũi tên để giữ khoảng 120 px (UC02 +24, UC17 +36, UC11 +24).
+- Sửa chữ nhắc mã cũ trong UC17: Thông tin UC "E02, E03b"; ghi chú A3 "→ E01b (nguồn rẽ minh họa ở E01a) … → E03b (… E03a)"; ghi chú C1 "như E01b". Quét UC01, UC03, UC06, UC10, UC12, UC15, UC16, UC18, UC19: không có chỗ nhắc `UC02 · E03`, `UC17 · E01/E03`.
+- UC05: hộp "Chạm "⋮ trên thành viên" → UC07 · A2" khai báo `BOX_SRC` là nút ⋮ của Đức ở A2.
+
+Số mũi tên (liên kết + rẽ + hộp): UC23 5, UC03 3, UC02 13, UC05 10, UC17 19, UC11 35. Bảng trạng thái: UC02 9 màn/13 liên kết, UC11 20/39, UC17 15/19; tổng 243 màn, 403 liên kết.
+
+## Kết quả vòng 4 (29/11/2026)
+
+Thứ tự: UC20, UC16, UC18, UC21, UC12. Mọi trang chụp lại từng section; không còn điểm rẽ hay hộp nào không dò được. Bốn ca nguồn rẽ chưa vẽ hoặc ở trang khác đã hỏi Bảo; tất cả chọn dựng màn minh họa `Exxa`.
+
+- UC20 (không có ngoại lệ): 8 mũi tên (5 liên kết, 3 hộp). Ba hộp sang UC12 · A2, UC16 · 01, UC11 · B3 khai báo `BOX_SRC` (hộp ghi "Chạm một công thức", "Chạm một mục danh mục" không có nhãn trong ngoặc kép).
+- UC16: thêm `E01a Thịt kho – 2 khẩu phần` (nhân bản E01, lượng giảm một nửa, "+" → E01b) và `E02a Danh sách công thức mẫu` (nhân bản UC15 · E03, "Cá kho" → E02b); E01, E02 đổi thành E01b, E02b. Flow E01, E02 bắt đầu ở màn "a". Section Ngoại lệ rộng 2520. 10 mũi tên (4 liên kết, 6 hộp). Đã xóa liên kết sót trỏ sang UC15 trên E02a.
+- UC18: thêm `E01a Gợi ý món – không gian Cá nhân` và `E02a Gợi ý món – tủ gần cạn` (nhân bản màn 02, ẩn thẻ gợi ý, hiện trạng thái đang tải; tự chuyển sau 1,5 giây sang E01b, E02b); E01, E02 đổi thành E01b, E02b. Section Ngoại lệ rộng 2520. 8 mũi tên (4 liên kết gồm 2 hẹn giờ, 4 hộp). Dữ liệu "Cá nhân" và "tủ chỉ còn Trứng gà, Sữa tươi" là giả định, ghi trong ghi chú.
+- UC21: thêm `E03a Chọn khoảng 24/11 – 30/11` (nhân bản B2, hai ô ngày điền 24/11/2025 và 30/11/2025, "Áp dụng" → E03b; nền vẫn là dữ liệu B1); E03 đổi thành E03b. Section Ngoại lệ rộng 2140. 29 mũi tên (22 liên kết, 7 hộp).
+- UC12: thêm `E01a Tủ lạnh – đang tải` (nhân bản A1, ẩn danh sách, dải thống kê "–", tự chuyển sau 1,5 giây); E01 đổi thành E01b; E02–E05 và các hộp dời sang phải 535 px; section Ngoại lệ rộng 3210. 28 mũi tên (17 liên kết, 11 hộp).
+- Mỗi trang có màn "a": flow bắt đầu ở màn "a"; ghi chú "a" mở đầu bằng "Rẽ từ: …" và "Sau đó: …"; ghi chú "b" sửa "Rẽ từ: Exxa"; frame Thông tin UC thêm dòng ghi màn mới; dời section để giữ khoảng 120 px (UC16 +18, UC18 +18, UC21 +24, UC12 +24).
+- Cải tiến script dùng chung: bỏ nút `Chevron Left` khỏi mũi tên (nút quay lại của Sub Header dạng Button); liên kết gắn lên cả màn hẹn giờ vẽ từ cạnh phải màn, không vẽ vùng chạm; nhãn `plus` → "+"; khớp nhãn hộp theo tiền tố khi chữ bị rút gọn bằng "…".
+- Quét chéo UC10, UC11, UC13, UC14, UC15, UC17, UC19, UC22: không còn chữ nhắc `UC16 · E01/E02`, `UC18 · E01/E02`, `UC21 · E03`, `UC12 · E01` theo mã cũ. Chỗ nhắc `UC12 · E02` ở UC13 vẫn đúng vì E02 không đổi tên.
+- Bảng trạng thái đã cập nhật: UC12 12 màn/28 liên kết, UC16 7/7, UC18 7/9, UC21 11/32; tổng 247 màn, 414 liên kết.
+- Việc còn mở: vòng 4 đã xong; cả 25 trang có mũi tên. Chưa chạy lại kiểm tra mũi tên toàn bộ 25 trang sau khi dời section; nếu Hiếu hoặc Mạnh dời màn thì cần sinh lại mũi tên (nhóm đã khóa).
