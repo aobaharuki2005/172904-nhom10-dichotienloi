@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { AppHeader } from '@/components/AppHeader';
@@ -42,6 +43,10 @@ export function TabHeader({ title }: { title: string }) {
         onClose={() => setAccount(false)}
         name={profile.data?.fullName ?? ''}
         subtitle={subtitle}
+        onChangePassword={() => {
+          setAccount(false);
+          router.push('/change-password');
+        }}
         onLogout={() => {
           setAccount(false);
           setConfirmLogout(true);

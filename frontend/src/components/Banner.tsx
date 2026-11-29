@@ -5,17 +5,22 @@ import { font } from '@/theme/typography';
 
 import { Icon } from './Icon';
 
-/** Banner lỗi (nền Red/Light, chữ Red/Dark); các tông Info/Success/Warning bổ sung khi có màn dùng. */
-export function Banner({ message }: { message: string }) {
+/** Banner thông báo (mặc định tông lỗi Red/Light; `success` dùng Green/Light cho MSG10). */
+export function Banner({ message, tone = 'error' }: { message: string; tone?: 'error' | 'success' }) {
+  const isSuccess = tone === 'success';
+  const fg = isSuccess ? colors.green.dark : colors.red.dark;
   return (
-    <View accessibilityRole="alert" style={styles.box}>
-      <Icon name="alert" size={20} color={colors.red.dark} />
-      <Text style={styles.text}>{message}</Text>
+    <View
+      accessibilityRole="alert"
+      style={[styles.box, { backgroundColor: isSuccess ? colors.green.light : colors.red.light }]}
+    >
+      <Icon name={isSuccess ? 'check' : 'alert'} size={20} color={fg} />
+      <Text style={[styles.text, { color: fg }]}>{message}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: 12, backgroundColor: colors.red.light },
-  text: { flex: 1, fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.red.dark },
+  box: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: 12 },
+  text: { flex: 1, fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
 });

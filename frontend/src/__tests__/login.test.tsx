@@ -5,7 +5,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Login from '@/app/login';
 import * as auth from '@/features/auth/login';
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn() },
+  useLocalSearchParams: () => ({}),
+}));
 jest.mock('@/features/auth/login', () => ({
   ...jest.requireActual('@/features/auth/login'),
   login: jest.fn(),

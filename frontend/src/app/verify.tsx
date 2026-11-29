@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -15,14 +15,17 @@ import {
   otpClock,
   resendOtp,
   verifyOtp,
+  verifyResetOtp,
   type OtpFailure,
+  type OtpPurpose,
 } from '@/features/auth/register';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
-/** UC01 · 02 Nhập mã xác thực, gồm E02 (mã sai, MSG04) và E03 (mã hết hạn hoặc sai đủ 5 lần, MSG04). */
+/** UC01 · 02 Nhập mã xác thực (đăng ký hoặc khôi phục mật khẩu), gồm E02 và E03 (MSG04). */
 export default function Verify() {
-  const { email = '' } = useLocalSearchParams<{ email?: string }>();
+  const { email = '', purpose } = useLocalSearchParams<{ email?: string; purpose?: string }>();
+  const otpPurpose: OtpPurpose = purpose === 'reset_password' ? 'reset_password' : 'register';
   const deviceId = useSessionStore((s) => s.deviceId);
   const [code, setCode] = useState('');
   const [sentAt, setSentAt] = useState(() => Date.now());
@@ -52,8 +55,13 @@ export default function Verify() {
     setBusy(true);
     setNotice(null);
     try {
-      await verifyOtp(email, value, deviceId, Platform.OS === 'ios' ? 'ios' : 'android');
-      // Phiên mới bật vùng đăng nhập; layout gốc chuyển sang Trang chủ cá nhân.
+      if (otpPurpose === 'reset_password') {
+        const resetToken = await verifyResetOtp(email, value);
+        router.replace({ pathname: '/reset-password', params: { email, resetToken } });
+      } else {
+        await verifyOtp(email, value, deviceId, Platform.OS === 'ios' ? 'ios' : 'android');
+        // Phiên mới bật vùng đăng nhập; layout gốc chuyển sang Trang chủ cá nhân.
+      }
     } catch (e) {
       const f = e as OtpFailure;
       if (f.kind === 'invalid') {
@@ -72,7 +80,7 @@ export default function Verify() {
     setBusy(true);
     setNotice(null);
     try {
-      await resendOtp(email);
+      await resendOtp(email, otpPurpose);
       setSentAt(Date.now());
       setNow(Date.now());
       setWrong(0);

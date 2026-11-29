@@ -24,15 +24,23 @@ export type RegisterErrors = Partial<Record<keyof RegisterForm, string>>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export function isValidEmail(email: string): boolean {
+  const trimmed = email.trim();
+  return trimmed.length <= 100 && EMAIL_RE.test(trimmed);
+}
+
+export function isValidPassword(password: string): boolean {
+  const pwLen = [...password].length;
+  return pwLen >= 8 && pwLen <= 32 && /\p{Lu}/u.test(password) && /\p{Ll}/u.test(password) && /\p{Nd}/u.test(password);
+}
+
 /** Kiểm tra BR01 phía máy khách (cùng quy tắc với backend); trả lỗi theo từng ô, rỗng nghĩa là hợp lệ. */
 export function validateRegisterForm(f: RegisterForm): RegisterErrors {
   const e: RegisterErrors = {};
   const nameLen = [...f.fullName.trim()].length;
   if (nameLen < 2 || nameLen > 50) e.fullName = REGISTER_MSG.invalid('Họ và tên', '2–50 ký tự');
-  const email = f.email.trim();
-  if (email.length > 100 || !EMAIL_RE.test(email)) e.email = REGISTER_MSG.invalid('Email', 'định dạng tên@miền.com, tối đa 100 ký tự');
-  const pwLen = [...f.password].length;
-  if (pwLen < 8 || pwLen > 32 || !/\p{Lu}/u.test(f.password) || !/\p{Ll}/u.test(f.password) || !/\p{Nd}/u.test(f.password)) {
+  if (!isValidEmail(f.email)) e.email = REGISTER_MSG.invalid('Email', 'định dạng tên@miền.com, tối đa 100 ký tự');
+  if (!isValidPassword(f.password)) {
     e.password = REGISTER_MSG.invalid('Mật khẩu', '8–32 ký tự, có chữ hoa, chữ thường và chữ số');
   }
   if (f.confirm !== f.password) e.confirm = REGISTER_MSG.invalid('Xác nhận mật khẩu', 'phải trùng với mật khẩu');
@@ -86,7 +94,9 @@ export function classifyOtpError(e: unknown): OtpFailure {
   return { kind: 'unknown', message: e.message };
 }
 
-/** Xác thực OTP (A02): kích hoạt tài khoản, tạo không gian cá nhân và bắt đầu phiên. Ném OtpFailure. */
+export type OtpPurpose = 'register' | 'reset_password';
+
+/** Xác thực OTP (A02) cho đăng ký: kích hoạt tài khoản, tạo không gian cá nhân và bắt đầu phiên. Ném OtpFailure. */
 export async function verifyOtp(email: string, code: string, deviceId: string, platform: 'android' | 'ios'): Promise<void> {
   try {
     const r = await api.request<Session>({
@@ -101,14 +111,29 @@ export async function verifyOtp(email: string, code: string, deviceId: string, p
   }
 }
 
+/** Xác thực OTP (A02) cho khôi phục mật khẩu: trả về resetToken dùng một lần. Ném OtpFailure. */
+export async function verifyResetOtp(email: string, code: string): Promise<string> {
+  try {
+    const r = await api.request<{ resetToken: string }>({
+      method: 'POST',
+      path: '/auth/otp/verify',
+      auth: false,
+      body: { email: email.trim().toLowerCase(), purpose: 'reset_password', code },
+    });
+    return r.data.resetToken;
+  } catch (e) {
+    throw classifyOtpError(e);
+  }
+}
+
 /** Gửi lại mã (A03). Ném OtpFailure. */
-export async function resendOtp(email: string): Promise<void> {
+export async function resendOtp(email: string, purpose: OtpPurpose = 'register'): Promise<void> {
   try {
     await api.request({
       method: 'POST',
       path: '/auth/otp/resend',
       auth: false,
-      body: { email: email.trim().toLowerCase(), purpose: 'register' },
+      body: { email: email.trim().toLowerCase(), purpose },
     });
   } catch (e) {
     throw classifyOtpError(e);

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -34,6 +34,7 @@ function bannerText(f: LoginFailure | null): string | null {
 
 /** UC02 · A2 Đăng nhập, gồm các ngoại lệ E01 (MSG05), E02 (MSG06), E03b (MSG34) và mất kết nối (MSG33). */
 export default function Login() {
+  const { notice } = useLocalSearchParams<{ notice?: string }>();
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -65,7 +66,7 @@ export default function Login() {
     <KeyboardAvoidingView style={styles.root} behavior="padding">
       <SubHeader title="Đăng nhập" />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
-        {message ? <Banner message={message} /> : null}
+        {message ? <Banner message={message} /> : notice ? <Banner message={notice} tone="success" /> : null}
         <Field
           label="Email"
           value={email}

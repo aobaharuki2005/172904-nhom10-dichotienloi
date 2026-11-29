@@ -5,18 +5,24 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Verify from '@/app/verify';
 import * as auth from '@/features/auth/register';
 
+let mockSearchParams: { email: string; purpose?: string } = { email: 'lan@example.com' };
+
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), back: jest.fn() },
-  useLocalSearchParams: () => ({ email: 'lan@example.com' }),
+  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
+  useLocalSearchParams: () => mockSearchParams,
 }));
 jest.mock('@/features/auth/register', () => ({
   ...jest.requireActual('@/features/auth/register'),
   verifyOtp: jest.fn(),
+  verifyResetOtp: jest.fn(),
   resendOtp: jest.fn(),
 }));
 
 const verifyOtp = auth.verifyOtp as jest.Mock;
+const verifyResetOtp = auth.verifyResetOtp as jest.Mock;
 const resendOtp = auth.resendOtp as jest.Mock;
+const mockRouterReplace = router.replace as jest.Mock;
+
 const metrics = { frame: { x: 0, y: 0, width: 375, height: 812 }, insets: { top: 44, left: 0, right: 0, bottom: 34 } };
 const EXPIRED = 'Mã đã hết hạn. Hãy yêu cầu mã mới để tiếp tục.';
 const WRONG = 'Mã xác thực không đúng hoặc đã hết hiệu lực.';
@@ -50,6 +56,7 @@ describe('UC01 · 02 Nhập mã xác thực', () => {
     jest.clearAllMocks();
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2025-12-08T08:00:00'));
+    mockSearchParams = { email: 'lan@example.com' };
   });
   afterEach(() => {
     jest.useRealTimers();
@@ -119,13 +126,14 @@ describe('UC01 · 02 Nhập mã xác thực', () => {
     await act(async () => {
       fireEvent.press(resendButton('Gửi lại mã'));
     });
-    expect(resendOtp).toHaveBeenCalledWith('lan@example.com');
+    expect(resendOtp).toHaveBeenCalledWith('lan@example.com', 'register');
     expect(await screen.findByText('Mã hết hạn sau 05:00')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Gửi lại mã (sau 60 giây)' })).toBeDisabled();
     expect(screen.queryByText(EXPIRED)).toBeNull();
   });
 
   it('mất kết nối khi xác thực hiện thông báo mạng, không hiện lỗi mã sai', async () => {
+    verifyResetOtp.mockResolvedValue('tok-reset');
     verifyOtp.mockRejectedValue({ kind: 'offline' });
     await setup();
     await type('482917');
@@ -145,5 +153,18 @@ describe('UC01 · 02 Nhập mã xác thực', () => {
     expect(await screen.findByText('Vui lòng chờ 40 giây trước khi yêu cầu gửi lại mã.')).toBeTruthy();
     expect(screen.getByText(EXPIRED)).toBeTruthy();
     expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it('khi purpose: reset_password, nhập đủ 6 số sẽ gọi verifyResetOtp và router.replace tới /reset-password', async () => {
+    mockSearchParams = { email: 'lan@example.com', purpose: 'reset_password' };
+    verifyResetOtp.mockResolvedValue('tok-reset');
+    await setup();
+    await type('482917');
+    await waitFor(() => expect(verifyResetOtp).toHaveBeenCalledTimes(1));
+    expect(verifyResetOtp).toHaveBeenCalledWith('lan@example.com', '482917');
+    expect(mockRouterReplace).toHaveBeenCalledWith({
+      pathname: '/reset-password',
+      params: { email: 'lan@example.com', resetToken: 'tok-reset' },
+    });
   });
 });

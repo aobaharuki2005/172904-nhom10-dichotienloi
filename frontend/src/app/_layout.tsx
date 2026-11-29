@@ -47,10 +47,12 @@ export default function RootLayout() {
             <Stack.Screen name="login" />
             <Stack.Screen name="register" />
             <Stack.Screen name="forgot-password" />
+            <Stack.Screen name="reset-password" />
             <Stack.Screen name="verify" />
           </Stack.Protected>
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="(app)" />
+            <Stack.Screen name="change-password" />
           </Stack.Protected>
         </Stack>
       </QueryClientProvider>
