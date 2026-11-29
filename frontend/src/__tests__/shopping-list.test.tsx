@@ -15,6 +15,7 @@ jest.mock('@/features/shopping/shopping', () => ({
 }));
 jest.mock('@/features/catalog/queries', () => ({ ...jest.requireActual('@/features/catalog/queries'), useCatalog: jest.fn() }));
 jest.mock('@/features/home/queries', () => ({ useActiveSpace: jest.fn() }));
+jest.mock('@/features/groups/queries', () => ({ useSpaceDetail: jest.fn(() => ({ data: undefined })) }));
 
 const { router } = jest.requireMock('expo-router');
 const shoppingQueries = jest.requireMock('@/features/shopping/queries');

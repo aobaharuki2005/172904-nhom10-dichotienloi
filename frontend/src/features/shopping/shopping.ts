@@ -16,6 +16,7 @@ export const SHOPPING_MSG = {
   notes: 'Ghi chú không hợp lệ: tối đa 200 ký tự.',
   stocked: 'Mặt hàng đã được cất vào tủ lạnh nên không thể sửa hoặc hoàn tác.',
   saved: 'Đã lưu thay đổi.',
+  noPermission: 'Bạn không có quyền thực hiện thao tác này.',
   merged: (name: string, quantity: string) => `“${name}” đã có trong danh sách, số lượng đã được cộng dồn thành ${quantity}.`,
 } as const;
 
@@ -157,4 +158,44 @@ export async function patchItem(spaceId: string, itemId: string, version: number
 
 export async function deleteItem(spaceId: string, itemId: string) {
   await api.request({ method: 'DELETE', path: `${base(spaceId)}/shopping-items/${itemId}`, idempotencyKey: newIdempotencyKey() });
+}
+
+/** Mặt hàng còn phân công được (BR10): Cần mua hoặc Đã phân công; mặt hàng đã mua, đã nhập tủ, bỏ qua bị bỏ qua khi lưu. */
+export function splitAssignable<T extends Pick<ShoppingItem, 'status'>>(items: T[]): { assignable: T[]; skipped: T[] } {
+  const assignable = items.filter((i) => i.status === 'to_buy' || i.status === 'assigned');
+  return { assignable, skipped: items.filter((i) => !assignable.includes(i)) };
+}
+
+/** Số mặt hàng đang giao cho một người trong danh sách (chỉ tính mặt hàng còn ở trạng thái Đã phân công). */
+export function assignedCount(items: Pick<ShoppingItem, 'status' | 'assigneeId'>[], userId: string): number {
+  return items.filter((i) => i.status === 'assigned' && i.assigneeId === userId).length;
+}
+
+/** Thông báo sau khi giao việc: MSG10, hoặc chữ giao diện khi có mặt hàng bị bỏ qua (E05). */
+export function assignResultMessage(assigned: number, skipped: number): string {
+  return skipped > 0 ? `Đã giao ${assigned} mặt hàng. Bỏ qua ${skipped} mặt hàng đã mua.` : SHOPPING_MSG.saved;
+}
+
+export async function assignItem(spaceId: string, itemId: string, version: number, userId: string) {
+  return (await api.request<ShoppingItem>({ method: 'PUT', path: `${base(spaceId)}/shopping-items/${itemId}/assignee`, body: { userId }, ifMatch: version, idempotencyKey: newIdempotencyKey() })).data;
+}
+
+export async function unassignItem(spaceId: string, itemId: string, version: number) {
+  return (await api.request<ShoppingItem>({ method: 'DELETE', path: `${base(spaceId)}/shopping-items/${itemId}/assignee`, ifMatch: version, idempotencyKey: newIdempotencyKey() })).data;
+}
+
+/**
+ * Giao (userId) hoặc bỏ giao (null) các mặt hàng đã chọn, lần lượt từng mặt hàng (API không có thao tác hàng loạt).
+ * Mặt hàng không phân công được bị bỏ qua; lỗi đầu tiên (403 mất quyền, 409, mạng) được ném ra ngay.
+ */
+export async function assignItems(spaceId: string, items: ShoppingItem[], userId: string | null): Promise<{ done: number; skipped: number }> {
+  const { assignable, skipped } = splitAssignable(items);
+  const targets = userId === null ? assignable.filter((i) => i.assigneeId) : assignable;
+  let done = 0;
+  for (const item of targets) {
+    if (userId === null) await unassignItem(spaceId, item.id, item.version);
+    else await assignItem(spaceId, item.id, item.version, userId);
+    done++;
+  }
+  return { done, skipped: skipped.length };
 }

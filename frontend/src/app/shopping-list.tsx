@@ -9,6 +9,7 @@ import { Banner } from '@/components/Banner';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
+import { BottomCtaBar } from '@/components/BottomCtaBar';
 import { Icon } from '@/components/Icon';
 import { StatusChip } from '@/components/StatusChip';
 import { TextButton } from '@/components/TextButton';
@@ -16,10 +17,12 @@ import { unitName, useCatalog } from '@/features/catalog/queries';
 import { listStatusChip } from '@/features/fridge/status';
 import { formatDate } from '@/features/shared/format';
 import { useActiveSpace } from '@/features/home/queries';
+import { useSpaceDetail } from '@/features/groups/queries';
+import { AssignSheet } from '@/features/shopping/AssignSheet';
 import { EditListSheet, type EditMode } from '@/features/shopping/EditListSheet';
 import { ItemRow } from '@/features/shopping/ItemRow';
 import { useShoppingList } from '@/features/shopping/queries';
-import { addItem, deleteList, mergedMessage, parseQuickAdd, progress, SHOPPING_MSG, updateList, wasMerged, type ShoppingItem } from '@/features/shopping/shopping';
+import { addItem, assignItems, assignResultMessage, deleteList, mergedMessage, parseQuickAdd, progress, SHOPPING_MSG, updateList, wasMerged, type ShoppingItem } from '@/features/shopping/shopping';
 import { useToastStore } from '@/state/toast';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
@@ -40,7 +43,14 @@ export default function ShoppingListScreen() {
   const query = useShoppingList(listId);
   const list = query.data?.list;
   const items = query.data?.items ?? [];
+  const members = useSpaceDetail(space?.kind === 'family' ? (spaceId ?? undefined) : undefined).data?.members ?? [];
 
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [assignBusy, setAssignBusy] = useState(false);
+  const [assignError, setAssignError] = useState<string | null>(null);
+  const [noPermission, setNoPermission] = useState(false);
   const [quick, setQuick] = useState('');
   const [banner, setBanner] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -53,6 +63,8 @@ export default function ShoppingListScreen() {
 
   const completed = list?.status === 'completed';
   const spaceLabel = space?.kind === 'personal' ? 'Cá nhân' : (space?.name ?? '');
+  const canAssign = space?.kind === 'family' && space?.role === 'leader' && !!list && list.status !== 'completed';
+  const memberName = (userId: string | null) => members.find((m) => m.userId === userId)?.fullName;
 
   async function refresh() {
     await Promise.all([
@@ -64,6 +76,51 @@ export default function ShoppingListScreen() {
   function failed(e: unknown): string {
     if (isApiError(e) && e.isOffline) return OFFLINE;
     return GENERIC;
+  }
+
+  function exitSelect() {
+    setSelecting(false);
+    setSelectedIds([]);
+  }
+
+  function startSelect(item: ShoppingItem) {
+    setSelecting(true);
+    setSelectedIds([item.id]);
+  }
+
+  function toggleSelect(item: ShoppingItem) {
+    setSelectedIds((ids) => (ids.includes(item.id) ? ids.filter((x) => x !== item.id) : [...ids, item.id]));
+  }
+
+  async function submitAssign(userId: string | null) {
+    if (!spaceId || !list || assignBusy) return;
+    const selected = items.filter((i) => selectedIds.includes(i.id));
+    setAssignBusy(true);
+    setAssignError(null);
+    try {
+      const r = await assignItems(spaceId, selected, userId);
+      setAssignOpen(false);
+      exitSelect();
+      showToast(assignResultMessage(r.done, userId === null ? 0 : r.skipped));
+      await refresh();
+    } catch (e) {
+      if (isApiError(e) && e.status === 403) {
+        setAssignOpen(false);
+        exitSelect();
+        setNoPermission(true);
+        void queryClient.invalidateQueries({ queryKey: ['spaces'] });
+        await refresh();
+      } else if (isApiError(e) && e.isConflict) {
+        setAssignOpen(false);
+        exitSelect();
+        setConflict(true);
+      } else {
+        setAssignError(failed(e));
+        void refresh();
+      }
+    } finally {
+      setAssignBusy(false);
+    }
   }
 
   async function quickAdd() {
@@ -142,7 +199,17 @@ export default function ShoppingListScreen() {
     setEdit(mode);
   }
 
-  const header = (
+  const header = selecting ? (
+    <View style={[styles.header, { paddingTop: top + 8 }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Hủy chọn" style={styles.iconButton} onPress={exitSelect}>
+        <Icon name="clear" />
+      </Pressable>
+      <View style={styles.titles}>
+        <Text accessibilityRole="header" style={styles.title} numberOfLines={1}>{`Đã chọn ${selectedIds.length}`}</Text>
+        <Text style={styles.subtitle} numberOfLines={1}>{list?.name ?? ''}</Text>
+      </View>
+    </View>
+  ) : (
     <View style={[styles.header, { paddingTop: top + 8 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.iconButton} onPress={() => router.back()}>
         <Icon name="chevronLeft" />
@@ -203,7 +270,7 @@ export default function ShoppingListScreen() {
           <View style={[styles.fill, { width: `${percent}%` }]} />
         </View>
 
-        {!completed ? (
+        {!completed && !selecting ? (
           <View style={styles.quickRow}>
             <View style={styles.quickBox}>
               <TextInput
@@ -230,10 +297,38 @@ export default function ShoppingListScreen() {
           <Text style={styles.empty}>Chưa có mặt hàng nào. Thêm nhanh hoặc chạm “Chi tiết”.</Text>
         ) : (
           sorted.map((item) => (
-            <ItemRow key={item.id} item={item} unit={unitName(catalog, item.unitId)} onPress={() => openItem(item)} />
+            <ItemRow
+              key={item.id}
+              item={item}
+              unit={unitName(catalog, item.unitId)}
+              assigneeName={memberName(item.assigneeId)}
+              selectMode={selecting}
+              selected={selectedIds.includes(item.id)}
+              onPress={() => (selecting ? toggleSelect(item) : openItem(item))}
+              onLongPress={canAssign ? () => (selecting ? undefined : startSelect(item)) : undefined}
+            />
           ))
         )}
       </ScrollView>
+
+      {selecting ? (
+        <BottomCtaBar>
+          <Button label={`Phân công (${selectedIds.length})`} disabled={selectedIds.length === 0} onPress={() => setAssignOpen(true)} />
+          <TextButton label="Hủy" style={{ alignSelf: 'center' }} onPress={exitSelect} />
+        </BottomCtaBar>
+      ) : null}
+
+      <AssignSheet
+        visible={assignOpen}
+        count={selectedIds.length}
+        members={members}
+        items={items.filter((i) => selectedIds.includes(i.id))}
+        allItems={items}
+        busy={assignBusy}
+        error={assignError}
+        onClose={() => setAssignOpen(false)}
+        onSubmit={(userId) => void submitAssign(userId)}
+      />
 
       <BottomSheet visible={menuOpen} title={list.name} onClose={() => setMenuOpen(false)}>
         <MenuRow label="Đổi tên" onPress={() => openEdit('name')} />
@@ -253,6 +348,13 @@ export default function ShoppingListScreen() {
         onPrimary={() => void removeList()}
         secondaryLabel="Hủy"
         onSecondary={() => setConfirmDelete(false)}
+      />
+      <Dialog
+        visible={noPermission}
+        title="Không có quyền"
+        message={SHOPPING_MSG.noPermission}
+        primaryLabel="Đã hiểu"
+        onPrimary={() => setNoPermission(false)}
       />
       <Dialog
         visible={conflict}
