@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,7 +22,6 @@ type Member = Schemas['Member'];
 type Pending = { kind: 'remove' | 'transfer'; member: Member } | { kind: 'leave' } | { kind: 'mustTransfer' } | null;
 
 export default function GroupScreen() {
-  const { created } = useLocalSearchParams<{ created?: string }>();
   const queryClient = useQueryClient();
   const userId = useSessionStore((s) => s.session?.userId);
   const { family, isLoading: loadingSpaces } = useFamilySpace();
@@ -108,12 +107,11 @@ export default function GroupScreen() {
     );
   }
 
-  const activities = (detail.data?.recentActivity ?? []).map((a) => ({ a, text: describeActivity(a) })).filter((x) => x.text);
+  const activities = (detail.data?.recentActivity ?? []).map((a) => ({ a, text: describeActivity(a) })).filter((x) => x.text).slice(0, 5);
   return (
     <View style={styles.screen}>
       <SubHeader title="Gia đình" />
       <ScrollView contentContainerStyle={styles.content}>
-        {created ? <Banner tone="success" message={GROUP_MSG.saved} /> : null}
         {error ? <Banner message={error} /> : null}
         {detail.isError ? <Banner message={GROUP_MSG.offline} /> : null}
         <View style={styles.groupRow}>
@@ -135,7 +133,7 @@ export default function GroupScreen() {
               <Pressable accessibilityRole="button" accessibilityLabel={`Trình đơn ${m.fullName}`} style={styles.more} onPress={() => setMenu(m)}>
                 <Text style={styles.moreText}>⋮</Text>
               </Pressable>
-            ) : <View style={styles.more} />}
+            ) : isLeader && m.userId !== userId ? <View style={styles.more} /> : null}
           </View>
         ))}
         {activities.length ? <Text style={styles.section}>Hoạt động gần đây</Text> : null}

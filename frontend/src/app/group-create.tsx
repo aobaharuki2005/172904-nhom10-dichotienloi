@@ -14,9 +14,10 @@ import { Icon } from '@/components/Icon';
 import { SubHeader } from '@/components/SubHeader';
 import { api } from '@/api';
 import { uploadAvatar, validateAvatar, type PickedImage } from '@/features/account/media';
-import { createGroup, groupErrorMessage, validateGroupName } from '@/features/groups/groups';
+import { createGroup, GROUP_MSG, groupErrorMessage, validateGroupName } from '@/features/groups/groups';
 import { useFamilySpace } from '@/features/groups/queries';
 import { useSpaceStore } from '@/state/space';
+import { useToastStore } from '@/state/toast';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -65,7 +66,8 @@ export default function GroupCreate() {
       }
       await queryClient.invalidateQueries({ queryKey: ['spaces'] });
       useSpaceStore.getState().setSpaceId(group.id);
-      router.replace({ pathname: '/group', params: { created: '1' } });
+      useToastStore.getState().show(GROUP_MSG.saved);
+      router.replace('/group');
     } catch (e) {
       setError(groupErrorMessage(e, { currentGroupName: family?.name }));
     } finally {

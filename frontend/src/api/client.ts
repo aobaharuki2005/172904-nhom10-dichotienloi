@@ -1,3 +1,4 @@
+import { newIdempotencyKey } from './ids';
 import { ApiError, type StockLevel } from './errors';
 import type { components } from './schema';
 
@@ -166,7 +167,9 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
     });
   }
 
-  async function request<T>(opts: RequestOptions): Promise<ApiResult<T>> {
+  async function request<T>(input: RequestOptions): Promise<ApiResult<T>> {
+    // Thao tác ghi đã xác thực luôn mang Idempotency-Key; giữ nguyên khóa khi thử lại sau refresh.
+    const opts = input.idempotencyKey || input.auth === false || !input.method || input.method === 'GET' ? input : { ...input, idempotencyKey: newIdempotencyKey() };
     const auth = opts.auth ?? true;
     if (!auth) return toResult<T>(await send(opts));
 

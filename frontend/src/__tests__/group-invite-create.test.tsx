@@ -76,6 +76,6 @@ describe('UC05 · B2 Tạo nhóm', () => {
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Tủ lạnh' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Tạo nhóm' }));
     await waitFor(() => expect(groups.createGroup).toHaveBeenCalledWith({ name: 'Nhóm Bạn cùng phòng', copyPersonalData: { lists: false, lots: true, recipes: false } }));
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith({ pathname: '/group', params: { created: '1' } }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/group'));
   });
 });

@@ -95,7 +95,7 @@ export default function GroupInvite() {
               <Button label="Chia sẻ" onPress={() => void share()} />
             ) : null}
             <View style={styles.row}>
-              <View style={styles.flex}><Button label="Tạo mã mới" variant="secondary" onPress={() => (active ? setConfirm('create') : void createNow())} /></View>
+              <View style={styles.flex}><Button label="Tạo mã mới" variant="secondary" style={styles.secondaryFill} onPress={() => (active ? setConfirm('create') : void createNow())} /></View>
               {active ? <View style={styles.flex}><Button label="Thu hồi" variant="danger" onPress={() => setConfirm('revoke')} /></View> : null}
             </View>
           </View>
@@ -151,4 +151,5 @@ const styles = StyleSheet.create({
   actions: { gap: 12 },
   row: { flexDirection: 'row', gap: 12 },
   flex: { flex: 1 },
+  secondaryFill: { backgroundColor: colors.gray.g01 },
 });

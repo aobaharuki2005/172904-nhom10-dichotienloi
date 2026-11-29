@@ -81,12 +81,15 @@ export function describeActivity(a: Schemas['Activity']): string | null {
       return `${who} rời nhóm`;
     case 'space.updated':
       return `${who} cập nhật thông tin nhóm`;
+    case 'shopping.list.created':
     case 'shopping_list.created':
       return title ? `${who} tạo danh sách “${title}”` : `${who} tạo danh sách mua sắm`;
     case 'shopping.purchased':
       return `${who} đánh dấu đã mua`;
     case 'lot.created':
       return `${who} thêm thực phẩm vào tủ lạnh`;
+    case 'recipe.created':
+      return title ? `${who} thêm công thức “${title}”` : `${who} thêm công thức`;
     case 'meal.cooked':
       return `${who} xác nhận đã nấu`;
     default:

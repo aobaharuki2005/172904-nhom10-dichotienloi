@@ -95,7 +95,6 @@ export default function Inbox() {
             >
               <View style={styles.rowHeader}><Text style={[styles.title, unread && styles.unreadTitle]}>{item.title}</Text><Text style={styles.date}>{formatCreatedAt(item.createdAt)}</Text></View>
               <Text style={styles.body}>{item.body}</Text>
-              <Text style={styles.type}>{item.type}</Text>
             </Pressable>
           );
         })}
@@ -120,6 +119,5 @@ const styles = StyleSheet.create({
   unreadTitle: { fontFamily: font.semibold },
   date: { fontFamily: font.regular, fontSize: 12, color: colors.gray.g04 },
   body: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },
-  type: { fontFamily: font.regular, fontSize: 12, color: colors.gray.g04 },
   loadMore: { alignItems: 'center', padding: 12 },
 });

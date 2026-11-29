@@ -107,6 +107,14 @@ describe('createApiClient', () => {
     expect(err).toMatchObject({ kind: 'network', isOffline: true });
   });
 
+  it('tự gắn Idempotency-Key cho thao tác ghi đã xác thực, không gắn cho GET', async () => {
+    const { client, calls } = setup(() => res(200, { code: 1000, data: {} }));
+    await client.request({ method: 'PATCH', path: '/me', body: {} });
+    await client.get('/me');
+    expect(header(calls[0], 'Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/);
+    expect(header(calls[1], 'Idempotency-Key')).toBeUndefined();
+  });
+
   it('refresh khi 401 rồi thử lại với cùng Idempotency-Key', async () => {
     const { client, calls, tokens } = setup(({ url, init }) => {
       if (url.endsWith('/auth/refresh')) return res(200, { code: 1000, data: session(2) });

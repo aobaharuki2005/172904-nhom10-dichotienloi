@@ -48,11 +48,18 @@ describe('UC04-B Cài đặt thông báo', () => {
     await waitFor(() => expect(saveSettings).toHaveBeenCalledWith({ reminderDays: 5 }));
   });
 
+  it('gửi kèm ngưỡng nhắc hiện tại khi chỉ đổi công tắc để backend không đặt lại về mặc định', async () => {
+    const screen = await render(<SettingsScreen />);
+    await screen.findByText('3 ngày');
+    await fireEvent.press(screen.getByRole('switch', { name: 'Hoạt động nhóm' }));
+    await waitFor(() => expect(saveSettings).toHaveBeenCalledWith({ reminderDays: 3, activityNotifyOn: true }));
+  });
+
   it('keeps the slider enabled and its value when expiry reminders are off', async () => {
     const screen = await render(<SettingsScreen />);
     await screen.findByText('3 ngày');
     await fireEvent.press(screen.getByRole('switch', { name: 'Nhắc hạn dùng' }));
-    await waitFor(() => expect(saveSettings).toHaveBeenCalledWith({ expiryNotifyOn: false }));
+    await waitFor(() => expect(saveSettings).toHaveBeenCalledWith({ reminderDays: 3, expiryNotifyOn: false }));
     await fireEvent.press(screen.getByRole('button', { name: '4 ngày' }));
     await waitFor(() => expect(saveSettings).toHaveBeenLastCalledWith({ reminderDays: 4 }));
   });

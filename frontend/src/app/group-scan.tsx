@@ -1,5 +1,6 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,6 +32,7 @@ export default function GroupScan() {
   const denied = permission && !permission.granted && !permission.canAskAgain;
   return (
     <View style={styles.screen}>
+      <StatusBar style="light" />
       <View style={[styles.header, { paddingTop: top + 8 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Đóng" style={styles.close} onPress={() => router.back()}>
           <Icon name="clear" size={24} color={colors.white} />

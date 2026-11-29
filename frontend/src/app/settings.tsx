@@ -52,7 +52,8 @@ export default function SettingsScreen() {
     setSaving(true);
     setError(false);
     try {
-      await saveSettings(patch);
+      // Backend đặt lại ngưỡng về mặc định nếu PUT thiếu reminderDays, nên luôn gửi kèm giá trị hiện tại.
+      await saveSettings({ reminderDays: next.reminderDays, ...patch });
     } catch {
       setSettings(before);
       setError(true);
