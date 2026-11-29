@@ -18,19 +18,22 @@ export default function RootLayout() {
     () =>
       new QueryClient({
         defaultOptions: {
-          queries: {
-            retry: (count, e) => count < 2 && isApiError(e) && e.isOffline,
-          },
+          queries: { retry: (count, e) => count < 2 && isApiError(e) && e.isOffline },
           mutations: { retry: false },
         },
       }),
   );
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   const ready = useSessionStore((s) => s.ready);
+  const signedIn = useSessionStore((s) => !!s.session);
 
   useEffect(() => {
     hydrateSession();
   }, []);
+
+  useEffect(() => {
+    if (!signedIn) queryClient.clear();
+  }, [signedIn, queryClient]);
 
   if (!fontsLoaded || !ready) return null;
 
@@ -38,7 +41,18 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false }} />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Protected guard={!signedIn}>
+            <Stack.Screen name="index" />
+            <Stack.Screen name="login" />
+            <Stack.Screen name="register" />
+            <Stack.Screen name="forgot-password" />
+            <Stack.Screen name="verify" />
+          </Stack.Protected>
+          <Stack.Protected guard={signedIn}>
+            <Stack.Screen name="(app)" />
+          </Stack.Protected>
+        </Stack>
       </QueryClientProvider>
     </SafeAreaProvider>
   );

@@ -71,6 +71,9 @@ npm run test:integration   # cần backend đang chạy; tạo tài khoản th�
 - Thiết bị Android: Samsung Galaxy J7 Prime (SM-G610F), Android 8.1 (API 27), armeabi-v7a; minSdk của app là 24 nên cài được. Đã cài APK debug và chạy JS bundle (log `Running "main"`); máy cần mở khóa để xem giao diện. Máy 32-bit đời cũ nên chậm; khi build lại có thể chỉ build một ABI: `npx expo run:android --port 8082 -- -PreactNativeArchitectures=armeabi-v7a` (chưa thử).
 - iPhone: chưa cắm (`xcrun devicectl list devices` không thấy thiết bị).
 
+- Metro: chạy `npm start < /dev/null` (hoặc nohup) và **không đặt `CI=1`**: CI mode tắt reload nên thiết bị chạy bản cũ dù đã sửa tệp. Sau khi thêm/đổi route, khởi động lại Metro để sinh `.expo/types/router.d.ts`.
+- adb nhập chữ: `adb shell input text` chỉ nhận ASCII; Enter = `keyevent 66`.
+
 ## Gỡ bỏ khi kết thúc dự án
 
 Chạy theo thứ tự; mỗi lệnh chỉ xóa phần đã liệt kê ở trên.

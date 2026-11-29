@@ -13,6 +13,8 @@ interface SessionState {
   session: Session | null;
   role: SystemRole | null;
   deviceId: string;
+  /** "Ghi nhớ đăng nhập": bật thì phiên lưu trong SecureStore, tắt thì chỉ giữ trong bộ nhớ. */
+  persist: boolean;
 }
 
 export const useSessionStore = create<SessionState>(() => ({
@@ -20,6 +22,7 @@ export const useSessionStore = create<SessionState>(() => ({
   session: null,
   role: null,
   deviceId: '',
+  persist: true,
 }));
 
 function apply(session: Session | null) {
@@ -27,6 +30,10 @@ function apply(session: Session | null) {
     session,
     role: session ? systemRoleFromToken(session.accessToken) : null,
   });
+}
+
+async function write(session: Session) {
+  if (useSessionStore.getState().persist) await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));
 }
 
 /** Đọc phiên và deviceId đã lưu khi mở app. */
@@ -45,8 +52,16 @@ export async function hydrateSession(): Promise<void> {
       await SecureStore.deleteItemAsync(SESSION_KEY);
     }
   }
-  useSessionStore.setState({ deviceId, ready: true });
+  useSessionStore.setState({ deviceId, ready: true, persist: true });
   apply(session);
+}
+
+/** Bắt đầu phiên sau đăng nhập; `remember` quyết định có lưu qua lần mở app sau hay không. */
+export async function startSession(session: Session, remember: boolean): Promise<void> {
+  useSessionStore.setState({ persist: remember });
+  apply(session);
+  if (remember) await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));
+  else await SecureStore.deleteItemAsync(SESSION_KEY);
 }
 
 export const secureTokenStore: TokenStore = {
@@ -54,7 +69,7 @@ export const secureTokenStore: TokenStore = {
   getDeviceId: () => useSessionStore.getState().deviceId,
   async setSession(session) {
     apply(session);
-    await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));
+    await write(session);
   },
   async clearSession() {
     apply(null);

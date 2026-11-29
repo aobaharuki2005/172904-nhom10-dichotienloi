@@ -1,0 +1,71 @@
+import { forwardRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+
+import { colors } from '@/theme/colors';
+import { font } from '@/theme/typography';
+
+import { Icon } from './Icon';
+
+interface Props extends Omit<TextInputProps, 'style'> {
+  label: string;
+  error?: string;
+  trailing?: ReactNode;
+}
+
+/** Ô nhập theo kit Figma (Field): nhãn, hộp 50px, viền xanh khi focus, viền đỏ và gợi ý khi lỗi. */
+export const Field = forwardRef<ComponentRef<typeof TextInput>, Props>(function Field(
+  { label, error, trailing, editable = true, onFocus, onBlur, ...rest },
+  ref,
+) {
+  const [focused, setFocused] = useState(false);
+  const border = error ? colors.red.primary : focused ? colors.green.primary : colors.gray.g02;
+  return (
+    <View style={styles.wrap}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={[styles.box, { borderColor: border, borderWidth: error || focused ? 1.5 : 1 }, !editable && styles.disabled]}>
+        <TextInput
+          ref={ref}
+          accessibilityLabel={label}
+          editable={editable}
+          placeholderTextColor={colors.gray.g03}
+          style={styles.input}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          {...rest}
+        />
+        {trailing}
+      </View>
+      {error ? (
+        <View style={styles.helper}>
+          <Icon name="alert" size={14} color={colors.red.dark} />
+          <Text style={styles.helperText}>{error}</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  wrap: { gap: 6, alignSelf: 'stretch' },
+  label: { fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },
+  box: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    height: 50,
+    paddingLeft: 16,
+    paddingRight: 12,
+    borderRadius: 8,
+    backgroundColor: colors.gray.g01,
+  },
+  input: { flex: 1, padding: 0, fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.black },
+  disabled: { opacity: 0.5 },
+  helper: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  helperText: { flex: 1, fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: colors.red.dark },
+});

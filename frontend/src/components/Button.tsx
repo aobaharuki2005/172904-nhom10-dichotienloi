@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 
 import { colors } from '@/theme/colors';
 import { text } from '@/theme/typography';
@@ -8,26 +8,33 @@ type Variant = 'primary' | 'secondary';
 interface Props extends Omit<PressableProps, 'children'> {
   label: string;
   variant?: Variant;
+  loading?: boolean;
 }
 
 /** Nút pill theo kit Figma, kéo giãn hết chiều ngang; secondary là nút chữ không nền. */
-export function Button({ label, variant = 'primary', disabled, style, ...rest }: Props) {
+export function Button({ label, variant = 'primary', loading, disabled: disabledProp, style, ...rest }: Props) {
   const primary = variant === 'primary';
+  const disabled = disabledProp || loading;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled, busy: !!loading }}
       disabled={disabled}
       style={(s) => [
         styles.base,
         primary && styles.primary,
         s.pressed && (primary ? styles.primaryPressed : styles.secondaryPressed),
-        disabled && styles.disabled,
+        disabledProp && styles.disabled,
         typeof style === 'function' ? style(s) : style,
       ]}
       {...rest}
     >
-      <Text style={[text.button, { color: primary ? colors.white : colors.green.secondary }]}>{label}</Text>
+      {loading ? (
+        <ActivityIndicator color={primary ? colors.white : colors.green.secondary} />
+      ) : (
+        <Text style={[text.button, { color: primary ? colors.white : colors.green.secondary }]}>{label}</Text>
+      )}
     </Pressable>
   );
 }

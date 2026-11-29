@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import Welcome from '../index';
+import Welcome from '@/app/index';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
