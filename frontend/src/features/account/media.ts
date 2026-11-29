@@ -14,14 +14,14 @@ export function validateAvatar(image: PickedImage): string | null {
 }
 
 /** Y03 xin URL, tải ảnh lên bằng URL đã ký, Y04 xác nhận; trả về objectId để gán vào hồ sơ. */
-export async function uploadAvatar(userId: string, image: PickedImage): Promise<string> {
+export async function uploadAvatar(userId: string, image: PickedImage, purpose: 'avatar' | 'space' = 'avatar'): Promise<string> {
   const blob = await (await fetch(image.uri)).blob();
   const contentType = image.mimeType as 'image/png' | 'image/jpeg';
   const grant = (
     await api.request<Schemas['MediaGrant']>({
       method: 'POST',
       path: '/media/upload-urls',
-      body: { purpose: 'avatar', targetId: userId, contentType, size: blob.size },
+      body: { purpose, targetId: userId, contentType, size: blob.size },
       idempotencyKey: newIdempotencyKey(),
     })
   ).data;

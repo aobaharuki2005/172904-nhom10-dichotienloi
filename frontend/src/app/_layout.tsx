@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { Toast } from '@/components/Toast';
 import { hydrateSession, isApiError, useSessionStore } from '@/api';
 
 export default function RootLayout() {
@@ -56,8 +57,15 @@ export default function RootLayout() {
             <Stack.Screen name="profile" />
             <Stack.Screen name="settings" />
             <Stack.Screen name="inbox" />
+            <Stack.Screen name="group" />
+            <Stack.Screen name="group-create" />
+            <Stack.Screen name="group-invite" />
+            <Stack.Screen name="group-join" />
+            <Stack.Screen name="group-join-confirm" />
+            <Stack.Screen name="group-scan" />
           </Stack.Protected>
         </Stack>
+        <Toast />
       </QueryClientProvider>
     </SafeAreaProvider>
   );

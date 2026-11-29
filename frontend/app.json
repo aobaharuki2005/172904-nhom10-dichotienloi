@@ -28,8 +28,16 @@
         "expo-image-picker",
         {
           "photosPermission": "Cho phép Đi chợ tiện lợi truy cập ảnh để đặt ảnh đại diện.",
-          "cameraPermission": "Cho phép Đi chợ tiện lợi dùng camera để chụp ảnh đại diện.",
+          "cameraPermission": "Cho phép Đi chợ tiện lợi dùng camera để chụp ảnh đại diện và quét mã QR mời vào nhóm.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Cho phép Đi chợ tiện lợi dùng camera để chụp ảnh đại diện và quét mã QR mời vào nhóm.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ]
     ],

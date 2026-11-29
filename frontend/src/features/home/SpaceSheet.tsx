@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,7 +11,7 @@ import { font } from '@/theme/typography';
 import { useActiveSpace } from './queries';
 import { rememberSpace } from './rememberedSpace';
 
-/** Bottom sheet chọn không gian; "Quản lý nhóm" (UC05) bổ sung khi dựng UC05. */
+/** Bottom sheet chọn không gian; "Quản lý nhóm" mở UC05. */
 export function SpaceSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { bottom } = useSafeAreaInsets();
   const { spaceId, spaces } = useActiveSpace();
@@ -37,6 +38,18 @@ export function SpaceSheet({ visible, onClose }: { visible: boolean; onClose: ()
             {s.id === spaceId && <Icon name="check" color={colors.green.primary} />}
           </Pressable>
         ))}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Quản lý nhóm"
+          style={styles.option}
+          onPress={() => {
+            onClose();
+            router.push('/group');
+          }}
+        >
+          <Text style={styles.optionText}>Quản lý nhóm</Text>
+          <Icon name="chevronRight" size={16} color={colors.gray.g04} />
+        </Pressable>
       </View>
     </Modal>
   );
