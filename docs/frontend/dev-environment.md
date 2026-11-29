@@ -60,6 +60,11 @@ npm run ios       # iPhone thật; cần iOS platform trong Xcode và Apple ID �
 npm test && npm run typecheck
 ```
 
+## Ghi nhận build
+
+- 29/11/2026: `npx expo prebuild -p android` + `./gradlew assembleDebug` thành công (BUILD SUCCESSFUL in 1h 6s, `app-debug.apk` 293 MB). Lần build đầu tải Gradle 9.4.1 và biên dịch C++ của React Native nên mất khoảng 1 giờ trên máy i3; các lần sau dùng cache nhanh hơn nhiều. Chưa cài lên thiết bị.
+- iOS chưa build được: thiếu iOS platform trong Xcode (xem trên).
+
 ## Gỡ bỏ khi kết thúc dự án
 
 Chạy theo thứ tự; mỗi lệnh chỉ xóa phần đã liệt kê ở trên.
