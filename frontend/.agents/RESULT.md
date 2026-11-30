@@ -6,7 +6,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 
 ## Bước kế tiếp (hiện tại)
 
-0. **K7 → K6** (thứ tự đã chốt 30/11): K7.0–K7.3 đã dựng; tiếp K7.4 (hoàn thiện), rồi K6 (UC20). Kế hoạch ở `LOGGING.md` mục 7. K7.0–K7.3 cần Metro khởi động lại và chạy trên máy (K7-01…K7-24).
+0. **K7 → K6** (thứ tự đã chốt 30/11): K7.0–K7.4 đã dựng; tiếp K6 (UC20 tìm kiếm và lọc, API Q01). Kế hoạch ở `LOGGING.md` mục 7. K7 cần Metro khởi động lại và chạy trên máy (K7-01…K7-26).
 
 1. Hoàn tất phần còn lại của K5 (xem K5.5): thất bại xuất E01, rời màn khi đang tạo, báo cáo rỗng E02/E03b, mất mạng, thông báo nhắc hạn và phân công thật, chặn quản trị viên khỏi Thống kê (BR23).
 2. Làm K6 → K7 theo `../../docs/FE-HANDOFF.md`; trang Quản trị riêng (UC23–UC25, BR23) **làm sau cùng**; UC20 (tìm kiếm) và các mục tầng 2–3 còn lại theo thứ tự đó.
@@ -71,3 +71,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 - Xong cả bốn mục: Loại mặt hàng (A), Đơn vị đo (B, kèm xác nhận lần hai khi đổi hệ số và MSG22), Thực phẩm dùng chung (kèm duyệt/gộp thực phẩm riêng), Công thức mẫu (C, form theo UC15 kèm trạng thái). Ba mục không có hi-fi dựng theo mẫu Loại mặt hàng và đặc tả.
 - Kiểm: `tsc` sạch; 77 suites / 653 tests đạt; thăm dò D03–D07/D11 trên backend thật (tên trùng 409/4003, PUT thực phẩm và công thức mẫu cần If-Match, xóa loại đang dùng 422). **Chưa chạy trên máy**: K7-16…K7-24. Luồng duyệt/gộp thực phẩm riêng chưa kiểm với dữ liệu thật.
 - Dữ liệu thử còn sót: loại "Thử K73b" và ba thực phẩm "Thử K73…" đã ngừng sử dụng (không xóa hẳn được).
+
+### K7.4 · Hoàn thiện và rà BR23 (30/11/2026)
+- Xong: mọi màn trong `src/app` nay nằm trong một nhóm truy cập (`features/auth/routeAccess.ts`, có test kiểm đủ tệp); quản trị viên không vào được màn người dùng và người chưa đăng nhập không mở được màn có dữ liệu bằng liên kết sâu (trước đây các route không khai báo không bị chặn). Cập nhật `../AGENTS.md` (trang Quản trị đã dựng).
+- Kiểm: `tsc` sạch; 78 suites / 655 tests đạt. **Chưa chạy trên máy**: K7-25, K7-26 (và K7-01…K7-24 ở các pha trước). Lịch sử cấu hình (D10) chưa dựng vì không có hi-fi.
