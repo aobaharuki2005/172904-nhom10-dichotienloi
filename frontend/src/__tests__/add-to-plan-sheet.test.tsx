@@ -9,7 +9,7 @@ import { useToastStore } from '@/state/toast';
 jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }));
 jest.mock('@/features/home/queries', () => ({ useActiveSpace: jest.fn() }));
 jest.mock('@/features/groups/queries', () => ({ useSpaceDetail: jest.fn() }));
-jest.mock('@/features/plan/plan', () => ({ ...jest.requireActual('@/features/plan/plan'), addMeal: jest.fn() }));
+jest.mock('@/features/plan/plan', () => ({ ...jest.requireActual('@/features/plan/plan'), addMeal: jest.fn(), fetchMeals: jest.fn(), updateMeal: jest.fn() }));
 jest.mock('@/features/shared/format', () => ({ ...jest.requireActual('@/features/shared/format'), todayVn: () => '2025-12-08' }));
 
 const { router } = jest.requireMock('expo-router');
@@ -30,6 +30,8 @@ beforeEach(() => {
   home.useActiveSpace.mockReturnValue({ spaceId: 's1', space: { id: 's1', kind: 'family' } });
   groups.useSpaceDetail.mockReturnValue({ data: { members: [{}, {}, {}] } });
   plan.addMeal.mockResolvedValue({ id: 'm1' });
+  plan.fetchMeals.mockResolvedValue([]);
+  plan.updateMeal.mockResolvedValue({ id: 'm9' });
 });
 
 describe('UC18 · 03 Thêm vào lịch (sheet dùng chung)', () => {
@@ -52,7 +54,7 @@ describe('UC18 · 03 Thêm vào lịch (sheet dùng chung)', () => {
     const { onClose } = await setup();
     await fireEvent.press(screen.getByRole('button', { name: 'Trưa' }));
     await fireEvent.changeText(screen.getByLabelText('Ngày'), '10/12/2025');
-    await fireEvent.press(screen.getByRole('button', { name: 'Tăng khẩu phần' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Tăng số khẩu phần' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Thêm' }));
     await waitFor(() => expect(plan.addMeal).toHaveBeenCalledWith('s1', { recipeId: 'r1', date: '2025-12-10', mealSlot: 'lunch', servings: 4 }));
     expect(useToastStore.getState().message).toBe('Đã lưu thay đổi.');
@@ -68,6 +70,25 @@ describe('UC18 · 03 Thêm vào lịch (sheet dùng chung)', () => {
     await fireEvent.changeText(screen.getByLabelText('Ngày'), '10/02/2026');
     await fireEvent.press(screen.getByRole('button', { name: 'Thêm' }));
     expect(plan.addMeal).not.toHaveBeenCalled();
+  });
+
+  it('E03: món trùng trong bữa hỏi; "Tăng khẩu phần" cộng dồn thay vì thêm dòng mới', async () => {
+    plan.fetchMeals.mockResolvedValue([{ id: 'm9', recipeId: 'r1', name: 'Canh chua cá lóc', date: '2025-12-08', mealSlot: 'dinner', servings: 4, status: 'planned', version: 2 }]);
+    await setup();
+    await fireEvent.press(screen.getByRole('button', { name: 'Thêm' }));
+    await screen.findByText('Món đã có trong bữa');
+    expect(screen.getByText('Canh chua cá lóc đã có trong bữa tối T2 08/12 (4 khẩu phần).')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tăng khẩu phần' }));
+    await waitFor(() => expect(plan.updateMeal).toHaveBeenCalledWith('s1', expect.objectContaining({ id: 'm9' }), { servings: 7 }));
+    expect(plan.addMeal).not.toHaveBeenCalled();
+  });
+
+  it('E03: "Thêm dòng mới" vẫn thêm món', async () => {
+    plan.fetchMeals.mockResolvedValue([{ id: 'm9', recipeId: 'r1', name: 'Canh chua cá lóc', date: '2025-12-08', mealSlot: 'dinner', servings: 4, status: 'planned', version: 2 }]);
+    await setup();
+    await fireEvent.press(screen.getByRole('button', { name: 'Thêm' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Thêm dòng mới' }));
+    await waitFor(() => expect(plan.addMeal).toHaveBeenCalled());
   });
 
   it('mất kết nối hiện MSG33 trong sheet', async () => {

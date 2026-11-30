@@ -265,3 +265,15 @@ export async function confirmMissing(spaceId: string, recipeId: string, servings
 export function shortToQuantity(n: number): string {
   return (Math.ceil(n * 100 - 1e-9) / 100).toFixed(2);
 }
+
+/** Tên các nguyên liệu bắt buộc còn thiếu kèm lượng thiếu: ["Thịt ba chỉ 125 g", "Me 30 g"] (không có trong tủ thì lấy lượng cần). */
+export function shortageNames(recipe: Pick<Recipe, 'ingredients' | 'comparison'>, catalog: Catalog | undefined, names: Record<string, string>): string[] {
+  const views = ingredientViews(recipe, catalog);
+  const out: string[] = [];
+  views.forEach((v, i) => {
+    if (v.optional || (v.state !== 'short' && v.state !== 'none')) return;
+    const amount = v.state === 'short' ? v.shortLabel.replace(/^Thiếu /, '') : v.required;
+    out.push(`${names[recipe.ingredients[i].foodId] ?? ''} ${amount}`.trim());
+  });
+  return out;
+}

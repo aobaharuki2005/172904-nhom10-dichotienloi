@@ -1,5 +1,5 @@
-import { PlaceholderTab } from '@/features/home/PlaceholderTab';
+import { PlanTab } from '@/features/plan/PlanTab';
 
 export default function Screen() {
-  return <PlaceholderTab title="Kế hoạch" />;
+  return <PlanTab />;
 }

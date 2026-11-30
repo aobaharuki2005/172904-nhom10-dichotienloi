@@ -7,6 +7,15 @@ export type Meal = Schemas['Meal'];
 export type MealInput = Schemas['MealInput'];
 export type MealPatch = Schemas['MealPatch'];
 
+/** Món mới gửi M02: công thức hoặc tên tự do (kiểu sinh từ OpenAPI là union khó dùng nên khai báo lại). */
+export interface NewMeal {
+  recipeId?: string;
+  name?: string;
+  date: string;
+  mealSlot: MealSlot;
+  servings: number;
+}
+
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner';
 export const MEAL_SLOTS: MealSlot[] = ['breakfast', 'lunch', 'dinner'];
 export const MEAL_SLOT_LABEL: Record<MealSlot, string> = { breakfast: 'Sáng', lunch: 'Trưa', dinner: 'Tối' };
@@ -112,7 +121,7 @@ export function defaultServings(kind: 'personal' | 'family' | string | undefined
   return Math.min(20, Math.max(1, memberCount));
 }
 
-export function draftToMealInput(d: MealDraft): MealInput {
+export function draftToMealInput(d: MealDraft): NewMeal {
   return { ...(d.recipeId ? { recipeId: d.recipeId } : { name: d.name.trim() }), date: d.date, mealSlot: d.slot, servings: d.servings };
 }
 
@@ -133,12 +142,12 @@ export async function fetchMeals(spaceId: string, from: string, to: string): Pro
   return out;
 }
 
-export async function addMeal(spaceId: string, input: MealInput): Promise<Meal> {
+export async function addMeal(spaceId: string, input: NewMeal): Promise<Meal> {
   return (await api.request<Meal>({ method: 'POST', path: `/spaces/${spaceId}/meals`, body: input, idempotencyKey: newIdempotencyKey() })).data;
 }
 
 /** Thêm nhiều món vào cùng một bữa (UC17 · A2, chọn nhiều); lỗi đầu tiên được ném ra, kèm số món đã thêm được ở `added`. */
-export async function addMeals(spaceId: string, inputs: MealInput[]): Promise<Meal[]> {
+export async function addMeals(spaceId: string, inputs: NewMeal[]): Promise<Meal[]> {
   const created: Meal[] = [];
   for (const input of inputs) {
     try {
@@ -227,4 +236,25 @@ export async function confirmShoppingFromPlan(spaceId: string, from: string, to:
 /** Kết quả xem trước rỗng nghĩa là tủ đã đủ nguyên liệu (MSG15). */
 export function isStocked(r: { lines?: unknown[] } | undefined): boolean {
   return !!r && (r.lines?.length ?? 0) === 0;
+}
+
+// ---- Kéo thả trên lưới tuần (C2) ----
+
+export interface CellRect {
+  date: string;
+  slot: MealSlot;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Ô lưới chứa điểm (x, y) theo tọa độ màn hình; null khi ngoài mọi ô. */
+export function hitCell(rects: CellRect[], x: number, y: number): CellRect | null {
+  return rects.find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) ?? null;
+}
+
+/** Nhãn tooltip khi kéo: "Trưa T5 11/12". */
+export function dropLabel(date: string, slot: MealSlot): string {
+  return slotTitle(date, slot);
 }

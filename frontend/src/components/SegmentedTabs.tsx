@@ -16,7 +16,7 @@ export function SegmentedTabs<T extends string>({ tabs, value, onChange }: { tab
         const selected = t.value === value;
         return (
           <Pressable key={t.value} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected }} style={[styles.item, selected && styles.selected]} onPress={() => onChange(t.value)}>
-            <Text style={selected ? styles.on : styles.off} numberOfLines={1}>{t.label}</Text>
+            <Text style={selected ? styles.on : styles.off} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t.label}</Text>
           </Pressable>
         );
       })}

@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Banner } from '@/components/Banner';
 import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
+import { Dialog } from '@/components/Dialog';
 import { Field } from '@/components/Field';
 import { Icon } from '@/components/Icon';
 import { Pill } from '@/components/Pill';
@@ -18,7 +19,8 @@ import { useToastStore } from '@/state/toast';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
-import { addMeal, defaultServings, draftToMealInput, hasMealErrors, MEAL_MSG, MEAL_SLOT_LABEL, MEAL_SLOTS, validateMeal, type MealSlot } from './plan';
+import { addWithDuplicates, type DuplicateChoice } from './addMeals';
+import { defaultServings, draftToMealInput, fetchMeals, hasMealErrors, MEAL_MSG, MEAL_SLOT_LABEL, MEAL_SLOTS, slotTitle, validateMeal, type Meal, type MealSlot } from './plan';
 
 interface Props {
   visible: boolean;
@@ -37,6 +39,8 @@ export function AddToPlanSheet({ visible, recipe, onClose }: Props) {
   const [error, setError] = useState<{ date?: string } | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [duplicate, setDuplicate] = useState<Meal | null>(null);
+  const resolver = useRef<((c: DuplicateChoice) => void) | null>(null);
 
   const members = detail.data?.members.length;
   useEffect(() => {
@@ -62,7 +66,13 @@ export function AddToPlanSheet({ visible, recipe, onClose }: Props) {
     if (hasMealErrors(errs)) return;
     setBusy(true);
     try {
-      await addMeal(spaceId, draftToMealInput({ recipeId: recipe.id, name: recipe.name, date, slot, servings }));
+      const existing = (await fetchMeals(spaceId, date, date)).filter((m) => m.mealSlot === slot);
+      await addWithDuplicates(spaceId, [draftToMealInput({ recipeId: recipe.id, name: recipe.name, date, slot, servings })], existing, (dup) => {
+        setDuplicate(dup);
+        return new Promise((resolve) => {
+          resolver.current = resolve;
+        });
+      });
       await queryClient.invalidateQueries({ queryKey: ['meals'] });
       useToastStore.getState().show(MEAL_MSG.saved);
       onClose();
@@ -75,6 +85,7 @@ export function AddToPlanSheet({ visible, recipe, onClose }: Props) {
   }
 
   return (
+    <>
     <BottomSheet visible={visible} title={recipe ? `Thêm ${recipe.name} vào lịch` : ''} onClose={onClose}>
       <View style={styles.body}>
         {banner ? <Banner message={banner} /> : null}
@@ -89,11 +100,21 @@ export function AddToPlanSheet({ visible, recipe, onClose }: Props) {
         </View>
         <View style={styles.row}>
           <Text style={[styles.label, styles.grow]}>Khẩu phần</Text>
-          <Stepper label="khẩu phần" value={servings} onChange={setServings} />
+          <Stepper label="số khẩu phần" value={servings} onChange={setServings} />
         </View>
         <Button label="Thêm" loading={busy} onPress={() => void submit()} />
       </View>
     </BottomSheet>
+      <Dialog
+        visible={!!duplicate}
+        title="Món đã có trong bữa"
+        message={duplicate ? `${duplicate.name} đã có trong bữa ${slotTitle(duplicate.date, duplicate.mealSlot).replace(/^(\S+) /, (_m, w) => `${w.toLowerCase()} `)} (${duplicate.servings} khẩu phần).` : ''}
+        primaryLabel="Tăng khẩu phần"
+        onPrimary={() => { setDuplicate(null); resolver.current?.('increase'); }}
+        secondaryLabel="Thêm dòng mới"
+        onSecondary={() => { setDuplicate(null); resolver.current?.('new'); }}
+      />
+    </>
   );
 }
 

@@ -1,4 +1,7 @@
 import { api } from '@/api';
+import { addWithDuplicates } from '@/features/plan/addMeals';
+import { hitCell, dropLabel } from '@/features/plan/plan';
+import { mealInfo } from '@/features/plan/MealCard';
 import {
   addMeals,
   canEditMeal,
@@ -125,5 +128,58 @@ describe('API', () => {
     await confirmShoppingFromPlan('s1', 'a', 'b', [{ foodId: 'f', unitId: 'u', quantity: '1.00' }], { listId: 'l1' });
     expect((api.request as jest.Mock).mock.calls[2][0].body.targetListId).toBe('l1');
     expect((api.request as jest.Mock).mock.calls[2][0].body.plannedDate).toBeUndefined();
+  });
+});
+
+describe('C2 kéo thả: ô đích', () => {
+  const rects = [
+    { date: '2025-12-08', slot: 'lunch' as const, x: 100, y: 200, w: 40, h: 56 },
+    { date: '2025-12-09', slot: 'lunch' as const, x: 143, y: 200, w: 40, h: 56 },
+  ];
+  it('hitCell trả ô chứa điểm hoặc null', () => {
+    expect(hitCell(rects, 120, 230)?.date).toBe('2025-12-08');
+    expect(hitCell(rects, 160, 230)?.date).toBe('2025-12-09');
+    expect(hitCell(rects, 141.5, 230)).toBeNull();
+    expect(hitCell(rects, 10, 10)).toBeNull();
+  });
+  it('nhãn tooltip', () => {
+    expect(dropLabel('2025-12-11', 'lunch')).toBe('Trưa T5 11/12');
+  });
+});
+
+describe('mealInfo (chế độ ngày)', () => {
+  const m = (o: any = {}) => ({ servings: 3, status: 'planned', recipeId: 'r1', skippedStock: false, ...o });
+  it('Đủ, Thiếu k, đang đối chiếu, món tự do, đã nấu', () => {
+    expect(mealInfo(m(), { state: 'ok', shortages: [] })).toBe('3 khẩu phần · Đủ nguyên liệu');
+    expect(mealInfo(m(), { state: 'short', shortages: ['Me 30 g', 'Cá 100 g'] })).toBe('3 khẩu phần · Thiếu 2 nguyên liệu');
+    expect(mealInfo(m(), undefined)).toBe('3 khẩu phần · Đang đối chiếu…');
+    expect(mealInfo(m({ recipeId: null }))).toBe('3 khẩu phần · Không đối chiếu nguyên liệu');
+    expect(mealInfo(m({ status: 'cooked' }))).toBe('3 khẩu phần · Đã trừ kho · Không sửa được');
+    expect(mealInfo(m({ status: 'cooked', skippedStock: true }))).toBe('3 khẩu phần · Không trừ kho · Không sửa được');
+  });
+});
+
+describe('addWithDuplicates (E03)', () => {
+  beforeEach(() => jest.clearAllMocks());
+  const existing = meal({ id: 'e1', recipeId: 'r1', servings: 4 });
+  it('không trùng thì thêm, không hỏi', async () => {
+    (api.request as jest.Mock).mockResolvedValue({ data: meal({ id: 'n1', recipeId: 'r2' }) });
+    const ask = jest.fn();
+    const r = await addWithDuplicates('s1', [{ recipeId: 'r2', date: '2025-12-08', mealSlot: 'dinner', servings: 2 }], [existing], ask);
+    expect(r).toEqual({ created: 1, increased: 0 });
+    expect(ask).not.toHaveBeenCalled();
+  });
+  it('trùng + tăng khẩu phần cộng dồn tối đa 20', async () => {
+    (api.request as jest.Mock).mockResolvedValue({ data: meal({ id: 'e1', servings: 20, version: 3 }) });
+    const r = await addWithDuplicates('s1', [{ recipeId: 'r1', date: '2025-12-08', mealSlot: 'dinner', servings: 18 }], [existing], async () => 'increase');
+    expect(r).toEqual({ created: 0, increased: 1 });
+    expect((api.request as jest.Mock).mock.calls[0][0]).toMatchObject({ method: 'PATCH', body: { servings: 20 }, ifMatch: 2 });
+  });
+  it('trùng + thêm dòng mới; món vừa thêm cũng được tính là trùng cho món sau', async () => {
+    (api.request as jest.Mock).mockResolvedValue({ data: meal({ id: 'n2', recipeId: 'r1', servings: 2 }) });
+    const ask = jest.fn().mockResolvedValue('new');
+    const r = await addWithDuplicates('s1', [{ recipeId: 'r1', date: 'd', mealSlot: 'dinner', servings: 2 }, { recipeId: 'r1', date: 'd', mealSlot: 'dinner', servings: 2 }], [existing], ask);
+    expect(r).toEqual({ created: 2, increased: 0 });
+    expect(ask).toHaveBeenCalledTimes(2);
   });
 });
