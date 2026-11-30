@@ -1,0 +1,53 @@
+# RESULT – Kết quả và bước kế tiếp theo từng pha
+
+Tóm tắt ngắn. Chi tiết (phát hiện backend, lệch hi-fi, lỗi đã sửa, dữ liệu thử còn sót) ở `LOGGING.md`; phần chưa kiểm ở `TESTER.md`. Cập nhật tệp này cuối mỗi pha.
+
+Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa push. Lần kiểm gần nhất: `npx tsc --noEmit` sạch; `npx jest` 66 suites / 567 tests đạt (số liệu cuối K5). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
+
+## Bước kế tiếp (hiện tại)
+
+1. Hoàn tất phần còn lại của K5 (xem K5.5): thất bại xuất E01, rời màn khi đang tạo, báo cáo rỗng E02/E03b, mất mạng, thông báo nhắc hạn và phân công thật, chặn quản trị viên khỏi Thống kê (BR23).
+2. Làm K6 → K7 theo `../../docs/FE-HANDOFF.md`; trang Quản trị riêng (UC23–UC25, BR23) **làm sau cùng**; UC20 (tìm kiếm) và các mục tầng 2–3 còn lại theo thứ tự đó.
+3. Sau khi dựng xong: xây kịch bản testing theo `TESTER.md`, chạy trên máy (Android, rồi iPhone khi cắm), thêm Jest cho phần logic thuần còn thiếu.
+4. Việc cần người thực hiện: báo Hiếu và Mạnh các thay đổi Figma/lệch hi-fi (UC15–UC19 ngày 01/12, lối vào Trang chủ và Sắp hết hạn cho UC18, một ô lượng mỗi nguyên liệu ở UC19, các lệch ở K5.1–K5.4); xác nhận khi nào push nhánh `frontend`; cung cấp Firebase/Apple/tên miền để bật FCM/APNs và App Links; cắm iPhone để kiểm iOS.
+5. Treo kỹ thuật: ESLint; hủy đăng ký thiết bị A15 và push A14 (đã viết, chưa gọi); ảnh đại diện/ảnh nhóm chưa hiện ở header và danh sách thành viên; cử chỉ vuốt trên lô (UC12 B2a).
+
+## Kết quả theo pha
+
+### K0 · Khung dự án, UC01–UC03, điều hướng (29/11/2026)
+- Xong: khung Expo, HTTP client, UC02 (Màn chào, Đăng nhập kèm E01–E03b, Đăng xuất), UC01 (Đăng ký, OTP, E01–E03), UC03 (quên/đặt lại/đổi mật khẩu), khung điều hướng (header, 5 tab, bộ chọn không gian, Trang chủ), `npm run seed`.
+- Kiểm: 17 suites / 130 tests đạt; luồng reset/đổi mật khẩu chạy trên Android thật.
+- Multi-agent thử nghiệm: dùng cho UC02-B, UC01, UC03 (Worker Haiku/flash_lite), kết quả ổn khi brief đủ thông số.
+
+### K1 · UC04–UC07 (29/11/2026)
+- Xong: Hồ sơ, Cài đặt thông báo, Hộp thư, xóa tài khoản; nhóm (xem, tạo, mời, thu hồi/tạo mã mới, nhập mã, QR, xóa thành viên, chuyển quyền, rời/giải tán).
+- Kiểm: 24 suites / 175 tests đạt; chạy một phần trên Android thật, tìm và sửa 6 lỗi (Idempotency-Key, `reminderDays`, bàn phím che sheet, …).
+- Còn: K1-01…K1-14 ở `TESTER.md`; iOS.
+
+### K2.0–K2.1 · UC08 lõi (30/11/2026)
+- Xong: tab Mua sắm, chi tiết danh sách, thêm nhanh, form mặt hàng, sao chép, lịch sử; seed thêm 2 danh sách hoàn tất.
+- Kiểm: 250 tests đạt; xác nhận nhiều luồng trên Android thật, sửa 8 lỗi bố cục/dữ liệu.
+- Quyết định (01/12/2026): ưu tiên dựng toàn bộ frontend trước, kiểm theo kịch bản sau.
+
+### K2.2 UC08-B phân công · K2.3 UC09 đánh dấu đã mua · K2.4 UC12 tab Tủ lạnh (01/12/2026)
+- Xong cả ba; 270 → 293 → 331 tests đạt. K2.2–K2.4 đã chạy các luồng chính trên Android thật; sửa lỗi nhấn giữ, viền ô nhập, padding.
+- Còn: K2-07…K2-22.
+
+### K2.5 UC11 · K2.6 UC13 (01/12/2026)
+- Xong (làm trực tiếp, không giao Worker): cất hàng đã mua vào tủ, thêm thực phẩm nhập tay, sửa lô, dùng theo FEFO/đích danh, bỏ đi; 357 → 385 tests đạt.
+- **Chưa chạy trên máy**: K2-23…K2-38. Lệch chính: chưa có cử chỉ vuốt trên lô, chưa có nút "Cho vào tủ lạnh" từng mặt hàng.
+
+### K3 · UC15–UC17 và UC10 (01–02/12/2026)
+- K3.0 nền (API R01–R09, M01–M04, S15), K3.1 công thức + sheet UC18 · 03, K3.2 lịch bữa ăn (kéo thả bằng PanResponder), K3.3 bù thiếu, K3.4 nối và rà làm mới cache. 483 tests đạt.
+- Trên máy: K3.2 chạy một phần (kéo thả thật đạt); K3.1, K3.3 chưa mở máy.
+- Còn: K3-01…K3-26 ở `TESTER.md`.
+
+### K4 · UC18 gợi ý món, UC19 xác nhận đã nấu (02/12/2026; kiểm máy ngày hệ thống 30/11/2026)
+- Xong K4.0–K4.4; 530 tests đạt. Lối vào UC18 thêm ở Trang chủ và Sắp hết hạn; UC19 dùng một ô lượng cho mỗi nguyên liệu.
+- Kiểm trên Android thật: K4-04, 05, 07, 10, 12, 13; K4-03/K4-15 (E03, E04 hai thiết bị) đạt bằng phương pháp hỏi–đáp. Tìm và sửa 5 lỗi (đáng kể: `parseQuantity` sai từ 1.000).
+- Còn: K4-01, 02, 08, 09, 11, 16, 19 và các phần "còn kiểm" của K4-06, 14, 17, 18.
+
+### K5 · UC21 thống kê, UC22 xuất báo cáo, UC14 hộp thư (30/11/2026)
+- Xong K5.0–K5.5; 567 tests đạt. Biểu đồ tự vẽ bằng `react-native-svg`; thêm `expo-file-system`, `expo-sharing`, dev client Android build lại (11 phút 43 giây). Push FCM viết sẵn (`push.ts`), **chưa bật**.
+- Kiểm trên Android thật: Thống kê ba tab, B2 khoảng quá 12 tháng (MSG25), xuất PDF/CSV và chia sẻ, hộp thư, chạm thông báo báo cáo (K5-01…K5-05, phần đã đạt ghi trong bảng). Sửa lỗi đường xu hướng vẽ vòng tròn ở ngày không dữ liệu.
+- Còn mở: xem "Bước kế tiếp" mục 1 và K5-04/K5-05.
