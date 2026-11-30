@@ -53,9 +53,16 @@ describe('UC23 · 01 Trang Quản trị', () => {
   it('mục chưa có màn đích chỉ báo toast, không điều hướng', async () => {
     const { router } = jest.requireMock('expo-router');
     await setup();
-    await fireEvent.press(screen.getByRole('button', { name: 'Cấu hình hệ thống' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Đơn vị đo' }));
     expect(router.push).not.toHaveBeenCalled();
     expect(useToastStore.getState().message).toBeTruthy();
+  });
+
+  it('Cấu hình hệ thống mở màn UC25', async () => {
+    const { router } = jest.requireMock('expo-router');
+    await setup();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cấu hình hệ thống' }));
+    expect(router.push).toHaveBeenCalledWith('/admin/configs');
   });
 
   it('Tài khoản người dùng mở màn UC24', async () => {

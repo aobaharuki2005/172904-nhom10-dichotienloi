@@ -6,7 +6,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 
 ## Bước kế tiếp (hiện tại)
 
-0. **K7 → K6** (thứ tự đã chốt 30/11): K7.0, K7.1 đã dựng; tiếp K7.2 (UC25), K7.3 (UC23), K7.4, rồi K6 (UC20). Kế hoạch ở `LOGGING.md` mục 7. K7.0–K7.1 cần Metro khởi động lại và chạy trên máy (K7-01…K7-11).
+0. **K7 → K6** (thứ tự đã chốt 30/11): K7.0–K7.2 đã dựng; tiếp K7.3 (UC23), K7.4, rồi K6 (UC20). Kế hoạch ở `LOGGING.md` mục 7. K7.0–K7.2 cần Metro khởi động lại và chạy trên máy (K7-01…K7-15).
 
 1. Hoàn tất phần còn lại của K5 (xem K5.5): thất bại xuất E01, rời màn khi đang tạo, báo cáo rỗng E02/E03b, mất mạng, thông báo nhắc hạn và phân công thật, chặn quản trị viên khỏi Thống kê (BR23).
 2. Làm K6 → K7 theo `../../docs/FE-HANDOFF.md`; trang Quản trị riêng (UC23–UC25, BR23) **làm sau cùng**; UC20 (tìm kiếm) và các mục tầng 2–3 còn lại theo thứ tự đó.
@@ -62,3 +62,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 - Xong: danh sách (tìm, tab trạng thái kèm số lượng), chi tiết, khóa với lý do (MSG19), mở khóa, cấp/thu hồi quyền quản trị (có hộp xác nhận); `SearchInput`, `SubHeader` có phụ đề, `Banner` tông info.
 - Kiểm: `tsc` sạch; 70 suites / 596 tests đạt; thăm dò D02 thật (bắt buộc If-Match, bắt buộc lý do khóa, đổi vai trò thu hồi phiên). **Chưa chạy trên máy**: K7-05…K7-11.
 - Sự cố khi thăm dò: script của tôi hạ nhầm `admin@example.com` xuống `user`; đã khôi phục (xem `LOGGING.md`).
+
+### K7.2 · UC25 Cấu hình hệ thống (30/11/2026)
+- Xong: danh sách 10 tham số, sheet sửa kèm giá trị cũ/mới, kiểm miền ở máy khách (MSG27), lưu nguyên tử bằng D09 (trọng số có ba ô).
+- Kiểm: `tsc` sạch; 72 suites / 614 tests đạt; **đã kiểm D09 thật** (đổi 10 → 12, trọng số, giá trị sai bị 400) và khôi phục giá trị gốc. **Chưa chạy trên máy**: K7-12…K7-15.
