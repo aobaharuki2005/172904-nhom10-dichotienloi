@@ -55,6 +55,13 @@ export function FridgeTab() {
     ...LOCATIONS.map((loc) => ({ key: loc, label: LOCATION_LABEL[loc], loc })),
   ];
 
+  const addButton = (
+    <Pressable accessibilityRole="button" accessibilityLabel="Thêm thực phẩm" style={({ pressed }) => [styles.addButton, pressed && styles.pressed]} onPress={() => router.push('/pantry-add')}>
+      <Text style={styles.addPlus}>+</Text>
+      <Text style={styles.addText}>Thêm thực phẩm</Text>
+    </Pressable>
+  );
+
   return (
     <View style={styles.root}>
       <TabHeader title="Tủ lạnh" />
@@ -79,6 +86,7 @@ export function FridgeTab() {
             </View>
             <Text style={styles.emptyTitle}>{FRIDGE_MSG.emptyTitle}</Text>
             <Text style={styles.emptyBody}>{FRIDGE_MSG.emptyBody}</Text>
+            <View style={styles.emptyAdd}>{addButton}</View>
           </View>
         ) : (
           <>
@@ -99,6 +107,8 @@ export function FridgeTab() {
                 );
               })}
             </ScrollView>
+
+            {addButton}
 
             <View style={styles.controls}>
               <Pressable
@@ -228,6 +238,10 @@ const styles = StyleSheet.create({
   tabText: { fontSize: 14, lineHeight: 20 },
   tabTextOn: { fontFamily: font.semibold, color: colors.white },
   tabTextOff: { fontFamily: font.medium, color: colors.gray.g04 },
+  addButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 50, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.green.primary },
+  addPlus: { fontFamily: font.bold, fontSize: 22, lineHeight: 26, color: colors.green.secondary },
+  addText: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.green.secondary },
+  emptyAdd: { alignSelf: 'stretch', marginTop: 16 },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   sortButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 8, flexShrink: 1 },
   sortText: { fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: colors.gray.g04, flexShrink: 1 },

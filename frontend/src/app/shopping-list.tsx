@@ -72,6 +72,7 @@ export default function ShoppingListScreen() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const completed = list?.status === 'completed';
+  const purchasedCount = items.filter((i) => i.status === 'purchased').length;
   const spaceLabel = space?.kind === 'personal' ? 'Cá nhân' : (space?.name ?? '');
   const canAssign = space?.kind === 'family' && space?.role === 'leader' && !!list && list.status !== 'completed';
   const memberName = (id: string | null) => members.find((m) => m.userId === id)?.fullName;
@@ -406,6 +407,12 @@ export default function ShoppingListScreen() {
           ))
         )}
       </ScrollView>
+
+      {!selecting && purchasedCount > 0 ? (
+        <BottomCtaBar>
+          <Button label={`Cất ${purchasedCount} mặt hàng đã mua vào tủ`} onPress={() => router.push({ pathname: '/stock-items', params: { listId } })} />
+        </BottomCtaBar>
+      ) : null}
 
       {selecting ? (
         <BottomCtaBar>
