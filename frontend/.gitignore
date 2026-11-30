@@ -41,3 +41,6 @@ yarn-error.*
 /android
 
 .env
+
+# Ngữ cảnh kiểm thử tương tác (id dữ liệu thử)
+scripts/interactive/.ctx.json
