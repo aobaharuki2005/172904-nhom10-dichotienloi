@@ -5,17 +5,18 @@ import { font } from '@/theme/typography';
 
 import { Icon } from './Icon';
 
-/** Banner thông báo (mặc định tông lỗi Red/Light; `success` dùng Green/Light cho MSG10; `warning` dùng Amber/Light cho MSG31). */
-export function Banner({ message, tone = 'error' }: { message: string; tone?: 'error' | 'success' | 'warning' }) {
+/** Banner thông báo (mặc định tông lỗi Red/Light; `info` nền Gray/01 chữ đen với icon thông tin; `success` dùng Green/Light cho MSG10; `warning` dùng Amber/Light cho MSG31). */
+export function Banner({ message, tone = 'error' }: { message: string; tone?: 'error' | 'success' | 'warning' | 'info' }) {
   const isSuccess = tone === 'success';
   const isWarning = tone === 'warning';
-  const fg = isSuccess ? colors.green.dark : isWarning ? colors.amber.dark : colors.red.dark;
+  const isInfo = tone === 'info';
+  const fg = isInfo ? colors.black : isSuccess ? colors.green.dark : isWarning ? colors.amber.dark : colors.red.dark;
   return (
     <View
-      accessibilityRole="alert"
-      style={[styles.box, { backgroundColor: isSuccess ? colors.green.light : isWarning ? colors.amber.light : colors.red.light }]}
+      accessibilityRole={isInfo ? undefined : 'alert'}
+      style={[styles.box, { backgroundColor: isInfo ? colors.gray.g01 : isSuccess ? colors.green.light : isWarning ? colors.amber.light : colors.red.light }]}
     >
-      <Icon name={isSuccess ? 'check' : 'alert'} size={20} color={fg} />
+      <Icon name={isInfo ? 'info' : isSuccess ? 'check' : 'alert'} size={20} color={fg} />
       <Text style={[styles.text, { color: fg }]}>{message}</Text>
     </View>
   );

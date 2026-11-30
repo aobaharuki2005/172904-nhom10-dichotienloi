@@ -75,3 +75,14 @@ export function formatDayMonth(iso: string): string {
   const [, m, d] = iso.split('-');
   return `${d}/${m}`;
 }
+
+/** Thời điểm ISO → dd/MM/yyyy theo giờ Việt Nam (không phụ thuộc múi giờ máy). */
+export function formatDateVn(iso: string): string {
+  return formatDate(new Date(Date.parse(iso) + VN_OFFSET_MS).toISOString().slice(0, 10));
+}
+
+/** Thời điểm ISO → dd/MM/yyyy HH:mm theo giờ Việt Nam. */
+export function formatDateTimeVn(iso: string): string {
+  const shifted = new Date(Date.parse(iso) + VN_OFFSET_MS).toISOString();
+  return `${formatDate(shifted.slice(0, 10))} ${shifted.slice(11, 16)}`;
+}

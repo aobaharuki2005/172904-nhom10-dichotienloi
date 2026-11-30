@@ -6,6 +6,7 @@ export const MSG35 = 'Dữ liệu vừa được người khác thay đổi. Vui
 export const MSG01 = 'Vui lòng nhập đầy đủ các trường bắt buộc.';
 export const MSG10 = 'Đã lưu thay đổi.';
 export const MSG16 = 'Số lượng phải là số dương, tối đa hai chữ số thập phân.';
+export const MSG18 = 'Không tìm thấy kết quả phù hợp.';
 export const GENERIC_ERROR = 'Không thể thực hiện thao tác. Vui lòng thử lại.';
 
 export type FailureKind = 'offline' | 'conflict' | 'forbidden' | 'notFound' | 'invalid' | 'other';
