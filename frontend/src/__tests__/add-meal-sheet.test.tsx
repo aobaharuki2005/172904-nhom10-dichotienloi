@@ -8,7 +8,7 @@ import { useToastStore } from '@/state/toast';
 jest.mock('@/features/home/queries', () => ({ useActiveSpace: jest.fn() }));
 jest.mock('@/features/groups/queries', () => ({ useSpaceDetail: jest.fn() }));
 jest.mock('@/features/recipes/queries', () => ({ useRecipes: jest.fn() }));
-jest.mock('@/features/plan/queries', () => ({ ...jest.requireActual('@/features/plan/queries'), useRecipeChecks: jest.fn() }));
+jest.mock('@/features/plan/queries', () => ({ ...jest.requireActual('@/features/plan/queries'), useRecipeChecks: jest.fn(), useSuggestions: jest.fn() }));
 jest.mock('@/features/plan/plan', () => ({ ...jest.requireActual('@/features/plan/plan'), addMeal: jest.fn(), updateMeal: jest.fn() }));
 
 const plan = jest.requireMock('@/features/plan/plan');
@@ -22,9 +22,13 @@ const r = (id: string, name: string) => ({ id, name, cookMinutes: 30, servings: 
 const fav = [r('r1', 'Trứng xào cà chua'), r('r2', 'Thịt kho')];
 const all = { space: [r('r1', 'Trứng xào cà chua'), r('r3', 'Canh chua cá lóc')], template: [r('t1', 'Cá kho')] };
 
-async function setup(slotMeals: any[] = []) {
+const suggestions = (fallback = 'none', items: any[] = [{ recipe: r('r3', 'Canh chua cá lóc'), missing: [{ name: 'Me' }], expiringUsed: [] }, { recipe: r('r1', 'Trứng xào cà chua'), missing: [], expiringUsed: [] }]) => ({ data: { items, meta: { fallback, theta: 0.6 } }, isLoading: false, isError: false });
+
+/** `tab`: thẻ mở ngay sau khi render (mặc định Yêu thích để giữ các kịch bản cũ; sheet thật mở ở Gợi ý). */
+async function setup(slotMeals: any[] = [], tab: string | null = 'Yêu thích') {
   const onClose = jest.fn();
   await render(<SafeAreaProvider initialMetrics={metrics}><QueryClientProvider client={new QueryClient()}><AddMealSheet visible date="2025-12-12" slot="dinner" slotMeals={slotMeals} onClose={onClose} /></QueryClientProvider></SafeAreaProvider>);
+  if (tab) await fireEvent.press(screen.getByRole('tab', { name: tab }));
   return { onClose };
 }
 
@@ -35,23 +39,42 @@ beforeEach(() => {
   groups.useSpaceDetail.mockReturnValue({ data: { members: [{}, {}, {}] } });
   rq.useRecipes.mockImplementation((source: string) => ({ data: source === 'favorite' ? fav : (all as any)[source], isLoading: false }));
   pq.useRecipeChecks.mockReturnValue({ 'r1:3': { state: 'ok', shortages: [] }, 'r2:3': { state: 'short', shortages: ['Thịt ba chỉ 125 g'] } });
+  pq.useSuggestions.mockReturnValue(suggestions());
   plan.addMeal.mockResolvedValue({ id: 'n' });
 });
 
 describe('UC17 · A2 Chọn món', () => {
-  it('tiêu đề theo ô, mở sẵn thẻ Yêu thích, dòng Đủ/Thiếu, khẩu phần mặc định = số thành viên', async () => {
-    await setup();
+  it('tiêu đề theo ô, mở sẵn thẻ Gợi ý, thẻ Yêu thích có dòng Đủ/Thiếu, khẩu phần mặc định = số thành viên', async () => {
+    await setup([], null);
     expect(screen.getByText('Thêm món · Tối T6 12/12')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Yêu thích' }).props.accessibilityState.selected).toBe(true);
+    expect(screen.getByRole('tab', { name: 'Gợi ý cho bạn' }).props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Yêu thích' }));
     expect(screen.getByText('Đủ nguyên liệu')).toBeTruthy();
     expect(screen.getByText('Thiếu 1 nguyên liệu')).toBeTruthy();
     expect(screen.getByLabelText('Khẩu phần').props.value).toBe('3');
   });
 
-  it('thẻ Gợi ý báo sắp có; Tất cả công thức gộp công thức của tôi và mẫu', async () => {
-    await setup();
+  it('thẻ Gợi ý liệt kê món theo M05 với nhãn Thiếu/Đủ; chọn rồi Thêm theo công thức đó', async () => {
+    await setup([], null);
+    expect(pq.useSuggestions).toHaveBeenCalledWith({ date: '2025-12-12', mealSlot: 'dinner', servings: 3 }, true);
+    expect(screen.getByText('Thiếu 1 nguyên liệu')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Canh chua cá lóc' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Thêm' }));
+    await waitFor(() => expect(plan.addMeal).toHaveBeenCalledWith('s1', { recipeId: 'r3', date: '2025-12-12', mealSlot: 'dinner', servings: 3 }));
+  });
+
+  it('thẻ Gợi ý khi tủ trống hoặc không món đạt ngưỡng: câu giải thích', async () => {
+    pq.useSuggestions.mockReturnValue(suggestions('empty_pantry', []));
+    await setup([], null);
+    expect(screen.getByText('Tủ lạnh đang trống. Thêm thực phẩm để nhận gợi ý phù hợp hơn.')).toBeTruthy();
+    pq.useSuggestions.mockReturnValue(suggestions('below_threshold'));
+    await fireEvent.press(screen.getByRole('tab', { name: 'Yêu thích' }));
     await fireEvent.press(screen.getByRole('tab', { name: 'Gợi ý cho bạn' }));
-    expect(screen.getByText(/sắp có/)).toBeTruthy();
+    expect(screen.getByText('Chưa có món nào phù hợp với thực phẩm hiện có. Dưới đây là các món gần đủ nguyên liệu nhất.')).toBeTruthy();
+  });
+
+  it('Tất cả công thức gộp công thức của tôi và mẫu', async () => {
+    await setup();
     await fireEvent.press(screen.getByRole('tab', { name: 'Tất cả công thức' }));
     expect(screen.getByText('Cá kho')).toBeTruthy();
     expect(screen.getByText('Canh chua cá lóc')).toBeTruthy();

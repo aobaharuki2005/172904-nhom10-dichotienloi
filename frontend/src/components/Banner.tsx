@@ -5,14 +5,15 @@ import { font } from '@/theme/typography';
 
 import { Icon } from './Icon';
 
-/** Banner thông báo (mặc định tông lỗi Red/Light; `success` dùng Green/Light cho MSG10). */
-export function Banner({ message, tone = 'error' }: { message: string; tone?: 'error' | 'success' }) {
+/** Banner thông báo (mặc định tông lỗi Red/Light; `success` dùng Green/Light cho MSG10; `warning` dùng Amber/Light cho MSG31). */
+export function Banner({ message, tone = 'error' }: { message: string; tone?: 'error' | 'success' | 'warning' }) {
   const isSuccess = tone === 'success';
-  const fg = isSuccess ? colors.green.dark : colors.red.dark;
+  const isWarning = tone === 'warning';
+  const fg = isSuccess ? colors.green.dark : isWarning ? colors.amber.dark : colors.red.dark;
   return (
     <View
       accessibilityRole="alert"
-      style={[styles.box, { backgroundColor: isSuccess ? colors.green.light : colors.red.light }]}
+      style={[styles.box, { backgroundColor: isSuccess ? colors.green.light : isWarning ? colors.amber.light : colors.red.light }]}
     >
       <Icon name={isSuccess ? 'check' : 'alert'} size={20} color={fg} />
       <Text style={[styles.text, { color: fg }]}>{message}</Text>

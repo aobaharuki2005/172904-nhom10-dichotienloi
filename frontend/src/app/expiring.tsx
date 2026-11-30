@@ -4,6 +4,8 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/Banner';
+import { BottomCtaBar } from '@/components/BottomCtaBar';
+import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { TextButton } from '@/components/TextButton';
 import { useCatalog } from '@/features/catalog/queries';
@@ -95,6 +97,11 @@ export default function ExpiringScreen() {
           )}
         </ScrollView>
       )}
+      {!query.isLoading && !query.isError && !empty ? (
+        <BottomCtaBar>
+          <Button label="Gợi ý món từ thực phẩm sẵn có" variant="secondary" onPress={() => router.push('/recipe-suggestions')} />
+        </BottomCtaBar>
+      ) : null}
       <LotActions request={request} lots={requestLot ? [requestLot] : []} foodName={requestLot?.name ?? ''} onClose={() => setRequest(null)} />
     </View>
   );

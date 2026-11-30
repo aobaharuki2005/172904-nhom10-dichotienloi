@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { HomeExpiryCard } from '@/components/HomeExpiryCard';
+import { HomeSuggestionCard } from '@/components/HomeSuggestionCard';
 import { SearchBar } from '@/components/SearchBar';
 import { TabHeader } from '@/features/home/TabHeader';
 import { useExpirySummary } from '@/features/home/queries';
@@ -26,6 +27,7 @@ export default function Home() {
             onPress={() => router.push('/expiring')}
           />
         )}
+        <HomeSuggestionCard onPress={() => router.push('/recipe-suggestions')} />
       </ScrollView>
     </View>
   );

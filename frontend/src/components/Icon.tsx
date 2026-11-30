@@ -33,6 +33,7 @@ const defs = {
   mark: { view: 14, d: ['M11.6667 3.5L5.25 9.91667L2.33333 7'] },
   plusSmall: { view: 16, d: ['M8 3.33333V12.6667M3.33333 8H12.6667'] },
   more: { view: 24, d: ['M12 5H12.01M12 12H12.01M12 19H12.01'] },
+  filter: { view: 40, d: ['M11 13H29M14 20H26M18 27H22'] },
   share: { view: 24, d: ['M12 3V15', 'M8 7L12 3L16 7', 'M5 12V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V12'] },
 } satisfies Record<string, Def>;
 

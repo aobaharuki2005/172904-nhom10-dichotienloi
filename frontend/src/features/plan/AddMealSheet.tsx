@@ -20,7 +20,8 @@ import { font } from '@/theme/typography';
 
 import { addWithDuplicates, type DuplicateChoice } from './addMeals';
 import { defaultServings, MEAL_MSG, MEAL_SLOT_LABEL, slotTitle, type Meal, type MealSlot, type NewMeal } from './plan';
-import { checkKey, useRecipeChecks } from './queries';
+import { checkKey, useRecipeChecks, useSuggestions } from './queries';
+import { isServingsUnsupported, missingLabel, SUGGEST_MSG, suggestionLabel, suggestionMode } from './suggestions';
 
 type Tab = 'suggest' | 'favorite' | 'all';
 const TABS = [
@@ -48,7 +49,7 @@ export function AddMealSheet({ visible, date, slot, slotMeals, onClose }: Props)
   const { spaceId, space } = useActiveSpace();
   const detail = useSpaceDetail(space?.kind === 'family' ? space.id : undefined);
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<Tab>('favorite');
+  const [tab, setTab] = useState<Tab>('suggest');
   const [mode, setMode] = useState<'pick' | 'free'>('pick');
   const [selected, setSelected] = useState<string[]>([]);
   const [freeName, setFreeName] = useState('');
@@ -66,7 +67,7 @@ export function AddMealSheet({ visible, date, slot, slotMeals, onClose }: Props)
 
   useEffect(() => {
     if (!visible) return;
-    setTab('favorite');
+    setTab('suggest');
     setMode('pick');
     setSelected([]);
     setFreeName('');
@@ -76,6 +77,9 @@ export function AddMealSheet({ visible, date, slot, slotMeals, onClose }: Props)
   }, [visible, date, slot]);
 
   const servings = parseServings(servingsText) ?? 1;
+  const suggest = useSuggestions({ date, mealSlot: slot, servings }, visible && mode === 'pick' && tab === 'suggest');
+  const suggested = suggest.data?.items ?? [];
+  const suggestMode = suggest.data ? suggestionMode(suggest.data) : 'normal';
   const list: Recipe[] = tab === 'favorite' ? (favorites.data ?? []) : tab === 'all' ? [...(mine.data ?? []), ...(templates.data ?? [])] : [];
   const checks = useRecipeChecks(visible && mode === 'pick' ? list.slice(0, 20).map((r) => ({ recipeId: r.id, servings })) : []);
   const loading = tab === 'favorite' ? favorites.isLoading : tab === 'all' ? mine.isLoading || templates.isLoading : false;
@@ -135,7 +139,31 @@ export function AddMealSheet({ visible, date, slot, slotMeals, onClose }: Props)
               <SegmentedTabs tabs={TABS} value={tab} onChange={setTab} />
               <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
                 {tab === 'suggest' ? (
-                  <Text style={styles.hint}>Gợi ý món theo thực phẩm sẵn có sắp có. Chọn ở thẻ Yêu thích hoặc Tất cả công thức.</Text>
+                  suggest.isLoading ? (
+                    <Text style={styles.hint}>Đang tải…</Text>
+                  ) : suggest.isError ? (
+                    <Text style={styles.hint}>{isServingsUnsupported(suggest.error) ? SUGGEST_MSG.servingsUnsupported : failureMessage(suggest.error)}</Text>
+                  ) : suggestMode === 'emptyPantry' ? (
+                    <Text style={styles.hint}>{SUGGEST_MSG.emptyPantry}</Text>
+                  ) : (
+                    <>
+                      {suggestMode === 'belowThreshold' ? <Text style={styles.hint}>{SUGGEST_MSG.noMatch}</Text> : null}
+                      {suggested.length === 0 && suggestMode === 'normal' ? <Text style={styles.hint}>{SUGGEST_MSG.noMatch}</Text> : null}
+                      {suggested.map((item) => {
+                        const r = item.recipe;
+                        const on = selected.includes(r.id);
+                        return (
+                          <Pressable key={r.id} accessibilityRole="checkbox" accessibilityLabel={r.name} accessibilityState={{ checked: on }} style={styles.row} onPress={() => setSelected(on ? selected.filter((x) => x !== r.id) : [...selected, r.id])}>
+                            <View style={[styles.box, on && styles.boxOn]}>{on ? <Icon name="check" size={16} color={colors.white} /> : null}</View>
+                            <View style={styles.texts}>
+                              <Text style={[styles.name, !on && styles.nameOff]} numberOfLines={1}>{r.name}</Text>
+                              <Text style={styles.sub}>{suggestMode === 'belowThreshold' ? missingLabel(item) : suggestionLabel(item)}</Text>
+                            </View>
+                          </Pressable>
+                        );
+                      })}
+                    </>
+                  )
                 ) : loading ? (
                   <Text style={styles.hint}>Đang tải…</Text>
                 ) : list.length === 0 ? (
