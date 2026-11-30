@@ -38,6 +38,7 @@ Dự án build dev client cục bộ bằng `npx expo run:android|ios` (Xcode/Gr
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- **Dựng màn từ Figma (áp dụng từ K3.1, quyết định 01/12/2026):** nạp skill `figma-design-to-code` (`../.claude/skills/figma-design-to-code/SKILL.md`, đã thử nạp được) rồi gọi `get_design_context` cho **từng màn** trước khi viết mã, truyền `skillNames: "figma-design-to-code"` (thêm tiền tố `resource:` nếu nạp qua tài nguyên MCP). Không dùng `get_screenshot`/`get_metadata` thay thế (chỉ để định hướng hoặc đối chiếu; các pha K2 đã dựng từ ảnh chụp, không theo quy trình này). Mã trả về (React + Tailwind) chỉ là tham chiếu: chuyển sang React Native, **tái dùng thành phần và token có sẵn** (`Button`, `Field`, `BottomSheet`, `Dialog`, `StatusChip`, `SelectBox`, `colors`, `font`) trước khi viết mới; ưu tiên gợi ý theo thứ tự Code Connect, tài liệu component, ghi chú thiết kế, token, cuối cùng mới tới hex và vị trí tuyệt đối. **Icon và ảnh:** không tự vẽ SVG/path; icon mới lấy từ asset Figma trả về, tải về rồi thêm vào `Icon.tsx` (đường nét xuất từ Figma như các icon hiện có), chỉ dùng lại icon sẵn khi hình khớp rõ (trùng tên chưa đủ); luôn đặt cả rộng và cao cho icon/ảnh. Link asset hết hạn khoảng 7 ngày nên phải tải về chứ không nhúng link. Khi giao Worker, brief kèm kết quả `get_design_context` đã đọc (thông số, ghi chú thiết kế), không để Worker tự suy ra từ ảnh. Lỗi `get_design_context`: đọc thông báo trước khi thử lại; timeout thì gọi trên node nhỏ hơn; không tự dựng từ ảnh chụp khi công cụ còn dùng được.
 
 ## Hạng mục chưa kiểm tra (dành cho tester)
 
@@ -113,6 +114,14 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 | K2-36 | UC13 · E01 đổi vị trí hỏi cập nhật hạn | Sửa lô Thịt ba chỉ: đổi Ngăn mát → Ngăn đông | Hộp thoại "Cập nhật ngày hết hạn?" kèm hạn tính từ hôm nay; "Cập nhật hạn" điền ngày mới; "Giữ hạn cũ" giữ nguyên; vị trí không có hạn gợi ý thì không hỏi |
 | K2-37 | UC13 · MSG35 và mất kết nối | Hai thiết bị cùng sửa/dùng một lô; ngắt API khi xác nhận | Hộp thoại "Dữ liệu đã thay đổi" (sửa lô dùng If-Match); mất mạng: MSG33 trong sheet/màn, dữ liệu giữ nguyên |
 | K2-38 | UC13 · lối vào từ Sắp hết hạn và bố cục | Chạm một lô ở màn Sắp hết hạn; xem các sheet trên Android thật | Mở menu Sửa lô/Dùng lô này/Bỏ đi (thay cho vuốt B2a, chưa làm); bàn phím không che sheet; bố cục sheet đúng hi-fi B2/C2 (chưa chạy màn nào của K2.6 trên máy) |
+
+### Nhóm K3 · Công thức, lịch bữa ăn, bù thiếu (UC15–UC17, UC10)
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| K3-01 | K3.0 · danh bạ thực phẩm nhiều hơn một trang | Không gian có hơn 100 mục (thực phẩm + công thức + lô) trong kết quả Q01 không từ khóa | `fetchFoodDirectory` đi hết các trang (tối đa 10 trang) và mọi nguyên liệu công thức có tên; chưa thử với dữ liệu lớn |
+| K3-02 | K3.0 · phân trang công thức và lịch | Hơn 100 công thức hoặc 100 món trong một khoảng ngày | R01/M01 đi hết cursor, không mất mục; chưa thử |
+| K3-03 | K3.0 · nguyên liệu dùng đơn vị khác đơn vị cơ sở (kg, bó) | Công thức có nguyên liệu 1 kg và tủ có lô tính bằng g | "Thiếu x kg" quy đổi đúng (backend trả đối chiếu theo đơn vị cơ sở, đã xác nhận bằng một công thức thử 1 kg; chưa kiểm hiển thị trên giao diện, thuộc K3.1) |
 
 ## Quy trình multi-agent (THỬ NGHIỆM, người thực hiện chốt 29/11/2026)
 
@@ -204,4 +213,84 @@ Còn mở (không phải kiểm tra; các kịch bản chưa chạy ở nhóm K2
 
 **K2.6 (UC13 điều chỉnh lô) đã dựng (01/12/2026), chưa chạy trên máy:** màn `lot-edit` (A sửa lô qua P03/P04 có If-Match, E01 hỏi cập nhật hạn khi đổi vị trí); `LotActions` (menu ⋮ của lô, sheet "Đã dùng" theo FEFO có xem trước trừ kho, "Chọn lô cụ thể…"/"Dùng theo FEFO" B3a, MSG17, hộp thoại E03 chỉ còn lô quá hạn, sheet "Bỏ đi" kèm lý do và toast giá trị lãng phí); nối vào chi tiết thực phẩm (nút "Đã dùng", ⋮ từng lô, đơn giá theo đơn vị) và màn Sắp hết hạn. Logic ở `features/fridge/adjust.ts`; `tsc` sạch, `npx jest --runInBand` 47 suites/385 tests pass. Làm trực tiếp, không giao Worker. Phần chưa kiểm xem K2-31 đến K2-38. Lệch hi-fi và đặc tả: chưa có cử chỉ vuốt trên lô (UC12 B2a): chạm một lô ở Sắp hết hạn mở menu thao tác thay thế; "Vẫn dùng lô này" mở thanh nhập đích danh lô thay vì trừ ngay (hi-fi E04 chỉ vẽ kết quả); "Đã dùng" ở lô quá hạn dùng `strategy: lot` vì backend từ chối FEFO khi chỉ còn lô quá hạn (BR15); lý do bỏ đi gửi dạng chữ "Hết hạn/Hỏng/Khác"; bộ chọn lô ở "Chọn lô cụ thể…" là danh sách chọn, không phải bố cục riêng của hi-fi.
 
-**Bước kế tiếp:** K3 (lịch bữa ăn, công thức, bù thiếu), rồi K4 → K7 và kịch bản testing.
+**Bước kế tiếp:** K3 theo mục "Kế hoạch và nhật kí triển khai K3" ở cuối tệp (đang ở bước hỏi người thực hiện các điểm mở rồi dựng K3.0), rồi K4 → K7 và kịch bản testing.
+
+## Kế hoạch và nhật kí triển khai K3
+
+Lập 01/12/2026 (chưa bắt đầu dựng). K3 = **công thức (UC15, UC16), lịch bữa ăn (UC17) và bổ sung nguyên liệu thiếu (UC10)**, thay hai tab giữ chỗ `(app)/recipes.tsx` và `(app)/plan.tsx`. Nguồn: đặc tả (`chapters/c2/pr-cong-thuc.tex`, `pr-ke-hoach.tex`, `pr-mua-sam.tex`, Phụ lục B), backend (`backend/api/openapi.json`, `internal/modules/planning`), hi-fi Figma (file `RlD7y6O8bkxfVWAnRNlSQ6`). Quy ước chung vẫn như các pha K2: `tsc` và `jest` mỗi bước, chỉ mở máy khi cần xác nhận bố cục, phần chưa kiểm ghi vào bảng tester nhóm K3.
+
+### Phạm vi và nguồn thiết kế
+
+| Nhóm | Trang Figma (id) | Màn chính | Ngoại lệ |
+|---|---|---|---|
+| UC15 công thức (9 màn) | `2281:5266` | 01 Bộ sưu tập (tab Của tôi / Yêu thích / Công thức mẫu, thẻ kèm tim, hàng nét đứt "Tạo công thức"), 02 Tạo công thức, 02b Đã lưu, A1 Sửa công thức, B1 Thẻ Yêu thích | E01 lỗi biểu mẫu (MSG01, MSG02), E02a/E02b chi tiết công thức của tôi và xóa (MSG19), E03 công thức mẫu (chỉ xem, "Sao chép") |
+| UC16 xem và đối chiếu (7 màn) | `227:104` | 01 Chi tiết công thức (đối chiếu nguyên liệu, bộ chỉnh khẩu phần, các bước, thanh thao tác), 01b Menu ⋮ (Sửa, Xóa), 02 Đổi khẩu phần | E01a/E01b đơn vị không quy đổi được, E02a danh sách mẫu, E02b công thức mẫu chỉ đọc ("Sao chép thành bản riêng") |
+| UC17 lịch bữa ăn (15 màn) | `227:105` | A1 Kế hoạch chế độ tuần, A2 Chọn món, A3 Món đã thêm (Dự kiến), B1 chế độ ngày, C1 Sửa món, C1b Đã lưu, C2/C2b kéo thả món sang ô khác | E01a tuần trước, E01b ngày ngoài giới hạn (MSG28), E02/E02a/E02b xóa có hoàn tác, nhập tên tự do, món đã nấu, E03a/E03b món đã có trong bữa |
+| UC10 bù thiếu (15 màn) | `227:103` | Từ lịch: A1 chọn khoảng ngày, A2 danh sách đề xuất, A3 danh sách mới. Từ công thức: B1 chi tiết công thức, B2 chọn nguyên liệu thiếu, B3 đã thêm, B4 Chợ đầu tuần đã thêm Me | E01a/E01b tủ đã đủ nguyên liệu (MSG15), E02/E02c gộp vào danh sách có sẵn, E03a/E03b/E03c khác đơn vị hoặc chưa có danh sách đích, E04 danh sách đích vừa đổi (MSG35) |
+
+Ngoài K3 (để K4): nút "Đã nấu" (→ UC19 · 02 xem trước trừ kho) và gợi ý món (UC18, M05) ở các màn trên. Màn nào đã vẽ nút này vẫn dựng bố cục, nút **ẩn** tới K4 (xem điểm mở 3).
+
+### Hợp đồng API dùng
+
+- Công thức: R01 `GET /spaces/{sid}/recipes` (bộ sưu tập, có công thức mẫu, yêu thích), R02 tạo, R03 chi tiết kèm đối chiếu nguyên liệu với tủ, R04 `PUT` sửa, R05 xóa (giữ tên món đã lập lịch), R06/R07 `PUT/DELETE /me/favorite-recipes/{id}`, R09 sao chép công thức mẫu, R08 `POST …/recipes/{id}/missing-to-list` xem trước và thêm phần thiếu.
+- Lịch: M01 `GET /spaces/{sid}/meals` (khoảng ngày), M02 thêm món (`recipeId` hoặc `name`, `date`, `mealSlot`, `servings`), M03 `PATCH` món chưa nấu (`If-Match` bằng `version`), M04 xóa món chưa nấu.
+- Bù thiếu từ lịch: S15 `POST …/shopping-lists/generate` (xem trước rồi tạo; gửi dòng đã chọn và `targetListId` hoặc `plannedDate` theo Swagger). Khoảng ngày nằm trong cửa sổ `mealplan.horizonDays` (mặc định 28), sai thì 400 mã 2002 (MSG28).
+- Dùng lại: Q02/Q03 (gợi ý thực phẩm, đơn vị) và `FoodPickerSheet`, `ChoiceSheet`, `SelectBox` ở `features/fridge/pickers.tsx`; `BottomSheet`, `Dialog`, `Toast` có nút hành động, `useShoppingLists` (chọn danh sách đích), `parseQuantity`/`formatQuantity`/`todayVn`/`addDays` ở `features/shared/format.ts`.
+- Quy tắc nghiệp vụ cần đối chiếu khi dựng: BR17 (công thức), BR18 (cửa sổ lập lịch), BR19/BR20 (yêu thích, lượng đang chờ mua), BR09 (gộp trùng khi thêm vào danh sách). Chữ MSG lấy nguyên văn Phụ lục C, không tự đặt.
+
+### Chia pha
+
+Mỗi pha kết thúc bằng `npx tsc --noEmit`, `npx jest --runInBand`, một commit local và cập nhật mục này cùng bảng tester.
+
+1. **K3.0 · Nền (làm trước, một mạch) — ĐÃ XONG 01/12/2026 (xem nhật kí).** Kiểu `Schemas` và hàm API R01–R09, M01–M04, S15 trong `features/recipes/recipes.ts` và `features/plan/plan.ts` (mẫu như `shopping.ts`, `fridge.ts`), hook truy vấn, nhãn bữa (Sáng/Trưa/Tối), tính tuần (thứ Hai đầu tuần, tuần trước/sau, giới hạn cửa sổ), phân loại lỗi 400/409 thành MSG. Chưa có giao diện; có test logic.
+2. **K3.1 · UC15 và UC16 (công thức).** Tab Công thức (ba tab, thẻ, tim R06/R07 cập nhật ngay, hàng "Tạo công thức"); form tạo/sửa dùng chung (tên, khẩu phần chuẩn bằng bộ tăng giảm, thời gian, bữa phù hợp, nguyên liệu với `FoodPickerSheet` và công tắc Bắt buộc/Tùy chọn, các bước, ghi chú, E01 MSG01/MSG02); chi tiết công thức (bộ chỉnh khẩu phần nhân lượng nguyên liệu, chip đủ/thiếu theo R03, E01a/E01b khi không quy đổi được, các bước, thanh thao tác); menu ⋮ Sửa/Xóa (MSG19 nêu số món dự kiến đang dùng); công thức mẫu chỉ đọc và "Sao chép" (R09 rồi mở form sửa); ảnh món qua Y03/Y04; **sheet dùng chung "Thêm … vào lịch" (UC18 · 03: ngày, bữa, khẩu phần, "Thêm")** gắn vào nút "Thêm vào lịch" của chi tiết công thức (gọi M02 từ K3.0; UC18 ở K4 dùng lại).
+3. **K3.2 · UC17 (lịch bữa ăn).** Tab Kế hoạch: chế độ tuần và ngày, chuyển tuần, 3 bữa mỗi ngày; A2 chọn món (sheet mở từ dấu "+" ở một ô bữa; ba thẻ Gợi ý cho bạn / Yêu thích / Tất cả công thức, thẻ Gợi ý báo "Sắp có" tới K4) hoặc nhập tên tự do (E02a), E03 món đã có trong bữa, E01b ngày ngoài giới hạn (MSG28); sửa món chưa nấu (C1, `If-Match`), xóa có hoàn tác bằng toast (E02, 8 giây), món đã nấu chỉ xem. Chuyển món sang ô khác (C2): kéo thả thật bằng `react-native-gesture-handler` (xem mục điểm mở). Sheet UC18 · 03 đã dựng ở K3.1, không làm lại.
+4. **K3.3 · UC10 (bù thiếu).** Từ lịch: chọn khoảng ngày (A1), danh sách đề xuất kèm chọn dòng (A2), tạo danh sách mới hoặc gộp vào danh sách có sẵn (A3, E02), MSG15 khi tủ đã đủ. Từ công thức: R08 xem trước, chọn nguyên liệu thiếu (B2), đích là danh sách có sẵn hoặc tạo mới (B3, B4), khác đơn vị (E03), MSG35 khi danh sách đích vừa đổi (E04). Mở danh sách kết quả bằng màn chi tiết danh sách đã có.
+5. **K3.4 · Nối và hoàn thiện.** Lối vào chéo (thẻ Trang chủ nếu có, "Thêm vào lịch", "Thêm phần thiếu…"), làm mới cache các truy vấn liên quan sau mỗi thao tác ghi, rà `invalidateQueries`, thêm mã K3-xx vào bảng tester, cập nhật mục "Trạng thái" và nhật ký bên dưới.
+
+Phụ thuộc: K3.0 → K3.1 → (K3.2, K3.3 song song được vì sửa tập tệp rời nhau, nhưng K3.2 và K3.3 đều cần chi tiết công thức của K3.1 để gắn lối vào). Dự kiến K3.1 lớn nhất (khoảng 9 + 7 màn).
+
+### Cách làm việc dự kiến
+
+Orchestrator tự làm K3.0 (logic, API, test) và các quyết định còn nhập nhằng; K3.1–K3.3 có thể giao Worker (Haiku) dựng giao diện với brief chia theo màn (tab + thẻ; form tạo/sửa; chi tiết + menu; tab Kế hoạch; luồng bù thiếu), tối đa ba Worker song song cho các tập tệp rời nhau. Brief phải kèm sẵn các quy tắc bố cục rút từ nhật ký multi-agent: viền ô nhập đặt ở `View` bọc, nội dung sheet tự thêm padding ngang 16, dòng danh sách có padding ngang 16, header tự dựng cộng vùng an toàn phía trên, ngữ nghĩa trường dữ liệu (đơn giá theo đơn vị, thành tiền = số lượng × đơn giá). Hai phiên K2.5 và K2.6 đã làm trực tiếp không giao Worker; nếu K3 làm trực tiếp thì ghi rõ vào nhật ký.
+
+### Điểm mở: đã chốt cả bốn (01/12/2026)
+
+1. **Kéo thả món sang ô khác (UC17 · C2): làm kéo thả thật.** Thêm `react-native-gesture-handler` (và `react-native-reanimated` nếu thư viện kéo thả cần) bằng `npx expo install`, bọc `GestureHandlerRootView` ở `_layout`, **build lại dev client** (khoảng 13 phút cho armeabi-v7a, xem `../docs/frontend/dev-environment.md`), thử cử chỉ trên máy thật (bài học K2.2). Làm ở K3.2; trước đó kiểm tra thư viện tương thích Expo SDK 58 và ghi nhật ký môi trường. Cử chỉ vuốt trên lô của UC12 B2a (hoãn ở K2.6) có thể dùng lại cùng thư viện.
+2. **Ảnh món: làm Y03/Y04 cho ảnh công thức.** K3.1 mở rộng `features/account/media.ts` (purpose `recipe`, `targetId` là id công thức; JPEG/PNG tối đa 5 MB như ảnh đại diện) và hiện ảnh ở thẻ, chi tiết, form. Cần đối chiếu `imageObjectId` của R02/R04 với Y03 trước khi dựng (ảnh gắn sau khi công thức có id: tạo trước hoặc dùng id UUIDv7 do máy sinh).
+3. **Nút "Đã nấu" và khối gợi ý trước K4: ẩn tới K4.** Riêng thẻ "Gợi ý cho bạn" trong sheet UC17 · A2 **giữ đủ ba thẻ** và thẻ Gợi ý hiện "Sắp có" (người thực hiện chọn, không theo khuyến nghị ẩn thẻ); K4 gắn dữ liệu M05 và đặt Gợi ý làm thẻ mặc định như hi-fi. Trước K4 sheet mở sẵn ở thẻ Yêu thích.
+4. **"Thêm vào lịch" từ chi tiết công thức (UC16, và các màn chi tiết của UC15 vì cùng bố cục): mở sheet UC18 · 03 dùng chung** với công thức đã chọn, không qua UC17 · A2. **Khẩu phần mặc định = số thành viên của không gian** (không gian Cá nhân: 1), giới hạn 1–20 (BR18), đúng đặc tả UC17 bước 3. **Đã sửa Figma** (xem dưới).
+
+#### Làm rõ mối liên hệ UC15, UC16, UC17 · A2 và UC18 · 03
+
+- **UC15 · Quản lý công thức** (tab Công thức): danh sách, tạo, sửa, xóa, yêu thích; công thức mẫu chỉ xem và "Sao chép". Các màn chi tiết công thức của UC15 (E02a, E02b) dùng cùng bố cục với UC16 · 01, nên cùng thanh thao tác.
+- **UC16 · Xem công thức và đối chiếu** (chi tiết công thức): xem, đổi khẩu phần (không trừ kho), đối chiếu nguyên liệu với tủ, rồi ba lối ra: "Thêm phần thiếu…" → UC10 · B2; "Thêm vào lịch" → UC18 · 03; "Đã nấu" → UC19 (K4).
+- **UC17 · A2 "Chọn món"** (sheet "Thêm món · Tối T6 12/12"): mở **chỉ từ dấu "+" ở một ô bữa của lịch**. Ngày và bữa đã cố định; chọn một hoặc nhiều món (ba thẻ Gợi ý cho bạn / Yêu thích / Tất cả công thức, hoặc "Hoặc nhập tên món tự do ›"), một khẩu phần chung, "Thêm" → UC17 · A3. Luồng **từ ô bữa đi tới công thức**.
+- **UC18 · 03 "Thêm vào lịch"** (sheet "Thêm Canh chua cá lóc vào lịch"): công thức đã cố định; chọn ngày, bữa, khẩu phần, "Thêm" → UC17 · A3 (bước 7a của UC18). Luồng **từ công thức đi tới ô bữa**; mở từ thẻ gợi ý UC18 · 02 và từ nút "Thêm vào lịch" của chi tiết công thức. Hai luồng cùng kết thúc ở UC17 · A3 và gọi cùng M02 `POST /meals`.
+- **Mâu thuẫn đã có trong hi-fi (đã sửa 01/12/2026):** ở UC16 · 01 hộp "Chuyển tới" ghi "→ UC17 · A2 Chọn món (điền sẵn công thức)" nhưng tên layer chữ lại ghi "→ UC18 · 03 Thêm vào lịch"; hai ghi chú (Thông tin UC và "Ghi chú · UC16 · 01") cũng mâu thuẫn nhau. Đích đúng ngữ nghĩa là UC18 · 03 vì xuất phát từ một công thức đã biết. Ghi chú: hộp của UC15 (`2399:14896`) thực ra là liên kết "Hủy" → UC16 · 01 và **không** liên quan "Thêm vào lịch" (chỉ tên layer chữ bị sót từ bản cũ, đã sửa); đoạn làm rõ lần trước nói hộp UC15 trỏ UC18 · 03 là nhầm, đã thay bằng mục này.
+- **Đã sửa trên Figma 01/12/2026:** UC16 · 01: hộp `2345:17091` (tên layer và chữ → "UC18 · 03 Thêm vào lịch"), tên layer mũi tên `2625:2381`, hai ghi chú (`2345:17099`, Thông tin UC `2345:16966`); UC18 · 03: ghi chú `2345:15570` thêm dòng "sheet dùng chung" và khẩu phần mặc định; UC17 · A2: ghi chú `2345:13166` thêm dòng "điểm vào duy nhất là dấu +"; UC15: tên layer chữ của hộp `2399:14896` khớp nội dung "Hủy". **Mũi tên UC16 đã sinh lại 01/12/2026** bằng `tools/figma/link-arrows.js` (nhóm `2677:2389`, chú giải `2677:2390`; 4 liên kết và 6 hộp; "Thêm vào lịch" → UC18 · 03 màu xanh). Script chưa loại nút "Chevron Left" (vẽ thừa hai mũi tên quay lại ở E01b, E02b, đã xóa tay) và không dò được nguồn của hộp "Thêm phần thiếu…" (đã vẽ bổ sung tay); lần sinh lại sau cần thêm `Chevron Left` vào `BACK` và `BOX_SRC` `{"2345:17088":"2345:16995"}` cho UC16. **Chưa làm:** báo Hiếu (chủ UC15–UC18) về các thay đổi.
+
+**K3.0 được tiếp tục** (hết tạm hoãn).
+
+### Rủi ro cần để ý
+
+- Ngày hi-fi cố định 08/12/2025 còn seed tính theo hôm nay: kiểm tra cửa sổ lập lịch (BR18) và "hôm nay hoặc đã qua" cho món Dự kiến theo ngày hiện tại.
+- R03 trả đối chiếu theo đơn vị cơ sở và có công thức mẫu chung: cần hàm quy đổi hiển thị về đơn vị của dòng nguyên liệu như `fridge.ts` đã làm cho lô.
+- Mô phỏng `fireEvent` không tái hiện cử chỉ thật (bài học K2.2): bất cứ thao tác vuốt, nhấn giữ hoặc kéo (nếu làm) phải thử trên máy.
+- `useShoppingLists` và các khóa truy vấn mới (`recipes`, `meals`) cần được làm mới khi có thao tác chéo (thêm phần thiếu làm đổi danh sách mua sắm; xóa công thức làm đổi lịch).
+
+### Nhật kí triển khai K3
+
+**01/12/2026 · K3.0 Nền (Orchestrator tự làm, không giao Worker, chưa có giao diện).**
+- Đã dựng: `features/shared/messages.ts` (MSG33, MSG35, MSG01, MSG10, MSG16, `failureKind`/`failureMessage`); `features/catalog/foods.ts` + `useFoodDirectory` (danh bạ id → thực phẩm); `features/recipes/recipes.ts` (R01–R09, R08 xem trước/xác nhận, biểu mẫu nháp và kiểm tra BR17, nhãn đối chiếu Đủ/Thiếu/Không có/Không xác định, dòng phụ, làm tròn phần thiếu) và `queries.ts` (`useRecipes`, `useFavoriteIds`, `useRecipe`, `useInvalidateRecipes`); `features/plan/plan.ts` (M01–M04, S15 xem trước/xác nhận, tuần/ngày/nhãn, cửa sổ BR18 và MSG28, khẩu phần mặc định, gom món, `findDuplicate` E03, `restoreMeal` hoàn tác) và `queries.ts` (`useMeals`, `useInvalidatePlan`).
+- Kiểm tra: `npx tsc --noEmit` sạch; `npx jest --runInBand` 49 suites/408 tests pass (thêm `plan-logic`, `recipes-logic`: 23 test). Thăm dò API thật bằng script ngoài dự án trên backend local (tài khoản Hiếu; mọi thao tác ghi đã khôi phục: chỉ tạo rồi xóa một công thức thử "Thử kg"; không ghi lịch hay danh sách).
+- **Phát hiện từ backend thật (ảnh hưởng K3.1–K3.3):**
+  1. **API không trả tên nguyên liệu**: `Recipe.ingredients` chỉ có `foodId`, `unitId`, `quantity`, `optional`; hi-fi UC15/UC16 hiện tên. Cách xử lý đã chọn (mặc định hợp lý, không cần hỏi): lấy tên từ danh bạ thực phẩm dựng bằng Q01 tìm kiếm không từ khóa (`GET /spaces/{sid}/search?limit=100`, lọc `type=food`, đi hết cursor); làm mới khi tạo thực phẩm mới (khóa truy vấn `food-directory`). Nguyên liệu mà danh bạ không có thì để trống tên (chưa gặp).
+  2. **Yêu thích chỉ biết qua danh sách `source=favorite`** (Recipe không có cờ `favorite`): dùng `useFavoriteIds`; thao tác tim cập nhật lạc quan rồi làm mới.
+  3. **`mealSlot` của công thức là một giá trị** (`''`, `breakfast`, `lunch`, `dinner`) trong khi hi-fi vẽ ba chip "Bữa phù hợp" chọn được nhiều và dòng "Bữa trưa, tối". **Điểm mở cho K3.1** (khuyến nghị: chip chọn một, bấm lại để bỏ chọn; ghi lệch hi-fi và đặc tả; dòng thông tin chỉ hiện một bữa). **Đã chốt 01/12/2026 (người thực hiện): dựng chip chọn một bữa, bấm lại để bỏ chọn (về `''`), ghi lệch hi-fi**; hi-fi chỉ mô phỏng tính năng, triển khai thực tế theo backend; dòng thông tin chỉ hiện một bữa.
+  4. **Đối chiếu (R03 `comparison`) tính theo đơn vị cơ sở** của nhóm đại lượng (g, ml, cái), `unitId` của dòng là đơn vị cơ sở, còn `ingredients` (khi có `servings`) đã nhân và giữ đơn vị gốc của nguyên liệu; đã xác nhận với nguyên liệu 1 kg. `ingredientViews` quy đổi phần thiếu về đơn vị của nguyên liệu.
+  5. **Xem trước S15 khi không thiếu gì** trả `data` chỉ có `suggestedPlannedDate` (không có `lines`) → `isStocked` coi thiếu `lines` là đủ nguyên liệu (MSG15). R08 xem trước có `lines` kèm `shortQty` theo đơn vị cơ sở, `neededBy` và `meals`.
+  6. **MSG28 từ máy chủ**: thêm món ngoài khoảng trả 400 mã 2002, chữ "Ngày ngoài khoảng lập kế hoạch" (không phải chữ MSG28): luôn kiểm tra phía máy khách trước (`validateMeal`, cửa sổ mặc định 28 ngày là hằng số vì không có API trả `mealplan.horizonDays`) và hiện MSG28 đúng chữ Phụ lục C.
+  7. `SpaceBrief` không có số thành viên: khẩu phần mặc định cần đếm thành viên từ API nhóm (G02/G03; xem `features/groups`) khi dựng sheet thêm vào lịch ở K3.1.
+  8. Các kiểu sinh từ OpenAPI cho `MealInput`/`MissingResult` là hợp (anyOf) nên không dùng được `Pick<…>`; dùng kiểu cấu trúc cục bộ.
+- Chưa kiểm: xem K3-01 đến K3-03 ở bảng tester. Lệch/ghi chú: MSG19 xóa công thức (`RECIPE_MSG.deleteMessage`) là chữ tạm, đối chiếu với hi-fi UC15 · E02b khi dựng K3.1.

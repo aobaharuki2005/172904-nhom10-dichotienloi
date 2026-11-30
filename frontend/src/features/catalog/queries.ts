@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { api, useSessionStore, type Schemas } from '@/api';
+import { fetchFoodDirectory } from '@/features/catalog/foods';
 
 export type Catalog = Schemas['Catalog'];
 export type CatalogUnit = Schemas['CatalogUnit'];
@@ -38,5 +39,15 @@ export function useFoodSuggest(spaceId: string | null, q: string) {
       const r = await api.get<{ items: Schemas['SearchFood'][] }>(`/spaces/${spaceId}/foods/suggest`, { q: term, limit: 10 });
       return r.data.items.filter((i) => i.type === 'food');
     },
+  });
+}
+
+/** Danh bạ thực phẩm (id → tên) để hiện tên nguyên liệu công thức; làm mới khi có thực phẩm mới. */
+export function useFoodDirectory(spaceId: string | null) {
+  return useQuery({
+    queryKey: ['food-directory', spaceId],
+    enabled: !!spaceId,
+    staleTime: 5 * 60 * 1000,
+    queryFn: () => fetchFoodDirectory(spaceId!),
   });
 }
