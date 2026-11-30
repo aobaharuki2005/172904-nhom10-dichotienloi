@@ -17,13 +17,16 @@ interface Props {
   categoryCounts: Record<string, number>;
   onApply: (filter: PantryFilter) => void;
   onClose: () => void;
+  subtitle?: string;
+  /** Loại không có kết quả (đếm 0) bị làm mờ và không chọn được, như UC20 · 03. */
+  dimEmpty?: boolean;
 }
 
 /** UC12 · E04: bảng lọc theo loại, vị trí và trạng thái hạn; giữ nháp tới khi bấm Áp dụng. */
-export function FilterSheet({ visible, value, categories, categoryCounts, onApply, onClose }: Props) {
+export function FilterSheet({ visible, value, categories, categoryCounts, onApply, onClose, subtitle = 'Áp dụng cho thực phẩm trong tủ lạnh', dimEmpty }: Props) {
   return (
-    <BottomSheet visible={visible} title="Bộ lọc" subtitle="Áp dụng cho thực phẩm trong tủ lạnh" onClose={onClose}>
-      <FilterForm value={value} categories={categories} categoryCounts={categoryCounts} onApply={onApply} onClose={onClose} />
+    <BottomSheet visible={visible} title="Bộ lọc" subtitle={subtitle} onClose={onClose}>
+      <FilterForm value={value} categories={categories} categoryCounts={categoryCounts} onApply={onApply} onClose={onClose} dimEmpty={dimEmpty} />
     </BottomSheet>
   );
 }
@@ -32,7 +35,7 @@ function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 }
 
-function FilterForm({ value, categories, categoryCounts, onApply, onClose }: Omit<Props, 'visible'>) {
+function FilterForm({ value, categories, categoryCounts, onApply, onClose, dimEmpty }: Omit<Props, 'visible' | 'subtitle'>) {
   const [draft, setDraft] = useState<PantryFilter>(value);
 
   const reset = () => {
@@ -55,6 +58,7 @@ function FilterForm({ value, categories, categoryCounts, onApply, onClose }: Omi
               key={c.id}
               label={`${c.name} (${categoryCounts[c.id] ?? 0})`}
               selected={selected}
+              empty={!!dimEmpty && !selected && !(categoryCounts[c.id] ?? 0)}
               onPress={() => setDraft((d) => ({ ...d, categoryIds: toggle(d.categoryIds, c.id) }))}
             />
           );
@@ -101,13 +105,14 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+function Chip({ label, selected, onPress, empty }: { label: string; selected: boolean; onPress: () => void; empty?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected }}
-      style={[styles.chip, selected ? styles.chipOn : styles.chipOff]}
+      accessibilityState={{ selected, disabled: !!empty }}
+      disabled={empty}
+      style={[styles.chip, selected ? styles.chipOn : styles.chipOff, empty && styles.chipEmpty]}
       onPress={onPress}
     >
       <Text style={[styles.chipText, selected ? styles.chipTextOn : styles.chipTextOff]}>{label}</Text>
@@ -122,6 +127,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 36, paddingHorizontal: 14, borderRadius: 100, alignItems: 'center', justifyContent: 'center', flexShrink: 1 },
   chipOn: { backgroundColor: colors.green.primary },
+  chipEmpty: { opacity: 0.4 },
   chipOff: { backgroundColor: colors.gray.g01 },
   chipText: { fontSize: 14, lineHeight: 20 },
   chipTextOn: { fontFamily: font.semibold, color: colors.white },

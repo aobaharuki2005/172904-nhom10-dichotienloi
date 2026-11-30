@@ -10,10 +10,11 @@ interface Props {
   onChangeText: (value: string) => void;
   placeholder: string;
   accessibilityLabel?: string;
+  autoFocus?: boolean;
 }
 
 /** Ô tìm kiếm có thể gõ (Search Bar kit Figma: nền Gray/01, kính lúp, nút xóa khi có chữ). */
-export function SearchInput({ value, onChangeText, placeholder, accessibilityLabel }: Props) {
+export function SearchInput({ value, onChangeText, placeholder, accessibilityLabel, autoFocus }: Props) {
   return (
     <View style={styles.bar}>
       <Icon name="search" size={20} color={colors.gray.g04} />
@@ -23,6 +24,7 @@ export function SearchInput({ value, onChangeText, placeholder, accessibilityLab
         onChangeText={onChangeText}
         placeholder={placeholder}
         placeholderTextColor={colors.gray.g03}
+        autoFocus={autoFocus}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"

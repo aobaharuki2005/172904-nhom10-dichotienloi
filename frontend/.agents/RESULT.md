@@ -6,7 +6,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 
 ## Bước kế tiếp (hiện tại)
 
-0. **K6** (thứ tự đã chốt 30/11: K7 trước, K6 sau): K7.0–K7.4 và **K6.0 (nền tìm kiếm Q01)** đã dựng; tiếp **K6.1** (SearchBar ở Trang chủ, route `search`, sheet lọc, thẻ lọc "×", MSG18/MSG33, debounce) rồi K6.2 (nối điều hướng, `invalidateQueries` cho `['search']`). Kế hoạch ở `LOGGING.md` mục 7, nhật kí K6 ở cuối mục đó. K7 cần Metro khởi động lại và chạy trên máy (K7-01…K7-26).
+0. **K6** (thứ tự đã chốt 30/11: K7 trước, K6 sau): K7.0–K7.4 và **K6.0 (nền Q01)** và **K6.1 (giao diện)** đã dựng; tiếp **K6.2** (mục danh mục điền sẵn tên ở `pantry-add`, `invalidateQueries` cho `['search']`, rà nối). K6-01…K6-03 chờ kiểm trên máy. Kế hoạch ở `LOGGING.md` mục 7, nhật kí K6 ở cuối mục đó. K7 cần Metro khởi động lại và chạy trên máy (K7-01…K7-26).
 
 1. Hoàn tất phần còn lại của K5 (xem K5.5): thất bại xuất E01, rời màn khi đang tạo, báo cáo rỗng E02/E03b, mất mạng, thông báo nhắc hạn và phân công thật, chặn quản trị viên khỏi Thống kê (BR23).
 2. Làm K6 → K7 theo `../../docs/FE-HANDOFF.md`; trang Quản trị riêng (UC23–UC25, BR23) **làm sau cùng**; UC20 (tìm kiếm) và các mục tầng 2–3 còn lại theo thứ tự đó.
@@ -80,3 +80,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 - Xong: `features/search/` (Q01 `fetchSearchPage`, gom nhóm, ghép trang, suy trạng thái lô theo BR12, logic bộ lọc, `useSearch` phân trang cursor, `useReminderThreshold`); chưa có giao diện nên chưa có hạng mục cho tester.
 - Phát hiện Q01 thật (chi tiết ở `LOGGING.md` K6.0): đếm theo loại ở `facets`, tìm không dấu, bộ lọc vị trí/hạn dùng chỉ còn lô, mục `lot` không có trạng thái hạn (app tự suy), `q` tối đa 100 ký tự.
 - Kiểm: `tsc` sạch; thêm `search-logic` (8 ca) đạt; 79 suites / 663 tests đạt.
+
+### K6.1 · Giao diện UC20 (30/11/2026)
+- Xong: route `search` (ô gõ làm trễ, bộ lọc loại/vị trí/hạn, thẻ lọc ×, ba nhóm kết quả, MSG18, MSG33 + Thử lại), nối từ Trang chủ; dùng lại `FoodRow`, `FilterSheet`, `Pill`. Lệch hi-fi: thẻ công thức không có mô tả nguyên liệu (Q01 chỉ trả tên) và vài chữ giao diện (xem `LOGGING.md` K6.1).
+- Kiểm: `tsc` sạch; thêm `search-rows` (4) và `search-screen` (7) đạt; 81 suites / 674 tests đạt. **Chưa chạy trên máy**: K6-01…K6-03 (cần Metro khởi động lại vì có route mới).

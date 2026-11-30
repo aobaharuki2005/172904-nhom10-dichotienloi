@@ -17,7 +17,7 @@ export default function Home() {
     <View style={styles.root}>
       <TabHeader title="Trang chủ" />
       <ScrollView contentContainerStyle={styles.body}>
-        <SearchBar />
+        <SearchBar onPress={() => router.push('/search')} />
         {hasAlert && (
           <HomeExpiryCard
             summary={[e.expiring ? `${e.expiring} thực phẩm sắp hết hạn` : '', e.expired ? `${e.expired} đã hết hạn` : '']

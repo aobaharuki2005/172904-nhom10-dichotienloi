@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { useSessionStore } from '@/api';
 import { getSettings } from '@/features/account/account';
@@ -14,6 +14,7 @@ export function useSearch(q: string, filter: SearchFilter) {
   const query = useInfiniteQuery({
     queryKey: ['search', spaceId, term, filter],
     enabled: signedIn && !!spaceId && hasCriteria(term, filter),
+    placeholderData: keepPreviousData,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => fetchSearchPage(spaceId!, term, filter, pageParam),
     getNextPageParam: (last) => last.nextCursor,
