@@ -119,6 +119,13 @@ describe('UC17 · B1 chế độ ngày, C1, E02', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/meal-edit', params: { id: 'b', date: '2025-12-08' } });
   });
 
+  it('UC19 · 01: món Dự kiến có công thức hôm nay có "Đã nấu" mở màn xác nhận; món đã nấu thì không', async () => {
+    await toDay();
+    await fireEvent.press(screen.getByRole('button', { name: 'Đã nấu Thịt kho' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/cook', params: { mealId: 'b' } });
+    expect(screen.queryByRole('button', { name: 'Đã nấu Bánh mì' })).toBeNull();
+  });
+
   it('E02: xóa không hỏi lại, toast có "Hoàn tác" tạo lại món', async () => {
     await toDay();
     await fireEvent.press(screen.getByRole('button', { name: 'Xóa Thịt kho' }));

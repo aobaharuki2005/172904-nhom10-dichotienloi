@@ -13,6 +13,8 @@ interface Props {
   check?: RecipeCheck;
   onEdit: () => void;
   onDelete: () => void;
+  /** Có thì hiện nút "Đã nấu" (món Dự kiến gắn công thức, hôm nay hoặc đã qua; UC19). */
+  onCook?: () => void;
 }
 
 /** Dòng thông tin dưới tên món: số khẩu phần và đối chiếu nguyên liệu. */
@@ -25,8 +27,8 @@ export function mealInfo(meal: Pick<Meal, 'servings' | 'status' | 'recipeId' | '
   return `${meal.servings} khẩu phần · Thiếu ${check.shortages.length} nguyên liệu`;
 }
 
-/** Thẻ món ở chế độ ngày (UC17 · B1): Dự kiến có Sửa/Xóa, Đã nấu khóa và không sửa được; món tự do có chip "Món tự do". ("Đã nấu" ẩn tới K4.) */
-export function MealCard({ meal, check, onEdit, onDelete }: Props) {
+/** Thẻ món ở chế độ ngày (UC17 · B1): Dự kiến có Sửa/Xóa, Đã nấu khóa và không sửa được; món tự do có chip "Món tự do". */
+export function MealCard({ meal, check, onEdit, onDelete, onCook }: Props) {
   const cooked = meal.status === 'cooked';
   return (
     <View style={[styles.card, cooked && styles.cardCooked]}>
@@ -46,6 +48,11 @@ export function MealCard({ meal, check, onEdit, onDelete }: Props) {
           <Pressable accessibilityRole="button" accessibilityLabel={`Xóa ${meal.name}`} style={styles.action} onPress={onDelete}>
             <Text style={styles.actionText}>Xóa</Text>
           </Pressable>
+          {onCook ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={`Đã nấu ${meal.name}`} style={styles.action} onPress={onCook}>
+              <Text style={styles.actionText}>Đã nấu</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
     </View>

@@ -9,6 +9,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/Icon';
+import { ChoiceSheet } from '@/features/fridge/pickers';
 import { MediaImage } from '@/components/MediaImage';
 import { Stepper } from '@/components/Stepper';
 import { StatusChip } from '@/components/StatusChip';
@@ -21,7 +22,7 @@ import { useActiveSpace } from '@/features/home/queries';
 import { MissingSheet } from '@/features/recipes/MissingSheet';
 import { AddToPlanSheet } from '@/features/plan/AddToPlanSheet';
 import { useMeals } from '@/features/plan/queries';
-import { planWindow } from '@/features/plan/plan';
+import { cookableMeals, dayLabel, MEAL_SLOT_LABEL } from '@/features/plan/plan';
 import { useFavoriteIds, useInvalidateRecipes, useRecipe } from '@/features/recipes/queries';
 import { copyRecipe, deleteRecipe, ingredientViews, RECIPE_MSG, recipeSubtitle, setFavorite, type IngredientView } from '@/features/recipes/recipes';
 import { addDays, todayVn } from '@/features/shared/format';
@@ -49,8 +50,8 @@ export default function RecipeDetailScreen() {
   const recipe = useRecipe(id, servings ?? undefined);
   const favorites = useFavoriteIds();
   const expiring = useExpiringLots();
-  const window28 = planWindow(todayVn());
-  const meals = useMeals(window28.from, window28.to);
+  const meals = useMeals(addDays(todayVn(), -28), addDays(todayVn(), 28));
+  const [pickingMeal, setPickingMeal] = useState(false);
   const [menu, setMenu] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -74,6 +75,13 @@ export default function RecipeDetailScreen() {
     if (!lot) return null;
     const phrase = expiryPhrase(daysLeft(lot.expiresOn, today));
     return `Sắp hết hạn · ${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}`;
+  }
+
+  const cookable = cookableMeals(meals.data ?? [], id, today);
+
+  function cook(mealId: string) {
+    setPickingMeal(false);
+    router.push({ pathname: '/cook', params: { mealId } });
   }
 
   async function toggleFavorite() {
@@ -201,7 +209,11 @@ export default function RecipeDetailScreen() {
           <BottomCtaBar>
             <Button label="Thêm phần thiếu vào danh sách mua sắm" onPress={() => setMissing(true)} />
             {isTemplate ? <Button label="Sao chép thành bản riêng" loading={busy} onPress={() => void copy()} /> : null}
-            <Button label="Thêm vào lịch" variant="secondary" onPress={() => setAdding(true)} />
+            <View style={styles.pair}>
+              <View style={styles.half}><Button label="Thêm vào lịch" variant="secondary" onPress={() => setAdding(true)} /></View>
+              <View style={styles.half}><Button label="Đã nấu" variant="secondary" disabled={cookable.length === 0} onPress={() => (cookable.length === 1 ? cook(cookable[0].id) : setPickingMeal(true))} /></View>
+            </View>
+            {cookable.length === 0 && !meals.isLoading && !meals.isError ? <Text style={styles.hint}>Chọn "Thêm vào lịch" cho một bữa hôm nay hoặc đã qua để xác nhận đã nấu.</Text> : null}
           </BottomCtaBar>
 
           <BottomSheet visible={menu} title={r.name} onClose={() => setMenu(false)}>
@@ -219,6 +231,7 @@ export default function RecipeDetailScreen() {
             secondaryLabel="Hủy"
             onSecondary={() => setConfirmDelete(false)}
           />
+          <ChoiceSheet visible={pickingMeal} title="Chọn món đã nấu" options={cookable.map((m) => ({ id: m.id, label: `${MEAL_SLOT_LABEL[m.mealSlot]} ${dayLabel(m.date)} · ${m.servings} khẩu phần` }))} onSelect={cook} onClose={() => setPickingMeal(false)} />
           <MissingSheet visible={missing} recipe={r} servings={servings ?? r.servings} names={Object.fromEntries(r.ingredients.map((i) => [i.foodId, directory?.[i.foodId]?.name ?? '']))} onClose={() => setMissing(false)} />
           <AddToPlanSheet visible={adding} recipe={{ id: r.id, name: r.name, mealSlot: r.mealSlot || undefined }} onClose={() => setAdding(false)} />
         </>
@@ -258,6 +271,9 @@ const styles = StyleSheet.create({
   stepNoText: { fontFamily: font.semibold, fontSize: 13, color: colors.green.dark },
   stepText: { flex: 1, fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.black },
   notes: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },
+  pair: { flexDirection: 'row', gap: 8 },
+  half: { flex: 1 },
+  hint: { fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: colors.gray.g04 },
   menuRow: { height: 52, justifyContent: 'center', paddingHorizontal: 16 },
   pressed: { backgroundColor: colors.gray.g01 },
   menuText: { fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.black },

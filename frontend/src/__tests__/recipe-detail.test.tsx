@@ -86,6 +86,29 @@ describe('UC16 · 01 Chi tiết công thức', () => {
     expect(screen.getByText('SHEET_OPEN')).toBeTruthy();
   });
 
+  it('UC19: "Đã nấu" khóa khi chưa có món Dự kiến hôm nay hoặc đã qua dùng công thức này', async () => {
+    await setup(recipe(), [{ id: 'f', recipeId: 'r1', status: 'planned', date: '2025-12-09', mealSlot: 'dinner', servings: 2 }, { id: 'x', recipeId: 'r1', status: 'cooked', date: '2025-12-08', mealSlot: 'lunch', servings: 2 }]);
+    expect(screen.getByRole('button', { name: 'Đã nấu' }).props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByText(/Chọn "Thêm vào lịch" cho một bữa hôm nay hoặc đã qua/)).toBeTruthy();
+  });
+
+  it('UC19: một món nấu được thì mở thẳng màn xác nhận; nhiều món thì chọn món trước', async () => {
+    const one = { id: 'm1', recipeId: 'r1', status: 'planned', date: '2025-12-08', mealSlot: 'lunch', servings: 3 };
+    await setup(recipe(), [one]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Đã nấu' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/cook', params: { mealId: 'm1' } });
+  });
+
+  it('UC19: nhiều món nấu được hiện danh sách chọn, mới nhất trước', async () => {
+    const a = { id: 'm1', recipeId: 'r1', status: 'planned', date: '2025-12-08', mealSlot: 'lunch', servings: 3 };
+    const b = { id: 'm2', recipeId: 'r1', status: 'planned', date: '2025-12-06', mealSlot: 'dinner', servings: 2 };
+    await setup(recipe(), [b, a]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Đã nấu' }));
+    expect(screen.getByText('Chọn món đã nấu')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tối T7 06/12 · 2 khẩu phần' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/cook', params: { mealId: 'm2' } });
+  });
+
   it('đổi khẩu phần truyền servings mới cho R03', async () => {
     await setup();
     await fireEvent.press(screen.getByRole('button', { name: 'Tăng khẩu phần' }));

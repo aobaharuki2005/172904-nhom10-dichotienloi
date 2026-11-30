@@ -22,7 +22,7 @@ import { Button } from '@/components/Button';
 import { AddMealSheet } from './AddMealSheet';
 import { RangeSheet } from './RangeSheet';
 import { MealCard } from './MealCard';
-import { deleteMeal, dayLabel, groupMeals, isPlannable, MEAL_HORIZON_DAYS, MEAL_MSG, MEAL_SLOT_LABEL, MEAL_SLOTS, mealsOf, restoreMeal, shiftWeek, updateMeal, weekDays, weekRangeLabel, weekStart, type Meal, type MealSlot } from './plan';
+import { deleteMeal, dayLabel, groupMeals, isCookable, isPlannable, MEAL_HORIZON_DAYS, MEAL_MSG, MEAL_SLOT_LABEL, MEAL_SLOTS, mealsOf, restoreMeal, shiftWeek, updateMeal, weekDays, weekRangeLabel, weekStart, type Meal, type MealSlot } from './plan';
 import { checkKey, useMeals, useRecipeChecks } from './queries';
 import { WeekGrid } from './WeekGrid';
 
@@ -148,7 +148,7 @@ export function PlanTab() {
               <View key={slot} style={styles.slot}>
                 <Text style={styles.slotLabel}>{MEAL_SLOT_LABEL[slot]}</Text>
                 {ms.map((m) => (
-                  <MealCard key={m.id} meal={m} check={m.recipeId ? checks[checkKey(m.recipeId, m.servings)] : undefined} onEdit={() => router.push({ pathname: '/meal-edit', params: { id: m.id, date: m.date } })} onDelete={() => void remove(m)} />
+                  <MealCard key={m.id} meal={m} check={m.recipeId ? checks[checkKey(m.recipeId, m.servings)] : undefined} onEdit={() => router.push({ pathname: '/meal-edit', params: { id: m.id, date: m.date } })} onDelete={() => void remove(m)} onCook={m.recipeId && isCookable(m, today) ? () => router.push({ pathname: '/cook', params: { mealId: m.id } }) : undefined} />
                 ))}
                 {ms.length === 0 ? <DashedAddRow label="Thêm món" onPress={() => openAdd(anchor, slot)} /> : <TextButton label="Thêm món" style={styles.addMore} onPress={() => openAdd(anchor, slot)} />}
               </View>

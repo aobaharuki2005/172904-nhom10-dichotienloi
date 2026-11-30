@@ -201,6 +201,12 @@ export function isCookable(m: Pick<Meal, 'status' | 'date'>, today: string): boo
   return m.status === 'planned' && m.date <= today;
 }
 
+/** Món Dự kiến dùng công thức `recipeId`, hôm nay hoặc đã qua (nấu được), mới nhất trước (UC19, nút "Đã nấu" ở chi tiết công thức). */
+export function cookableMeals(meals: Meal[], recipeId: string | undefined, today: string): Meal[] {
+  if (!recipeId) return [];
+  return meals.filter((m) => m.recipeId === recipeId && isCookable(m, today)).sort((a, b) => (a.date === b.date ? MEAL_SLOTS.indexOf(b.mealSlot) - MEAL_SLOTS.indexOf(a.mealSlot) : a.date < b.date ? 1 : -1));
+}
+
 /** Món cùng công thức (hoặc cùng tên tự do) đã có trong bữa (E03): để hỏi tăng khẩu phần hay thêm dòng mới. */
 export function findDuplicate(existing: Meal[], input: { recipeId?: string | null; name?: string }): Meal | undefined {
   return existing.find((m) => m.status === 'planned' && (input.recipeId ? m.recipeId === input.recipeId : !m.recipeId && m.name.trim().toLowerCase() === (input.name ?? '').trim().toLowerCase()));

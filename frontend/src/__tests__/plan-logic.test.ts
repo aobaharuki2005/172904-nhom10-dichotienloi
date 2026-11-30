@@ -183,3 +183,13 @@ describe('addWithDuplicates (E03)', () => {
     expect(ask).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('cookableMeals (UC19)', () => {
+  const { cookableMeals } = require('@/features/plan/plan');
+  const m = (id: string, date: string, mealSlot: string, o: any = {}) => ({ id, recipeId: 'r1', status: 'planned', date, mealSlot, servings: 2, ...o });
+  it('chỉ món Dự kiến của công thức, hôm nay hoặc đã qua, mới nhất trước', () => {
+    const list = [m('a', '2025-12-06', 'dinner'), m('b', '2025-12-08', 'breakfast'), m('c', '2025-12-08', 'dinner'), m('d', '2025-12-09', 'lunch'), m('e', '2025-12-07', 'lunch', { status: 'cooked' }), m('f', '2025-12-07', 'lunch', { recipeId: 'r2' })];
+    expect(cookableMeals(list, 'r1', '2025-12-08').map((x: any) => x.id)).toEqual(['c', 'b', 'a']);
+    expect(cookableMeals(list, undefined, '2025-12-08')).toEqual([]);
+  });
+});
