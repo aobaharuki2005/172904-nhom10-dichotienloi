@@ -67,3 +67,9 @@ export function formatTime(iso: string): string {
   const d = new Date(iso);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
+
+/** YYYY-MM-DD → dd/MM. */
+export function formatDayMonth(iso: string): string {
+  const [, m, d] = iso.split('-');
+  return `${d}/${m}`;
+}

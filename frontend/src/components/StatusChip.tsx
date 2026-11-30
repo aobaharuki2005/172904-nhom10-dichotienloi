@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors, type Tone } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
-const palette: Record<Tone, { bg: string; fg: string }> = {
+export const tonePalette: Record<Tone, { bg: string; fg: string }> = {
   green: { bg: colors.green.light, fg: colors.green.dark },
   amber: { bg: colors.amber.light, fg: colors.amber.dark },
   red: { bg: colors.red.light, fg: colors.red.dark },
@@ -12,7 +12,7 @@ const palette: Record<Tone, { bg: string; fg: string }> = {
 
 /** Chip trạng thái: nền nhạt, chữ đậm cùng tông; không bao giờ chỉ dùng màu. */
 export function StatusChip({ label, tone }: { label: string; tone: Tone }) {
-  const p = palette[tone];
+  const p = tonePalette[tone];
   return (
     <View style={[styles.chip, { backgroundColor: p.bg }]}>
       <Text style={[styles.text, { color: p.fg }]}>{label}</Text>

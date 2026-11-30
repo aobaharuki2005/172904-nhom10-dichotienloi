@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { HomeExpiryCard } from '@/components/HomeExpiryCard';
@@ -22,6 +23,7 @@ export default function Home() {
               .filter(Boolean)
               .join(' · ')}
             names={[e.names.join(', '), e.expiredNames.join(', ')].filter(Boolean).join(' · ')}
+            onPress={() => router.push('/expiring')}
           />
         )}
       </ScrollView>
