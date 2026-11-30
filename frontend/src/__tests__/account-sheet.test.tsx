@@ -6,7 +6,7 @@ import { AccountSheet } from '@/features/home/AccountSheet';
 const metrics = { frame: { x: 0, y: 0, width: 375, height: 812 }, insets: { top: 44, left: 0, right: 0, bottom: 34 } };
 
 async function setup(overrides: Partial<React.ComponentProps<typeof AccountSheet>> = {}) {
-  const handlers = { onClose: jest.fn(), onLogout: jest.fn(), onProfile: jest.fn() };
+  const handlers = { onClose: jest.fn(), onLogout: jest.fn(), onProfile: jest.fn(), onStats: jest.fn() };
   const props = { visible: true, name: 'Hiếu', subtitle: 'Trưởng nhóm · Nhóm Gia đình', ...handlers, ...overrides };
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
@@ -24,6 +24,12 @@ describe('UC02 · B1 Menu tài khoản', () => {
     for (const label of ['Hồ sơ cá nhân', 'Cài đặt', 'Đổi mật khẩu', 'Thống kê', 'Đăng xuất']) {
       expect(screen.getByRole('button', { name: label })).toBeTruthy();
     }
+  });
+
+  it('quản trị viên: không có onStats thì ẩn Thống kê', async () => {
+    await setup({ onStats: undefined });
+    expect(screen.queryByRole('button', { name: 'Thống kê' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeTruthy();
   });
 
   it('bấm Đăng xuất gọi onLogout đúng 1 lần', async () => {

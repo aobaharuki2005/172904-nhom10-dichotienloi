@@ -27,6 +27,7 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   const ready = useSessionStore((s) => s.ready);
   const signedIn = useSessionStore((s) => !!s.session);
+  const isAdmin = useSessionStore((s) => s.role === 'admin');
 
   useEffect(() => {
     hydrateSession();
@@ -51,11 +52,11 @@ export default function RootLayout() {
             <Stack.Screen name="reset-password" />
             <Stack.Screen name="verify" />
           </Stack.Protected>
-          <Stack.Protected guard={signedIn}>
+          <Stack.Protected guard={signedIn && isAdmin}>
+            <Stack.Screen name="admin" />
+          </Stack.Protected>
+          <Stack.Protected guard={signedIn && !isAdmin}>
             <Stack.Screen name="(app)" />
-            <Stack.Screen name="change-password" />
-            <Stack.Screen name="profile" />
-            <Stack.Screen name="settings" />
             <Stack.Screen name="inbox" />
             <Stack.Screen name="group" />
             <Stack.Screen name="group-create" />
@@ -63,6 +64,11 @@ export default function RootLayout() {
             <Stack.Screen name="group-join" />
             <Stack.Screen name="group-join-confirm" />
             <Stack.Screen name="group-scan" />
+          </Stack.Protected>
+          <Stack.Protected guard={signedIn}>
+            <Stack.Screen name="change-password" />
+            <Stack.Screen name="profile" />
+            <Stack.Screen name="settings" />
           </Stack.Protected>
         </Stack>
         <Toast />

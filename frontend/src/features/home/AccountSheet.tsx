@@ -24,7 +24,7 @@ export function AccountSheet({ visible, onClose, name, subtitle, onLogout, onPro
     { label: 'Hồ sơ cá nhân', onPress: onProfile },
     { label: 'Cài đặt', onPress: onSettings },
     { label: 'Đổi mật khẩu', onPress: onChangePassword },
-    { label: 'Thống kê', onPress: onStats },
+    ...(onStats ? [{ label: 'Thống kê', onPress: onStats }] : []),
     { label: 'Đăng xuất', onPress: onLogout, danger: true },
   ];
   return (

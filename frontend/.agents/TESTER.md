@@ -2,7 +2,7 @@
 
 Dành cho tester. Tệp này là **nơi duy nhất** liệt kê những gì đã dựng nhưng **chưa được kiểm trên thiết bị hoặc chưa chạy thật**. Quy tắc cập nhật cho agent nằm ở `RULES.md` (mục 0, điểm 2–3) và ở phần đầu bên dưới. Kiểm xong một kịch bản: xóa dòng, ghi kết quả vào `LOGGING.md`.
 
-Mục lục: K1 (UC01–UC07) · K2 (UC08, UC09, UC11–UC13) · K3 (UC10, UC15–UC17) · K4 (UC18, UC19) · K5 (UC14, UC21, UC22). Khoảng trống trong số mã (K4-03, K4-07, K4-10, K4-12, K4-13, K4-15) là các mã đã kiểm xong và đã xóa khỏi bảng.
+Mục lục: K7 (Quản trị) · K1 (UC01–UC07) · K2 (UC08, UC09, UC11–UC13) · K3 (UC10, UC15–UC17) · K4 (UC18, UC19) · K5 (UC14, UC21, UC22). Khoảng trống trong số mã (K4-03, K4-07, K4-10, K4-12, K4-13, K4-15) là các mã đã kiểm xong và đã xóa khỏi bảng.
 
 ---
 
@@ -145,3 +145,13 @@ Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi
 - Dữ liệu thử còn lại trên DB dev: danh sách "Đi chợ cuối tuần" (04/12) có thêm "dau phu" và Thịt ba chỉ đã cất vào tủ (S14); "Chợ đầu tuần" đã khôi phục tên; danh sách thử "Mua lai t3" đã xóa.
 - (K5) Chưa làm mới chuông Trang chủ sau khi xuất báo cáo xong; chưa chặn quản trị viên vào Thống kê (BR23); thông báo phân công và báo cáo không có `spaceId`/`exportId` nên chỉ mở tab Mua sắm và màn Thống kê.
 - (K3/K4) Dữ liệu thử còn sót trên DB dev: xem `LOGGING.md` mục K3.2, K4.0, K4.4, K5.0.
+
+
+### Nhóm K7 · Quản trị (UC23–UC25)
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| K7-01 | K7.0 · định tuyến theo vai trò | Đăng nhập `admin@example.com` (mật khẩu `MatKhau123`, tài khoản có sẵn sau `npm run seed`); đăng xuất rồi đăng nhập Hiếu | Admin vào thẳng Trang Quản trị (UC23 · 01), không có thanh tab, không có bộ chọn không gian; Hiếu vào Trang chủ như cũ. Khởi động lại app khi đang đăng nhập admin vẫn về Trang Quản trị. Cần Metro khởi động lại vì thêm route `admin` |
+| K7-02 | K7.0 · menu avatar quản trị viên | Chạm avatar "Q" ở Trang Quản trị | Menu có Hồ sơ cá nhân, Cài đặt, Đổi mật khẩu, Đăng xuất (không có Thống kê); Cài đặt ẩn hai công tắc Phân công mua sắm, Hoạt động nhóm; Hồ sơ và Đổi mật khẩu mở và quay lại đúng Trang Quản trị |
+| K7-03 | K7.0 · hub số liệu và bố cục | Mở Trang Quản trị; chạm từng mục khi màn đích chưa có | "2 loại", "N đơn vị · Khối lượng, Thể tích, Số đếm", "10 tham số" khớp DB; chạm mục chưa dựng hiện toast "Mục này chưa có trong bản hiện tại."; bố cục khớp hi-fi (header 30 bold, hàng cách 1 px xám) |
+| K7-04 | K7.0 · mất mạng và JWT cũ | Gỡ `adb reverse tcp:58080` rồi mở Trang Quản trị; đổi `system_role` của tài khoản đang đăng nhập bằng `scripts/make-admin.sh` | Hub vẫn hiện (số liệu trống không báo lỗi); sau khi đổi vai trò cần đăng nhập lại mới đổi giao diện (token cũ bị backend từ chối) |

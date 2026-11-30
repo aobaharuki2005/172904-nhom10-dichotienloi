@@ -6,6 +6,8 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 
 ## Bước kế tiếp (hiện tại)
 
+0. **K7 → K6** (thứ tự đã chốt 30/11): K7.0 đã dựng; tiếp K7.1 (UC24), K7.2 (UC25), K7.3 (UC23), K7.4, rồi K6 (UC20). Kế hoạch ở `LOGGING.md` mục 7. K7.0 cần Metro khởi động lại và chạy trên máy (K7-01…K7-04).
+
 1. Hoàn tất phần còn lại của K5 (xem K5.5): thất bại xuất E01, rời màn khi đang tạo, báo cáo rỗng E02/E03b, mất mạng, thông báo nhắc hạn và phân công thật, chặn quản trị viên khỏi Thống kê (BR23).
 2. Làm K6 → K7 theo `../../docs/FE-HANDOFF.md`; trang Quản trị riêng (UC23–UC25, BR23) **làm sau cùng**; UC20 (tìm kiếm) và các mục tầng 2–3 còn lại theo thứ tự đó.
 3. Sau khi dựng xong: xây kịch bản testing theo `TESTER.md`, chạy trên máy (Android, rồi iPhone khi cắm), thêm Jest cho phần logic thuần còn thiếu.
@@ -51,3 +53,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 - Xong K5.0–K5.5; 567 tests đạt. Biểu đồ tự vẽ bằng `react-native-svg`; thêm `expo-file-system`, `expo-sharing`, dev client Android build lại (11 phút 43 giây). Push FCM viết sẵn (`push.ts`), **chưa bật**.
 - Kiểm trên Android thật: Thống kê ba tab, B2 khoảng quá 12 tháng (MSG25), xuất PDF/CSV và chia sẻ, hộp thư, chạm thông báo báo cáo (K5-01…K5-05, phần đã đạt ghi trong bảng). Sửa lỗi đường xu hướng vẽ vòng tròn ở ngày không dữ liệu.
 - Còn mở: xem "Bước kế tiếp" mục 1 và K5-04/K5-05.
+
+### K7.0 · Nền và vỏ quản trị (30/11/2026)
+- Xong: API D01/D02/D05/D06/D08/D09, hook, `AdminHeader`, `app/admin` (Trang Quản trị UC23 · 01), định tuyến theo vai trò ở `_layout` gốc, menu avatar không Thống kê.
+- Kiểm: `tsc` sạch; 68 suites / 576 tests đạt; thăm dò backend thật (admin không có không gian, D01 không lọc trạng thái, D08 có 10 khóa). **Chưa chạy trên máy**: K7-01…K7-04.
