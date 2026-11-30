@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -10,6 +11,7 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('@/features/fridge/queries', () => ({ useFoodLots: jest.fn() }));
 jest.mock('@/features/catalog/queries', () => ({ useCatalog: jest.fn() }));
+jest.mock('@/features/fridge/LotActions', () => ({ LotActions: () => null }));
 jest.mock('@/features/shared/format', () => ({
   ...jest.requireActual('@/features/shared/format'),
   todayVn: () => '2025-12-08',
@@ -54,7 +56,7 @@ async function setup(over: { lots?: any[]; isLoading?: boolean; isError?: boolea
   });
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
-      <PantryFoodScreen />
+      <QueryClientProvider client={new QueryClient()}><PantryFoodScreen /></QueryClientProvider>
     </SafeAreaProvider>,
   );
   return { refetch };
@@ -132,10 +134,9 @@ describe('UC12 · A2 Chi tiết thực phẩm', () => {
     expect(router.back).toHaveBeenCalled();
   });
 
-  it('không có nút Đã dùng và nút ⋮', async () => {
+  it('UC13: có nút Đã dùng ở thẻ tổng và nút ⋮ cho từng lô', async () => {
     await setup({ lots: caChua });
-    expect(screen.queryByText('Đã dùng')).toBeNull();
-    expect(screen.queryByText('⋮')).toBeNull();
-    expect(screen.queryByLabelText(/Trình đơn/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Đã dùng' })).toBeTruthy();
+    expect(screen.getAllByText('⋮')).toHaveLength(2);
   });
 });

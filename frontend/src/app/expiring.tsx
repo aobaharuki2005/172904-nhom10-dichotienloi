@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -6,6 +7,7 @@ import { Banner } from '@/components/Banner';
 import { Icon } from '@/components/Icon';
 import { TextButton } from '@/components/TextButton';
 import { useCatalog } from '@/features/catalog/queries';
+import { LotActions, type LotRequest } from '@/features/fridge/LotActions';
 import { FoodRow } from '@/features/fridge/FoodRow';
 import { formatLotQuantity, lotSubtitle, type Lot } from '@/features/fridge/fridge';
 import { useExpiringLots } from '@/features/fridge/queries';
@@ -24,6 +26,8 @@ export default function ExpiringScreen() {
   const catalog = useCatalog().data;
   const query = useExpiringLots();
   useRefetchOnFocus(query.refetch);
+  const [request, setRequest] = useState<LotRequest | null>(null);
+  const [requestLot, setRequestLot] = useState<Lot | null>(null);
 
   const today = todayVn();
   const lots = query.data?.lots ?? [];
@@ -40,6 +44,7 @@ export default function ExpiringScreen() {
           subtitle={lotSubtitle(lot, today, false)}
           quantity={formatLotQuantity(lot, catalog)}
           state={lot.expiryState}
+          onPress={() => { setRequestLot(lot); setRequest({ kind: 'menu', lot }); }}
         />
       </View>
     );
@@ -90,6 +95,7 @@ export default function ExpiringScreen() {
           )}
         </ScrollView>
       )}
+      <LotActions request={request} lots={requestLot ? [requestLot] : []} foodName={requestLot?.name ?? ''} onClose={() => setRequest(null)} />
     </View>
   );
 }

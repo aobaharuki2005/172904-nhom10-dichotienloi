@@ -9,6 +9,7 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
   useFocusEffect: jest.fn(),
 }));
+jest.mock('@/features/fridge/LotActions', () => ({ LotActions: () => null }));
 jest.mock('@/features/fridge/queries', () => ({ useExpiringLots: jest.fn() }));
 jest.mock('@/features/catalog/queries', () => ({ ...jest.requireActual('@/features/catalog/queries'), useCatalog: jest.fn() }));
 jest.mock('@/features/home/queries', () => ({ useActiveSpace: jest.fn(), useExpirySummary: jest.fn() }));

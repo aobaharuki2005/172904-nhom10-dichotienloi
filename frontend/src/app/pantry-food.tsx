@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,7 +7,10 @@ import { Banner } from '@/components/Banner';
 import { Icon } from '@/components/Icon';
 import { StatusChip } from '@/components/StatusChip';
 import { TextButton } from '@/components/TextButton';
+import { Button } from '@/components/Button';
 import { useCatalog } from '@/features/catalog/queries';
+import { lotUnitPrice } from '@/features/fridge/adjust';
+import { LotActions, type LotRequest } from '@/features/fridge/LotActions';
 import { chipFor, daysLeft, expiryPhrase, formatLotDate, formatLotQuantity, formatLotsTotal, stateTone } from '@/features/fridge/fridge';
 import { useFoodLots } from '@/features/fridge/queries';
 import { LOCATION_LABEL, type StorageLocation } from '@/features/fridge/status';
@@ -31,6 +35,7 @@ export default function PantryFoodScreen() {
   const catalog = useCatalog().data;
   const query = useFoodLots(foodId, dimension);
   useRefetchOnFocus(query.refetch);
+  const [request, setRequest] = useState<LotRequest | null>(null);
 
   const today = todayVn();
   const lots = (query.data ?? [])
@@ -73,6 +78,7 @@ export default function PantryFoodScreen() {
                 <Text style={[styles.summaryNearest, { color: TONE_TEXT[stateTone(first.expiryState)] }]}>
                   {`Hạn gần nhất ${formatLotDate(first.expiresOn)} · ${expiryPhrase(daysLeft(first.expiresOn, today))}`}
                 </Text>
+                <Button label="Đã dùng" onPress={() => setRequest({ kind: 'food-use' })} />
               </View>
 
               <Text style={styles.sectionTitle}>Các lô · hạn sớm nhất được trừ trước</Text>
@@ -83,7 +89,7 @@ export default function PantryFoodScreen() {
                   <View key={lot.id} style={styles.lot}>
                     <View style={styles.lotMain}>
                       <Text style={styles.lotTitle}>{`Lô HSD ${formatLotDate(lot.expiresOn)}`}</Text>
-                      <Text style={styles.lotMeta}>{`${LOCATION_LABEL[lot.storageLocation]} · nhập ${formatLotDate(lot.purchasedOn)}`}</Text>
+                      <Text style={styles.lotMeta}>{[`${LOCATION_LABEL[lot.storageLocation]} · nhập ${formatLotDate(lot.purchasedOn)}`, lotUnitPrice(lot, catalog)].filter(Boolean).join(' · ')}</Text>
                       <Text style={[styles.lotPhrase, { color: TONE_TEXT[stateTone(lot.expiryState)] }]}>
                         {phrase.charAt(0).toUpperCase() + phrase.slice(1)}
                       </Text>
@@ -92,6 +98,9 @@ export default function PantryFoodScreen() {
                       <Text style={styles.lotQuantity}>{formatLotQuantity(lot, catalog)}</Text>
                       <StatusChip label={chip.label} tone={chip.tone} />
                     </View>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Thao tác lô HSD ${formatLotDate(lot.expiresOn)}`} hitSlop={8} style={styles.dots} onPress={() => setRequest({ kind: 'menu', lot })}>
+                      <Text style={styles.dotsText}>⋮</Text>
+                    </Pressable>
                   </View>
                 );
               })}
@@ -101,6 +110,7 @@ export default function PantryFoodScreen() {
           )}
         </ScrollView>
       )}
+      <LotActions request={request} lots={lots} foodName={name} onClose={() => setRequest(null)} />
     </View>
   );
 }
@@ -115,7 +125,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   body: { paddingBottom: 32, gap: 8 },
   gap: { gap: 8, paddingHorizontal: 16, paddingTop: 16 },
-  summary: { margin: 16, padding: 16, gap: 4, borderRadius: 16, backgroundColor: colors.gray.g01 },
+  summary: { margin: 16, padding: 16, gap: 8, borderRadius: 16, backgroundColor: colors.gray.g01 },
   summaryLabel: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
   summaryTotal: { fontFamily: font.bold, fontSize: 24, lineHeight: 30, color: colors.black },
   summaryNearest: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20 },
@@ -125,6 +135,8 @@ const styles = StyleSheet.create({
   lotTitle: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },
   lotMeta: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
   lotPhrase: { fontFamily: font.semibold, fontSize: 13, lineHeight: 18 },
+  dots: { width: 28, height: 40, alignItems: 'center', justifyContent: 'center' },
+  dotsText: { fontFamily: font.bold, fontSize: 20, color: colors.gray.g04 },
   lotRight: { alignItems: 'flex-end', gap: 4 },
   lotQuantity: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },
   empty: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04, textAlign: 'center', paddingTop: 48 },
