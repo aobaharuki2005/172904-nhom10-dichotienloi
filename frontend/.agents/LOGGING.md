@@ -395,3 +395,59 @@ Phụ thuộc: K5.0 → K5.1 → K5.2 (dùng chung khung và biểu đồ) → K
 - Dev client mới cài và chạy trên SM-G610F; ghi bản dựng vào `../docs/frontend/dev-environment.md`.
 - Kiểm trên máy: xem K5-01…K5-05. Phát hiện và sửa: đường xu hướng Tiêu thụ vẽ vòng tròn ở mọi ngày không có dữ liệu (chồng thành chuỗi vòng) → nay chỉ vẽ điểm có dữ liệu khi quá 14 điểm.
 - **Chưa làm/chưa kiểm:** thất bại xuất (E01), rời màn khi đang tạo, báo cáo rỗng E02/E03b, mất mạng, iOS; thông báo nhắc hạn và phân công thật; báo Hiếu/Mạnh các lệch hi-fi (mục K5.1–K5.4 ở trên) — người thực hiện cần gửi.
+
+---
+
+## 7. Kế hoạch triển khai K6–K7 (lập 30/11/2026, chưa bắt đầu dựng)
+
+K6–K7 = phần còn lại của FE-HANDOFF sau K5. UC03 (đặt lại/đổi mật khẩu) **đã dựng ở K0** nên không làm lại. Còn lại: **UC20 tìm kiếm và lọc** (người dùng, tầng 3) và **trang Quản trị riêng** (UC23 danh mục dùng chung, UC24 tài khoản, UC25 cấu hình; tầng 3; BR23). K6 = UC20, K7 = Quản trị kèm rà soát cuối (BR23, hồi quy, kịch bản testing). **Thứ tự đã chốt (30/11/2026): làm K7 trước, K6 sau** (thay quyết định 29/11 "Quản trị làm sau cùng").
+
+### Nguồn thiết kế
+
+| UC | Trang Figma | Màn đã vẽ |
+|---|---|---|
+| UC20 | `2281:2671` | 01 Trang chủ – ô tìm kiếm `2316:1847` (Search Bar dưới header); 02 Kết quả tìm kiếm `2316:1973` (nhóm "Trong tủ lạnh (n)", "Công thức (n)", "Danh mục thực phẩm (n)"; thanh tìm + nút lọc); 03 Bảng lọc `2316:2097` (sheet: Loại thực phẩm, Vị trí lưu trữ, Trạng thái hạn dùng, "Xóa bộ lọc", "Áp dụng"); 04 Kết quả đã lọc `2526:2147` (thẻ "Rau củ ×", "Sắp hết hạn ×"). Hộp "Chuyển tới": chạm thực phẩm → UC12 · A2, chạm công thức → UC16 · 01, chạm mục danh mục → UC11 · B3 (biểu mẫu điền sẵn) |
+| UC23 | `239:1840` | 01 Trang Quản trị `2457:2028` (nhóm "Danh mục dùng chung": Thực phẩm dùng chung, Loại mặt hàng, Đơn vị đo, Công thức mẫu; nhóm "Hệ thống": Tài khoản người dùng, Cấu hình hệ thống); 02 Loại mặt hàng `2457:2098` (hàng "Thêm loại mặt hàng", chip Đang dùng); 03 Sửa loại mặt hàng `2457:2187` (ô Tên loại + Bottom CTA). **Chưa vẽ:** Thực phẩm dùng chung, Đơn vị đo, Công thức mẫu (có ở đặc tả UC23 B, C và ghi chú 28/11) |
+| UC24 | `239:1841` | 01 Danh sách `2458:1987` (tìm kiếm, tab Tất cả/Hoạt động/Bị khóa/Chờ xác thực, hàng avatar + chip, phân trang); 02 Chi tiết `2458:2081` (vai trò, đăng nhập gần nhất, banner BR23, Bottom CTA); 03 Khóa tài khoản (MSG19) `2458:2160` (sheet lý do) |
+| UC25 | `239:1842` | 01 Cấu hình `2459:1883` (9 tham số, miền hợp lệ, chevron); 02 Sửa tham số `2541:2029` (sheet giá trị mới + tóm tắt cũ → mới, "Hủy"/"Xác nhận"); 03 Đã lưu `2541:1927` (toast MSG10) |
+
+### Hợp đồng API dùng
+
+- **Q01** `GET /spaces/{sid}/search?q&categoryId&location&expiryState&limit&cursor` → danh sách hỗn hợp `type = food | recipe | lot` (K3.0 đã dùng không từ khóa để dựng danh bạ thực phẩm ở `features/catalog/foods.ts`). `expiryState` và các giá trị `location` cần xác nhận ở K6.0. Q02/Q03 và `GET /catalog` đã có (`features/catalog/queries.ts`).
+- **D01–D11** (`/admin/...`, quản trị viên): `users` (GET `q`, PATCH `{status, systemRole, lockReason}`), `foods` (GET/POST/PUT/DELETE + `POST /foods/{id}/review` duyệt hoặc gộp thực phẩm riêng), `food-categories`, `units`, `recipe-templates` (CRUD), `configs` (GET; **PUT nguyên tử** `{values}`), `audit-logs` (GET). Lưu ý: `AdminFood` trả trường **snake_case** (`category_id`, `default_unit_id`, `owner_space_id`, `merged_into`) khác phần còn lại; `AdminUser` chỉ có `lastLoginAt` (không có ngày tạo); schema loại/đơn vị/công thức mẫu cần đọc ở K7.0.
+- Nhận diện quản trị viên: claim `role` trong JWT (`src/api/jwt.ts`, `useSessionStore().role`, đã có từ K0).
+- Quy tắc: BR12 (chip hạn), BR22 (tên duy nhất), BR16 (đơn vị cơ sở hệ số 1), BR23 (quản trị viên tách biệt, không thấy dữ liệu nhóm), BR03, MSG02/10/18/19/22/27/24 (xem Phụ lục C; MSG18 "không có kết quả" của UC20, MSG22 ngừng sử dụng thay vì xóa, MSG27 của UC25).
+
+### Chia pha
+
+Mỗi pha: `tsc`, `jest`, một commit local, cập nhật `TESTER.md`, `RESULT.md`, `LOGGING.md`; nạp skill `figma-design-to-code` và `get_design_context` cho từng màn chính.
+
+**K6 · UC20 tìm kiếm và lọc**
+1. **K6.0 Nền:** `features/search/search.ts` (Q01, kiểu kết quả, gom nhóm food/recipe/lot theo `type`, phân trang cursor, `expiryState` ↔ chip BR12) + hook `useSearch` (khóa `['search', spaceId, q, filters]`, làm mới như các khóa tủ lạnh/công thức), logic bộ lọc (cùng nhóm "hoặc", khác nhóm "và", đếm theo loại), test. **Thăm dò Q01 thật** (script ngoài dự án, đọc-only): hình dạng từng `type`, các giá trị `location`/`expiryState`, tìm không dấu (`ca chua` → Cà chua, hi-fi 02), thứ tự và giới hạn nhóm, kết quả rỗng (MSG18), đếm theo loại có trong phản hồi hay phải tự đếm.
+2. **K6.1 Giao diện:** `SearchBar` ở Trang chủ (hi-fi 01, dưới header; hiện Trang chủ chưa có, thẻ "Gợi ý món ăn" là lối vào thêm ở K4) → route `search` (02: thanh tìm có Quay lại, ô gõ, nút lọc; ba nhóm kết quả với thẻ tái dùng `FoodRow`, thẻ công thức của `RecipeCard`; mục danh mục), sheet lọc (03: `Pill` chọn nhiều, "Xóa bộ lọc", "Áp dụng"), thẻ bộ lọc đang áp dụng có "×" (04), MSG18 + "Xóa bộ lọc", MSG33 + "Thử lại", làm trễ gõ (debounce).
+3. **K6.2 Nối:** chạm thực phẩm → `pantry-food` (UC12 · A2), công thức → `recipe-detail`, mục danh mục → `pantry-add` (UC11 · B3) điền sẵn tên; bộ lọc ghi nhớ trong phiên màn hình; rà `invalidateQueries`.
+
+**K7 · Trang Quản trị (UC23–UC25) và hoàn thiện**
+4. **K7.0 Nền và vỏ quản trị:** `features/admin/` (kiểu và hàm D01–D11, hook), **định tuyến theo vai trò**: quản trị viên đăng nhập vào `(admin)` **không có thanh tab** (BR23), người dùng thường không vào được `(admin)`; ẩn hai công tắc UC04 (đã có K1-07), chặn Thống kê/Nhóm/tìm kiếm không gian cho quản trị viên; `AdminHome` (UC23 · 01: header "Quản trị", avatar mở menu có Đổi mật khẩu/Đăng xuất như UC02-B). **Thăm dò D01–D11 thật** bằng tài khoản dev (`scripts/make-admin.sh`; chỉ đổi `system_role` trên DB local).
+5. **K7.1 UC24 tài khoản:** danh sách (tìm email/họ tên, tab trạng thái có đếm, phân trang), chi tiết (vai trò, đăng nhập gần nhất, banner BR23), khóa với lý do (MSG19), mở khóa, cấp/thu hồi quản trị (xác nhận; không tự thu hồi nếu là quản trị viên cuối cùng), 409/lỗi.
+6. **K7.2 UC25 cấu hình:** danh sách 9 tham số kèm miền hợp lệ, sheet sửa kèm tóm tắt "cũ → mới", kiểm tra miền phía máy khách, PUT nguyên tử, toast MSG10, MSG27 theo Phụ lục C; trọng số R+E+F = 1 nếu backend đòi.
+7. **K7.3 UC23 danh mục dùng chung:** Loại mặt hàng (A; có hi-fi), Thực phẩm dùng chung và duyệt/gộp thực phẩm riêng, Đơn vị đo (B), Công thức mẫu (C; dùng lại form UC15) — **bốn mục, ba mục chưa có hi-fi** (xem điểm mở 1).
+8. **K7.4 Hoàn thiện:** bảng tester K6/K7, kiểm trên máy Android (đăng nhập `admin`, khóa/mở khóa Quân, đổi cấu hình rồi khôi phục), rà BR23 toàn app, cập nhật `RESULT.md`, báo Hiếu/Mạnh các lệch.
+
+Phụ thuộc: K6.0 → K6.1 → K6.2; K7.0 → (K7.1, K7.2, K7.3 độc lập về tệp, làm tuần tự) → K7.4. K6 và K7 độc lập nhau nên có thể đổi thứ tự.
+
+### Điểm mở đã chốt (30/11/2026, người thực hiện)
+
+1. **UC23 thiếu hi-fi:** dựng theo đặc tả (dùng lại mẫu danh sách/form của Loại mặt hàng; Công thức mẫu dùng form UC15), ghi lệch hi-fi, báo Mạnh vẽ bổ sung sau.
+2. **Thứ tự:** K7 trước, K6 sau (K7.0–K7.4 rồi K6.0–K6.2).
+3. **Hằng số:** giữ hằng số (tối đa 10 thành viên, cửa sổ lập lịch 28 ngày); không đọc từ cấu hình; ghi lệch vào nhật kí.
+4. **ESLint:** không làm trong K6–K7, để sau.
+
+### Rủi ro cần để ý
+
+- Ba mục UC23 chưa có hi-fi: dựng theo đặc tả và mẫu màn đã có sẽ lệch Figma; cần quyết định trước (điểm mở 1).
+- Thay đổi cấu hình hệ thống là ghi thật trên DB dev (ngưỡng nhắc, θ, số thành viên tối đa…): phải ghi giá trị cũ và **khôi phục** sau khi thử; `θ` và trọng số ảnh hưởng gợi ý UC18, "số thành viên tối đa" ảnh hưởng MSG09 ở UC06 (hiện app đang dùng hằng số 10, và 28 ngày ở BR18; nên đọc từ cấu hình nếu có API công khai, nếu không giữ hằng số).
+- Khóa tài khoản thu hồi mọi phiên: không khóa tài khoản dev đang dùng cho thiết bị thử; dùng Quân hoặc tạo tài khoản mới.
+- Định tuyến theo vai trò: JWT cũ còn trong SecureStore sau khi đổi `system_role` trên DB (cần đăng nhập lại để đổi `role`).
+- Tìm kiếm: Q01 dùng chung với `fetchFoodDirectory` (K3.0), cần tách khóa truy vấn để việc gõ tìm không làm hỏng danh bạ; debounce và hủy yêu cầu cũ.
+- ESLint vẫn chưa có (đã chốt để sau).
