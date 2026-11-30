@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSessionStore } from '@/api';
 import { useSpaceStore } from '@/state/space';
@@ -23,7 +23,7 @@ export function useFavoriteIds() {
 /** Chi tiết công thức và đối chiếu nguyên liệu theo khẩu phần (R03). */
 export function useRecipe(recipeId: string | undefined, servings?: number) {
   const spaceId = useSpaceStore((s) => s.spaceId);
-  return useQuery({ queryKey: ['recipe', spaceId, recipeId, servings ?? null], enabled: !!spaceId && !!recipeId, queryFn: () => fetchRecipe(spaceId!, recipeId!, servings) });
+  return useQuery({ queryKey: ['recipe', spaceId, recipeId, servings ?? null], enabled: !!spaceId && !!recipeId, queryFn: () => fetchRecipe(spaceId!, recipeId!, servings), placeholderData: keepPreviousData });
 }
 
 /** Làm mới mọi truy vấn công thức sau thao tác ghi (và lịch, vì xóa công thức đổi món đã lập). */

@@ -1,5 +1,5 @@
-import { PlaceholderTab } from '@/features/home/PlaceholderTab';
+import { RecipesTab } from '@/features/recipes/RecipesTab';
 
 export default function Screen() {
-  return <PlaceholderTab title="Công thức" />;
+  return <RecipesTab />;
 }

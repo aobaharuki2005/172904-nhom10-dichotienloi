@@ -29,9 +29,9 @@ export const RECIPE_MSG = {
   notesInvalid: 'Ghi chú không hợp lệ: tối đa 1000 ký tự.',
   ingredientsRequired: MSG01,
   deleteTitle: 'Xóa công thức?',
-  /** MSG19: nêu hệ quả theo số món dự kiến đang dùng công thức (chữ cuối cùng đối chiếu hi-fi UC15 · E02b ở K3.1). */
+  /** MSG19 (chữ theo hi-fi UC15 · E02b): nêu hệ quả khi còn món dự kiến dùng công thức. */
   deleteMessage: (name: string, plannedCount: number) =>
-    `Bạn có chắc chắn muốn xóa công thức “${name}”? ${plannedCount > 0 ? `${plannedCount} món dự kiến đang dùng công thức này sẽ chuyển thành món tự do, giữ nguyên tên.` : 'Công thức sẽ bị ẩn khỏi bộ sưu tập.'}`,
+    `Bạn có chắc chắn muốn xóa công thức ${name}?${plannedCount > 0 ? ` ${plannedCount} món dự kiến trong lịch sẽ chuyển thành món tự do.` : ''}`,
   templateReadOnly: 'Công thức mẫu chỉ xem hoặc sao chép thành bản riêng.',
 } as const;
 

@@ -24,19 +24,23 @@ const defs = {
   check: { view: 24, d: ['M20 6L9 17L4 12'] },
   eye: { view: 24, d: ['M1 12S5 4 12 4S23 12 23 12S19 20 12 20S1 12 1 12Z'], circle: [12, 12, 3] },
   eyeOff: { view: 24, d: ['M17.94 17.94A10.07 10.07 0 0 1 12 20C5 20 1 12 1 12A18.45 18.45 0 0 1 6.06 6.06M9.9 4.24A9.12 9.12 0 0 1 12 4C19 4 23 12 23 12A18.5 18.5 0 0 1 20.84 15.19M14.12 14.12A3 3 0 1 1 9.88 9.88', 'M1 1L23 23'] },
-  image: { view: 24, d: ['M5 3H19C20.1046 3 21 3.89543 21 5V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V5C3 3.89543 3.89543 3 5 3Z', 'M3 16L8 11L13 16L16 13L21 18'], circle: [9, 8, 1.5] },
+  image: { view: 24, d: ['M5 3H19C20.1046 3 21 3.89543 21 5V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V5C3 3.89543 3.89543 3 5 3Z', 'M11 9C11 10.1046 10.1046 11 9 11C7.89543 11 7 10.1046 7 9C7 7.89543 7.89543 7 9 7C10.1046 7 11 7.89543 11 9Z', 'M21 15L17.9 11.9C17.5261 11.5335 17.0235 11.3283 16.5 11.3283C15.9765 11.3283 15.4739 11.5335 15.1 11.9L6 21'] },
+  heart: { view: 24, d: ['M19 14C20.5 12.5 22 10.8 22 8.5C22 7.04131 21.4205 5.64236 20.3891 4.61091C19.3576 3.57946 17.9587 3 16.5 3C14.7 3 13.5 3.5 12 5C10.5 3.5 9.3 3 7.5 3C6.04131 3 4.64236 3.57946 3.61091 4.61091C2.57946 5.64236 2 7.04131 2 8.5C2 10.8 3.5 12.5 5 14L12 21L19 14Z'] },
+  plus: { view: 20, d: ['M10 4.16667V15.8333M4.16667 10H15.8333'] },
+  minus: { view: 20, d: ['M4.16667 10H15.8333'] },
+  more: { view: 24, d: ['M12 5H12.01M12 12H12.01M12 19H12.01'] },
   share: { view: 24, d: ['M12 3V15', 'M8 7L12 3L16 7', 'M5 12V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V12'] },
 } satisfies Record<string, Def>;
 
 export type IconName = keyof typeof defs;
 
 /** Icon nét 2px, đổi màu bằng `color`. */
-export function Icon({ name, size = 24, color = '#000000' }: { name: IconName; size?: number; color?: string }) {
+export function Icon({ name, size = 24, color = '#000000', fill }: { name: IconName; size?: number; color?: string; fill?: string }) {
   const def: Def = defs[name];
   return (
     <Svg width={size} height={size} viewBox={`${def.origin ?? 0} ${def.origin ?? 0} ${def.view} ${def.view}`} fill="none">
       {def.d.map((d, i) => (
-        <Path key={i} d={d} stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        <Path key={i} d={d} stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill={fill} />
       ))}
       {def.circle && (
         <Circle cx={def.circle[0]} cy={def.circle[1]} r={def.circle[2]} stroke={color} strokeWidth={2} />
