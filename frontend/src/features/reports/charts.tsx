@@ -69,9 +69,9 @@ export function LineChart({ points, max, unit, width = LINE_W }: { points: LineP
         ))}
         {points.length > 1 ? <Polyline points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(' ')} fill="none" stroke={colors.green.primary} strokeWidth={2} strokeLinejoin="round" /> : null}
         <G>
-          {points.map((p, i) => (
+          {points.map((p, i) => (points.length > 14 && !(p.value > 0) ? null : (
             <Circle key={i} cx={x(i)} cy={y(p.value)} r={4} fill={colors.white} stroke={colors.green.primary} strokeWidth={2} />
-          ))}
+          )))}
         </G>
       </Svg>
       {[0, 0.5, 1].map((f) => (

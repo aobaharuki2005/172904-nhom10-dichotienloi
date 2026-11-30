@@ -161,8 +161,11 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 | K4-17 | UC19 · 01 nút "Đã nấu" ở lịch ngày | Tab Kế hoạch → Ngày: món Dự kiến có công thức hôm nay/đã qua; món tương lai, món tự do, món Đã nấu | (Đã kiểm 30/11: bố cục ba nút, mở màn xác nhận, thẻ thành Đã nấu "Đã trừ kho · Không sửa được".) Còn kiểm: món tương lai, món tự do và món Đã nấu không có nút |
 | K4-18 | UC16/UC19 nút "Đã nấu" ở chi tiết công thức | Chi tiết công thức: (a) chưa có món Dự kiến hôm nay/đã qua dùng công thức; (b) có một món; (c) có từ hai món | (a) nút mờ kèm câu hướng dẫn, (c) hộp chọn "Chọn món đã nấu" rồi mở màn xác nhận — **đã kiểm 30/11 trên máy**; còn kiểm (b) mở thẳng khi chỉ có một món; món lập lịch quá 28 ngày trước không tìm thấy (cửa sổ truy vấn −28 ngày) |
 | K4-19 | Làm mới sau khi nấu | Sau xác nhận nấu: mở tab Tủ lạnh, chi tiết công thức, thẻ sắp hết hạn Trang chủ, màn gợi ý | Tủ lạnh và thẻ Trang chủ trừ đúng; chip đối chiếu công thức và gợi ý cập nhật ngay không cần kéo làm mới |
-| K5-01 | UC14 · 03 hộp thư theo hi-fi | Hộp thư (chuông): có thông báo hôm nay, hôm qua và cũ hơn; có chưa đọc và đã đọc | Nhóm "Hôm nay"/"Hôm qua"/dd/MM/yyyy; chưa đọc nền xanh nhạt + chấm xanh + tiêu đề đậm; biểu tượng cảnh báo (nhắc hạn), giỏ hàng (báo cáo, phân công), chuông (khác); giờ HH:mm. **Chưa kiểm trên máy** |
-| K5-02 | UC14 chạm thông báo | Chạm "Nhắc hạn thực phẩm", "Báo cáo đã sẵn sàng", "Phân công mua sắm", thông báo khác | Mở Sắp hết hạn / Thống kê / tab Mua sắm / không chuyển màn; thông báo chưa đọc thành đã đọc, chấm chuông Trang chủ cập nhật khi quay về. **Chưa kiểm trên máy** (chỉ test Jest) |
+| K5-01 | UC14 · 03 hộp thư theo hi-fi | Hộp thư (chuông): có thông báo hôm nay, hôm qua và cũ hơn; có chưa đọc và đã đọc | Nhóm "Hôm nay"/"Hôm qua"/dd/MM/yyyy; chưa đọc nền xanh nhạt + chấm xanh + tiêu đề đậm; biểu tượng cảnh báo (nhắc hạn), giỏ hàng (báo cáo, phân công), chuông (khác); giờ HH:mm. ****Đã kiểm trên Android 30/11/2026** (bố cục, nhóm "Hôm nay", nền xanh nhạt, chấm, giờ; chưa có thông báo nhắc hạn thật để xem biểu tượng cảnh báo) |
+| K5-02 | UC14 chạm thông báo | Chạm "Nhắc hạn thực phẩm", "Báo cáo đã sẵn sàng", "Phân công mua sắm", thông báo khác | Mở Sắp hết hạn / Thống kê / tab Mua sắm / không chuyển màn; thông báo chưa đọc thành đã đọc, chấm chuông Trang chủ cập nhật khi quay về. **Đã kiểm 30/11:** chạm "Báo cáo đã sẵn sàng" mở Thống kê và backend ghi đã đọc; còn kiểm nhắc hạn, phân công (cần dữ liệu thật) |
+| K5-03 | UC21 ba tab, số liệu đúng backend | Không gian Cá nhân sau `sandbox.mjs report`: tab Mua sắm, Tiêu thụ, Lãng phí, "Tháng này" | **Đã kiểm 30/11:** Mua sắm 357.000 ₫ · 7 lô, Cà chua 3 kg · 80.000 ₫; Lãng phí 6 lô · 79.500 ₫ · 6/29 (21%), lý do 3/3/1, dòng "chưa đủ thông tin giá" và chú thích BR21; Tiêu thụ 16 bữa, 20 lô, cơ cấu Rau củ 96%/khác 4%, chú thích "Không vẽ: 27 cái" (BR16). Sửa trong lúc kiểm: đường xu hướng bỏ vòng tròn ở ngày không dữ liệu |
+| K5-04 | UC21 · B2 khoảng tùy chọn quá 12 tháng | Tùy chọn → 01/01/2026 – 30/11/2026 → Áp dụng | **Đã kiểm 30/11:** MSG25 dưới ô, ô Từ ngày viền đỏ, không áp dụng. Còn kiểm: từ > đến, nhập sai định dạng, khoảng hợp lệ |
+| K5-05 | UC22 xuất PDF và CSV | Lãng phí → Xuất báo cáo → PDF; Tiêu thụ → CSV; chọn ứng dụng đích hoặc đóng | **Đã kiểm 30/11:** toast "Đang tạo tệp…", bảng chia sẻ mở, quay lại app bình thường; cache máy không còn tệp .pdf/.csv (`run-as find`); backend có thêm thông báo "Báo cáo đã sẵn sàng". **Chưa kiểm:** thất bại xuất (E01, không tái hiện được bằng backend thật), rời màn khi đang tạo (xuất xong trong ~0,6 s), iOS, tab Mua sắm không có nút Xuất (đã thấy), nút mờ khi báo cáo rỗng (E02/E03b), mất mạng MSG33 |
 
 ## Phương pháp kiểm thử tương tác hỏi–đáp (giải pháp thay thế cho kiểm thử tự động, ghi nhận 30/11/2026)
 
@@ -529,7 +532,7 @@ Phụ thuộc: K5.0 → K5.1 → K5.2 (dùng chung khung và biểu đồ) → K
 
 ### Nhật kí triển khai K5
 
-**Trạng thái (30/11/2026): K5.0–K5.4 đã viết mã, `tsc` sạch, `jest` 66 suites/567 test đạt; K5.0 và K5.1–K5.3 đã commit local, K5.4 xem nhật kí phiên 2; CHƯA mở K5 trên máy thật; K5.5 (kiểm máy, script `report` cho deviceB/cleanup/README, `dev-environment.md`, báo Hiếu/Mạnh) chưa làm.** Đọc "Nhật kí phiên 30/11/2026" và "Phiên 2" bên dưới rồi tiếp tục từ K5.5.
+**Trạng thái (30/11/2026): K5.0–K5.5 đã dựng và commit local; `tsc` sạch, `jest` 66 suites/567 test đạt; đã kiểm trên Android thật: Thống kê ba tab, B2 quá 12 tháng, xuất PDF/CSV, hộp thư và chạm thông báo báo cáo (K5-01…05). Còn mở: các nhánh chưa kiểm ghi ở K5-04/05, nhắc hạn và phân công thật, iOS, chặn quản trị viên (BR23), báo Hiếu/Mạnh các lệch hi-fi.** Đọc "Nhật kí phiên 30/11/2026" và "Phiên 2" bên dưới rồi tiếp tục từ K5.5.
 
 #### Nhật kí phiên 30/11/2026 (Orchestrator tự làm hết, không giao Worker)
 
@@ -577,3 +580,10 @@ Phụ thuộc: K5.0 → K5.1 → K5.2 (dùng chung khung và biểu đồ) → K
 - **Lệch hi-fi/backend của K5.4:** (1) dòng phụ "Nhóm Gia đình" dưới tiêu đề Thông báo **không có**: thông báo thuộc người dùng, backend không trả `spaceId` ở hộp thư; (2) thông báo phân công và báo cáo không có `spaceId`/`exportId` nên chỉ mở tab Mua sắm (không gian đang chọn) và màn Thống kê, không mở đúng danh sách hay tải lại tệp; (3) hi-fi vẽ thẻ chưa đọc có biểu tượng cùng nền xanh nhạt, đã đúng như hi-fi; (4) "Đánh dấu tất cả đã đọc" và "Tải thêm" là phần có sẵn trước đó, giữ nguyên. Chưa làm mới chuông sau khi xuất báo cáo xong (`statistics.tsx` chưa có QueryClient trong test).
 
 **Việc tiếp theo:** K5.5 (mở K5 trên Android: Thống kê ba tab, B2, xuất PDF/CSV thật, hộp thư K5-01/02; kịch bản `report` cho `deviceB.mjs`/`cleanup.mjs`/README; ghi build vào `../docs/frontend/dev-environment.md`; báo Hiếu/Mạnh các lệch hi-fi của K5.1–K5.4; chặn quản trị viên khỏi Thống kê khi dựng trang Quản trị BR23).
+
+#### Phiên 3 (30/11/2026): K5.5
+
+- Script: `deviceB.mjs` thêm `discard <tên|mã lô> <lượng> [lý do]` và `report [loại]` (số liệu backend để đối chiếu); README thêm ví dụ UC21/UC22; `cleanup.mjs` không đổi (không xóa được lô đã bỏ, nhật ký, danh sách mua đã hoàn tất, thông báo).
+- Dev client mới cài và chạy trên SM-G610F; ghi bản dựng vào `../docs/frontend/dev-environment.md`.
+- Kiểm trên máy: xem K5-01…K5-05. Phát hiện và sửa: đường xu hướng Tiêu thụ vẽ vòng tròn ở mọi ngày không có dữ liệu (chồng thành chuỗi vòng) → nay chỉ vẽ điểm có dữ liệu khi quá 14 điểm.
+- **Chưa làm/chưa kiểm:** thất bại xuất (E01), rời màn khi đang tạo, báo cáo rỗng E02/E03b, mất mạng, iOS; thông báo nhắc hạn và phân công thật; báo Hiếu/Mạnh các lệch hi-fi (mục K5.1–K5.4 ở trên) — người thực hiện cần gửi.

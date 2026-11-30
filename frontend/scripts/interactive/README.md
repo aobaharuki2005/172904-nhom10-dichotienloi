@@ -7,8 +7,8 @@ Yêu cầu: backend chạy (`localhost:58080`), đã `npm run seed`, Metro chạ
 | Tệp | Việc |
 |---|---|
 | `lib.mjs` | đăng nhập, gọi API (ghi tự gắn `Idempotency-Key`), ngày VN, tìm thực phẩm/đơn vị, đọc/ghi `.ctx.json` |
-| `sandbox.mjs <kịch bản>` | dựng dữ liệu trong không gian **Cá nhân** (kịch bản `cook`: lô cà chua 1 kg + trứng 4 quả, công thức "Thử tương tác", hai món Dự kiến X (sáng) và Y (trưa) hôm nay) |
-| `deviceB.mjs` | thao tác của "thiết bị B": `cook <X\|Y\|mã>`, `consume <tomato\|eggs\|mã lô> <lượng> [kg\|qua]`, `status` |
+| `sandbox.mjs <kịch bản>` | dựng dữ liệu trong không gian **Cá nhân** (kịch bản `cook`: lô cà chua 1 kg + trứng 4 quả, công thức "Thử tương tác", hai món Dự kiến X (sáng) và Y (trưa) hôm nay; kịch bản `report`: 7 lô có giá qua danh sách "Thử báo cáo …" và 3 lô nhập tay không giá cho UC21/UC22) |
+| `deviceB.mjs` | thao tác của "thiết bị B": `cook <X\|Y\|mã>`, `consume <tomato\|eggs\|mã lô> <lượng> [kg\|qua]`, `discard <tên\|mã lô> <lượng> [lý do]`, `report [spending\|consumption\|waste]`, `status` |
 | `cleanup.mjs` | tiêu hết lô Cá nhân, xóa món Dự kiến và công thức bắt đầu bằng "Thử" (món Đã nấu không xóa được) |
 | `adb.sh` | `setup`, `open "<route>"`, `shot`, `tap`, `swipe`, `back` (tự thêm adb vào PATH) |
 
@@ -29,3 +29,14 @@ node scripts/interactive/cleanup.mjs
 ```
 
 Agent hỏi người thực hiện bằng `AskUserQuestion` sau mỗi bước ("bấm Xác nhận rồi cho biết điều xảy ra", các lựa chọn là các kết quả có thể xảy ra) rồi đối chiếu bằng `deviceB.mjs status`. Thêm kịch bản mới: viết hàm dựng dữ liệu trong `sandbox.mjs` và lưu id vào ngữ cảnh.
+
+## Ví dụ: UC21/UC22 (K5.5)
+
+```sh
+node scripts/interactive/sandbox.mjs report                    # dựng dữ liệu báo cáo ở Cá nhân (chỉ chạy một lần: danh sách "Thử báo cáo …" không xóa được)
+./scripts/interactive/adb.sh open "statistics"                 # chọn không gian Cá nhân trước
+node scripts/interactive/deviceB.mjs report waste              # số liệu backend để đối chiếu với màn
+node scripts/interactive/deviceB.mjs discard "Cà chua" 0.2 spoiled   # B bỏ thêm lô khi màn đang mở → kéo làm mới/quay lại màn, số tăng
+```
+
+Xuất báo cáo: bấm "Xuất báo cáo" → PDF/CSV, quan sát toast, bảng chia sẻ; rồi `deviceB.mjs`/hộp thư để thấy thông báo "Báo cáo đã sẵn sàng". `cleanup.mjs` tiêu hết lô nhưng **không xóa** lô đã bỏ, nhật ký tiêu thụ, danh sách mua đã hoàn tất, thông báo.
