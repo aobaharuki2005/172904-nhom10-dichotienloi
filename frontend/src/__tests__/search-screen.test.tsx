@@ -65,7 +65,7 @@ describe('UC20 · 02 Kết quả tìm kiếm', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Trứng xào cà chua' }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/recipe-detail', params: { id: 'r1' } });
     await fireEvent.press(screen.getByRole('button', { name: 'Cà chua bi' }));
-    expect(router.push).toHaveBeenCalledWith('/pantry-add');
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/pantry-add', params: { foodId: 'f1' } });
   });
 
   it('không có kết quả hiện MSG18 và Xóa bộ lọc khi đang lọc', async () => {

@@ -6,14 +6,15 @@ import PantryAdd from '@/app/pantry-add';
 import { ApiError } from '@/api/errors';
 import { useToastStore } from '@/state/toast';
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: jest.fn(() => ({})) }));
 jest.mock('@/api', () => ({ ...jest.requireActual('@/api/errors') }));
 jest.mock('@/features/home/queries', () => ({ useActiveSpace: jest.fn() }));
-jest.mock('@/features/catalog/queries', () => ({ ...jest.requireActual('@/features/catalog/queries'), useCatalog: jest.fn(), useFoodSuggest: jest.fn() }));
+jest.mock('@/features/catalog/queries', () => ({ ...jest.requireActual('@/features/catalog/queries'), useCatalog: jest.fn(), useFoodSuggest: jest.fn(), useFoodDirectory: jest.fn() }));
 jest.mock('@/features/fridge/stock', () => ({ ...jest.requireActual('@/features/fridge/stock'), createLot: jest.fn() }));
 jest.mock('@/features/shared/format', () => ({ ...jest.requireActual('@/features/shared/format'), todayVn: () => '2025-12-08' }));
 
 const { router } = jest.requireMock('expo-router');
+const routerMod = jest.requireMock('expo-router');
 const stock = jest.requireMock('@/features/fridge/stock');
 const home = jest.requireMock('@/features/home/queries');
 const catalogQ = jest.requireMock('@/features/catalog/queries');
@@ -35,6 +36,8 @@ beforeEach(() => {
   home.useActiveSpace.mockReturnValue({ spaceId: 's1', space: { id: 's1', name: 'Nhóm Gia đình', kind: 'family' }, spaces: [] });
   catalogQ.useCatalog.mockReturnValue({ data: catalog });
   catalogQ.useFoodSuggest.mockReturnValue({ data: [milk] });
+  catalogQ.useFoodDirectory.mockReturnValue({ data: { [milk.id]: milk } });
+  routerMod.useLocalSearchParams.mockReturnValue({});
   stock.createLot.mockResolvedValue({ id: 'lot1' });
 });
 
@@ -45,6 +48,14 @@ async function fillValid() {
 }
 
 describe('UC11 · B Thêm thực phẩm', () => {
+  it('mở từ tìm kiếm (UC20) điền sẵn thực phẩm, đơn vị, vị trí và hạn đề xuất', async () => {
+    routerMod.useLocalSearchParams.mockReturnValue({ foodId: 'f-milk' });
+    await setup();
+    await waitFor(() => expect(screen.getByLabelText('Thực phẩm *').props.value).toBe('Sữa tươi không đường'));
+    expect(screen.getByLabelText('Ngày hết hạn *').props.value).toBe('15/12/2025');
+    expect(screen.getByText('hộp')).toBeTruthy();
+  });
+
   it('B4: chọn gợi ý điền đơn vị, vị trí và hạn đề xuất', async () => {
     await setup();
     await fillValid();

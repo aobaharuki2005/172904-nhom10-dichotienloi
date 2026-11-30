@@ -103,7 +103,7 @@ export default function SearchScreen() {
           <>
             <LotSection rows={lotRows} onPress={openLot} />
             <RecipeSection recipes={groups.recipes} onPress={(r) => router.push({ pathname: '/recipe-detail', params: { id: r.id } })} />
-            <FoodSection foods={groups.foods} catalog={catalog} onPress={() => router.push('/pantry-add')} />
+            <FoodSection foods={groups.foods} catalog={catalog} onPress={(food) => router.push({ pathname: '/pantry-add', params: { foodId: food.id } })} />
           </>
         )}
       </ScrollView>

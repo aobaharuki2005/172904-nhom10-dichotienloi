@@ -6,7 +6,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 
 ## Bước kế tiếp (hiện tại)
 
-0. **K6** (thứ tự đã chốt 30/11: K7 trước, K6 sau): K7.0–K7.4 và **K6.0 (nền Q01)** và **K6.1 (giao diện)** đã dựng; tiếp **K6.2** (mục danh mục điền sẵn tên ở `pantry-add`, `invalidateQueries` cho `['search']`, rà nối). K6-01…K6-03 chờ kiểm trên máy. Kế hoạch ở `LOGGING.md` mục 7, nhật kí K6 ở cuối mục đó. K7 cần Metro khởi động lại và chạy trên máy (K7-01…K7-26).
+0. **K6** (thứ tự đã chốt 30/11: K7 trước, K6 sau): K7.0–K7.4 và **K6.0 (nền Q01)** và **K6.1 (giao diện)** đã dựng; **K6.2** (nối) cũng đã dựng, UC20 xong về mã; K6-01…K6-03 chờ kiểm trên máy. Sau đó: kịch bản testing theo `TESTER.md`, ESLint, hạng mục treo ở mục 1 và 5. Kế hoạch ở `LOGGING.md` mục 7, nhật kí K6 ở cuối mục đó. K7 cần Metro khởi động lại và chạy trên máy (K7-01…K7-26).
 
 1. Hoàn tất phần còn lại của K5 (xem K5.5): thất bại xuất E01, rời màn khi đang tạo, báo cáo rỗng E02/E03b, mất mạng, thông báo nhắc hạn và phân công thật, chặn quản trị viên khỏi Thống kê (BR23).
 2. Làm K6 → K7 theo `../../docs/FE-HANDOFF.md`; trang Quản trị riêng (UC23–UC25, BR23) **làm sau cùng**; UC20 (tìm kiếm) và các mục tầng 2–3 còn lại theo thứ tự đó.
@@ -84,3 +84,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 ### K6.1 · Giao diện UC20 (30/11/2026)
 - Xong: route `search` (ô gõ làm trễ, bộ lọc loại/vị trí/hạn, thẻ lọc ×, ba nhóm kết quả, MSG18, MSG33 + Thử lại), nối từ Trang chủ; dùng lại `FoodRow`, `FilterSheet`, `Pill`. Lệch hi-fi: thẻ công thức không có mô tả nguyên liệu (Q01 chỉ trả tên) và vài chữ giao diện (xem `LOGGING.md` K6.1).
 - Kiểm: `tsc` sạch; thêm `search-rows` (4) và `search-screen` (7) đạt; 81 suites / 674 tests đạt. **Chưa chạy trên máy**: K6-01…K6-03 (cần Metro khởi động lại vì có route mới).
+
+### K6.2 · Nối UC20 (30/11/2026)
+- Xong: chạm mục danh mục mở Thêm thực phẩm đã điền sẵn (UC11 · B3); `['search']` được làm mới sau mọi thao tác ghi lô và công thức; bộ lọc giữ trong phiên màn hình.
+- Kiểm: `tsc` sạch; 81 suites / 675 tests đạt. **Chưa chạy trên máy**: K6-01…K6-03.

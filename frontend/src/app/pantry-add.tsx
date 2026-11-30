@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,7 +12,7 @@ import { Dialog } from '@/components/Dialog';
 import { Field } from '@/components/Field';
 import { Icon } from '@/components/Icon';
 import { TextButton } from '@/components/TextButton';
-import { unitName, unitsOfSameDimension, useCatalog, useFoodSuggest } from '@/features/catalog/queries';
+import { unitName, unitsOfSameDimension, useCatalog, useFoodDirectory, useFoodSuggest } from '@/features/catalog/queries';
 import { ChoiceSheet, SelectBox } from '@/features/fridge/pickers';
 import { createLot, isExpired, STOCK_MSG, suggestedExpiry, suggestionMeta, validateLot, type FoodSuggestion, type LotErrors, type LotForm } from '@/features/fridge/stock';
 import { LOCATION_LABEL, LOCATIONS, type StorageLocation } from '@/features/fridge/status';
@@ -59,6 +59,17 @@ export default function PantryAddScreen() {
   const [confirmExpired, setConfirmExpired] = useState<{ purchasedOn: string; expiresOn: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+
+  const { foodId: presetFoodId } = useLocalSearchParams<{ foodId?: string }>();
+  const directory = useFoodDirectory(spaceId).data;
+  const presetDone = useRef(false);
+  useEffect(() => {
+    const food = presetFoodId ? directory?.[presetFoodId] : undefined;
+    if (presetDone.current || !food) return;
+    presetDone.current = true;
+    pickFood(food);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presetFoodId, directory]);
 
   const suggest = useFoodSuggest(spaceId, suggestOn ? form.name : '');
   const showSuggest = suggestOn && form.name.trim().length >= 2;
@@ -126,7 +137,7 @@ export default function PantryAddScreen() {
     try {
       await createLot(spaceId, form, checked.purchasedOn, checked.expiresOn, isExpired(checked.expiresOn, today));
       await Promise.all(
-        [['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['expiring-lots'], ['expiring'], ['recipe'], ['suggestions'], ['report'], ['food-suggest']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+        [['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['search'], ['expiring-lots'], ['expiring'], ['recipe'], ['suggestions'], ['report'], ['food-suggest']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       );
       useToastStore.getState().show(STOCK_MSG.saved);
       router.back();
