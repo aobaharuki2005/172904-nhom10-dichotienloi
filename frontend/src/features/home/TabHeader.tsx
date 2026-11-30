@@ -52,6 +52,10 @@ export function TabHeader({ title }: { title: string }) {
           setAccount(false);
           router.push('/settings');
         }}
+        onStats={() => {
+          setAccount(false);
+          router.push('/statistics');
+        }}
         onChangePassword={() => {
           setAccount(false);
           router.push('/change-password');

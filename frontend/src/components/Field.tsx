@@ -9,6 +9,8 @@ import { Icon } from './Icon';
 interface Props extends Omit<TextInputProps, 'style'> {
   label: string;
   error?: string;
+  /** Viền đỏ không kèm câu lỗi dưới ô (câu lỗi hiện chung cho nhiều ô). */
+  invalid?: boolean;
   /** Gợi ý xám 12px dưới ô khi không có lỗi (ví dụ quy tắc mật khẩu). */
   hint?: string;
   trailing?: ReactNode;
@@ -16,15 +18,15 @@ interface Props extends Omit<TextInputProps, 'style'> {
 
 /** Ô nhập theo kit Figma (Field): nhãn, hộp 50px, viền xanh khi focus, viền đỏ và gợi ý khi lỗi. */
 export const Field = forwardRef<ComponentRef<typeof TextInput>, Props>(function Field(
-  { label, error, hint, trailing, editable = true, onFocus, onBlur, ...rest },
+  { label, error, invalid, hint, trailing, editable = true, onFocus, onBlur, ...rest },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
-  const border = error ? colors.red.primary : focused ? colors.green.primary : colors.gray.g02;
+  const border = error || invalid ? colors.red.primary : focused ? colors.green.primary : colors.gray.g02;
   return (
     <View style={styles.wrap}>
       <Text style={styles.label}>{label}</Text>
-      <View style={[styles.box, { borderColor: border, borderWidth: error || focused ? 1.5 : 1 }, !editable && styles.disabled]}>
+      <View style={[styles.box, { borderColor: border, borderWidth: error || invalid || focused ? 1.5 : 1 }, !editable && styles.disabled]}>
         <TextInput
           ref={ref}
           accessibilityLabel={label}
