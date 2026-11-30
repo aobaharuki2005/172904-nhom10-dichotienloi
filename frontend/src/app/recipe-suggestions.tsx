@@ -93,6 +93,7 @@ export default function RecipeSuggestionsScreen() {
             <Banner tone="warning" message={SUGGEST_MSG.emptyPantry} />
             <Button label="Thêm thực phẩm" onPress={() => router.push('/pantry-add')} />
             <Text style={styles.section}>Công thức mẫu phổ biến</Text>
+            {!templates.isLoading && (templates.data ?? []).length === 0 ? <Text style={styles.empty}>Chưa có công thức mẫu nào.</Text> : null}
             {(templates.data ?? []).slice(0, 5).map((r) => (
               <Pressable key={r.id} accessibilityRole="button" accessibilityLabel={r.name} style={styles.template} onPress={() => open(r.id)}>
                 <View style={styles.texts}>

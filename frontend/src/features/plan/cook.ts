@@ -227,6 +227,19 @@ export function allocateLots(l: CookDraftLine): { lots: { lot: PreviewLot; base:
   return { lots, overflow: l.lots.length === 0 && l.expiredPicked.length > 0 ? 0 : left };
 }
 
+/** Lượng dự kiến trừ ở từng lô đã hết hạn (cơ sở): phần còn thiếu sau các lô còn hạn; chỉ lô đã tích mới làm giảm phần còn lại. */
+export function allocateExpired(l: CookDraftLine): Record<string, number> {
+  const want = Math.max(0, quantityBase(l) ?? 0);
+  let left = Math.round((want - allocateLots({ ...l, outside: false }).lots.reduce((a, x) => a + x.base, 0)) * 100) / 100;
+  const out: Record<string, number> = {};
+  for (const lot of l.expiredLots) {
+    const take = Math.max(0, Math.min(lot.quantity, left));
+    out[lot.lotId] = take;
+    if (l.expiredPicked.includes(lot.lotId)) left = Math.round((left - take) * 100) / 100;
+  }
+  return out;
+}
+
 /** Hạn của lô trong bảng: "Còn 1 ngày" (hổ phách khi còn ≤ 3 ngày) hoặc "Quá hạn 2 ngày" (đỏ). */
 export function lotExpiryNote(expiresOn: string, today: string): { text: string; tone: 'normal' | 'warn' | 'expired' } {
   const days = Math.round((Date.parse(`${expiresOn}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);

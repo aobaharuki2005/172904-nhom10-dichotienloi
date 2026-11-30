@@ -6,6 +6,12 @@ describe('lượng', () => {
     expect(parseQuantity(' 1.25 ')).toBe('1.25');
     expect(parseQuantity('3')).toBe('3.00');
   });
+  it('parseQuantity hiểu lại dạng formatQuantity có dấu chấm tách nghìn', () => {
+    for (const n of [1000, 1250, 1500.5, 12000, 1234567.89]) expect(parseQuantity(formatQuantity(n))).toBe(n.toFixed(2));
+    expect(parseQuantity('1.250')).toBe('1250.00');
+    expect(parseQuantity('1.250,5')).toBe('1250.50');
+    expect(parseQuantity('1.2500')).toBeNull();
+  });
   it('parseQuantity từ chối rỗng, 0, âm, quá 2 chữ số thập phân, chữ', () => {
     for (const bad of ['', '0', '0,00', '-1', '1,234', 'abc', '1,2,3']) expect(parseQuantity(bad)).toBeNull();
   });

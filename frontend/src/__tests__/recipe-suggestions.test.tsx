@@ -113,6 +113,12 @@ describe('UC18 · 02 Gợi ý món ăn', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/recipe-detail', params: { id: 't1' } });
   });
 
+  it('E01: chưa có công thức mẫu thì báo thay vì để trống', async () => {
+    pq.useSuggestions.mockReturnValue(result('empty_pantry', []));
+    await setup();
+    expect(screen.getByText('Chưa có công thức mẫu nào.')).toBeTruthy();
+  });
+
   it('mất kết nối hiện MSG33 kèm Thử lại; khẩu phần không tính được hiện chữ riêng', async () => {
     const refetch = jest.fn();
     pq.useSuggestions.mockReturnValue({ data: undefined, isLoading: false, isError: true, error: new ApiError({ kind: 'network', message: 'x' }), refetch });

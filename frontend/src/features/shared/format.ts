@@ -2,7 +2,9 @@ const VN_OFFSET_MS = 7 * 3600 * 1000;
 
 /** Chuỗi thập phân gửi API ("0.50") từ chữ người dùng nhập ("0,5"); null nếu không hợp lệ (số dương, tối đa 2 chữ số thập phân). */
 export function parseQuantity(input: string): string | null {
-  const t = input.trim().replace(',', '.');
+  const raw = input.trim();
+  // Dạng do formatQuantity sinh ra: "1.250" hay "1.250,5" (dấu chấm tách nghìn); ba chữ số sau dấu chấm không thể là phần thập phân (tối đa hai chữ số).
+  const t = /^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(raw) ? raw.replace(/\./g, '').replace(',', '.') : raw.replace(',', '.');
   if (!/^\d{1,10}(\.\d{1,2})?$/.test(t)) return null;
   const n = Number(t);
   if (!(n > 0)) return null;

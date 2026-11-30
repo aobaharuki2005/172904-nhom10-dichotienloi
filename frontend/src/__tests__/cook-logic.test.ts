@@ -1,5 +1,5 @@
 import { ApiError } from '@/api/errors';
-import { allocateLots, cookSubtitle, lotExpiryNote, buildCookBody, buildCookDraft, canConfirm, cookErrorKind, cookLineErrors, cookOutcome, isAlreadyCookedPreview, lineIssue, lotQuantityLabel, shortLabel } from '@/features/plan/cook';
+import { allocateExpired, allocateLots, cookSubtitle, lotExpiryNote, buildCookBody, buildCookDraft, canConfirm, cookErrorKind, cookLineErrors, cookOutcome, isAlreadyCookedPreview, lineIssue, lotQuantityLabel, shortLabel } from '@/features/plan/cook';
 
 const catalog: any = {
   categories: [],
@@ -103,6 +103,14 @@ describe('UC19 · xác nhận đã nấu (logic)', () => {
     expect(cookOutcome({ alreadyCooked: false, skippedStock: true })).toEqual({ alreadyCooked: false, stockDeducted: false });
   });
 
+  it('lượng mặc định từ 1.000 g trở lên vẫn hợp lệ và gửi đúng (dấu chấm tách nghìn)', () => {
+    const d = draft([line({ requiredQuantity: 1000, deductions: [lot('A', 1000)] })], { cc: 'g' });
+    expect(d[0].quantity).toBe('1.000');
+    expect(cookLineErrors(d)).toEqual({});
+    expect(buildCookBody(d, 4, false).lines).toEqual([{ foodId: 'cc', unitId: 'g', quantity: '1000.00' }]);
+    expect(allocateLots(d[0]).lots.map((x) => x.base)).toEqual([1000]);
+  });
+
   it('ước tính lô trừ khi sửa lượng: lấp theo FEFO tới mức tối đa của bảng xem trước', () => {
     const d = draft([line()]);
     expect(allocateLots(d[0]).lots.map((x) => x.base)).toEqual([400, 100]);
@@ -110,6 +118,13 @@ describe('UC19 · xác nhận đã nấu (logic)', () => {
     expect(allocateLots(d[0]).lots.map((x) => x.base)).toEqual([300, 0]);
     d[0].quantity = '0,7';
     expect(allocateLots(d[0])).toMatchObject({ overflow: 200 });
+  });
+
+  it('lô hết hạn: lượng trừ dự kiến là phần còn thiếu sau lô còn hạn, tối đa lượng của lô', () => {
+    const d = draft([line({ deductions: [lot('A', 300)], shortQuantity: 200, expiredLots: [lot('X', 150, '2025-12-06'), lot('Y', 400, '2025-12-05')] })]);
+    expect(allocateExpired(d[0])).toEqual({ X: 150, Y: 200 });
+    d[0].expiredPicked = ['X'];
+    expect(allocateExpired(d[0])).toEqual({ X: 150, Y: 50 });
   });
 
   it('hạn của lô: Còn n ngày (hổ phách khi ≤ 3), Quá hạn, Hết hạn hôm nay', () => {

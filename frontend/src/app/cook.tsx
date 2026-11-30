@@ -14,7 +14,7 @@ import { Stepper } from '@/components/Stepper';
 import { TextButton } from '@/components/TextButton';
 import { useCatalog } from '@/features/catalog/queries';
 import { useActiveSpace } from '@/features/home/queries';
-import { allocateLots, buildCookBody, buildCookDraft, canConfirm, COOK_INVALIDATE_KEYS, COOK_MSG, cookErrorKind, cookLineErrors, cookMeal, cookSubtitle, isAlreadyCookedPreview, lineIssue, lotExpiryNote, lotQuantityLabel, shortLabel, type CookDraftLine } from '@/features/plan/cook';
+import { allocateExpired, allocateLots, buildCookBody, buildCookDraft, canConfirm, COOK_INVALIDATE_KEYS, COOK_MSG, cookErrorKind, cookLineErrors, cookMeal, cookSubtitle, isAlreadyCookedPreview, lineIssue, lotExpiryNote, lotQuantityLabel, shortLabel, type CookDraftLine } from '@/features/plan/cook';
 import { dayLabel, MEAL_SLOT_LABEL } from '@/features/plan/plan';
 import { useCookPreview } from '@/features/plan/queries';
 import { useRecipe } from '@/features/recipes/queries';
@@ -143,6 +143,7 @@ export default function CookScreen() {
             {lines.map((l, i) => {
               const issue = lineIssue(l);
               const alloc = allocateLots(l);
+              const expiredAlloc = allocateExpired(l);
               return (
                 <View key={l.foodId} style={styles.block}>
                   <View style={styles.titleRow}>
@@ -192,7 +193,7 @@ export default function CookScreen() {
                               <Text style={styles.lot}>{`Lô HSD ${formatDate(lot.expiresOn).slice(0, 5)}`}</Text>
                               <Text style={[styles.lotNote, styles.expired]}>{n.text}</Text>
                             </View>
-                            <Text style={styles.small}>{`trừ ${lotQuantityLabel(l, lot)}`}</Text>
+                            <Text style={styles.small}>{`trừ ${lotQuantityLabel(l, { ...lot, quantity: expiredAlloc[lot.lotId] ?? lot.quantity })}`}</Text>
                           </Pressable>
                         );
                       })

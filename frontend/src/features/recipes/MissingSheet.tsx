@@ -89,8 +89,8 @@ export function MissingSheet({ visible, recipe, servings, names, onClose }: Prop
   }
 
   useEffect(() => {
-    if (visible) void load();
-  }, [visible, recipe.id, servings]);
+    if (visible && catalog) void load();
+  }, [visible, recipe.id, servings, !!catalog]);
 
   useEffect(() => {
     if (!visible || !lists.data) return;

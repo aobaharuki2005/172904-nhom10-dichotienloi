@@ -89,7 +89,7 @@ describe('UC16 · 01 Chi tiết công thức', () => {
   it('UC19: "Đã nấu" khóa khi chưa có món Dự kiến hôm nay hoặc đã qua dùng công thức này', async () => {
     await setup(recipe(), [{ id: 'f', recipeId: 'r1', status: 'planned', date: '2025-12-09', mealSlot: 'dinner', servings: 2 }, { id: 'x', recipeId: 'r1', status: 'cooked', date: '2025-12-08', mealSlot: 'lunch', servings: 2 }]);
     expect(screen.getByRole('button', { name: 'Đã nấu' }).props.accessibilityState.disabled).toBe(true);
-    expect(screen.getByText(/Chọn "Thêm vào lịch" cho một bữa hôm nay hoặc đã qua/)).toBeTruthy();
+    expect(screen.getByText(/Chưa có bữa Dự kiến từ hôm nay trở về trước/)).toBeTruthy();
   });
 
   it('UC19: một món nấu được thì mở thẳng màn xác nhận; nhiều món thì chọn món trước', async () => {

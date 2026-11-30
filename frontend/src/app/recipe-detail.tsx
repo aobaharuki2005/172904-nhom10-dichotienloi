@@ -213,7 +213,7 @@ export default function RecipeDetailScreen() {
               <View style={styles.half}><Button label="Thêm vào lịch" variant="secondary" onPress={() => setAdding(true)} /></View>
               <View style={styles.half}><Button label="Đã nấu" variant="secondary" disabled={cookable.length === 0} onPress={() => (cookable.length === 1 ? cook(cookable[0].id) : setPickingMeal(true))} /></View>
             </View>
-            {cookable.length === 0 && !meals.isLoading && !meals.isError ? <Text style={styles.hint}>Chọn "Thêm vào lịch" cho một bữa hôm nay hoặc đã qua để xác nhận đã nấu.</Text> : null}
+            {cookable.length === 0 && !meals.isLoading && !meals.isError ? <Text style={styles.hint}>Chưa có bữa Dự kiến từ hôm nay trở về trước.</Text> : null}
           </BottomCtaBar>
 
           <BottomSheet visible={menu} title={r.name} onClose={() => setMenu(false)}>
