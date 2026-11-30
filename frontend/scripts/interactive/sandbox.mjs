@@ -39,7 +39,44 @@ if (scenario === 'cook') {
   saveCtx({ scenario, spaceId: sid, recipeId: r, lots: { tomato: tomatoLot, eggs: eggLot }, meals: { X: x, Y: y }, units: { kg: UNIT.kg, qua } });
   out('Đã dựng kịch bản cook:', loadCtx());
   console.log('\nMở trên điện thoại (không gian Cá nhân): ./scripts/interactive/adb.sh open "cook?mealId=<X hoặc Y>"');
+} else if (scenario === 'report') {
+  // Dữ liệu cho UC21/UC22 ở không gian Cá nhân: lô có giá (qua danh sách mua → mua → cất vào tủ) ở nhiều tuần, lô không giá, bỏ đi đủ ba lý do, dùng lô.
+  const bo = await unitId('bó');
+  const hop = await unitId('hộp');
+  const qua = await unitId('quả');
+  // Mỗi mục: lô có giá mua hôm nay (xem ghi chú bên dưới).
+  const specs = [
+    { food: 'Cà chua', unit: UNIT.kg, qty: '2.00', price: 25000, ago: 20 },
+    { food: 'Thịt ba chỉ', unit: UNIT.kg, qty: '1.00', price: 120000, ago: 13 },
+    { food: 'Rau muống', unit: bo, qty: '4.00', price: 8000, ago: 13 },
+    { food: 'Sữa tươi', unit: hop, qty: '6.00', price: 12000, ago: 6 },
+    { food: 'Trứng gà', unit: qua, qty: '10.00', price: 3500, ago: 6 },
+    { food: 'Cà chua', unit: UNIT.kg, qty: '1.00', price: 30000, ago: 1 },
+    { food: 'Rau muống', unit: bo, qty: '2.00', price: 9000, ago: 0 },
+  ];
+  const lots = [];
+  for (const sp of specs) {
+    const foodId = await findFood(sid, sp.food);
+    const l = await call('POST', `/spaces/${sid}/shopping-lists`, { body: { name: `Thử báo cáo ${sp.food}`, plannedDate: day(0) } });
+    if (l.status >= 300) throw new Error(`list: ${JSON.stringify(l.json)}`);
+    const it = await call('POST', `/spaces/${sid}/shopping-lists/${l.json.data.id}/items`, { body: { foodId, unitId: sp.unit, quantity: sp.qty } });
+    if (it.status >= 300) throw new Error(`item: ${JSON.stringify(it.json)}`);
+    const pu = await call('POST', `/spaces/${sid}/shopping-items/purchase`, { body: { items: [{ itemId: it.json.data.id }] } });
+    if (pu.status >= 300) throw new Error(`purchase: ${JSON.stringify(pu.json)}`);
+    const cur = pu.json.data.results[0].current;
+    const pa = await call('PATCH', `/spaces/${sid}/shopping-items/${cur.id}`, { body: { unitPrice: sp.price }, ifMatch: cur.version });
+    if (pa.status >= 300) throw new Error(`price: ${JSON.stringify(pa.json)}`);
+    const st = await call('POST', `/spaces/${sid}/shopping-items/stock`, { body: { items: [{ itemId: cur.id, foodId, storageLocation: 'chill', expiresOn: day(5) }] } });
+    if (st.status >= 300) throw new Error(`stock: ${JSON.stringify(st.json)}`);
+    lots.push({ food: sp.food, listId: l.json.data.id, itemId: cur.id, stock: st.json.data.results[0] });
+  }
+  // Lô không giá (BR21): nhập tay, không qua danh sách mua.
+  // Backend không cho ngày dự kiến ở quá khứ nên mọi lô có giá đều mua "hôm nay"; chỉ lô nhập tay mới lùi được ngày mua (và không có giá).
+  const unpriced = [];
+  for (const [food, unit, qty, ago] of [['Đậu phụ', await unitId('bìa'), '3.00', 2], ['Cà chua', UNIT.kg, '1.00', 9], ['Rau muống', bo, '2.00', 16]]) unpriced.push(await lot(await findFood(sid, food), unit, qty, day(4), day(-ago)));
+  saveCtx({ scenario, spaceId: sid, lots, unpricedLots: unpriced });
+  out('Đã dựng kịch bản report:', loadCtx());
 } else {
-  console.error(`Kịch bản không có: ${scenario} (hiện có: cook)`);
+  console.error(`Kịch bản không có: ${scenario} (hiện có: cook, report)`);
   process.exit(1);
 }

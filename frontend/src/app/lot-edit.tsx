@@ -91,7 +91,7 @@ export default function LotEditScreen() {
     setBusy(true);
     try {
       await patchLot(spaceId, lot.id, lot.version, patch);
-      await Promise.all([['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['expiring-lots'], ['expiring'], ['recipe'], ['suggestions']].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+      await Promise.all([['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['expiring-lots'], ['expiring'], ['recipe'], ['suggestions'], ['report']].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
       useToastStore.getState().show(ADJUST_MSG.saved);
       router.back();
     } catch (e) {

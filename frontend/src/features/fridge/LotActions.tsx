@@ -94,7 +94,7 @@ export function LotActions({ request, lots, foodName, onClose }: Props) {
   };
 
   async function refreshAll() {
-    await Promise.all([['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['expiring-lots'], ['expiring'], ['recipe'], ['suggestions']].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+    await Promise.all([['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['expiring-lots'], ['expiring'], ['recipe'], ['suggestions'], ['report']].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
   }
 
   function fail(e: unknown) {

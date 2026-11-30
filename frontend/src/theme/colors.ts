@@ -4,6 +4,7 @@ export const colors = {
   amber: { primary: '#F5A524', dark: '#A15C00', light: '#FFF4DB' },
   red: { primary: '#E5484D', dark: '#B42318', light: '#FDECEC' },
   gray: { g01: '#F6F6F6', g02: '#E8E8E8', g03: '#BDBDBD', g04: '#666666' },
+  chart: { series1: '#2A78D6', series2: '#EB6834', series3: '#1BAF7A' },
   black: '#000000',
   white: '#FFFFFF',
 } as const;

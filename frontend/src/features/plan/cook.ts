@@ -254,4 +254,4 @@ export function cookSubtitle(meal: Pick<Meal, 'name' | 'date' | 'mealSlot'>, tod
 }
 
 /** Khóa làm mới sau khi xác nhận nấu: lịch, tủ lạnh, đối chiếu công thức, gợi ý, thẻ sắp hết hạn. */
-export const COOK_INVALIDATE_KEYS = [['meals'], ['cook-preview'], ['suggestions'], ['recipe'], ['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['expiring-lots'], ['expiring']] as const;
+export const COOK_INVALIDATE_KEYS = [['meals'], ['cook-preview'], ['suggestions'], ['report'], ['recipe'], ['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['expiring-lots'], ['expiring']] as const;
