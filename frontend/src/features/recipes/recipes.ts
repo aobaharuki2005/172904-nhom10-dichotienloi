@@ -6,7 +6,13 @@ import { MSG01, MSG10, MSG16 } from '@/features/shared/messages';
 export type Recipe = Schemas['Recipe'];
 export type RecipeInput = Schemas['RecipeInput'];
 export type Comparison = Schemas['Comparison'];
-export type MissingResult = Schemas['MissingResult'];
+/** Kiểu sinh ra là hợp với `unknown` nên dùng kiểu cấu trúc. */
+export interface MissingResult {
+  lines?: MissingPreviewLine[];
+  skippedMeals?: Schemas['MissingMeal'][];
+  suggestedPlannedDate?: string;
+  listId?: string;
+}
 export type MissingPreviewLine = Schemas['MissingPreviewLine'];
 
 export type MealSlotValue = '' | 'breakfast' | 'lunch' | 'dinner';

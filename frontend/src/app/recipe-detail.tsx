@@ -18,6 +18,7 @@ import { useCatalog } from '@/features/catalog/queries';
 import { daysLeft, expiryPhrase } from '@/features/fridge/fridge';
 import { useExpiringLots } from '@/features/fridge/queries';
 import { useActiveSpace } from '@/features/home/queries';
+import { MissingSheet } from '@/features/recipes/MissingSheet';
 import { AddToPlanSheet } from '@/features/plan/AddToPlanSheet';
 import { useMeals } from '@/features/plan/queries';
 import { planWindow } from '@/features/plan/plan';
@@ -53,6 +54,7 @@ export default function RecipeDetailScreen() {
   const [menu, setMenu] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [favOverride, setFavOverride] = useState<boolean | null>(null);
 
@@ -197,8 +199,9 @@ export default function RecipeDetailScreen() {
           </ScrollView>
 
           <BottomCtaBar>
+            <Button label="Thêm phần thiếu vào danh sách mua sắm" onPress={() => setMissing(true)} />
             {isTemplate ? <Button label="Sao chép thành bản riêng" loading={busy} onPress={() => void copy()} /> : null}
-            <Button label="Thêm vào lịch" variant={isTemplate ? 'secondary' : 'primary'} onPress={() => setAdding(true)} />
+            <Button label="Thêm vào lịch" variant="secondary" onPress={() => setAdding(true)} />
           </BottomCtaBar>
 
           <BottomSheet visible={menu} title={r.name} onClose={() => setMenu(false)}>
@@ -216,6 +219,7 @@ export default function RecipeDetailScreen() {
             secondaryLabel="Hủy"
             onSecondary={() => setConfirmDelete(false)}
           />
+          <MissingSheet visible={missing} recipe={r} servings={servings ?? r.servings} names={Object.fromEntries(r.ingredients.map((i) => [i.foodId, directory?.[i.foodId]?.name ?? '']))} onClose={() => setMissing(false)} />
           <AddToPlanSheet visible={adding} recipe={{ id: r.id, name: r.name, mealSlot: r.mealSlot || undefined }} onClose={() => setAdding(false)} />
         </>
       )}

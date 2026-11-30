@@ -17,7 +17,10 @@ import { useToastStore } from '@/state/toast';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
+import { Button } from '@/components/Button';
+
 import { AddMealSheet } from './AddMealSheet';
+import { RangeSheet } from './RangeSheet';
 import { MealCard } from './MealCard';
 import { deleteMeal, dayLabel, groupMeals, isPlannable, MEAL_HORIZON_DAYS, MEAL_MSG, MEAL_SLOT_LABEL, MEAL_SLOTS, mealsOf, restoreMeal, shiftWeek, updateMeal, weekDays, weekRangeLabel, weekStart, type Meal, type MealSlot } from './plan';
 import { checkKey, useMeals, useRecipeChecks } from './queries';
@@ -36,6 +39,7 @@ export function PlanTab() {
   const [mode, setMode] = useState<Mode>('week');
   const [anchor, setAnchor] = useState(today);
   const [adding, setAdding] = useState<{ date: string; slot: MealSlot } | null>(null);
+  const [picking, setPicking] = useState(false);
   const [scrollEnabled, setScrollEnabled] = useState(true);
   const { spaceId } = useActiveSpace();
   const queryClient = useQueryClient();
@@ -152,6 +156,10 @@ export function PlanTab() {
           })
         )}
       </ScrollView>
+      <View style={styles.footer}>
+        <Button label="Tạo danh sách mua sắm" onPress={() => setPicking(true)} />
+      </View>
+      <RangeSheet visible={picking} initial={range} onClose={() => setPicking(false)} onConfirm={(r) => { setPicking(false); router.push({ pathname: '/shopping-from-plan', params: r }); }} />
 
       <AddMealSheet visible={!!adding} date={adding?.date ?? today} slot={adding?.slot ?? 'dinner'} slotMeals={slotMeals} onClose={() => setAdding(null)} />
     </View>
@@ -160,7 +168,8 @@ export function PlanTab() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.white },
-  body: { gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 100 },
+  body: { gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16 },
+  footer: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.white },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   navLabel: { fontFamily: font.semibold, fontSize: 18, lineHeight: 26, color: colors.black },
   loading: { marginTop: 24 },
