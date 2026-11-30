@@ -58,6 +58,7 @@ export const COOK_MSG = {
   /** Chữ giao diện (UC19 · E04). */
   alreadyCooked: 'Món này đã được xác nhận nấu – không trừ kho lần nữa.',
   expiredOnly: 'Chỉ còn lô đã hết hạn: không tự trừ, tích chọn nếu vẫn dùng.',
+  pending: 'Còn nguyên liệu thiếu hoặc lô đã hết hạn chưa xử lý. Chọn "Bỏ qua", tích lô hoặc bổ sung tồn kho trước khi xác nhận.',
   conflictTitle: 'Dữ liệu đã thay đổi',
   reload: 'Tải lại bảng xem trước',
 } as const;
@@ -78,10 +79,9 @@ export function cookErrorKind(e: unknown): 'conflict' | 'offline' | 'other' {
   return k === 'conflict' ? 'conflict' : k === 'offline' ? 'offline' : 'other';
 }
 
-/** Xem trước thất bại vì món đã nấu (422 mã 4004) khi món đáng lẽ nấu được (hôm nay hoặc đã qua): E04. */
-export function isAlreadyCookedPreview(e: unknown, meal: Pick<Meal, 'date'>, today: string): boolean {
-  const k = failureKind(e);
-  return k === 'invalid' && meal.date <= today && (e as { code?: number }).code === 4004;
+/** Xem trước thất bại vì món đã nấu (422 mã 4004, chữ "Món đã nấu"): E04. Món tương lai cũng 422 mã 4004 nhưng có chữ khác. */
+export function isAlreadyCookedPreview(e: unknown): boolean {
+  return failureKind(e) === 'invalid' && (e as { code?: number }).code === 4004 && /đã nấu/i.test((e as Error).message ?? '');
 }
 
 // ---- Nháp bảng xem trước (UC19 · 02) ----
@@ -211,3 +211,34 @@ export function buildCookBody(lines: CookDraftLine[], servings: number, skipStoc
 export function cookOutcome(r: Pick<CookResult, 'alreadyCooked' | 'skippedStock'>): { alreadyCooked: boolean; stockDeducted: boolean } {
   return { alreadyCooked: r.alreadyCooked, stockDeducted: !r.skippedStock };
 }
+
+/**
+ * Lượng trừ dự kiến ở từng lô chưa hết hạn khi người dùng sửa lượng thực dùng: lấp theo FEFO tới mức tối đa của bảng xem trước.
+ * Backend không cho sửa riêng từng lô nên đây chỉ là ước tính hiển thị; phần vượt bảng xem trước (nếu có) backend vẫn trừ tiếp theo FEFO.
+ */
+export function allocateLots(l: CookDraftLine): { lots: { lot: PreviewLot; base: number }[]; overflow: number } {
+  let left = Math.max(0, quantityBase(l) ?? 0);
+  if (l.outside) left = Math.min(left, sum(l.lots));
+  const lots = l.lots.map((lot) => {
+    const take = Math.min(left, lot.quantity);
+    left = Math.round((left - take) * 100) / 100;
+    return { lot, base: take };
+  });
+  return { lots, overflow: l.lots.length === 0 && l.expiredPicked.length > 0 ? 0 : left };
+}
+
+/** Hạn của lô trong bảng: "Còn 1 ngày" (hổ phách khi còn ≤ 3 ngày) hoặc "Quá hạn 2 ngày" (đỏ). */
+export function lotExpiryNote(expiresOn: string, today: string): { text: string; tone: 'normal' | 'warn' | 'expired' } {
+  const days = Math.round((Date.parse(`${expiresOn}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+  if (days < 0) return { text: `Quá hạn ${-days} ngày`, tone: 'expired' };
+  if (days === 0) return { text: 'Hết hạn hôm nay', tone: 'warn' };
+  return { text: `Còn ${days} ngày`, tone: days <= 3 ? 'warn' : 'normal' };
+}
+
+/** Phụ đề màn: "Trứng xào cà chua · Trưa hôm nay" (ngày khác hôm nay: "Trưa T6 12/12"). */
+export function cookSubtitle(meal: Pick<Meal, 'name' | 'date' | 'mealSlot'>, today: string, slotLabel: string, dayText: string): string {
+  return `${meal.name} · ${slotLabel} ${meal.date === today ? 'hôm nay' : dayText}`;
+}
+
+/** Khóa làm mới sau khi xác nhận nấu: lịch, tủ lạnh, đối chiếu công thức, gợi ý, thẻ sắp hết hạn. */
+export const COOK_INVALIDATE_KEYS = [['meals'], ['cook-preview'], ['suggestions'], ['recipe'], ['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['expiring-lots'], ['expiring']] as const;

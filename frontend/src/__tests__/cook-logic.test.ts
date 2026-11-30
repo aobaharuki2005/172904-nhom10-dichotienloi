@@ -1,5 +1,5 @@
 import { ApiError } from '@/api/errors';
-import { buildCookBody, buildCookDraft, canConfirm, cookErrorKind, cookLineErrors, cookOutcome, isAlreadyCookedPreview, lineIssue, lotQuantityLabel, shortLabel } from '@/features/plan/cook';
+import { allocateLots, cookSubtitle, lotExpiryNote, buildCookBody, buildCookDraft, canConfirm, cookErrorKind, cookLineErrors, cookOutcome, isAlreadyCookedPreview, lineIssue, lotQuantityLabel, shortLabel } from '@/features/plan/cook';
 
 const catalog: any = {
   categories: [],
@@ -94,13 +94,33 @@ describe('UC19 · xác nhận đã nấu (logic)', () => {
     expect(cookErrorKind(new ApiError({ kind: 'http', status: 409, code: 4002, message: 'x' }))).toBe('conflict');
     expect(cookErrorKind(new ApiError({ kind: 'network', message: 'x' }))).toBe('offline');
     expect(cookErrorKind(new Error('x'))).toBe('other');
-    const cooked = new ApiError({ kind: 'http', status: 422, code: 4004, message: 'Món đã nấu' });
-    expect(isAlreadyCookedPreview(cooked, { date: '2025-12-08' }, '2025-12-08')).toBe(true);
-    expect(isAlreadyCookedPreview(cooked, { date: '2025-12-09' }, '2025-12-08')).toBe(false);
+    expect(isAlreadyCookedPreview(new ApiError({ kind: 'http', status: 422, code: 4004, message: 'Món đã nấu' }))).toBe(true);
+    expect(isAlreadyCookedPreview(new ApiError({ kind: 'http', status: 422, code: 4004, message: 'Không xác nhận nấu món trong tương lai' }))).toBe(false);
   });
 
   it('kết quả: alreadyCooked và có trừ kho hay không', () => {
     expect(cookOutcome({ alreadyCooked: true, skippedStock: false })).toEqual({ alreadyCooked: true, stockDeducted: true });
     expect(cookOutcome({ alreadyCooked: false, skippedStock: true })).toEqual({ alreadyCooked: false, stockDeducted: false });
+  });
+
+  it('ước tính lô trừ khi sửa lượng: lấp theo FEFO tới mức tối đa của bảng xem trước', () => {
+    const d = draft([line()]);
+    expect(allocateLots(d[0]).lots.map((x) => x.base)).toEqual([400, 100]);
+    d[0].quantity = '0,3';
+    expect(allocateLots(d[0]).lots.map((x) => x.base)).toEqual([300, 0]);
+    d[0].quantity = '0,7';
+    expect(allocateLots(d[0])).toMatchObject({ overflow: 200 });
+  });
+
+  it('hạn của lô: Còn n ngày (hổ phách khi ≤ 3), Quá hạn, Hết hạn hôm nay', () => {
+    expect(lotExpiryNote('2025-12-09', '2025-12-08')).toEqual({ text: 'Còn 1 ngày', tone: 'warn' });
+    expect(lotExpiryNote('2025-12-14', '2025-12-08')).toEqual({ text: 'Còn 6 ngày', tone: 'normal' });
+    expect(lotExpiryNote('2025-12-06', '2025-12-08')).toEqual({ text: 'Quá hạn 2 ngày', tone: 'expired' });
+    expect(lotExpiryNote('2025-12-08', '2025-12-08').text).toBe('Hết hạn hôm nay');
+  });
+
+  it('phụ đề màn: hôm nay hoặc ngày khác', () => {
+    expect(cookSubtitle({ name: 'Trứng xào cà chua', date: '2025-12-08', mealSlot: 'lunch' }, '2025-12-08', 'Trưa', 'T2 08/12')).toBe('Trứng xào cà chua · Trưa hôm nay');
+    expect(cookSubtitle({ name: 'Thịt kho', date: '2025-12-07', mealSlot: 'dinner' }, '2025-12-08', 'Tối', 'CN 07/12')).toBe('Thịt kho · Tối CN 07/12');
   });
 });
