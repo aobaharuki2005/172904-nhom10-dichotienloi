@@ -16,7 +16,7 @@ interface Item {
 }
 
 /** Các mục đã có màn đích; mục chưa dựng chỉ báo toast (cập nhật khi thêm màn ở K7.1–K7.3). */
-const BUILT = new Set<string>(['users', 'configs']);
+const BUILT = new Set<string>(['users', 'configs', 'categories', 'units', 'foods', 'templates']);
 
 /** UC23 · 01 Trang Quản trị: lối vào danh mục dùng chung (UC23), Tài khoản (UC24), Cấu hình (UC25). */
 export default function AdminHome() {

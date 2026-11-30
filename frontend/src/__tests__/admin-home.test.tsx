@@ -50,12 +50,20 @@ describe('UC23 · 01 Trang Quản trị', () => {
     expect(screen.queryByRole('button', { name: 'Thống kê' })).toBeNull();
   });
 
-  it('mục chưa có màn đích chỉ báo toast, không điều hướng', async () => {
+  it('mỗi mục mở đúng màn đích', async () => {
     const { router } = jest.requireMock('expo-router');
     await setup();
-    await fireEvent.press(screen.getByRole('button', { name: 'Đơn vị đo' }));
-    expect(router.push).not.toHaveBeenCalled();
-    expect(useToastStore.getState().message).toBeTruthy();
+    const routes: [string, string][] = [
+      ['Thực phẩm dùng chung', '/admin/foods'],
+      ['Loại mặt hàng', '/admin/categories'],
+      ['Đơn vị đo', '/admin/units'],
+      ['Công thức mẫu', '/admin/templates'],
+    ];
+    for (const [name, route] of routes) {
+      router.push.mockClear();
+      await fireEvent.press(screen.getByRole('button', { name }));
+      expect(router.push).toHaveBeenCalledWith(route);
+    }
   });
 
   it('Cấu hình hệ thống mở màn UC25', async () => {

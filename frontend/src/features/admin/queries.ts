@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useSessionStore } from '@/api';
 
-import { fetchAdminCategories, fetchAdminConfigs, fetchAdminUnits, fetchAdminUsers } from './admin';
+import { fetchAdminCategories, fetchAdminConfigs, fetchAdminFoods, fetchAdminTemplates, fetchAdminUnits, fetchAdminUsers } from './admin';
 
 function useAdminEnabled() {
   return useSessionStore((s) => s.role === 'admin');
@@ -27,4 +27,14 @@ export function useAdminCategories() {
 export function useAdminUnits() {
   const enabled = useAdminEnabled();
   return useQuery({ queryKey: ['admin', 'units'], enabled, queryFn: fetchAdminUnits });
+}
+
+export function useAdminFoods() {
+  const enabled = useAdminEnabled();
+  return useQuery({ queryKey: ['admin', 'foods'], enabled, queryFn: fetchAdminFoods });
+}
+
+export function useAdminTemplates() {
+  const enabled = useAdminEnabled();
+  return useQuery({ queryKey: ['admin', 'templates'], enabled, queryFn: fetchAdminTemplates });
 }
