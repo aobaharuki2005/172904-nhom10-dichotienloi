@@ -92,7 +92,7 @@ export default function StockItemsScreen() {
     try {
       const r = await stockItems(spaceId, activeDrafts(checked.drafts));
       await Promise.all(
-        [['shopping-list', spaceId, listId], ['shopping-lists', spaceId], ['shopping-history', spaceId], ['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['expiring-lots'], ['expiring'], ['recipe']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+        [['shopping-list', spaceId, listId], ['shopping-lists', spaceId], ['shopping-history', spaceId], ['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['expiring-lots'], ['expiring'], ['recipe'], ['suggestions']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       );
       setResults(r);
       useToastStore.getState().show(STOCK_MSG.saved);

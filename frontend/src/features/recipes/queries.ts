@@ -29,5 +29,5 @@ export function useRecipe(recipeId: string | undefined, servings?: number) {
 /** Làm mới mọi truy vấn công thức sau thao tác ghi (và lịch, vì xóa công thức đổi món đã lập). */
 export function useInvalidateRecipes() {
   const client = useQueryClient();
-  return () => Promise.all([['recipes'], ['recipe'], ['meals'], ['food-directory']].map((queryKey) => client.invalidateQueries({ queryKey })));
+  return () => Promise.all([['recipes'], ['recipe'], ['meals'], ['suggestions'], ['food-directory']].map((queryKey) => client.invalidateQueries({ queryKey })));
 }

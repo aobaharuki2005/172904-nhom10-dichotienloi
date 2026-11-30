@@ -126,7 +126,7 @@ export default function PantryAddScreen() {
     try {
       await createLot(spaceId, form, checked.purchasedOn, checked.expiresOn, isExpired(checked.expiresOn, today));
       await Promise.all(
-        [['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['expiring-lots'], ['expiring'], ['recipe'], ['food-suggest']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+        [['pantry'], ['pantry-totals'], ['pantry-lots'], ['food-lots'], ['expiring-lots'], ['expiring'], ['recipe'], ['suggestions'], ['food-suggest']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       );
       useToastStore.getState().show(STOCK_MSG.saved);
       router.back();

@@ -5,7 +5,9 @@ import { useCatalog, useFoodDirectory } from '@/features/catalog/queries';
 import { fetchRecipe, shortageNames } from '@/features/recipes/recipes';
 import { useSpaceStore } from '@/state/space';
 
+import { fetchCookPreview } from './cook';
 import { fetchMeals } from './plan';
+import { fetchSuggestions, type SuggestionParams } from './suggestions';
 
 /** Các món trong khoảng ngày của không gian đang chọn (M01). */
 export function useMeals(from: string, to: string) {
@@ -17,7 +19,7 @@ export function useMeals(from: string, to: string) {
 /** Làm mới lịch và các danh sách mua sắm sau thao tác ghi (tạo danh sách từ lịch đổi cả danh sách mua sắm). */
 export function useInvalidatePlan() {
   const client = useQueryClient();
-  return () => Promise.all([['meals'], ['shopping-lists'], ['shopping-list']].map((queryKey) => client.invalidateQueries({ queryKey })));
+  return () => Promise.all([['meals'], ['suggestions'], ['shopping-lists'], ['shopping-list']].map((queryKey) => client.invalidateQueries({ queryKey })));
 }
 
 export interface RecipeCheck {
@@ -57,4 +59,30 @@ export function useRecipeChecks(pairs: { recipeId: string; servings: number }[])
     }
   });
   return out;
+}
+
+/** Gợi ý món (M05); khóa dùng chung giữa màn gợi ý và thẻ "Gợi ý cho bạn" của sheet chọn món. */
+export function useSuggestions(params: SuggestionParams, enabled = true) {
+  const spaceId = useSpaceStore((s) => s.spaceId);
+  const signedIn = useSessionStore((s) => !!s.session);
+  return useQuery({
+    queryKey: ['suggestions', spaceId, params.date ?? null, params.mealSlot ?? null, params.servings ?? null],
+    enabled: enabled && signedIn && !!spaceId,
+    staleTime: 60 * 1000,
+    retry: false,
+    queryFn: () => fetchSuggestions(spaceId!, params),
+  });
+}
+
+/** Xem trước trừ kho (M06); luôn lấy mới, không dùng bộ nhớ đệm cũ. */
+export function useCookPreview(mealId: string | undefined, servings: number | undefined, enabled = true) {
+  const spaceId = useSpaceStore((s) => s.spaceId);
+  return useQuery({
+    queryKey: ['cook-preview', spaceId, mealId, servings ?? null],
+    enabled: enabled && !!spaceId && !!mealId,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    queryFn: () => fetchCookPreview(spaceId!, mealId!, servings),
+  });
 }
