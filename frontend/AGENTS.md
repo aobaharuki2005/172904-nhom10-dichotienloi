@@ -161,6 +161,8 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 | K4-17 | UC19 · 01 nút "Đã nấu" ở lịch ngày | Tab Kế hoạch → Ngày: món Dự kiến có công thức hôm nay/đã qua; món tương lai, món tự do, món Đã nấu | (Đã kiểm 30/11: bố cục ba nút, mở màn xác nhận, thẻ thành Đã nấu "Đã trừ kho · Không sửa được".) Còn kiểm: món tương lai, món tự do và món Đã nấu không có nút |
 | K4-18 | UC16/UC19 nút "Đã nấu" ở chi tiết công thức | Chi tiết công thức: (a) chưa có món Dự kiến hôm nay/đã qua dùng công thức; (b) có một món; (c) có từ hai món | (a) nút mờ kèm câu hướng dẫn, (c) hộp chọn "Chọn món đã nấu" rồi mở màn xác nhận — **đã kiểm 30/11 trên máy**; còn kiểm (b) mở thẳng khi chỉ có một món; món lập lịch quá 28 ngày trước không tìm thấy (cửa sổ truy vấn −28 ngày) |
 | K4-19 | Làm mới sau khi nấu | Sau xác nhận nấu: mở tab Tủ lạnh, chi tiết công thức, thẻ sắp hết hạn Trang chủ, màn gợi ý | Tủ lạnh và thẻ Trang chủ trừ đúng; chip đối chiếu công thức và gợi ý cập nhật ngay không cần kéo làm mới |
+| K5-01 | UC14 · 03 hộp thư theo hi-fi | Hộp thư (chuông): có thông báo hôm nay, hôm qua và cũ hơn; có chưa đọc và đã đọc | Nhóm "Hôm nay"/"Hôm qua"/dd/MM/yyyy; chưa đọc nền xanh nhạt + chấm xanh + tiêu đề đậm; biểu tượng cảnh báo (nhắc hạn), giỏ hàng (báo cáo, phân công), chuông (khác); giờ HH:mm. **Chưa kiểm trên máy** |
+| K5-02 | UC14 chạm thông báo | Chạm "Nhắc hạn thực phẩm", "Báo cáo đã sẵn sàng", "Phân công mua sắm", thông báo khác | Mở Sắp hết hạn / Thống kê / tab Mua sắm / không chuyển màn; thông báo chưa đọc thành đã đọc, chấm chuông Trang chủ cập nhật khi quay về. **Chưa kiểm trên máy** (chỉ test Jest) |
 
 ## Phương pháp kiểm thử tương tác hỏi–đáp (giải pháp thay thế cho kiểm thử tự động, ghi nhận 30/11/2026)
 
@@ -527,7 +529,7 @@ Phụ thuộc: K5.0 → K5.1 → K5.2 (dùng chung khung và biểu đồ) → K
 
 ### Nhật kí triển khai K5
 
-**Trạng thái (30/11/2026, cuối phiên dựng đầu tiên): K5.0 xong; K5.1–K5.3 đã viết mã (màn Thống kê ba tab, chọn khoảng, xuất báo cáo) nhưng CHƯA commit, test màn còn 4 ca đỏ, chưa mở trên máy; K5.4 chưa làm.** Phiên sau đọc phần "Nhật kí phiên 30/11/2026" bên dưới rồi tiếp tục từ mục "Việc tiếp theo".
+**Trạng thái (30/11/2026): K5.0–K5.4 đã viết mã, `tsc` sạch, `jest` 66 suites/567 test đạt; K5.0 và K5.1–K5.3 đã commit local, K5.4 xem nhật kí phiên 2; CHƯA mở K5 trên máy thật; K5.5 (kiểm máy, script `report` cho deviceB/cleanup/README, `dev-environment.md`, báo Hiếu/Mạnh) chưa làm.** Đọc "Nhật kí phiên 30/11/2026" và "Phiên 2" bên dưới rồi tiếp tục từ K5.5.
 
 #### Nhật kí phiên 30/11/2026 (Orchestrator tự làm hết, không giao Worker)
 
@@ -566,3 +568,12 @@ Phụ thuộc: K5.0 → K5.1 → K5.2 (dùng chung khung và biểu đồ) → K
 - Ghi id lô/món vào `.ctx.json` (khóa `scenario: 'report'`) và thêm lệnh vào `deviceB.mjs` nếu cần (ví dụ `discard <lô> <lượng> <lý do>` để tạo tình huống báo cáo đổi trong lúc màn đang mở); `cleanup.mjs` cần xử lý thêm lô còn lại và danh sách mua sắm thử (tên bắt đầu bằng "Thử").
 - Hai kịch bản tương tác nên có sẵn cho K5.5: **xuất báo cáo bất đồng bộ** (bấm Xuất rồi rời màn, nhận thông báo "Báo cáo đã sẵn sàng") và **xuất thất bại** (khó tái hiện: cân nhắc thử với `groupBy`/khoảng không hợp lệ hoặc ghi lại là chưa kiểm được bằng backend thật).
 - Quy ước giữ nguyên: script chỉ dùng backend local, tài khoản dev, không commit `.ctx.json`; mỗi kịch bản mới ghi thêm một ví dụ vào `scripts/interactive/README.md`.
+
+#### Nhật kí phiên 2 (30/11/2026): sửa test, commit, K5.4
+
+- **Lỗi test `StackBar` đã tìm ra:** plugin Babel của reanimated bọc biểu thức `p.value` trong thuộc tính `style` thành lời gọi nạp reanimated/worklets (không có trong Jest). Sửa bằng cách gán `const weight = p.value` ngoài `style`; **bài học: không viết `.value` trực tiếp trong `style` ở mã dự án** (trên máy thật plugin cũng chèn xử lý không cần thiết). Đã bỏ `accessibilityRole="image"` thử nghiệm ở `StackBar`.
+- Commit local: `K5.0` và `K5.1–K5.3` (hai commit).
+- **K5.4 (viết mã, chưa kiểm máy):** `features/account/inbox.ts` (nhóm theo ngày Hôm nay/Hôm qua/dd/MM/yyyy, `inboxKind`/`inboxRoute`, giờ HH:mm), `app/inbox.tsx` dựng lại theo hi-fi UC14 · 03 (hàng 36px biểu tượng tròn, chấm xanh, nền `green.light` khi chưa đọc, viền dưới `gray.g02`; cảnh báo = nhắc hạn, giỏ hàng = báo cáo/phân công, chuông = loại khác), chạm → đánh dấu đã đọc + làm mới chuông (`['notifications','unread']`) + điều hướng: `expiry` → `/expiring`, "Báo cáo đã sẵn sàng" (loại `activity`, nhận bằng tiêu đề) → `/statistics`, `assignment` → `/shopping`, loại khác chỉ đánh dấu. `features/account/push.ts`: `registerDevice` (A14), `unregisterDevice` (A15), `pushRoute` — **viết sẵn, chưa gọi ở đâu, chưa kiểm chứng** (chờ Firebase/Apple). Test: `inbox.test.tsx` (8), `inbox-logic.test.ts` (4).
+- **Lệch hi-fi/backend của K5.4:** (1) dòng phụ "Nhóm Gia đình" dưới tiêu đề Thông báo **không có**: thông báo thuộc người dùng, backend không trả `spaceId` ở hộp thư; (2) thông báo phân công và báo cáo không có `spaceId`/`exportId` nên chỉ mở tab Mua sắm (không gian đang chọn) và màn Thống kê, không mở đúng danh sách hay tải lại tệp; (3) hi-fi vẽ thẻ chưa đọc có biểu tượng cùng nền xanh nhạt, đã đúng như hi-fi; (4) "Đánh dấu tất cả đã đọc" và "Tải thêm" là phần có sẵn trước đó, giữ nguyên. Chưa làm mới chuông sau khi xuất báo cáo xong (`statistics.tsx` chưa có QueryClient trong test).
+
+**Việc tiếp theo:** K5.5 (mở K5 trên Android: Thống kê ba tab, B2, xuất PDF/CSV thật, hộp thư K5-01/02; kịch bản `report` cho `deviceB.mjs`/`cleanup.mjs`/README; ghi build vào `../docs/frontend/dev-environment.md`; báo Hiếu/Mạnh các lệch hi-fi của K5.1–K5.4; chặn quản trị viên khỏi Thống kê khi dựng trang Quản trị BR23).

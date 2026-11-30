@@ -1,9 +1,12 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import Inbox from '@/app/inbox';
 import * as account from '@/features/account/account';
 
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
 jest.mock('@/features/account/account', () => ({
   listNotifications: jest.fn(),
   markNotificationsRead: jest.fn(),
@@ -12,9 +15,11 @@ jest.mock('@/features/account/account', () => ({
 const listNotifications = account.listNotifications as jest.Mock;
 const markNotificationsRead = account.markNotificationsRead as jest.Mock;
 const metrics = { frame: { x: 0, y: 0, width: 375, height: 812 }, insets: { top: 44, left: 0, right: 0, bottom: 34 } };
-const wrap = (ui: React.ReactElement) => render(<SafeAreaProvider initialMetrics={metrics}>{ui}</SafeAreaProvider>);
-const notification = (id: string, readAt: string | null = null) => ({
-  id, title: `Tiêu đề ${id}`, body: 'Nội dung thông báo', type: 'expiry_reminder', readAt, createdAt: '2026-11-29T08:15:00+07:00',
+const wrap = (ui: React.ReactElement) => render(
+  <QueryClientProvider client={new QueryClient()}><SafeAreaProvider initialMetrics={metrics}>{ui}</SafeAreaProvider></QueryClientProvider>,
+);
+const notification = (id: string, readAt: string | null = null, extra: Partial<{ type: string; title: string }> = {}) => ({
+  id, title: `Tiêu đề ${id}`, body: 'Nội dung thông báo', type: 'activity', readAt, createdAt: new Date().toISOString(), ...extra,
 });
 
 describe('UC04 · Hộp thư thông báo', () => {
@@ -57,5 +62,45 @@ describe('UC04 · Hộp thư thông báo', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Thử lại' }));
     await waitFor(() => expect(listNotifications).toHaveBeenCalledTimes(2));
     expect(await screen.findByText('Bạn chưa có thông báo nào.')).toBeTruthy();
+  });
+
+  it('nhóm theo ngày: thông báo hôm nay dưới tiêu đề "Hôm nay", hôm qua dưới "Hôm qua"', async () => {
+    const yesterday = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    listNotifications.mockResolvedValue({ items: [notification('n1'), { ...notification('n2'), createdAt: yesterday }] });
+    await wrap(<Inbox />);
+    expect(await screen.findByText('Hôm nay')).toBeTruthy();
+    expect(screen.getByText('Hôm qua')).toBeTruthy();
+  });
+
+  it('chạm thông báo nhắc hạn: đánh dấu đã đọc, làm mới chuông và mở danh sách sắp hết hạn', async () => {
+    listNotifications.mockResolvedValue({ items: [notification('n1', null, { type: 'expiry', title: 'Nhắc hạn thực phẩm' })] });
+    await wrap(<Inbox />);
+    await fireEvent.press(await screen.findByLabelText('Thông báo chưa đọc: Nhắc hạn thực phẩm'));
+    await waitFor(() => expect(markNotificationsRead).toHaveBeenCalledWith(['n1']));
+    expect(router.push).toHaveBeenCalledWith('/expiring');
+  });
+
+  it('chạm "Báo cáo đã sẵn sàng" mở Thống kê, thông báo phân công mở Mua sắm, loại khác không chuyển màn', async () => {
+    listNotifications.mockResolvedValue({ items: [
+      notification('r', null, { title: 'Báo cáo đã sẵn sàng' }),
+      notification('a', null, { type: 'assignment', title: 'Phân công mua sắm' }),
+      notification('o', null, { title: 'Thành viên mới' }),
+    ] });
+    await wrap(<Inbox />);
+    await fireEvent.press(await screen.findByLabelText('Thông báo chưa đọc: Báo cáo đã sẵn sàng'));
+    expect(router.push).toHaveBeenLastCalledWith('/statistics');
+    await fireEvent.press(screen.getByLabelText('Thông báo chưa đọc: Phân công mua sắm'));
+    expect(router.push).toHaveBeenLastCalledWith('/shopping');
+    (router.push as jest.Mock).mockClear();
+    await fireEvent.press(screen.getByLabelText('Thông báo chưa đọc: Thành viên mới'));
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it('chạm thông báo đã đọc vẫn mở màn đích nhưng không gọi lại mark', async () => {
+    listNotifications.mockResolvedValue({ items: [notification('n1', '2026-11-28T10:00:00Z', { type: 'expiry', title: 'Nhắc hạn thực phẩm' })] });
+    await wrap(<Inbox />);
+    await fireEvent.press(await screen.findByLabelText('Thông báo đã đọc: Nhắc hạn thực phẩm'));
+    expect(router.push).toHaveBeenCalledWith('/expiring');
+    expect(markNotificationsRead).not.toHaveBeenCalled();
   });
 });
