@@ -30,7 +30,7 @@ export function filterCount(f: PantryFilter): number {
   return f.locations.length + f.categoryIds.length + f.states.length;
 }
 
-function filterQuery(f: PantryFilter) {
+export function filterQuery(f: PantryFilter) {
   return {
     ...(f.locations.length ? { location: f.locations } : {}),
     ...(f.categoryIds.length ? { categoryId: f.categoryIds } : {}),

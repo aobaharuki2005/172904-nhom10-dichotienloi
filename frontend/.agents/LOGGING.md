@@ -509,3 +509,16 @@ Phụ thuộc: K6.0 → K6.1 → K6.2; K7.0 → (K7.1, K7.2, K7.3 độc lập v
 - **Tài liệu:** cập nhật dòng "Quản trị viên đăng nhập hiện vào cùng khung tab…" ở `../AGENTS.md` (trang Quản trị đã dựng); thêm K7-25, K7-26 vào `TESTER.md` và sửa K7-03.
 - **Kiểm tra:** `npx tsc --noEmit` sạch; thêm `route-access` (2); chạy toàn bộ `npx jest --runInBand`: 78 suites / 655 tests đạt. Chưa mở máy.
 - **Còn lại của K7:** kiểm K7-01…K7-26 trên máy (gộp sau); lịch sử cấu hình (`audit-logs` D10) không có hi-fi nên chưa dựng; báo Mạnh các lệch UC23–UC25 (xem K7.1–K7.3).
+
+### Nhật kí triển khai K6
+
+**30/11/2026 · K6.0 Nền tìm kiếm UC20 (Orchestrator tự làm, không giao Worker; chưa có giao diện, chưa chạy trên máy).**
+- **Thăm dò Q01 trên backend thật** (script ngoài dự án, chỉ đọc, tài khoản Hiếu, nhóm Gia đình):
+  1. Phản hồi `data = {items, facets, filterFacets}`, con trỏ ở `meta.nextCursor` (client đã đọc ra `nextCursor`). `facets` = số kết quả **theo loại trên toàn tập khớp** (`food`, `lot`, `recipe`; loại không có thì vắng khóa, vd. `{"food":0,"lot":6,"recipe":0}`), không phụ thuộc `limit`. `filterFacets` = đếm theo `categoryId`, `location`, `expiryState` trên tập khớp (dùng được cho số đếm trong sheet lọc).
+  2. `items` hỗn hợp, **xếp theo tên** (không theo loại); `limit` (≤100, mặc định 20) tính trên tổng số mục nên một trang có thể thiếu loại → app tải trang kế bằng cursor và gom nhóm ở máy khách (`groupResults`, `mergePages`).
+  3. Tìm **không dấu và theo tiền tố/chứa**: `ca chua` → Cà chua (thực phẩm), 2 lô, công thức "Trứng xào cà chua"; `Cà` khớp cả Cá lóc, Cá basa (bỏ dấu); `canh` chỉ ra công thức. Không khớp → 200 với ba mảng rỗng (hiện MSG18, không phải lỗi). `q` > 100 ký tự → 400 mã 2002; `location` sai → 400 mã 2002 (app cắt `q` ở 100).
+  4. **Bộ lọc loại thực phẩm/vị trí/trạng thái chỉ áp cho lô** (và loại áp cho thực phẩm): có `location` hoặc `expiryState` thì `food` và `recipe` về 0, chỉ còn `lot`; có `categoryId` thì còn `food` và `lot`, không còn `recipe`. Nhiều giá trị cùng nhóm là "hoặc" (`expiryState=expiring,expired` → 7 lô), khác nhóm là "và"; do backend xử lý nên app không tự lọc lại.
+  5. **Mục `lot` không có `expiryState`** (chỉ `expiresOn`) → app tự suy ra theo BR12 bằng ngưỡng N của người dùng (`lotExpiryState`: quá hạn nếu còn <0 ngày, sắp hết hạn nếu ≤N ngày); N lấy từ `GET /me/settings` (`reminderDays` rồi `defaultReminderDays`, mặc định 3). Mục `lot` có `name`, `quantity` (chuỗi), `unitId`, `location`, `expiresOn`, `foodId` (chạm → thực phẩm UC12 · A2).
+- **Đã dựng:** `features/search/search.ts` (kiểu, `fetchSearchPage` Q01, `normalizeQuery`, `hasCriteria` (ô trống không bộ lọc thì không gọi), `groupResults`, `mergePages`, `lotExpiryState`, `toggleValue`, `removeFilterValue`, `activeFilterTags` cho thẻ "×" hi-fi 04), `features/search/queries.ts` (`useSearch` bằng `useInfiniteQuery`, khóa `['search', spaceId, term, filter]` tách khỏi danh bạ thực phẩm; `useReminderThreshold`). Dùng lại `PantryFilter`/`filterCount` của tủ lạnh; export thêm `filterQuery` ở `fridge.ts`.
+- **Kiểm tra:** `npx tsc --noEmit` sạch; test mới `search-logic` (8 ca) đạt.
+- **Còn lại:** `invalidateQueries` cho khóa `['search']` ở các thao tác ghi tủ/công thức làm ở K6.2; debounce gõ, `SearchBar`, route và sheet lọc ở K6.1.

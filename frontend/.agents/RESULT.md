@@ -6,7 +6,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 
 ## Bước kế tiếp (hiện tại)
 
-0. **K7 → K6** (thứ tự đã chốt 30/11): K7.0–K7.4 đã dựng; tiếp K6 (UC20 tìm kiếm và lọc, API Q01). Kế hoạch ở `LOGGING.md` mục 7. K7 cần Metro khởi động lại và chạy trên máy (K7-01…K7-26).
+0. **K6** (thứ tự đã chốt 30/11: K7 trước, K6 sau): K7.0–K7.4 và **K6.0 (nền tìm kiếm Q01)** đã dựng; tiếp **K6.1** (SearchBar ở Trang chủ, route `search`, sheet lọc, thẻ lọc "×", MSG18/MSG33, debounce) rồi K6.2 (nối điều hướng, `invalidateQueries` cho `['search']`). Kế hoạch ở `LOGGING.md` mục 7, nhật kí K6 ở cuối mục đó. K7 cần Metro khởi động lại và chạy trên máy (K7-01…K7-26).
 
 1. Hoàn tất phần còn lại của K5 (xem K5.5): thất bại xuất E01, rời màn khi đang tạo, báo cáo rỗng E02/E03b, mất mạng, thông báo nhắc hạn và phân công thật, chặn quản trị viên khỏi Thống kê (BR23).
 2. Làm K6 → K7 theo `../../docs/FE-HANDOFF.md`; trang Quản trị riêng (UC23–UC25, BR23) **làm sau cùng**; UC20 (tìm kiếm) và các mục tầng 2–3 còn lại theo thứ tự đó.
@@ -75,3 +75,8 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 ### K7.4 · Hoàn thiện và rà BR23 (30/11/2026)
 - Xong: mọi màn trong `src/app` nay nằm trong một nhóm truy cập (`features/auth/routeAccess.ts`, có test kiểm đủ tệp); quản trị viên không vào được màn người dùng và người chưa đăng nhập không mở được màn có dữ liệu bằng liên kết sâu (trước đây các route không khai báo không bị chặn). Cập nhật `../AGENTS.md` (trang Quản trị đã dựng).
 - Kiểm: `tsc` sạch; 78 suites / 655 tests đạt. **Chưa chạy trên máy**: K7-25, K7-26 (và K7-01…K7-24 ở các pha trước). Lịch sử cấu hình (D10) chưa dựng vì không có hi-fi.
+
+### K6.0 · Nền tìm kiếm UC20 (30/11/2026)
+- Xong: `features/search/` (Q01 `fetchSearchPage`, gom nhóm, ghép trang, suy trạng thái lô theo BR12, logic bộ lọc, `useSearch` phân trang cursor, `useReminderThreshold`); chưa có giao diện nên chưa có hạng mục cho tester.
+- Phát hiện Q01 thật (chi tiết ở `LOGGING.md` K6.0): đếm theo loại ở `facets`, tìm không dấu, bộ lọc vị trí/hạn dùng chỉ còn lô, mục `lot` không có trạng thái hạn (app tự suy), `q` tối đa 100 ký tự.
+- Kiểm: `tsc` sạch; thêm `search-logic` (8 ca) đạt; 79 suites / 663 tests đạt.
