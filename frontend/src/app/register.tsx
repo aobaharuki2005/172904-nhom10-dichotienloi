@@ -109,7 +109,7 @@ export default function Register() {
           onSubmitEditing={() => passwordRef.current?.focus()}
           editable={!loading}
         />
-        {emailTaken ? <TextButton label="Đăng nhập bằng email này" onPress={() => router.push('/login')} /> : null}
+        {emailTaken ? <TextButton label="Đăng nhập bằng email này" onPress={() => router.push({ pathname: '/login', params: { email: form.email.trim().toLowerCase() } })} /> : null}
         <Field
           ref={passwordRef}
           label="Mật khẩu *"

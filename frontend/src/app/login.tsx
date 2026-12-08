@@ -34,9 +34,9 @@ function bannerText(f: LoginFailure | null): string | null {
 
 /** UC02 · A2 Đăng nhập, gồm các ngoại lệ E01 (MSG05), E02 (MSG06), E03b (MSG34) và mất kết nối (MSG33). */
 export default function Login() {
-  const { notice } = useLocalSearchParams<{ notice?: string }>();
+  const { notice, email: prefillEmail } = useLocalSearchParams<{ notice?: string; email?: string }>();
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(prefillEmail ?? '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);

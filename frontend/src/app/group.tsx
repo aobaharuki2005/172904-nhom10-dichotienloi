@@ -11,8 +11,8 @@ import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/Icon';
 import { SubHeader } from '@/components/SubHeader';
-import { describeActivity, formatActivityDate, GROUP_MSG, groupErrorMessage, leaveGroup, MAX_MEMBERS_DEFAULT, removeMember, transferLeader, classifyGroupError } from '@/features/groups/groups';
-import { useFamilySpace, useSpaceDetail } from '@/features/groups/queries';
+import { describeActivity, formatActivityDate, GROUP_MSG, groupErrorMessage, leaveGroup, removeMember, transferLeader, classifyGroupError } from '@/features/groups/groups';
+import { useFamilySpace, useInviteState, useSpaceDetail } from '@/features/groups/queries';
 import { useSpaceStore } from '@/state/space';
 import { useToastStore } from '@/state/toast';
 import { colors } from '@/theme/colors';
@@ -34,6 +34,7 @@ export default function GroupScreen() {
 
   const members = detail.data?.members ?? [];
   const isLeader = family?.role === 'leader';
+  const maxMembers = useInviteState(family?.id, isLeader).data?.maxMembers;
   const others = members.filter((m) => m.userId !== userId).length;
 
   async function refresh() {
@@ -127,7 +128,7 @@ export default function GroupScreen() {
           <View style={styles.groupAvatar}><Text style={styles.groupInitial}>{name.charAt(0).toUpperCase()}</Text></View>
           <View style={styles.groupText}>
             <Text style={styles.groupName}>{name}</Text>
-            <Text style={styles.count}>{members.length}/{MAX_MEMBERS_DEFAULT} thành viên</Text>
+            <Text style={styles.count}>{maxMembers ? `${members.length}/${maxMembers}` : members.length} thành viên</Text>
           </View>
         </View>
         <Text style={styles.section}>Thành viên</Text>

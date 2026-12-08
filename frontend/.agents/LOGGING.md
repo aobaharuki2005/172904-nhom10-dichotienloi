@@ -553,10 +553,10 @@ Cách làm: Metro + backend local, `adb reverse` 8082/58080/59000; mất mạng 
 - Một phần: K1-03 (mất mạng → MSG33 đúng; tài khoản bị khóa hiện "Tài khoản bị khóa"), K1-04 (mã OTP sai → MSG04 đúng), K1-05 (chụp ảnh bằng camera, lưu được), K1-06 (Hồ sơ mất mạng → MSG33). Phần còn lại giữ trong TESTER.md.
 
 **Còn mở (chưa sửa):**
-a. UC01 · E01: nút "Đăng nhập bằng email này" (`src/app/register.tsx`) không truyền email sang màn Đăng nhập nên ô email trống.
+a. (Đã sửa 08/12/2026: truyền `email` qua tham số tới Đăng nhập, ô email điền sẵn.) UC01 · E01: nút "Đăng nhập bằng email này" (`src/app/register.tsx`) không truyền email sang màn Đăng nhập nên ô email trống.
 b. Ảnh nhóm và ảnh thành viên: backend lưu `avatarObjectId` nhưng giao diện chỉ hiện chữ cái đầu (`src/app/group.tsx`); đã có trong "Treo kỹ thuật" của RESULT.
-c. MSG09: số tối đa cố định 10 (`MAX_MEMBERS_DEFAULT` ở `features/groups/groups.ts`), không đọc `group.maxMembers`; khi quản trị đổi cấu hình, chữ MSG09 sai số (đã thử đặt 3).
-d. Cài đặt thông báo (`src/app/settings.tsx`, `account.ts` `saveFailed`) khi mất mạng hiện "Không thể lưu thay đổi. Vui lòng thử lại." thay vì MSG33 như Hồ sơ.
+c. (Đã sửa 08/12/2026: trưởng nhóm đọc `maxMembers` từ G05 cho màn Gia đình và MSG09 khi tạo mã; người tham gia không có nguồn số nên MSG09 bỏ phần "(N người)"; bỏ `MAX_MEMBERS_DEFAULT`; thành viên thường chỉ thấy số hiện tại, không hiện "/tối đa".) MSG09: số tối đa cố định 10 (`MAX_MEMBERS_DEFAULT` ở `features/groups/groups.ts`), không đọc `group.maxMembers`; khi quản trị đổi cấu hình, chữ MSG09 sai số (đã thử đặt 3).
+d. (Đã sửa 08/12/2026: dùng `accountErrorMessage`, mất mạng hiện MSG33.) Cài đặt thông báo (`src/app/settings.tsx`, `account.ts` `saveFailed`) khi mất mạng hiện "Không thể lưu thay đổi. Vui lòng thử lại." thay vì MSG33 như Hồ sơ.
 e. Kịch bản K1-03 cũ ghi "Quân → MSG06" lệch với app: backend trả 403/3005 "Tài khoản bị khóa" cho tài khoản bị quản trị khóa; MSG06 ứng với 423/3004 (sai mật khẩu quá nhiều lần, khóa tạm 15 phút). Đã sửa kịch bản trong TESTER.
 f. K1-05 E02 (ảnh sai định dạng/quá 5 MB) không đạt được qua giao diện vì bộ cắt ảnh mã hóa lại ảnh.
 g. Mở app lạnh khi mất mạng: header trống, Hồ sơ rỗng, nút Lưu tắt (đã biết, chưa sửa).

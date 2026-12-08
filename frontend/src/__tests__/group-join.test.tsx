@@ -47,7 +47,7 @@ describe('UC06 · B3 Nhập mã mời', () => {
     await setup();
     await fireEvent.changeText(screen.getByLabelText('Mã mời *'), 'A7K92MXQ');
     await fireEvent.press(screen.getByRole('button', { name: 'Tiếp tục' }));
-    expect(await screen.findByText('Nhóm đã đạt số thành viên tối đa (10 người).')).toBeTruthy();
+    expect(await screen.findByText('Nhóm đã đạt số thành viên tối đa.')).toBeTruthy();
   });
 
   it('Quét mã QR mở màn quét', async () => {

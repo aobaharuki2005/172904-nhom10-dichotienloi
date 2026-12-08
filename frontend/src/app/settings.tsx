@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Banner } from '@/components/Banner';
 import { Icon } from '@/components/Icon';
 import { SubHeader } from '@/components/SubHeader';
-import { getSettings, isAdministrator, saveSettings } from '@/features/account/account';
+import { accountErrorMessage, getSettings, isAdministrator, saveSettings } from '@/features/account/account';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -17,8 +17,6 @@ type Settings = {
   defaultReminderDays: number;
 };
 
-const offlineMessage = 'Không thể lưu thay đổi. Vui lòng thử lại.';
-
 function localDateAfter(days: number) {
   const date = new Date();
   date.setDate(date.getDate() + days);
@@ -29,15 +27,15 @@ export default function SettingsScreen() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const admin = isAdministrator();
 
   useEffect(() => {
     let active = true;
     getSettings().then((value) => {
       if (active) setSettings(value);
-    }).catch(() => {
-      if (active) setError(true);
+    }).catch((e) => {
+      if (active) setError(accountErrorMessage(e));
     }).finally(() => {
       if (active) setLoading(false);
     });
@@ -50,13 +48,13 @@ export default function SettingsScreen() {
     const next = { ...before, ...patch };
     setSettings(next);
     setSaving(true);
-    setError(false);
+    setError(null);
     try {
       // Backend đặt lại ngưỡng về mặc định nếu PUT thiếu reminderDays, nên luôn gửi kèm giá trị hiện tại.
       await saveSettings({ reminderDays: next.reminderDays, ...patch });
-    } catch {
+    } catch (e) {
       setSettings(before);
-      setError(true);
+      setError(accountErrorMessage(e));
     } finally {
       setSaving(false);
     }
@@ -67,7 +65,7 @@ export default function SettingsScreen() {
     <View style={styles.screen}>
       <SubHeader title="Cài đặt thông báo" />
       <ScrollView contentContainerStyle={styles.content}>
-        {error ? <Banner message={offlineMessage} /> : null}
+        {error ? <Banner message={error} /> : null}
         {loading ? <Text style={styles.muted}>Đang tải cài đặt…</Text> : settings ? <>
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Nhắc hạn dùng</Text>

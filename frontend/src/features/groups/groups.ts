@@ -1,6 +1,5 @@
 import { api, isApiError, newIdempotencyKey, type Schemas } from '@/api';
 
-export const MAX_MEMBERS_DEFAULT = 10;
 export const GROUP_NAME_ERROR = 'Tên nhóm không hợp lệ: 3–50 ký tự.';
 
 export const GROUP_MSG = {
@@ -12,7 +11,7 @@ export const GROUP_MSG = {
   saved: 'Đã lưu thay đổi.',
   alreadyInGroup: (name: string) =>
     `Bạn đang là thành viên của nhóm ${name}. Vui lòng rời nhóm hiện tại trước khi tham gia hoặc tạo nhóm mới.`,
-  full: (n: number) => `Nhóm đã đạt số thành viên tối đa (${n} người).`,
+  full: (n?: number) => (n ? `Nhóm đã đạt số thành viên tối đa (${n} người).` : 'Nhóm đã đạt số thành viên tối đa.'),
 } as const;
 
 /** Mã mời dùng 8 ký tự, bỏ 0, O, 1, I (BR06). */
@@ -120,7 +119,7 @@ export function groupErrorMessage(error: unknown, ctx: { currentGroupName?: stri
     case 'forbidden': return GROUP_MSG.noPermission;
     case 'invalidCode': return GROUP_MSG.invalidCode;
     case 'alreadyInGroup': return GROUP_MSG.alreadyInGroup(ctx.currentGroupName ?? 'hiện tại');
-    case 'full': return GROUP_MSG.full(ctx.maxMembers ?? MAX_MEMBERS_DEFAULT);
+    case 'full': return GROUP_MSG.full(ctx.maxMembers);
     case 'leaderMustTransfer': return GROUP_MSG.leaderMustTransfer;
     case 'rateLimited': return 'Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.';
     default: return GROUP_MSG.generic;

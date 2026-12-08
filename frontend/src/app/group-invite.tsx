@@ -42,7 +42,7 @@ export default function GroupInvite() {
       setConfirm(null);
     } catch (e) {
       setConfirm(null);
-      setError(groupErrorMessage(e));
+      setError(groupErrorMessage(e, { maxMembers: state?.maxMembers }));
       if (e instanceof Error && /quyền/.test(e.message)) void queryClient.invalidateQueries({ queryKey: ['spaces'] });
     } finally {
       setBusy(false);
@@ -127,7 +127,7 @@ export default function GroupInvite() {
       await createInvite(family.id);
       await queryClient.invalidateQueries({ queryKey: ['invite', family.id] });
     } catch (e) {
-      setError(groupErrorMessage(e));
+      setError(groupErrorMessage(e, { maxMembers: state?.maxMembers }));
     } finally {
       setBusy(false);
     }

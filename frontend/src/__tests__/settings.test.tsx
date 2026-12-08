@@ -4,6 +4,7 @@ import SettingsScreen from '@/app/settings';
 import { getSettings, isAdministrator, saveSettings } from '@/features/account/account';
 
 jest.mock('@/features/account/account', () => ({
+  ...jest.requireActual('@/features/account/account'),
   getSettings: jest.fn(),
   isAdministrator: jest.fn(),
   saveSettings: jest.fn(),
@@ -79,5 +80,14 @@ describe('UC04-B Cài đặt thông báo', () => {
     await fireEvent.press(screen.getByRole('button', { name: '5 ngày' }));
     expect(await screen.findByText('Không thể lưu thay đổi. Vui lòng thử lại.')).toBeTruthy();
     expect(screen.getByText('3 ngày')).toBeTruthy();
+  });
+
+  it('shows MSG33 when saving without a connection', async () => {
+    const { ApiError } = jest.requireActual('@/api/errors');
+    (saveSettings as jest.Mock).mockRejectedValueOnce(new ApiError({ kind: 'network', message: 'x' }));
+    const screen = await render(<SettingsScreen />);
+    await screen.findByText('3 ngày');
+    await fireEvent.press(screen.getByRole('button', { name: '5 ngày' }));
+    expect(await screen.findByText('Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.')).toBeTruthy();
   });
 });

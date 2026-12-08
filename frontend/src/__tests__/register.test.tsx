@@ -94,7 +94,7 @@ describe('UC01 · 01 Tạo tài khoản', () => {
     await submit();
     expect(await screen.findByText('Email này đã được sử dụng. Bạn có thể đăng nhập hoặc khôi phục mật khẩu.')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Đăng nhập bằng email này' }));
-    expect(router.push).toHaveBeenCalledWith('/login');
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/login', params: { email: expect.any(String) } });
   });
 
   it('rateLimited hiện Banner với số giây chờ', async () => {

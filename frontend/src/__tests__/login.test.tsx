@@ -7,7 +7,7 @@ import * as auth from '@/features/auth/login';
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: jest.fn(() => ({})),
 }));
 jest.mock('@/features/auth/login', () => ({
   ...jest.requireActual('@/features/auth/login'),
@@ -28,6 +28,12 @@ const type = async (label: string, value: string) => fireEvent.changeText(screen
 const submit = async () => fireEvent.press(screen.getByRole('button', { name: 'Đăng nhập' }));
 
 describe('UC02 · A2 Đăng nhập', () => {
+  it('điền sẵn email khi đi từ UC01 · E01', async () => {
+    jest.requireMock('expo-router').useLocalSearchParams.mockReturnValueOnce({ email: 'lan@example.com' });
+    await setup();
+    expect(screen.getByLabelText('Email').props.value).toBe('lan@example.com');
+  });
+
   beforeEach(() => jest.clearAllMocks());
 
   it('nút Đăng nhập tắt cho tới khi nhập đủ email và mật khẩu', async () => {

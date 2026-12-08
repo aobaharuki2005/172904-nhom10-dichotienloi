@@ -8,7 +8,7 @@ import { useToastStore } from '@/state/toast';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({}) }));
 jest.mock('@/api', () => ({ ...jest.requireActual('@/api/errors'), useSessionStore: (sel: any) => sel({ session: { userId: 'u-hieu' } }) }));
-jest.mock('@/features/groups/queries', () => ({ useFamilySpace: jest.fn(), useSpaceDetail: jest.fn() }));
+jest.mock('@/features/groups/queries', () => ({ useFamilySpace: jest.fn(), useSpaceDetail: jest.fn(), useInviteState: jest.fn() }));
 jest.mock('@/features/groups/groups', () => ({
   ...jest.requireActual('@/features/groups/groups'),
   removeMember: jest.fn(), transferLeader: jest.fn(), leaveGroup: jest.fn(),
@@ -24,6 +24,7 @@ const members = [
 
 async function setup(opts: { family?: any; members?: any[] } = {}) {
   queries.useFamilySpace.mockReturnValue({ family: 'family' in opts ? opts.family : { id: 'g1', kind: 'family', name: 'Nhóm Gia đình', role: 'leader' }, isLoading: false });
+  queries.useInviteState.mockReturnValue({ data: opts.family === undefined || opts.family?.role === 'leader' ? { maxMembers: 10 } : undefined });
   queries.useSpaceDetail.mockReturnValue({ data: { members: opts.members ?? members, recentActivity: [{ seq: 1, kind: 'member.joined', actorName: 'Đức', actorId: null, entityId: null, payload: {}, createdAt: '2025-12-03T00:00:00Z' }] }, isLoading: false, isError: false });
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
