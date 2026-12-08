@@ -21,19 +21,10 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K1-01 | UC01 · E01 email đã đăng ký | Đăng ký bằng email đã có tài khoản kích hoạt | MSG03, kèm nút "Đăng nhập bằng email này" |
-| K1-02 | UC01 · E03 mã hết hạn hoặc sai đủ 5 lần; gửi lại mã | Chờ quá 5 phút, hoặc nhập sai 5 lần; thử "Gửi lại mã" trước và sau 60 giây | Thông báo hết hạn; nút gửi lại mờ tới 60 giây rồi gửi được |
-| K1-03 | UC02 · E02, E03, mất kết nối | Đăng nhập tài khoản bị khóa (Quân); đăng nhập khi mất mạng | MSG06; MSG33 |
-| K1-04 | UC03 · hết hạn/gửi lại OTP, lỗi token | Đặt lại mật khẩu với mã hết hạn, mã sai, liên kết/token sai | Lỗi theo từng ô, đúng chữ Phụ lục C |
-| K1-05 | UC04 · ảnh đại diện | Chụp ảnh bằng camera; chọn ảnh sai định dạng hoặc quá 5 MB (E02) | Tải được; lỗi E02 đúng chữ |
-| K1-06 | UC04 · mất mạng khi lưu hồ sơ/cài đặt (E03, E05) | Lưu hồ sơ hoặc đổi cài đặt khi API không tới được | MSG33, dữ liệu giữ nguyên để thử lại |
-| K1-07 | UC04 · tài khoản quản trị viên | Đăng nhập `admin` (dùng `scripts/make-admin.sh`) | Ẩn hai công tắc Phân công mua sắm và Hoạt động nhóm |
-| K1-08 | UC04 · xóa tài khoản thành công; MSG24 khi xóa | Xóa tài khoản thử (không dùng tài khoản mẫu chính); thử khi là trưởng nhóm còn thành viên | Xóa được và về Màn chào; MSG24 chặn |
-| K1-09 | UC05–UC06 · quét QR bằng camera | Quét mã mời hiển thị trên máy khác | Điền mã và vào bước xem trước (nên chọn nơi quét không lộ cảnh xung quanh) |
-| K1-10 | UC05 · tạo nhóm kèm ảnh nhóm | Chọn ảnh khi tạo nhóm | Ảnh được tải và gắn vào nhóm |
-| K1-11 | UC06 · mã hết hạn, thành viên thứ 10 (MSG09), đã ở nhóm khác (MSG08) | Mã đã hết hạn; nhóm đủ 10 người; người đã thuộc nhóm khác nhập mã | MSG07; MSG09; MSG08 |
-| K1-12 | UC06 · chia sẻ mã | Bấm "Chia sẻ" ở màn mời | Mở bảng chia sẻ hệ điều hành; nút có icon chia sẻ (K2.0) |
-| K1-13 | UC07 · "Chuyển quyền" ở hộp thoại MSG24 (K2.0) | Trưởng nhóm còn một thành viên khác bấm "Rời nhóm" rồi "Chuyển quyền"; lặp lại khi còn từ hai thành viên | Một thành viên: mở thẳng hộp thoại chuyển quyền cho người đó. Nhiều thành viên: đóng hộp thoại và toast "Chọn thành viên nhận quyền ở trình đơn ⋮ cạnh tên họ." |
+| K1-03 | UC02 · MSG06 (khóa tạm 15 phút, mã 3004) | Nhập sai mật khẩu nhiều lần liên tiếp với một tài khoản thử (đã kiểm: tài khoản bị quản trị khóa hiện "Tài khoản bị khóa" của backend; MSG33 khi mất mạng) | MSG06 "Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút." |
+| K1-04 | UC03 · mã hết hạn (đếm 5 phút), token/liên kết sai ở màn đặt lại | Đợi mã hết hạn rồi nhập; mở màn đặt lại với token sai (đã kiểm: mã sai hiện MSG04) | Lỗi đúng chữ Phụ lục C |
+| K1-05 | UC04 · E02 ảnh sai định dạng hoặc quá 5 MB | Khó đạt qua giao diện vì bộ cắt ảnh mã hóa lại ảnh; cần cách khác (đã kiểm: chụp camera, tải lên được) | Lỗi E02 đúng chữ |
+| K1-06 | UC04 · mất mạng khi lưu Cài đặt (E05) sau khi sửa lỗi | Đổi cài đặt thông báo khi API không tới được (Hồ sơ đã đạt MSG33; Cài đặt đang hiện chữ khác, xem LOGGING "Còn mở") | MSG33 "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.", dữ liệu giữ nguyên |
 | K1-14 | Toàn bộ K1 trên iOS | Build và chạy iPhone thật | Các luồng K1 chạy như Android |
 
 ### Nhóm K2 · Mua sắm (UC08)

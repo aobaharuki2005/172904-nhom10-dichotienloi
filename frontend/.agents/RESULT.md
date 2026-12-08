@@ -24,7 +24,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 ### K1 · UC04–UC07 (29/11/2026)
 - Xong: Hồ sơ, Cài đặt thông báo, Hộp thư, xóa tài khoản; nhóm (xem, tạo, mời, thu hồi/tạo mã mới, nhập mã, QR, xóa thành viên, chuyển quyền, rời/giải tán).
 - Kiểm: 24 suites / 175 tests đạt; chạy một phần trên Android thật, tìm và sửa 6 lỗi (Idempotency-Key, `reminderDays`, bàn phím che sheet, …).
-- Còn: K1-01…K1-14 ở `TESTER.md`; iOS.
+- Kiểm trên Android thật 08/12/2026: K1-01, 02, 07–13 đạt; K1-03…K1-06 đạt một phần; 7 điểm "Còn mở" (a–g) ở `LOGGING.md`. Còn: K1-03…K1-06, K1-14 (iOS) ở `TESTER.md`.
 
 ### K2.0–K2.1 · UC08 lõi (30/11/2026)
 - Xong: tab Mua sắm, chi tiết danh sách, thêm nhanh, form mặt hàng, sao chép, lịch sử; seed thêm 2 danh sách hoàn tất.

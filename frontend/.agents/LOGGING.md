@@ -535,3 +535,30 @@ Phụ thuộc: K6.0 → K6.1 → K6.2; K7.0 → (K7.1, K7.2, K7.3 độc lập v
 - **Bộ lọc ghi nhớ trong phiên màn hình:** trạng thái bộ lọc và từ khóa giữ ở màn `search` suốt lúc còn mở (quay lại từ chi tiết vẫn còn); thoát màn thì bỏ. Không lưu lâu dài (hi-fi không yêu cầu).
 - **Kiểm tra:** `tsc` sạch; thêm ca điền sẵn ở `pantry-add` (và mock `useLocalSearchParams`, `useFoodDirectory` cho test cũ), cập nhật `search-screen`. Chưa mở máy: K6-01…K6-03.
 - **Còn lại:** thao tác sửa/xóa công thức qua `useInvalidateRecipes` đã bao gồm; thêm thực phẩm riêng mới (E05) làm mới danh bạ qua `['food-suggest']`, chưa làm mới `['search']` ở màn tìm kiếm đang mở (hiếm: thực phẩm mới chỉ hiện sau khi gõ lại).
+
+### Nhật kí kiểm tra K1 trên máy (08/12/2026, Android SM-G610F API 27)
+
+Cách làm: Metro + backend local, `adb reverse` 8082/58080/59000; mất mạng thật giả lập bằng `adb usb` sau khi màn đã tải (gỡ reverse không cắt kết nối đang mở). Camera và quét QR do người thực hiện cầm máy.
+
+**Đạt (đã xóa khỏi TESTER.md):**
+- K1-01 UC01 · E01: MSG03 đúng chữ; nút "Đăng nhập bằng email này" chuyển sang Đăng nhập (xem Còn mở a).
+- K1-02 UC01 · E03 hết hạn/sai 5 lần, gửi lại mã (nút mờ 60 giây rồi gửi được).
+- K1-07 UC04 · quản trị viên: đăng nhập `admin@example.com` vào trang Quản trị không có tab (BR23); Cài đặt chỉ còn Nhắc hạn dùng và Giờ nhắc, ẩn Phân công mua sắm và Hoạt động nhóm.
+- K1-08 UC04 · MSG24 chặn xóa tài khoản trưởng nhóm còn thành viên; xóa tài khoản thành công về Màn chào, đăng nhập lại báo sai.
+- K1-09 UC06 · quét QR bằng camera: mã được nhận và chuyển sang bước tham gia (có chủ ý, không tự xác nhận).
+- K1-10 UC05 · ảnh nhóm tải lên được (xem Còn mở b).
+- K1-11 UC06 · MSG07 (mã hết hạn), MSG08 (đã ở nhóm khác), MSG09 (nhóm đủ thành viên; xem Còn mở c).
+- K1-12 UC06 · "Chia sẻ" mở bảng chia sẻ hệ điều hành, nút có icon.
+- K1-13 UC07 · chuyển quyền ở MSG24, cả biến thể một thành viên và nhiều thành viên.
+- Một phần: K1-03 (mất mạng → MSG33 đúng; tài khoản bị khóa hiện "Tài khoản bị khóa"), K1-04 (mã OTP sai → MSG04 đúng), K1-05 (chụp ảnh bằng camera, lưu được), K1-06 (Hồ sơ mất mạng → MSG33). Phần còn lại giữ trong TESTER.md.
+
+**Còn mở (chưa sửa):**
+a. UC01 · E01: nút "Đăng nhập bằng email này" (`src/app/register.tsx`) không truyền email sang màn Đăng nhập nên ô email trống.
+b. Ảnh nhóm và ảnh thành viên: backend lưu `avatarObjectId` nhưng giao diện chỉ hiện chữ cái đầu (`src/app/group.tsx`); đã có trong "Treo kỹ thuật" của RESULT.
+c. MSG09: số tối đa cố định 10 (`MAX_MEMBERS_DEFAULT` ở `features/groups/groups.ts`), không đọc `group.maxMembers`; khi quản trị đổi cấu hình, chữ MSG09 sai số (đã thử đặt 3).
+d. Cài đặt thông báo (`src/app/settings.tsx`, `account.ts` `saveFailed`) khi mất mạng hiện "Không thể lưu thay đổi. Vui lòng thử lại." thay vì MSG33 như Hồ sơ.
+e. Kịch bản K1-03 cũ ghi "Quân → MSG06" lệch với app: backend trả 403/3005 "Tài khoản bị khóa" cho tài khoản bị quản trị khóa; MSG06 ứng với 423/3004 (sai mật khẩu quá nhiều lần, khóa tạm 15 phút). Đã sửa kịch bản trong TESTER.
+f. K1-05 E02 (ảnh sai định dạng/quá 5 MB) không đạt được qua giao diện vì bộ cắt ảnh mã hóa lại ảnh.
+g. Mở app lạnh khi mất mạng: header trống, Hồ sơ rỗng, nút Lưu tắt (đã biết, chưa sửa).
+
+Dữ liệu thử còn lại trên DB local: tài khoản k1b, k1c, k1d (@example.com) và các nhóm "K1 …"; `group.maxMembers` đã trả về 10.
