@@ -562,3 +562,20 @@ f. K1-05 E02 (ảnh sai định dạng/quá 5 MB) không đạt được qua gia
 g. Mở app lạnh khi mất mạng: header trống, Hồ sơ rỗng, nút Lưu tắt (đã biết, chưa sửa).
 
 Dữ liệu thử còn lại trên DB local: tài khoản k1b, k1c, k1d (@example.com) và các nhóm "K1 …"; `group.maxMembers` đã trả về 10.
+
+---
+
+## iOS · build và cài lên iPhone thật (09/12/2026)
+
+Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.
+
+**Đạt:** `expo prebuild -p ios` + `pod install` (16 phút); build Debug ký bằng Personal Team và cài lên máy; sau khi tin cậy hồ sơ nhà phát triển, người thực hiện xác nhận app mở và chạy được qua Metro `192.168.1.220:8082`. Backend nghe LAN (API 58080, S3 59000) truy cập được từ Mac qua IP LAN (API trả 400 cho đường dẫn gốc, S3 trả 403 là bình thường).
+
+**Chưa kiểm:** chưa chạy luồng nghiệp vụ nào trên iPhone (xem TESTER K1-14); chưa xác nhận bằng chứng riêng rằng API/S3 truy cập được từ iPhone ngoài việc app mở được; chưa thử quyền Mạng cục bộ, camera, ảnh; Jest, `tsc` không chạy trong phiên này vì không đổi mã nguồn.
+
+**Lỗi gặp:** (1) `--port` kèm `--no-bundler` bị `expo run:ios` từ chối. (2) Build lỗi hai lần ở actool (mã 255, không có thông báo) và các script Copy XCFrameworks/RNDeps; Xcode cảnh báo thiếu `com.apple.platform.iphonesimulator`, `Platforms/` không có `iPhoneSimulator.platform`. Sau khi người thực hiện cài lại nền tảng này thì build thành công. (3) Cài xong, `devicectl process launch` bị từ chối (Security) tới khi tin cậy hồ sơ trên iPhone; đây là bước bình thường với Apple ID miễn phí.
+
+**Thay đổi trong repo:** thêm `frontend/dev/compose.lan.yaml` và `frontend/dev/README.md`; `frontend/ios/` sinh mới (gitignore); không sửa `backend/`. Hồ sơ ký Personal Team hết hạn sau 7 ngày, khi đó phải build cài lại.
+
+**Còn mở:** `env_init.sh` chưa theo dõi trong Git (có từ đầu phiên, không phải của phiên này).
+

@@ -25,7 +25,7 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 | K1-04 | UC03 · mã hết hạn (đếm 5 phút), token/liên kết sai ở màn đặt lại | Đợi mã hết hạn rồi nhập; mở màn đặt lại với token sai (đã kiểm: mã sai hiện MSG04) | Lỗi đúng chữ Phụ lục C |
 | K1-05 | UC04 · E02 ảnh sai định dạng hoặc quá 5 MB | Khó đạt qua giao diện vì bộ cắt ảnh mã hóa lại ảnh; cần cách khác (đã kiểm: chụp camera, tải lên được) | Lỗi E02 đúng chữ |
 | K1-06 | UC04 · mất mạng khi lưu Cài đặt (E05) sau khi sửa lỗi | Đổi cài đặt thông báo khi API không tới được (Hồ sơ đã đạt MSG33; Cài đặt đang hiện chữ khác, xem LOGGING "Còn mở") | MSG33 "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.", dữ liệu giữ nguyên |
-| K1-14 | Toàn bộ K1 trên iOS | Build và chạy iPhone thật | Các luồng K1 chạy như Android |
+| K1-14 | Toàn bộ K1 trên iOS | Đã build, cài và mở được app trên iPhone 11 (09/12/2026; cách chạy ở `frontend/dev/README.md`); **chưa chạy từng luồng K1 trên iPhone** (kể cả đăng nhập qua API LAN, camera/QR, chọn ảnh, chia sẻ). Chạy từng luồng K1 và các nhóm K khác trên iPhone thật | Các luồng K1 chạy như Android; khi hiện quyền Mạng cục bộ/Camera/Ảnh thì chữ khớp `app.json` |
 
 ### Nhóm K2 · Mua sắm (UC08)
 

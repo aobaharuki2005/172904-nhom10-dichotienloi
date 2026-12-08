@@ -1,0 +1,5 @@
+# Override chỉ cho dev: mở S3 ra LAN để iPhone thật tải ảnh/tệp xuất qua Wi-Fi.
+# Dùng: xem frontend/dev/README.md
+services:
+  s3:
+    ports: !override ["0.0.0.0:${S3_PORT:-59000}:8333"]
