@@ -2,7 +2,7 @@
 
 Tóm tắt ngắn. Chi tiết (phát hiện backend, lệch hi-fi, lỗi đã sửa, dữ liệu thử còn sót) ở `LOGGING.md`; phần chưa kiểm ở `TESTER.md`. Cập nhật tệp này cuối mỗi pha.
 
-Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa push. Lần kiểm gần nhất: `npx tsc --noEmit` sạch; `npx jest` 66 suites / 567 tests đạt (số liệu cuối K5). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
+Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa push. Lần kiểm gần nhất: `npx tsc --noEmit` sạch; `npx jest` 82 suites / 687 tests đạt (09/12/2026). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
 
 ## Bước kế tiếp (hiện tại)
 
@@ -12,7 +12,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 2. Làm K6 → K7 theo `../../docs/FE-HANDOFF.md`; trang Quản trị riêng (UC23–UC25, BR23) **làm sau cùng**; UC20 (tìm kiếm) và các mục tầng 2–3 còn lại theo thứ tự đó.
 3. Sau khi dựng xong: xây kịch bản testing theo `TESTER.md`, chạy trên máy (Android, rồi iPhone khi cắm), thêm Jest cho phần logic thuần còn thiếu.
 4. Việc cần người thực hiện: báo Hiếu và Mạnh các thay đổi Figma/lệch hi-fi (UC15–UC19 ngày 01/12, lối vào Trang chủ và Sắp hết hạn cho UC18, một ô lượng mỗi nguyên liệu ở UC19, các lệch ở K5.1–K5.4); xác nhận khi nào push nhánh `frontend`; cung cấp Firebase/Apple/tên miền để bật FCM/APNs và App Links; cắm iPhone để kiểm iOS.
-5. Treo kỹ thuật: ESLint; hủy đăng ký thiết bị A15 và push A14 (đã viết, chưa gọi); ảnh đại diện/ảnh nhóm chưa hiện ở header và danh sách thành viên; cử chỉ vuốt trên lô (UC12 B2a).
+5. Treo kỹ thuật: ESLint; hủy đăng ký thiết bị A15 và push A14 (đã viết, chưa gọi); cử chỉ vuốt trên lô (UC12 B2a).
 
 ## Kết quả theo pha
 
@@ -24,7 +24,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 ### K1 · UC04–UC07 (29/11/2026)
 - Xong: Hồ sơ, Cài đặt thông báo, Hộp thư, xóa tài khoản; nhóm (xem, tạo, mời, thu hồi/tạo mã mới, nhập mã, QR, xóa thành viên, chuyển quyền, rời/giải tán).
 - Kiểm: 24 suites / 175 tests đạt; chạy một phần trên Android thật, tìm và sửa 6 lỗi (Idempotency-Key, `reminderDays`, bàn phím che sheet, …).
-- Kiểm trên Android thật 08/12/2026: K1-01, 02, 07–13 đạt; K1-03…K1-06 đạt một phần; 7 điểm "Còn mở" (a–g) ở `LOGGING.md`. Còn: K1-03…K1-06, K1-14 (iOS) ở `TESTER.md`.
+- Kiểm trên Android thật 08/12/2026: K1-01, 02, 07–13 đạt; K1-03…K1-06 đạt một phần; 7 điểm "Còn mở" (a–g) ở `LOGGING.md`, đã sửa/đóng hết 08–09/12 (a, c, d ngày 08; b, g sửa và e, f đóng ngày 09; K1-03, K1-06 đạt trên máy, K1-05 kiểm bằng unit test và API). Còn: K1-04, K1-14 (iOS), K1-15 ở `TESTER.md`.
 
 ### K2.0–K2.1 · UC08 lõi (30/11/2026)
 - Xong: tab Mua sắm, chi tiết danh sách, thêm nhanh, form mặt hàng, sao chép, lịch sử; seed thêm 2 danh sách hoàn tất.

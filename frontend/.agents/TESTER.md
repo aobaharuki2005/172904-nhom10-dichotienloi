@@ -21,11 +21,10 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K1-03 | UC02 · MSG06 (khóa tạm 15 phút, mã 3004) | Nhập sai mật khẩu nhiều lần liên tiếp với một tài khoản thử (đã kiểm: tài khoản bị quản trị khóa hiện "Tài khoản bị khóa" của backend; MSG33 khi mất mạng) | MSG06 "Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút." |
 | K1-04 | UC03 · mã hết hạn (đếm 5 phút), token/liên kết sai ở màn đặt lại | Đợi mã hết hạn rồi nhập; mở màn đặt lại với token sai (đã kiểm: mã sai hiện MSG04) | Lỗi đúng chữ Phụ lục C |
-| K1-05 | UC04 · E02 ảnh sai định dạng hoặc quá 5 MB | Khó đạt qua giao diện vì bộ cắt ảnh mã hóa lại ảnh; cần cách khác (đã kiểm: chụp camera, tải lên được) | Lỗi E02 đúng chữ |
-| K1-06 | UC04 · mất mạng khi lưu Cài đặt (E05) sau khi sửa lỗi | Đổi cài đặt thông báo khi API không tới được (Hồ sơ đã đạt MSG33; Cài đặt đang hiện chữ khác, xem LOGGING "Còn mở") | MSG33 "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.", dữ liệu giữ nguyên |
 | K1-14 | Toàn bộ K1 trên iOS | Đã build, cài và mở được app trên iPhone 11 (09/12/2026; cách chạy ở `frontend/dev/README.md`); **chưa chạy từng luồng K1 trên iPhone** (kể cả đăng nhập qua API LAN, camera/QR, chọn ảnh, chia sẻ). Chạy từng luồng K1 và các nhóm K khác trên iPhone thật | Các luồng K1 chạy như Android; khi hiện quyền Mạng cục bộ/Camera/Ảnh thì chữ khớp `app.json` |
+| K1-15 | UC04 · ảnh đại diện quản trị viên và tải ảnh mới cập nhật header | Đăng nhập quản trị viên, Hồ sơ → Đổi ảnh → Lưu; rồi người dùng thường đổi ảnh và quay về Trang chủ (Android đã kiểm ảnh có sẵn và chữ cái thay thế, chưa kiểm đổi ảnh xong cập nhật header) | Avatar ở header/AdminHeader đổi sang ảnh mới ngay sau toast MSG10 |
+| K1-16 | Sửa a, c (08/12/2026) | a: UC01 đăng ký email đã dùng → "Đăng nhập bằng email này"; c: quản trị đặt `group.maxMembers` = 3, trưởng nhóm mở Gia đình và tạo mã khi nhóm đầy, người khác nhập mã nhóm đầy | a: ô Email ở Đăng nhập điền sẵn; c: Gia đình "3/3 thành viên", MSG09 "(3 người)" phía trưởng nhóm, phía người nhập mã "Nhóm đã đạt số thành viên tối đa."; trả `group.maxMembers` về 10 |
 
 ### Nhóm K2 · Mua sắm (UC08)
 

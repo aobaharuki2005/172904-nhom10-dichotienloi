@@ -554,14 +554,35 @@ Cách làm: Metro + backend local, `adb reverse` 8082/58080/59000; mất mạng 
 
 **Còn mở (chưa sửa):**
 a. (Đã sửa 08/12/2026: truyền `email` qua tham số tới Đăng nhập, ô email điền sẵn.) UC01 · E01: nút "Đăng nhập bằng email này" (`src/app/register.tsx`) không truyền email sang màn Đăng nhập nên ô email trống.
-b. Ảnh nhóm và ảnh thành viên: backend lưu `avatarObjectId` nhưng giao diện chỉ hiện chữ cái đầu (`src/app/group.tsx`); đã có trong "Treo kỹ thuật" của RESULT.
+b. (Đã sửa 09/12/2026, xem mục dưới.) Ảnh nhóm và ảnh thành viên: backend lưu `avatarObjectId` nhưng giao diện chỉ hiện chữ cái đầu (`src/app/group.tsx`); đã có trong "Treo kỹ thuật" của RESULT.
 c. (Đã sửa 08/12/2026: trưởng nhóm đọc `maxMembers` từ G05 cho màn Gia đình và MSG09 khi tạo mã; người tham gia không có nguồn số nên MSG09 bỏ phần "(N người)"; bỏ `MAX_MEMBERS_DEFAULT`; thành viên thường chỉ thấy số hiện tại, không hiện "/tối đa".) MSG09: số tối đa cố định 10 (`MAX_MEMBERS_DEFAULT` ở `features/groups/groups.ts`), không đọc `group.maxMembers`; khi quản trị đổi cấu hình, chữ MSG09 sai số (đã thử đặt 3).
 d. (Đã sửa 08/12/2026: dùng `accountErrorMessage`, mất mạng hiện MSG33.) Cài đặt thông báo (`src/app/settings.tsx`, `account.ts` `saveFailed`) khi mất mạng hiện "Không thể lưu thay đổi. Vui lòng thử lại." thay vì MSG33 như Hồ sơ.
-e. Kịch bản K1-03 cũ ghi "Quân → MSG06" lệch với app: backend trả 403/3005 "Tài khoản bị khóa" cho tài khoản bị quản trị khóa; MSG06 ứng với 423/3004 (sai mật khẩu quá nhiều lần, khóa tạm 15 phút). Đã sửa kịch bản trong TESTER.
-f. K1-05 E02 (ảnh sai định dạng/quá 5 MB) không đạt được qua giao diện vì bộ cắt ảnh mã hóa lại ảnh.
-g. Mở app lạnh khi mất mạng: header trống, Hồ sơ rỗng, nút Lưu tắt (đã biết, chưa sửa).
+e. (Đã đóng 09/12/2026: MSG06 đạt trên máy.) Kịch bản K1-03 cũ ghi "Quân → MSG06" lệch với app: backend trả 403/3005 "Tài khoản bị khóa" cho tài khoản bị quản trị khóa; MSG06 ứng với 423/3004 (sai mật khẩu quá nhiều lần, khóa tạm 15 phút). Đã sửa kịch bản trong TESTER.
+f. (Đã đóng 09/12/2026: kiểm bằng unit test và API, người thực hiện đồng ý.) K1-05 E02 (ảnh sai định dạng/quá 5 MB) không đạt được qua giao diện vì bộ cắt ảnh mã hóa lại ảnh.
+g. (Đã sửa 09/12/2026, xem mục dưới.) Mở app lạnh khi mất mạng: header trống, Hồ sơ rỗng, nút Lưu tắt (đã biết, chưa sửa).
 
 Dữ liệu thử còn lại trên DB local: tài khoản k1b, k1c, k1d (@example.com) và các nhóm "K1 …"; `group.maxMembers` đã trả về 10.
+
+### Sửa K1 "Còn mở" b, e, f, g (09/12/2026)
+
+Phương án người thực hiện chốt: g chỉ báo lỗi và "Thử lại" (không lưu bộ nhớ đệm ra máy, vì ngoại tuyến ngoài phạm vi); b chỉ header, Hồ sơ, màn Gia đình; f kiểm bằng unit test và API.
+
+- **g:** `focusManager` nối `AppState` ở `_layout` gốc (app quay lại foreground thì tải lại truy vấn cũ hoặc lỗi). `TabHeader`: hồ sơ hoặc danh sách không gian tải lỗi khi chưa có dữ liệu thì bộ chọn hiện "—", avatar xám, banner MSG33 (hoặc "Không thể tải dữ liệu. Vui lòng thử lại." khi không phải mất mạng) kèm "Thử lại" (tải lại hồ sơ, không gian, hộp thư). Hồ sơ: lỗi thì chỉ hiện banner kèm "Thử lại", không hiện form rỗng; đang tải thì "Đang tải hồ sơ…". Cài đặt: lỗi tải lần đầu có "Thử lại". `Banner` thêm `actionLabel`/`onAction`; câu lỗi tải chung ở `features/home/loadError.ts`. Trang Quản trị (`AdminHeader`) chưa có banner lỗi tải (ngoài phạm vi đã chốt).
+- **b:** component `components/Avatar.tsx` (ảnh qua Y05 với khóa `['media-url', id]` dùng chung với `MediaImage`; không có ảnh hoặc lỗi thì chữ cái đầu nền xanh, chưa có tên thì nền xám). Dùng ở `AppHeader`, `AdminHeader`, Hồ sơ (bỏ khóa riêng `['avatar', …]`), màn Gia đình (ảnh nhóm 56 px, ảnh thành viên 36 px). Giữ chữ cái ở `group-join-confirm` (API không trả ảnh), UC24 (quản trị viên không có quyền đọc ảnh người dùng), người được giao ở `ItemRow`.
+- **f:** Gọi Y03 thật bằng `curl` (tài khoản Hiếu): `image/jpeg` 6 291 456 byte và `image/gif` đều trả 400/2002 "Ảnh JPEG hoặc PNG tối đa5MB"; `image/jpeg` 1000 byte trả 201. Phát hiện app hiện nguyên câu backend thay vì chữ E02 → thêm `isRejectedImage` (400) trong `media.ts`; Hồ sơ hiện `AVATAR_ERROR` và không gọi PATCH `/me`. Unit test: `validateAvatar` (sai định dạng, quá 5 MB, thiếu `mimeType`, 0 byte, đúng 5 MB) và luồng backend từ chối ảnh.
+- **e:** không sửa code.
+
+Kiểm: `npx tsc --noEmit` sạch; `npx jest` 82 suites / 687 tests đạt (thêm `avatar-header.test.tsx`, test mới ở `profile`, `settings`).
+
+Kiểm trên Android SM-G610F (09/12/2026), backend `make run`, Metro riêng cổng 8083 với `EXPO_PUBLIC_API_URL=http://127.0.0.1:58080`:
+- b đạt: avatar Hiếu ở header và Hồ sơ hiện ảnh; màn Gia đình hiện ảnh nhóm, ảnh Hiếu, Đức, Mạnh chữ "M", "3/10 thành viên"; quản trị viên không ảnh hiện chữ "Q".
+- g đạt: mở app lạnh khi không tới được API → Trang chủ có "—", avatar xám, banner MSG33 kèm "Thử lại"; nối lại rồi "Thử lại" tải đủ; lần khác nối lại rồi đưa app ra nền và mở lại thì tự tải (không cần bấm). Hồ sơ và Cài đặt hiện banner kèm "Thử lại", bấm sau khi nối lại thì tải được.
+- K1-06 đạt: đổi ngưỡng nhắc khi mất kết nối → MSG33, giá trị quay về 3 ngày.
+- K1-03 (e) đạt: k1b@example.com sai mật khẩu, lần 1–4 trả 401, lần 5 trả 423 → MSG06 đúng chữ, nút Đăng nhập tắt (lần bấm thứ 6 không gửi request).
+
+**Lưu ý khi kiểm:** Metro cổng 8082 đang chạy từ phiên iPhone (09/12) đã nhúng `EXPO_PUBLIC_API_URL=http://192.168.1.220:58080`, nên Android chạy bundle đó luôn "mất mạng" dù có `adb reverse`. Biến `EXPO_PUBLIC_*` gắn lúc đóng gói: đổi máy thử thì khởi động Metro với URL tương ứng (hoặc chạy thêm một Metro ở cổng khác như lần này). Sau `adb usb`, Samsung hiện hộp thoại "Attention" chặn các lần chạm cho tới khi bấm OK. Gỡ `adb reverse` không cắt kết nối keep-alive đang mở; muốn cắt hẳn dùng `adb usb` rồi chỉ nối lại cổng Metro.
+
+**Dữ liệu thử còn lại:** ảnh đại diện mẫu (PNG sọc) của Hiếu, Đức và ảnh Nhóm Gia đình (gắn qua API); k1b@example.com bị khóa tạm 15 phút (tự hết); một đối tượng ảnh `pending` từ lần gọi Y03 hợp lệ (tự hết hạn).
 
 ---
 
