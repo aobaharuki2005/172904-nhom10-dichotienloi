@@ -2,7 +2,7 @@
 // Dựng dữ liệu thử trong không gian Cá nhân của tài khoản dev (không đụng nhóm Gia đình).
 // Dùng: node scripts/interactive/sandbox.mjs cook    # kịch bản xác nhận nấu (UC19): 2 món Dự kiến hôm nay + tồn kho đủ cho một món
 // Kết quả ghi vào scripts/interactive/.ctx.json (gitignore) để deviceB.mjs, status.mjs, cleanup.mjs dùng lại.
-import { call, day, findFood, loadCtx, login, out, personalSpaceId, saveCtx, UNIT, unitId } from './lib.mjs';
+import { call, day, familySpaceId, findFood, loadCtx, login, mergeCtx, must, out, personalSpaceId, saveCtx, UNIT, unitId } from './lib.mjs';
 
 const scenario = process.argv[2] ?? 'cook';
 await login();
@@ -76,7 +76,31 @@ if (scenario === 'cook') {
   for (const [food, unit, qty, ago] of [['Đậu phụ', await unitId('bìa'), '3.00', 2], ['Cà chua', UNIT.kg, '1.00', 9], ['Rau muống', bo, '2.00', 16]]) unpriced.push(await lot(await findFood(sid, food), unit, qty, day(4), day(-ago)));
   saveCtx({ scenario, spaceId: sid, lots, unpricedLots: unpriced });
   out('Đã dựng kịch bản report:', loadCtx());
+} else if (scenario === 'shopping') {
+  // UC08/UC09 ở Nhóm Gia đình (Hiếu là trưởng nhóm): danh sách "Thử mua lập" (Đang lập) và "Thử mua đi chợ" (có một mặt hàng đã cất tủ).
+  const fid = await familySpaceId();
+  const bo = await unitId('bó');
+  const qua = await unitId('quả');
+  const hop = await unitId('hộp');
+  const food = async (n) => findFood(fid, n);
+  const list = (name, offset) => must('POST', `/spaces/${fid}/shopping-lists`, { body: { name, plannedDate: day(offset) } });
+  const item = (listId, body) => must('POST', `/spaces/${fid}/shopping-lists/${listId}/items`, { body });
+  const draft = await list('Thử mua lập', 3);
+  const a = {
+    tomato: await item(draft.id, { foodId: await food('Cà chua'), unitId: UNIT.kg, quantity: '1.00' }),
+    spinach: await item(draft.id, { foodId: await food('Rau muống'), unitId: bo, quantity: '2.00' }),
+    herbs: await item(draft.id, { name: 'Rau thơm các loại', unitId: bo, quantity: '1.00' }),
+    eggs: await item(draft.id, { foodId: await food('Trứng gà'), unitId: qua, quantity: '10.00' }),
+    pork: await item(draft.id, { foodId: await food('Thịt ba chỉ'), unitId: UNIT.kg, quantity: '0.50' }),
+  };
+  const going = await list('Thử mua đi chợ', 1);
+  const scallion = await item(going.id, { foodId: await food('Hành lá'), unitId: bo, quantity: '1.00' });
+  const milk = await item(going.id, { foodId: await food('Sữa tươi'), unitId: hop, quantity: '2.00' });
+  const bought = (await must('POST', `/spaces/${fid}/shopping-items/purchase`, { body: { items: [{ itemId: scallion.id }] } })).results[0].current;
+  const stocked = (await must('POST', `/spaces/${fid}/shopping-items/stock`, { body: { items: [{ itemId: bought.id, foodId: bought.foodId, storageLocation: 'crisper' }] } })).results[0];
+  mergeCtx('shopping', { spaceId: fid, draft: { id: draft.id, items: Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v.id])) }, going: { id: going.id, scallion: scallion.id, milk: milk.id, scallionLot: stocked.lotId ?? stocked.lot?.id ?? null } });
+  out('Đã dựng kịch bản shopping:', loadCtx().shopping);
 } else {
-  console.error(`Kịch bản không có: ${scenario} (hiện có: cook, report)`);
+  console.error(`Kịch bản không có: ${scenario} (hiện có: cook, report, shopping)`);
   process.exit(1);
 }

@@ -55,6 +55,20 @@ export async function personalSpaceId() {
   return p.id;
 }
 
+export async function familySpaceId() {
+  const r = await call('GET', '/spaces');
+  const f = (r.json.data?.items ?? []).find((s) => s.kind === 'family');
+  if (!f) throw new Error('Tài khoản chưa ở nhóm gia đình');
+  return f.id;
+}
+
+/** Gọi API và ném lỗi khi HTTP >= 300 (cho dựng dữ liệu). */
+export async function must(method, p, opts) {
+  const r = await call(method, p, opts);
+  if (r.status >= 300) throw new Error(`${method} ${p}: ${r.status} ${JSON.stringify(r.json)}`);
+  return r.json.data;
+}
+
 /** Tìm thực phẩm dùng chung theo tên (không phân biệt hoa thường) bằng tìm kiếm Q01. */
 export async function findFood(spaceId, name) {
   const r = await call('GET', `/spaces/${spaceId}/search`, { query: { q: name, limit: '20' } });
@@ -78,6 +92,13 @@ export function loadCtx() {
 
 export function saveCtx(ctx) {
   fs.writeFileSync(CTX_FILE, JSON.stringify(ctx, null, 2));
+}
+
+/** Ghi thêm một nhánh vào ngữ cảnh, giữ các nhánh của kịch bản khác. */
+export function mergeCtx(key, value) {
+  const cur = fs.existsSync(CTX_FILE) ? JSON.parse(fs.readFileSync(CTX_FILE, 'utf8')) : {};
+  cur[key] = value;
+  saveCtx(cur);
 }
 
 export const out = (label, value) => console.log(label, typeof value === 'string' ? value : JSON.stringify(value));

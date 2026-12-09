@@ -586,6 +586,24 @@ Kiểm trên Android SM-G610F (09/12/2026), backend `make run`, Metro riêng c�
 
 ---
 
+### Nhật kí kiểm tra K2 trên máy (09/12/2026, Android SM-G610F API 27)
+
+Kế hoạch (người thực hiện chốt 09/12): 8 vòng, báo sau mỗi vòng; dữ liệu sandbox riêng, giữ seed (UC08/UC09 dùng danh sách "Thử …" trong Nhóm Gia đình, tủ lạnh dùng không gian Cá nhân); Metro Android cổng 8083. Vòng 1 UC08 một máy (K2-01, 04, 05, 06); 2 đánh dấu đã mua (K2-14, 15, 16, 11); 3 phân công (K2-07, 10, 08); 4 cất vào tủ (K2-23, 24, 26, 25-E04); 5 nhập tay (K2-27…30); 6 xem/lọc tủ (K2-17, 18, 19, 21, 22); 7 điều chỉnh lô (K2-31…36, 38); 8 mất mạng và MSG35 (K2-02, 03, 09, 12, 13, 20, 25/29 phần mạng, 37). Lỗi tìm được: ghi "Còn mở", báo trước khi sửa.
+
+Công cụ: `scripts/interactive/sandbox.mjs shopping` (danh sách "Thử mua lập" Đang lập 5 mặt hàng gồm "Rau thơm các loại" tên tự do; "Thử mua đi chợ" có Hành lá đã cất tủ), `lib.mjs` thêm `familySpaceId`, `must`, `mergeCtx`; `adb.sh` dùng cổng 8083 và thêm `launch`.
+
+**Vòng 1 · UC08 một máy**
+- K2-01 đạt: "Tạo danh sách" với tên và ngày hôm nay → mở chi tiết "Thu K2-01" Đang lập; link "Hoặc tạo từ danh sách cũ ›" mở màn sao chép với nguồn "Đi chợ cuối tuần · 30/11/2026", đúng danh sách hoàn tất gần nhất ở backend.
+- K2-06 đạt: ngày 01/12/2026 → "Ngày dự kiến mua không hợp lệ: không được ở quá khứ." dưới ô (đúng mẫu MSG02); 15/12/2026 lưu được, toast "Đã lưu thay đổi.".
+- K2-05 đạt: Cà chua "0,555" → MSG16 nguyên văn dưới dòng đó, không có request; sửa "1,5" thì lỗi biến mất, "Tạo" sinh danh sách "Thu K2-05" có Cà chua 1,5 kg (backend xác nhận: copy rồi PATCH số lượng).
+- K2-04 **không đạt** (xem L1): sửa Cà chua (2 kg, ghi chú) → banner "Không thể lưu mặt hàng. Vui lòng thử lại.", backend 400. Phần còn lại đạt: ô đơn vị chỉ đọc; xóa Trứng gà qua hộp thoại "Xóa mặt hàng?" (backend còn 4 mặt hàng); mặt hàng tên tự do "Rau thơm các loại" sửa số lượng lưu được; chạm Hành lá đã cất tủ → toast MSG32 nguyên văn, không mở form.
+
+**Còn mở (vòng 1):**
+- L1 (lỗi): `shopping-item-add.tsx` luôn gửi `name` khi sửa; backend từ chối mọi `name` với mặt hàng thuộc danh mục, kể cả khi không đổi (400/2002 "Không đổi tên thực phẩm danh mục"). Gọi API không có `name` thì 200. Hướng sửa: chỉ gửi `name` khi mặt hàng không có `foodId`; thêm Jest.
+- L2 (giao diện): màn "Tạo từ danh sách cũ" không cuộn ô số lượng lên khi bàn phím số mở, ô Cà chua (dòng 3/4) bị bàn phím che.
+
+Dữ liệu thử còn lại: danh sách Đang lập "Thu K2-01", "Thu K2-05", "Thử mua lập", "Thử mua đi chợ" (Hành lá đã cất tủ tạo một lô Hành lá ở Ngăn rau củ của Nhóm Gia đình). Danh sách nhầm "Thu K20,555" (do thao tác adb trượt ô) đã xóa.
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.

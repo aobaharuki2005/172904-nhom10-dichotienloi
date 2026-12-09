@@ -30,12 +30,9 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K2-01 | UC08 · tạo danh sách thành công; link "Hoặc tạo từ danh sách cũ ›" | Nhập tên và ngày hợp lệ rồi "Tạo"; mở link trong sheet khi đã có lịch sử | Mở chi tiết danh sách mới (Đang lập); link mở màn sao chép với nguồn là danh sách hoàn tất gần nhất |
 | K2-02 | UC08 · E09 lưu form khi mất kết nối | Mở form thêm mặt hàng (đã tải danh mục đơn vị), điền đủ, ngắt API bằng cách khởi động lại app sau khi gỡ reverse hoặc cách khác không tắt backend, bấm "Lưu" | Banner MSG33 cùng "Thử lại", dữ liệu trên form giữ nguyên; khôi phục mạng rồi "Thử lại" lưu được |
 | K2-03 | UC08 · MSG35 ở thao tác có `If-Match` | Hai thiết bị cùng sửa một mặt hàng hoặc cùng đánh dấu mua | Hộp thoại "Dữ liệu đã thay đổi" (backend sửa danh sách thì ghi đè theo trường và không trả 409; chỉ kiểm ở mặt hàng) |
-| K2-04 | UC08 · sửa mặt hàng trong form | Chạm mặt hàng chưa mua, đổi lượng và ghi chú, lưu; xóa mặt hàng qua hộp thoại | Cập nhật đúng (ô đơn vị chỉ đọc ở chế độ sửa); mặt hàng bị xóa; mặt hàng đã cất tủ không mở form (MSG32) |
-| K2-05 | UC08 · sao chép có sửa số lượng | Ở màn "Tạo từ danh sách cũ" sửa số lượng một dòng sang giá trị sai rồi đúng | Sai: MSG16 dưới dòng đó, không gọi API; đúng: danh sách mới mang số lượng đã sửa |
-| K2-06 | UC08 · đổi ngày dự kiến mua | Menu ⋮ → "Đổi ngày dự kiến mua" với ngày quá khứ rồi ngày hợp lệ | MSG02 dưới ô; hợp lệ lưu và toast MSG10 |
+| K2-04 | UC08 · sửa mặt hàng trong form (09/12: không đạt do L1; xóa, đơn vị chỉ đọc, MSG32 đã đạt) | Chạm mặt hàng chưa mua, đổi lượng và ghi chú, lưu; xóa mặt hàng qua hộp thoại | Cập nhật đúng (ô đơn vị chỉ đọc ở chế độ sửa); mặt hàng bị xóa; mặt hàng đã cất tủ không mở form (MSG32) |
 | K2-07 | UC08-B · phân công nhiều mặt hàng một lần, thành viên thường | Chọn từ hai mặt hàng trở lên giao cho một người; đăng nhập Đức (thành viên) mở cùng danh sách | Tất cả mặt hàng nhận người được giao; thành viên thường không vào được chế độ chọn nhiều |
 | K2-08 | UC08-B · MSG13 mất quyền trưởng nhóm | Trên thiết bị A mở chế độ chọn; trên thiết bị B chuyển quyền trưởng nhóm; trên A bấm "Giao việc" | Hộp thoại "Không có quyền" với MSG13 "Bạn không có quyền thực hiện thao tác này." và nút "Đã hiểu"; không lưu |
 | K2-09 | UC08-B · lỗi mạng giữa chừng khi giao | Giao nhiều mặt hàng rồi cắt kết nối giữa chừng | Banner MSG33 trong sheet, phần đã giao được làm mới sau khi thử lại |

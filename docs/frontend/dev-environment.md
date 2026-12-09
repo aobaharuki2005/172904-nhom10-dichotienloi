@@ -55,7 +55,7 @@ export PATH="$(/opt/local/bin/ruby3.4 -e 'print Gem.user_dir')/bin:$PATH"   # po
 cd backend && make init && make deps && make run
 # app
 cd frontend && npm install && cp .env.example .env
-for p in 8082 58080 59000; do adb reverse tcp:$p tcp:$p; done   # Metro 8082 (8081 là cổng vận hành của backend), API, S3
+for p in 8083 58080 59000; do adb reverse tcp:$p tcp:$p; done   # Metro Android 8083 (iOS dùng 8082; 8081 là cổng vận hành của backend), API, S3
 npm run android   # máy Android thật cắm USB
 npm run ios       # iPhone thật; cần iOS platform trong Xcode và Apple ID ở Xcode > Settings > Accounts
 npm test && npm run typecheck

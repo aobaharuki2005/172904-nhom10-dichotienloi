@@ -2,7 +2,7 @@
 
 Bộ script cho phương pháp mô tả ở `frontend/AGENTS.md` mục "Phương pháp kiểm thử tương tác hỏi–đáp". Dùng khi cần **điện thoại thật + một "thiết bị B" giả lập bằng API** (xung đột 409, dữ liệu cũ trên màn, đã nấu ở thiết bị khác). Chỉ dùng trên backend local, **không** chạy với dữ liệu thật.
 
-Yêu cầu: backend chạy (`localhost:58080`), đã `npm run seed`, Metro chạy (`npx expo start --dev-client --port 8082 < /dev/null`), điện thoại Android cắm USB. Biến môi trường tùy chọn: `EXPO_PUBLIC_API_URL`, `TEST_EMAIL` (mặc định `hieu@example.com`), `TEST_PASSWORD` (`MatKhau123`), `INTERACTIVE_CTX` (tệp ngữ cảnh).
+Yêu cầu: backend chạy (`localhost:58080`), đã `npm run seed`, Metro cho Android chạy ở cổng 8083 (`EXPO_PUBLIC_API_URL=http://127.0.0.1:58080 npx expo start --dev-client --port 8083 < /dev/null`; xem quy ước cổng ở `.agents/RULES.md` mục D), điện thoại Android cắm USB. Biến môi trường tùy chọn: `EXPO_PUBLIC_API_URL`, `TEST_EMAIL` (mặc định `hieu@example.com`), `TEST_PASSWORD` (`MatKhau123`), `INTERACTIVE_CTX` (tệp ngữ cảnh).
 
 | Tệp | Việc |
 |---|---|
