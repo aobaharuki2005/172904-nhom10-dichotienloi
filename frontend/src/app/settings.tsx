@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Banner } from '@/components/Banner';
@@ -30,17 +30,24 @@ export default function SettingsScreen() {
   const [error, setError] = useState<string | null>(null);
   const admin = isAdministrator();
 
-  useEffect(() => {
-    let active = true;
+  const mounted = useRef(true);
+  const load = useCallback(() => {
+    setLoading(true);
+    setError(null);
     getSettings().then((value) => {
-      if (active) setSettings(value);
+      if (mounted.current) setSettings(value);
     }).catch((e) => {
-      if (active) setError(accountErrorMessage(e));
+      if (mounted.current) setError(accountErrorMessage(e));
     }).finally(() => {
-      if (active) setLoading(false);
+      if (mounted.current) setLoading(false);
     });
-    return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    mounted.current = true;
+    load();
+    return () => { mounted.current = false; };
+  }, [load]);
 
   async function update(patch: Partial<Pick<Settings, 'reminderDays' | 'expiryNotifyOn' | 'assignmentNotifyOn' | 'activityNotifyOn'>>) {
     if (!settings || saving) return;
@@ -65,7 +72,7 @@ export default function SettingsScreen() {
     <View style={styles.screen}>
       <SubHeader title="Cài đặt thông báo" />
       <ScrollView contentContainerStyle={styles.content}>
-        {error ? <Banner message={error} /> : null}
+        {error ? <Banner message={error} actionLabel={settings ? undefined : 'Thử lại'} onAction={settings ? undefined : load} /> : null}
         {loading ? <Text style={styles.muted}>Đang tải cài đặt…</Text> : settings ? <>
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Nhắc hạn dùng</Text>

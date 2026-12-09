@@ -1,12 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { AppHeader } from '@/components/AppHeader';
+import { Banner } from '@/components/Banner';
 import { Dialog } from '@/components/Dialog';
 import { AccountSheet } from '@/features/home/AccountSheet';
 import { LOGOUT_MSG, logout } from '@/features/auth/logout';
 import { SpaceSheet } from '@/features/home/SpaceSheet';
-import { useActiveSpace, useProfile, useUnreadCount } from '@/features/home/queries';
+import { useActiveSpace, useProfile, useSpaces, useUnreadCount } from '@/features/home/queries';
+import { loadErrorMessage } from '@/features/home/loadError';
 
 const ROLE_LABEL = { leader: 'Trưởng nhóm', member: 'Thành viên' } as const;
 
@@ -14,6 +17,7 @@ const ROLE_LABEL = { leader: 'Trưởng nhóm', member: 'Thành viên' } as cons
 export function TabHeader({ title }: { title: string }) {
   const { space } = useActiveSpace();
   const profile = useProfile();
+  const spaces = useSpaces();
   const unread = useUnreadCount();
   const [spaceSheet, setSpaceSheet] = useState(false);
   const [account, setAccount] = useState(false);
@@ -27,17 +31,33 @@ export function TabHeader({ title }: { title: string }) {
       : `${ROLE_LABEL[space.role]} · ${space.name}`
     : '';
 
+  const loadError = (profile.isError && !profile.data ? profile.error : null) ?? (spaces.isError && !spaces.data ? spaces.error : null);
+
   return (
     <>
       <AppHeader
         title={title}
-        spaceName={spaceName}
-        initial={profile.data?.fullName?.trim().charAt(0).toUpperCase()}
+        spaceName={spaceName ?? (loadError ? '—' : undefined)}
+        avatarName={profile.data?.fullName}
+        avatarObjectId={profile.data?.avatarObjectId}
         hasUnread={(unread.data ?? 0) > 0}
         onPressSpace={() => setSpaceSheet(true)}
         onPressBell={() => router.push('/inbox')}
         onPressAvatar={() => setAccount(true)}
       />
+      {loadError ? (
+        <View style={styles.banner}>
+          <Banner
+            message={loadErrorMessage(loadError)}
+            actionLabel="Thử lại"
+            onAction={() => {
+              void profile.refetch();
+              void spaces.refetch();
+              void unread.refetch();
+            }}
+          />
+        </View>
+      ) : null}
       <SpaceSheet visible={spaceSheet} onClose={() => setSpaceSheet(false)} />
       <AccountSheet
         visible={account}
@@ -85,3 +105,7 @@ export function TabHeader({ title }: { title: string }) {
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  banner: { paddingHorizontal: 16, paddingBottom: 8 },
+});

@@ -4,12 +4,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
+import { Avatar } from './Avatar';
 import { Icon } from './Icon';
 
 interface Props {
   title: string;
   spaceName?: string;
-  initial?: string;
+  avatarName?: string;
+  avatarObjectId?: string | null;
   hasUnread?: boolean;
   onPressSpace?: () => void;
   onPressBell?: () => void;
@@ -17,7 +19,7 @@ interface Props {
 }
 
 /** Đầu màn của năm tab: bộ chọn không gian, chuông hộp thư, avatar và tiêu đề lớn. */
-export function AppHeader({ title, spaceName, initial, hasUnread, onPressSpace, onPressBell, onPressAvatar }: Props) {
+export function AppHeader({ title, spaceName, avatarName, avatarObjectId, hasUnread, onPressSpace, onPressBell, onPressAvatar }: Props) {
   const { top } = useSafeAreaInsets();
   return (
     <View style={[styles.root, { paddingTop: top + 8 }]}>
@@ -36,8 +38,8 @@ export function AppHeader({ title, spaceName, initial, hasUnread, onPressSpace, 
             <Icon name="bell" />
             {hasUnread ? <View style={styles.dot} /> : null}
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Tài khoản" style={styles.avatar} onPress={onPressAvatar}>
-            <Text style={styles.initial}>{initial ?? ''}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Tài khoản" onPress={onPressAvatar}>
+            <Avatar objectId={avatarObjectId} name={avatarName} size={36} />
           </Pressable>
         </View>
       </View>
@@ -73,7 +75,5 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.white,
   },
-  avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.green.primary },
-  initial: { fontFamily: font.semibold, fontSize: 16, color: colors.white },
   title: { fontFamily: font.semibold, fontSize: 30, lineHeight: 38, color: colors.black },
 });

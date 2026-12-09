@@ -5,10 +5,11 @@ import {
   Inter_700Bold,
   useFonts,
 } from '@expo-google-fonts/inter';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { AppState, Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Toast } from '@/components/Toast';
@@ -32,6 +33,13 @@ export default function RootLayout() {
 
   useEffect(() => {
     hydrateSession();
+  }, []);
+
+  // React Native không có sự kiện focus của cửa sổ: báo cho React Query khi app trở lại để tải lại các truy vấn cũ hoặc lỗi.
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const sub = AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
+    return () => sub.remove();
   }, []);
 
   useEffect(() => {

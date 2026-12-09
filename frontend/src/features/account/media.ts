@@ -1,4 +1,4 @@
-import { api, newIdempotencyKey, type Schemas } from '@/api';
+import { api, isApiError, newIdempotencyKey, type Schemas } from '@/api';
 
 export const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
 export const AVATAR_TYPES = ['image/png', 'image/jpeg'] as const;
@@ -29,6 +29,11 @@ export async function uploadAvatar(userId: string, image: PickedImage, purpose: 
   if (!put.ok) throw new Error('upload failed');
   await api.request({ method: 'POST', path: `/media/${grant.objectId}/complete`, idempotencyKey: newIdempotencyKey() });
   return grant.objectId;
+}
+
+/** Backend từ chối ảnh ở Y03/Y04 bằng 400 (mã 2002) với câu riêng; app luôn hiện chữ E02. */
+export function isRejectedImage(error: unknown): boolean {
+  return isApiError(error) && error.status === 400;
 }
 
 export async function getMediaUrl(objectId: string): Promise<string> {

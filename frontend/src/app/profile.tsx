@@ -1,9 +1,10 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
-import { Image, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
 import { Button } from '@/components/Button';
@@ -11,7 +12,8 @@ import { Field } from '@/components/Field';
 import { Icon } from '@/components/Icon';
 import { SubHeader } from '@/components/SubHeader';
 import { accountErrorMessage, deleteAccount, updateProfile } from '@/features/account/account';
-import { getMediaUrl, uploadAvatar, validateAvatar, type PickedImage } from '@/features/account/media';
+import { AVATAR_ERROR, isRejectedImage, uploadAvatar, validateAvatar, type PickedImage } from '@/features/account/media';
+import { loadErrorMessage } from '@/features/home/loadError';
 import { useProfile } from '@/features/home/queries';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
@@ -48,12 +50,6 @@ export default function ProfileScreen() {
     }
   }, [data?.id, data?.version]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const avatar = useQuery({
-    queryKey: ['avatar', data?.avatarObjectId],
-    enabled: !!data?.avatarObjectId,
-    queryFn: () => getMediaUrl(data!.avatarObjectId!),
-  });
-  const avatarUri = picked?.uri ?? avatar.data;
   const dirty = !!data && (name.trim() !== data.fullName || locale !== data.locale || !!picked);
 
   async function pick(source: 'library' | 'camera') {
@@ -86,7 +82,17 @@ export default function ProfileScreen() {
       const patch: Parameters<typeof updateProfile>[0] = {};
       if (name.trim() !== data.fullName) patch.fullName = name.trim();
       if (locale !== data.locale) patch.locale = locale;
-      if (picked) patch.avatarObjectId = await uploadAvatar(data.id, picked);
+      if (picked) {
+        try {
+          patch.avatarObjectId = await uploadAvatar(data.id, picked);
+        } catch (e) {
+          if (isRejectedImage(e)) {
+            setMessage({ text: AVATAR_ERROR, tone: 'error' });
+            return;
+          }
+          throw e;
+        }
+      }
       await updateProfile(patch, data.version);
       setPicked(null);
       await queryClient.invalidateQueries({ queryKey: ['me'] });
@@ -124,10 +130,11 @@ export default function ProfileScreen() {
       <SubHeader title="Hồ sơ cá nhân" />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {message ? <Banner message={message.text} tone={message.tone} /> : null}
+        {!data && profile.isError ? <Banner message={loadErrorMessage(profile.error)} actionLabel="Thử lại" onAction={() => void profile.refetch()} /> : null}
+        {!data && !profile.isError ? <Text style={styles.muted}>Đang tải hồ sơ…</Text> : null}
+        {data ? <>
         <View style={styles.avatarBlock}>
-          <View style={styles.avatar}>
-            {avatarUri ? <Image accessibilityLabel="Ảnh đại diện" source={{ uri: avatarUri }} style={styles.avatarImage} /> : <Text style={styles.initial}>{name.trim().charAt(0).toUpperCase()}</Text>}
-          </View>
+          <Avatar objectId={data.avatarObjectId} uri={picked?.uri} name={name} size={88} label="Ảnh đại diện" />
           <Pressable accessibilityRole="button" accessibilityLabel="Đổi ảnh" style={styles.changePhoto} onPress={() => setSourceSheet(true)}>
             <Text style={styles.changePhotoText}>Đổi ảnh</Text>
           </Pressable>
@@ -145,6 +152,7 @@ export default function ProfileScreen() {
           </View>
         </View>
         <Button label="Xóa tài khoản" variant="danger" onPress={() => setDeleteSheet(true)} />
+        </> : null}
       </ScrollView>
       <BottomCtaBar>
         <Button label="Lưu" disabled={!dirty} loading={saving} onPress={() => void save()} />
@@ -184,9 +192,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   content: { gap: 20, padding: 16 },
   avatarBlock: { alignItems: 'center', gap: 8 },
-  avatar: { width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colors.green.primary },
-  avatarImage: { width: 88, height: 88 },
-  initial: { fontFamily: font.semibold, fontSize: 39, color: colors.white },
+  muted: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },
   changePhoto: { paddingHorizontal: 16, paddingVertical: 8 },
   changePhotoText: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.green.secondary },
   localeBlock: { gap: 8 },

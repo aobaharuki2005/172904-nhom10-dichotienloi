@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/Avatar';
 import { Dialog } from '@/components/Dialog';
 import { LOGOUT_MSG, logout } from '@/features/auth/logout';
 import { AccountSheet } from '@/features/home/AccountSheet';
@@ -17,7 +18,6 @@ export function AdminHeader() {
   const [account, setAccount] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const initial = profile.data?.fullName?.trim().charAt(0).toUpperCase() ?? '';
 
   return (
     <>
@@ -26,8 +26,8 @@ export function AdminHeader() {
           <Text style={styles.subtitle}>Khu vực quản trị</Text>
           <Text accessibilityRole="header" style={styles.title}>Quản trị</Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Tài khoản" style={styles.avatar} onPress={() => setAccount(true)}>
-          <Text style={styles.initial}>{initial}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Tài khoản" onPress={() => setAccount(true)}>
+          <Avatar objectId={profile.data?.avatarObjectId} name={profile.data?.fullName} size={36} />
         </Pressable>
       </View>
       <AccountSheet
@@ -78,6 +78,4 @@ const styles = StyleSheet.create({
   titleBox: { flex: 1, gap: 2 },
   subtitle: { fontFamily: font.regular, fontSize: 13, lineHeight: 16, color: colors.gray.g04 },
   title: { fontFamily: font.bold, fontSize: 30, lineHeight: 38, color: colors.black },
-  avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.green.primary },
-  initial: { fontFamily: font.semibold, fontSize: 16, color: colors.white },
 });

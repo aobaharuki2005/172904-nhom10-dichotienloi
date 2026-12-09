@@ -90,4 +90,14 @@ describe('UC04-B Cài đặt thông báo', () => {
     await fireEvent.press(screen.getByRole('button', { name: '5 ngày' }));
     expect(await screen.findByText('Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.')).toBeTruthy();
   });
+
+  it('tải lần đầu mất mạng: MSG33 kèm Thử lại tải lại (g)', async () => {
+    const { ApiError } = jest.requireActual('@/api/errors');
+    (getSettings as jest.Mock).mockRejectedValueOnce(new ApiError({ kind: 'network', message: 'x' }));
+    const screen = await render(<SettingsScreen />);
+    expect(await screen.findByText('Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByText('3 ngày')).toBeTruthy();
+    expect(getSettings).toHaveBeenCalledTimes(2);
+  });
 });

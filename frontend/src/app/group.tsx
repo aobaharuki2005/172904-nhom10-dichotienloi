@@ -5,6 +5,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSessionStore, type Schemas } from '@/api';
+import { Avatar } from '@/components/Avatar';
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
 import { Button } from '@/components/Button';
@@ -125,7 +126,7 @@ export default function GroupScreen() {
         {error ? <Banner message={error} /> : null}
         {detail.isError ? <Banner message={GROUP_MSG.offline} /> : null}
         <View style={styles.groupRow}>
-          <View style={styles.groupAvatar}><Text style={styles.groupInitial}>{name.charAt(0).toUpperCase()}</Text></View>
+          <Avatar objectId={family?.avatarObjectId} name={name} size={56} label={`Ảnh nhóm ${name}`} />
           <View style={styles.groupText}>
             <Text style={styles.groupName}>{name}</Text>
             <Text style={styles.count}>{maxMembers ? `${members.length}/${maxMembers}` : members.length} thành viên</Text>
@@ -134,7 +135,7 @@ export default function GroupScreen() {
         <Text style={styles.section}>Thành viên</Text>
         {members.map((m) => (
           <View key={m.userId} style={styles.member}>
-            <View style={styles.avatar}><Text style={styles.avatarText}>{m.fullName.charAt(0).toUpperCase()}</Text></View>
+            <Avatar objectId={m.avatarObjectId} name={m.fullName} size={36} label={`Ảnh của ${m.fullName}`} />
             <Text style={styles.memberName} numberOfLines={1}>{m.userId === userId ? `${m.fullName} (bạn)` : m.fullName}</Text>
             <View style={[styles.chip, m.role === 'leader' ? styles.chipLeader : styles.chipMember]}>
               <Text style={[styles.chipText, m.role === 'leader' ? styles.chipLeaderText : styles.chipMemberText]}>{m.role === 'leader' ? 'Trưởng nhóm' : 'Thành viên'}</Text>
@@ -214,15 +215,11 @@ const styles = StyleSheet.create({
   emptyTitle: { fontFamily: font.semibold, fontSize: 18, lineHeight: 24, textAlign: 'center', color: colors.black },
   emptyBody: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, textAlign: 'center', color: colors.gray.g04 },
   groupRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  groupAvatar: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.green.primary },
-  groupInitial: { fontFamily: font.semibold, fontSize: 24, color: colors.white },
   groupText: { flex: 1, gap: 2 },
   groupName: { fontFamily: font.bold, fontSize: 20, lineHeight: 26, color: colors.black },
   count: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
   section: { marginTop: 4, fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },
   member: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 },
-  avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.green.primary },
-  avatarText: { fontFamily: font.semibold, fontSize: 15, color: colors.white },
   memberName: { flex: 1, fontFamily: font.medium, fontSize: 16, color: colors.black },
   chip: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 100 },
   chipLeader: { backgroundColor: colors.green.light },

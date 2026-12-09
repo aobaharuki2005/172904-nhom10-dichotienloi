@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
@@ -6,7 +6,7 @@ import { font } from '@/theme/typography';
 import { Icon } from './Icon';
 
 /** Banner thông báo (mặc định tông lỗi Red/Light; `info` nền Gray/01 chữ đen với icon thông tin; `success` dùng Green/Light cho MSG10; `warning` dùng Amber/Light cho MSG31). */
-export function Banner({ message, tone = 'error' }: { message: string; tone?: 'error' | 'success' | 'warning' | 'info' }) {
+export function Banner({ message, tone = 'error', actionLabel, onAction }: { message: string; tone?: 'error' | 'success' | 'warning' | 'info'; actionLabel?: string; onAction?: () => void }) {
   const isSuccess = tone === 'success';
   const isWarning = tone === 'warning';
   const isInfo = tone === 'info';
@@ -17,12 +17,21 @@ export function Banner({ message, tone = 'error' }: { message: string; tone?: 'e
       style={[styles.box, { backgroundColor: isInfo ? colors.gray.g01 : isSuccess ? colors.green.light : isWarning ? colors.amber.light : colors.red.light }]}
     >
       <Icon name={isInfo ? 'info' : isSuccess ? 'check' : 'alert'} size={20} color={fg} />
-      <Text style={[styles.text, { color: fg }]}>{message}</Text>
+      <View style={styles.body}>
+        <Text style={[styles.text, { color: fg }]}>{message}</Text>
+        {actionLabel && onAction ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={actionLabel} hitSlop={8} onPress={onAction}>
+            <Text style={[styles.action, { color: fg }]}>{actionLabel}</Text>
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: 12 },
-  text: { flex: 1, fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
+  body: { flex: 1, gap: 6, alignItems: 'flex-start' },
+  text: { fontFamily: font.regular, fontSize: 14, lineHeight: 20 },
+  action: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, textDecorationLine: 'underline' },
 });

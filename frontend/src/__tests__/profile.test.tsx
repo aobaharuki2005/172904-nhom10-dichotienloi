@@ -7,7 +7,7 @@ import * as account from '@/features/account/account';
 import * as media from '@/features/account/media';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn(), replace: jest.fn() } }));
-jest.mock('expo-image-picker', () => ({}));
+jest.mock('expo-image-picker', () => ({ requestMediaLibraryPermissionsAsync: jest.fn(), launchImageLibraryAsync: jest.fn() }));
 jest.mock('@/features/home/queries', () => ({ useProfile: jest.fn() }));
 jest.mock('@/features/account/account', () => ({
   ...jest.requireActual('@/features/account/account'),
@@ -25,8 +25,8 @@ const { router } = jest.requireMock('expo-router');
 const metrics = { frame: { x: 0, y: 0, width: 375, height: 812 }, insets: { top: 44, left: 0, right: 0, bottom: 34 } };
 const profile = { id: 'u1', email: 'manh@example.com', fullName: 'Mạnh', locale: 'vi', avatarObjectId: null, lastSpaceId: null, version: 1 };
 
-async function setup() {
-  useProfile.mockReturnValue({ data: profile });
+async function setup(state: object = { data: profile }) {
+  useProfile.mockReturnValue(state);
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <QueryClientProvider client={new QueryClient()}><ProfileScreen /></QueryClientProvider>
@@ -118,5 +118,42 @@ describe('ảnh đại diện', () => {
     expect(media.validateAvatar({ uri: 'a', mimeType: 'image/gif', fileSize: 10 })).toBe(media.AVATAR_ERROR);
     expect(media.validateAvatar({ uri: 'a', mimeType: 'image/png', fileSize: 6 * 1024 * 1024 })).toBe(media.AVATAR_ERROR);
     expect(media.validateAvatar({ uri: 'a', mimeType: 'image/jpeg', fileSize: 1000 })).toBeNull();
+  });
+
+  it('mất mạng khi mở: MSG33 kèm Thử lại, không hiện form rỗng (g)', async () => {
+    const { ApiError } = jest.requireActual('@/api/errors');
+    const refetch = jest.fn();
+    await setup({ data: undefined, isError: true, error: new ApiError({ kind: 'network', message: 'x' }), refetch });
+    expect(screen.getByText('Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.')).toBeTruthy();
+    expect(screen.queryByLabelText('Họ và tên *')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it('có ảnh đại diện thì hiện ảnh qua URL ký (b)', async () => {
+    (media.getMediaUrl as jest.Mock).mockResolvedValue('https://s3/avatar.jpg');
+    await setup({ data: { ...profile, avatarObjectId: 'obj-1' } });
+    expect(await screen.findByLabelText('Ảnh đại diện')).toBeTruthy();
+    expect(media.getMediaUrl).toHaveBeenCalledWith('obj-1');
+  });
+
+  it('backend từ chối ảnh (400/2002) thì hiện chữ E02, không gọi cập nhật hồ sơ (f)', async () => {
+    const { ApiError } = jest.requireActual('@/api/errors');
+    jest.requireMock('expo-image-picker').requestMediaLibraryPermissionsAsync.mockResolvedValue({ granted: true });
+    jest.requireMock('expo-image-picker').launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [{ uri: 'file://a.jpg', mimeType: 'image/jpeg', fileSize: 1000 }] });
+    (media.uploadAvatar as jest.Mock).mockRejectedValue(new ApiError({ kind: 'http', status: 400, code: 2002, message: 'Ảnh JPEG hoặc PNG tối đa5MB' }));
+    await setup();
+    await fireEvent.press(screen.getByRole('button', { name: 'Đổi ảnh' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Chọn từ thư viện' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Lưu' }).props.accessibilityState.disabled).toBe(false));
+    await fireEvent.press(screen.getByRole('button', { name: 'Lưu' }));
+    expect(await screen.findByText(media.AVATAR_ERROR)).toBeTruthy();
+    expect(account.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('validateAvatar: thiếu mimeType hoặc 0 byte cũng là E02 (f)', () => {
+    expect(media.validateAvatar({ uri: 'a', mimeType: null, fileSize: 10 })).toBe(media.AVATAR_ERROR);
+    expect(media.validateAvatar({ uri: 'a', mimeType: 'image/png', fileSize: 0 })).toBe(media.AVATAR_ERROR);
+    expect(media.validateAvatar({ uri: 'a', mimeType: 'image/png', fileSize: 5 * 1024 * 1024 })).toBeNull();
   });
 });
