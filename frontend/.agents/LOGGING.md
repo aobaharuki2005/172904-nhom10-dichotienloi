@@ -604,6 +604,16 @@ Công cụ: `scripts/interactive/sandbox.mjs shopping` (danh sách "Thử mua l�
 
 Dữ liệu thử còn lại: danh sách Đang lập "Thu K2-01", "Thu K2-05", "Thử mua lập", "Thử mua đi chợ" (Hành lá đã cất tủ tạo một lô Hành lá ở Ngăn rau củ của Nhóm Gia đình). Danh sách nhầm "Thu K20,555" (do thao tác adb trượt ô) đã xóa.
 
+**Vòng 2 · Đánh dấu đã mua (11/12/2026)**
+- K2-16 đạt: chạm ô tròn mặt hàng "Đã có trong tủ" (Hành lá) → toast MSG32 nguyên văn, backend không đổi.
+- K2-15 đạt: đánh dấu mặt hàng chưa mua cuối của "Thử mua đi chợ" → danh sách chuyển "Hoàn tất" (backend `purchased` cả hai); sau đó chạm ô tròn Sữa tươi không hoàn tác được (backend vẫn `purchased`); hiện nút "Cất 1 mặt hàng đã mua vào tủ". Chưa xác nhận danh sách hiện ở tab Lịch sử (làm khi kiểm K2-01 lịch sử ở vòng khác nếu cần).
+- K2-14 đạt (phần không cần mất mạng): số lượng "0,555" → MSG16 trong sheet, không gọi API; đơn giá "5,5,5" → "Đơn giá không hợp lệ: nhập số không âm."; sửa 0,8 kg × 60.000 → dòng "Đã mua bởi Hiếu · 02:50 · 48.000 ₫", backend `actualQuantity 0.8`, `unitPrice 60000`, toast MSG10. Phần mất mạng gộp vào vòng 8.
+- K2-11 đạt một phần: Rau muống giao cho Đức → Hiếu chạm ô → hộp thoại "Mua thay?" đúng MSG12; "Hủy" giữ nguyên (`assigned`); "Mua thay" → `purchased`, `purchasedBy` Hiếu, `assigneeId` vẫn Đức, mở sheet số lượng. **Đức không nhận thông báo mua thay** (xem L4).
+
+**Còn mở (vòng 2):**
+- L3 (nhỏ): đơn giá "1.2.3" được hiểu là 123 (dấu chấm bị coi là phân cách nghìn) và lưu 123 ₫ mà không báo lỗi; chữ "Đơn giá không hợp lệ" còn hiện đỏ sau khi đã sửa thành giá trị đúng cho tới khi bấm Xong (không xóa lỗi khi gõ lại).
+- L4 (backend, lệch đặc tả): chương 3 (bảng chuyển trạng thái S12, bước 2a UC09) nói mua thay phải gửi thông báo cho người được giao, nhưng `inventory/shopping.go` (purchase) không đưa sự kiện nào vào hàng đợi; hộp thư của Đức chỉ có thông báo giao việc (19:52), không có thông báo mua thay. Theo quy ước "không sửa backend", cần người thực hiện quyết định (ghi lệch hay yêu cầu backend sửa).
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.
