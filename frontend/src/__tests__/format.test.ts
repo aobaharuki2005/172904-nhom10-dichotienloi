@@ -32,6 +32,10 @@ describe('tiền', () => {
     expect(parseVnd('25.000')).toBe(25000);
     expect(parseVnd('')).toBeNull();
     expect(parseVnd('12a')).toBeNull();
+    expect(parseVnd('1.2.3')).toBeNull();
+    expect(parseVnd('1.234.567')).toBe(1234567);
+    expect(parseVnd('60000')).toBe(60000);
+    expect(parseVnd('5,5')).toBeNull();
   });
 });
 

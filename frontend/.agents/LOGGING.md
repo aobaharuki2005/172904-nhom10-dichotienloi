@@ -611,8 +611,8 @@ Dữ liệu thử còn lại: danh sách Đang lập "Thu K2-01", "Thu K2-05", "
 - K2-11 đạt một phần: Rau muống giao cho Đức → Hiếu chạm ô → hộp thoại "Mua thay?" đúng MSG12; "Hủy" giữ nguyên (`assigned`); "Mua thay" → `purchased`, `purchasedBy` Hiếu, `assigneeId` vẫn Đức, mở sheet số lượng. **Đức không nhận thông báo mua thay** (xem L4).
 
 **Còn mở (vòng 2):**
-- L3 (nhỏ): đơn giá "1.2.3" được hiểu là 123 (dấu chấm bị coi là phân cách nghìn) và lưu 123 ₫ mà không báo lỗi; chữ "Đơn giá không hợp lệ" còn hiện đỏ sau khi đã sửa thành giá trị đúng cho tới khi bấm Xong (không xóa lỗi khi gõ lại).
-- L4 (backend, lệch đặc tả): chương 3 (bảng chuyển trạng thái S12, bước 2a UC09) nói mua thay phải gửi thông báo cho người được giao, nhưng `inventory/shopping.go` (purchase) không đưa sự kiện nào vào hàng đợi; hộp thư của Đức chỉ có thông báo giao việc (19:52), không có thông báo mua thay. Theo quy ước "không sửa backend", cần người thực hiện quyết định (ghi lệch hay yêu cầu backend sửa).
+- L3 (**đã sửa 11/12/2026**: `parseVnd` chỉ nhận số thuần hoặc nhóm nghìn hợp lệ (1.234.567), lỗi tự xóa khi gõ lại ở `PurchaseSheet`; Jest thêm ca; đạt trên máy: "1.2.3" báo lỗi, lỗi mất khi sửa) đơn giá "1.2.3" được hiểu là 123 (dấu chấm bị coi là phân cách nghìn) và lưu 123 ₫ mà không báo lỗi; chữ "Đơn giá không hợp lệ" còn hiện đỏ sau khi đã sửa thành giá trị đúng cho tới khi bấm Xong (không xóa lỗi khi gõ lại).
+- L4 (backend, lệch đặc tả; **người thực hiện chốt 11/12/2026: ghi nhận là lệch đặc tả do lỗi thiết kế backend và yêu cầu backend bổ sung thông báo mua thay; app không sửa**): chương 3 (bảng chuyển trạng thái S12, bước 2a UC09) nói mua thay phải gửi thông báo cho người được giao, nhưng `inventory/shopping.go` (purchase) không đưa sự kiện nào vào hàng đợi; hộp thư của Đức chỉ có thông báo giao việc (19:52), không có thông báo mua thay. Theo quy ước "không sửa backend", cần người thực hiện quyết định (ghi lệch hay yêu cầu backend sửa).
 
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 

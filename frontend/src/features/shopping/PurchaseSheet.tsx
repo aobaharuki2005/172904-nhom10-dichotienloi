@@ -65,7 +65,7 @@ export function PurchaseSheet({ visible, item, unit, busy, error, onClose, onDon
                 accessibilityLabel="Số lượng thực tế"
                 keyboardType="decimal-pad"
                 value={quantity}
-                onChangeText={setQuantity}
+                onChangeText={(v) => { setQuantity(v); setQuantityError(undefined); }}
                 editable={!busy}
                 style={styles.quantityInput}
               />
@@ -80,7 +80,7 @@ export function PurchaseSheet({ visible, item, unit, busy, error, onClose, onDon
           placeholder="Không bắt buộc"
           keyboardType="number-pad"
           value={price}
-          onChangeText={setPrice}
+          onChangeText={(v) => { setPrice(v); setPriceError(undefined); }}
           editable={!busy}
           error={priceError}
           hint={`Giá cho 1 ${unit || 'đơn vị'}; thành tiền = số lượng × đơn giá.`}

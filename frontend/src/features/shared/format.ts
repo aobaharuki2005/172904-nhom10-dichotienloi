@@ -27,9 +27,10 @@ export function formatVnd(n: number): string {
 
 /** Số nguyên VND từ chữ nhập ("25.000"); null nếu rỗng hoặc không hợp lệ. */
 export function parseVnd(input: string): number | null {
-  const t = input.replace(/[.\s₫]/g, '');
-  if (!/^\d{1,12}$/.test(t)) return null;
-  return Number(t);
+  const t = input.replace(/[\s₫]/g, '');
+  if (!/^(\d{1,12}|\d{1,3}(\.\d{3}){1,3})$/.test(t)) return null;
+  const digits = t.replace(/\./g, '');
+  return digits.length <= 12 ? Number(digits) : null;
 }
 
 /** Ngày hôm nay YYYY-MM-DD theo giờ Việt Nam. */
