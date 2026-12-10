@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/Banner';
@@ -43,6 +43,22 @@ export default function ShoppingCopy() {
   const [offline, setOffline] = useState(false);
   const [failed, setFailed] = useState(false);
   const prefilled = useRef(false);
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const rowY = useRef<Record<string, number>>({});
+  const focusedRow = useRef<string | null>(null);
+  const [kbHeight, setKbHeight] = useState(0);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (e) => {
+      setKbHeight(e.endCoordinates.height);
+      if (focusedRow.current) revealRow(focusedRow.current, 500);
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKbHeight(0));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+  // Bàn phím số che ô đang nhập: chừa chỗ ở cuối và cuộn dòng lên phía trên bàn phím.
+  function revealRow(id: string, delay = 300) {
+    setTimeout(() => scroller.current?.scrollTo({ y: Math.max(0, (rowY.current[id] ?? 0) - 120), animated: true }), delay);
+  }
 
   useEffect(() => {
     if (!list || prefilled.current) return;
@@ -116,7 +132,7 @@ export default function ShoppingCopy() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scroller} contentContainerStyle={[styles.content, kbHeight ? { paddingBottom: kbHeight + 24 } : null]} keyboardShouldPersistTaps="handled">
         {offline ? (
           <View style={styles.offline}>
             <Banner message={OFFLINE_MSG} />
@@ -146,7 +162,7 @@ export default function ShoppingCopy() {
               const edit = edits[item.id];
               const on = !!edit?.keep;
               return (
-                <View key={item.id} style={styles.rowWrap}>
+                <View key={item.id} style={styles.rowWrap} onLayout={(e) => { rowY.current[item.id] = e.nativeEvent.layout.y; }}>
                   <View style={styles.row}>
                     <View style={styles.check}>
                       <Checkbox label={item.name} checked={on} onChange={(v) => toggle(item.id, v)} />
@@ -159,6 +175,8 @@ export default function ShoppingCopy() {
                         keyboardType="decimal-pad"
                         value={edit?.quantity ?? ''}
                         onChangeText={(v) => setQuantity(item.id, v)}
+                        onFocus={() => { focusedRow.current = item.id; revealRow(item.id, 500); }}
+                        onBlur={() => { focusedRow.current = null; }}
                         style={styles.qtyInput}
                       />
                     </View>

@@ -599,8 +599,8 @@ Công cụ: `scripts/interactive/sandbox.mjs shopping` (danh sách "Thử mua l�
 - K2-04 **không đạt** (xem L1): sửa Cà chua (2 kg, ghi chú) → banner "Không thể lưu mặt hàng. Vui lòng thử lại.", backend 400. Phần còn lại đạt: ô đơn vị chỉ đọc; xóa Trứng gà qua hộp thoại "Xóa mặt hàng?" (backend còn 4 mặt hàng); mặt hàng tên tự do "Rau thơm các loại" sửa số lượng lưu được; chạm Hành lá đã cất tủ → toast MSG32 nguyên văn, không mở form.
 
 **Còn mở (vòng 1):**
-- L1 (lỗi): `shopping-item-add.tsx` luôn gửi `name` khi sửa; backend từ chối mọi `name` với mặt hàng thuộc danh mục, kể cả khi không đổi (400/2002 "Không đổi tên thực phẩm danh mục"). Gọi API không có `name` thì 200. Hướng sửa: chỉ gửi `name` khi mặt hàng không có `foodId`; thêm Jest.
-- L2 (giao diện): màn "Tạo từ danh sách cũ" không cuộn ô số lượng lên khi bàn phím số mở, ô Cà chua (dòng 3/4) bị bàn phím che.
+- L1 (**đã sửa 11/12/2026**: sửa mặt hàng chỉ gửi `name` khi không có `foodId`; Jest thêm ca tên tự do; K2-04 đạt lại trên máy: Cà chua 2 kg + ghi chú lưu được, backend xác nhận) `shopping-item-add.tsx` luôn gửi `name` khi sửa; backend từ chối mọi `name` với mặt hàng thuộc danh mục, kể cả khi không đổi (400/2002 "Không đổi tên thực phẩm danh mục"). Gọi API không có `name` thì 200. Hướng sửa: chỉ gửi `name` khi mặt hàng không có `foodId`; thêm Jest.
+- L2 (**đã sửa 11/12/2026**: `shopping-copy.tsx` chừa chỗ cuối theo chiều cao bàn phím và cuộn dòng đang nhập lên sau `keyboardDidShow`; đạt trên máy, ô Cà chua nằm trên bàn phím) màn "Tạo từ danh sách cũ" không cuộn ô số lượng lên khi bàn phím số mở, ô Cà chua (dòng 3/4) bị bàn phím che.
 
 Dữ liệu thử còn lại: danh sách Đang lập "Thu K2-01", "Thu K2-05", "Thử mua lập", "Thử mua đi chợ" (Hành lá đã cất tủ tạo một lô Hành lá ở Ngăn rau củ của Nhóm Gia đình). Danh sách nhầm "Thu K20,555" (do thao tác adb trượt ô) đã xóa.
 
