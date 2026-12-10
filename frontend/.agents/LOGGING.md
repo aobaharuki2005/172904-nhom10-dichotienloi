@@ -614,6 +614,12 @@ Dữ liệu thử còn lại: danh sách Đang lập "Thu K2-01", "Thu K2-05", "
 - L3 (**đã sửa 11/12/2026**: `parseVnd` chỉ nhận số thuần hoặc nhóm nghìn hợp lệ (1.234.567), lỗi tự xóa khi gõ lại ở `PurchaseSheet`; Jest thêm ca; đạt trên máy: "1.2.3" báo lỗi, lỗi mất khi sửa) đơn giá "1.2.3" được hiểu là 123 (dấu chấm bị coi là phân cách nghìn) và lưu 123 ₫ mà không báo lỗi; chữ "Đơn giá không hợp lệ" còn hiện đỏ sau khi đã sửa thành giá trị đúng cho tới khi bấm Xong (không xóa lỗi khi gõ lại).
 - L4 (backend, lệch đặc tả; **người thực hiện chốt 11/12/2026: ghi nhận là lệch đặc tả do lỗi thiết kế backend và yêu cầu backend bổ sung thông báo mua thay; app không sửa**): chương 3 (bảng chuyển trạng thái S12, bước 2a UC09) nói mua thay phải gửi thông báo cho người được giao, nhưng `inventory/shopping.go` (purchase) không đưa sự kiện nào vào hàng đợi; hộp thư của Đức chỉ có thông báo giao việc (19:52), không có thông báo mua thay. Theo quy ước "không sửa backend", cần người thực hiện quyết định (ghi lệch hay yêu cầu backend sửa).
 
+**Vòng 3 · Phân công (11/12/2026)**
+- K2-07 đạt: nhấn giữ một mặt hàng mở chế độ chọn ("Đã chọn 1"), chọn thêm Trứng gà và Sữa tươi → "Giao 3 mặt hàng cho" liệt kê Hiếu (Trưởng nhóm), Đức, Mạnh kèm số mặt hàng đang giao → chọn Đức, "Giao việc": backend cả ba `assigned` cho Đức. Đăng nhập Đức (thành viên): cả ba dòng hiện "Giao cho Đức" kèm avatar chữ Đ; nhấn giữ không vào chế độ chọn nhiều (chỉ mở form sửa mặt hàng).
+- K2-10 đạt (hộp thư trong app; push thật chờ FCM): hộp thư Đức sau khoảng 5 giây có "Phân công mua sắm — Bạn được giao mua 3 mặt hàng trong danh sách Thử mua lập" (gộp thành một thông báo).
+- K2-08 đạt: Hiếu mở chế độ chọn rồi "thiết bị B" chuyển quyền trưởng nhóm sang Đức; Hiếu bấm Phân công → Mạnh → "Giao việc": hộp thoại "Không có quyền" + "Bạn không có quyền thực hiện thao tác này." nút "Đã hiểu"; backend giữ nguyên (Rau thơm vẫn giao cho Đức). Đã trả quyền trưởng nhóm lại cho Hiếu bằng API.
+- Quan sát (không phải lỗi): với mặt hàng đã giao, sheet "Giao … cho" mặc định chọn "Bỏ phân công"; thành viên thường vẫn mở được form sửa mặt hàng bằng nhấn giữ (đặc tả không cấm).
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.
