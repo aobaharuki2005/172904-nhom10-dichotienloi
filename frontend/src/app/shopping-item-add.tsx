@@ -125,7 +125,7 @@ export default function ShoppingItemAdd() {
       const trimmedName = name.trim();
       const trimmedNotes = notes.trim();
       if (isEdit && item) {
-        await patchItem(spaceId, item.id, item.version, { name: trimmedName, quantity: qty, notes: trimmedNotes });
+        await patchItem(spaceId, item.id, item.version, { ...(item.foodId ? {} : { name: trimmedName }), quantity: qty, notes: trimmedNotes });
         useToastStore.getState().show(SHOPPING_MSG.saved);
       } else {
         const returned = await addItem(spaceId, listId, {

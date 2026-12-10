@@ -201,8 +201,15 @@ describe('UC08 · sửa và xóa mặt hàng', () => {
     expect(screen.getByText('kg')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Đơn vị *' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Lưu' }));
-    await waitFor(() => expect(shopping.patchItem).toHaveBeenCalledWith('s1', 'i1', 3, { name: 'Cà chua', quantity: '1.00', notes: 'Chọn quả chín vừa' }));
+    await waitFor(() => expect(shopping.patchItem).toHaveBeenCalledWith('s1', 'i1', 3, { quantity: '1.00', notes: 'Chọn quả chín vừa' }));
     expect(shopping.addItem).not.toHaveBeenCalled();
+  });
+
+  it('mặt hàng tên tự do (không foodId) vẫn gửi name khi sửa', async () => {
+    mockParams = { listId: 'l1', itemId: 'i1' };
+    await setup({ items: [{ ...item, foodId: null, name: 'Rau thơm các loại' }] });
+    await fireEvent.press(screen.getByRole('button', { name: 'Lưu' }));
+    await waitFor(() => expect(shopping.patchItem).toHaveBeenCalledWith('s1', 'i1', 3, { name: 'Rau thơm các loại', quantity: '1.00', notes: 'Chọn quả chín vừa' }));
   });
 
   it('mặt hàng đã cất tủ: toast MSG32, quay lại và không mở form', async () => {
