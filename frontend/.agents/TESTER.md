@@ -30,7 +30,6 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K2-11 | UC09 · mua thay người được giao (E01/MSG12) (11/12: hộp thoại, Hủy, Mua thay đạt; còn thiếu thông báo cho Đức: lệch đặc tả do backend, chờ backend bổ sung, xem LOGGING L4; kiểm lại khi backend sửa) | Giao Rau muống cho Đức, Hiếu chạm ô tròn; thử "Hủy" rồi "Mua thay" | Hộp thoại "Mua thay?" đúng chữ MSG12 (đã thấy trên máy); "Hủy" không đổi gì; "Mua thay" đánh dấu và mở thanh nhập, Đức nhận thông báo trong hộp thư |
 | K2-30 | UC11 · B: bộ chọn ngày và iPhone | Chạm biểu tượng lịch cạnh ô ngày (hi-fi B2/B3 có bộ chọn ngày hay không; hiện chỉ gõ dd/MM/yyyy); xem trên iPhone | Người thực hiện quyết định có cần bộ chọn ngày; trên iOS `KeyboardAwareScrollView` cuộn đúng như Android |
 | K2-39 | `KeyboardAwareScrollView` trên iPhone (Android đã đạt cả `pantry-add`, `lot-edit`, `recipe-form`, `shopping-item-add`) | iPhone: mở `pantry-add`, `lot-edit`, `recipe-form`, `shopping-item-add`, chạm ô Ghi chú ở cuối rồi gõ | Ô đang gõ cuộn lên trên bàn phím, thấy được chữ vừa gõ; đóng bàn phím thì bỏ phần chừa chỗ |
 
@@ -93,7 +92,7 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi vào `LOGGING.md`.
 
-- App chưa hiển thị gì khi backend trả `overwrittenFields` khác rỗng.
+- (Chờ backend, K2-11/L4) Mua thay mặt hàng được giao (UC09, bước 2a, S12) không phát sinh thông báo cho người được giao, trái đặc tả; kiểm lại khi backend sửa bằng `purchase` với `onBehalf: true` rồi xem `GET /me/notifications` của người được giao sau ~15 giây (gán việc có thông báo "Bạn được giao mua…", mua thay thì không). Phần giao diện của K2-11 (hộp thoại MSG12, Hủy, Mua thay) đã đạt.
 - Header trống (tên không gian, chữ cái avatar) khi mở app lúc mất mạng.
 - Lỗi trong sheet tạo danh sách chỉ cập nhật khi bấm lại "Tạo" (còn hiện lỗi cũ khi đang sửa).
 - Ngày seed tính theo hôm nay (2026), không khớp mốc 08/12/2025 của hi-fi (đúng quy ước "giữ khoảng cách ngày"; chưa có xác nhận mới).

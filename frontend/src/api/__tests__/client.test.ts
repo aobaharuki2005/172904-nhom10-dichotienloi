@@ -44,6 +44,7 @@ function setup(handler: (call: Call) => Response | Promise<Response>, initial: S
   const calls: Call[] = [];
   const tokens = memoryTokens(initial);
   const onSessionExpired = jest.fn();
+  const onOverwritten = jest.fn();
   const fetchMock = jest.fn(async (url: string, init: RequestInit) => {
     const call = { url, init };
     calls.push(call);
@@ -54,8 +55,9 @@ function setup(handler: (call: Call) => Response | Promise<Response>, initial: S
     tokens,
     fetch: fetchMock as unknown as typeof fetch,
     onSessionExpired,
+    onOverwritten,
   });
-  return { client, calls, tokens, onSessionExpired };
+  return { client, calls, tokens, onSessionExpired, onOverwritten };
 }
 
 const header = (c: Call, name: string) => (c.init.headers as Record<string, string>)[name];
@@ -80,6 +82,15 @@ describe('createApiClient', () => {
     expect(header(calls[0], 'Idempotency-Key')).toBe('key-1');
     expect(header(calls[0], 'If-Match')).toBe('"3"');
     expect(calls[0].init.body).toBe('{"note":"x"}');
+  });
+
+  it('báo onOverwritten khi backend trả overwrittenFields khác rỗng, bỏ qua khi rỗng', async () => {
+    const a = setup(() => res(200, { code: 1000, data: { id: 'i1', version: 3, overwrittenFields: ['quantity'] } }));
+    await a.client.request({ method: 'PATCH', path: '/spaces/s1/shopping-items/i1', body: { quantity: '2' }, ifMatch: 1 });
+    expect(a.onOverwritten).toHaveBeenCalledWith(['quantity']);
+    const b = setup(() => res(200, { code: 1000, data: { id: 'i1', version: 4, overwrittenFields: [] } }));
+    await b.client.request({ method: 'PATCH', path: '/spaces/s1/shopping-items/i1', body: {}, ifMatch: 3 });
+    expect(b.onOverwritten).not.toHaveBeenCalled();
   });
 
   it('không gửi Authorization cho route công khai', async () => {

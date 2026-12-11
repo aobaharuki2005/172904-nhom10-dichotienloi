@@ -46,6 +46,8 @@ export interface ApiClientConfig {
   timeoutMs?: number;
   /** Gọi khi refresh thất bại: phiên không còn hiệu lực, app quay về màn chào. */
   onSessionExpired?: () => void;
+  /** Gọi khi thao tác ghi thành công nhưng backend báo đã ghi đè trường người khác vừa đổi. */
+  onOverwritten?: (fields: string[]) => void;
 }
 
 export interface ApiClient {
@@ -154,6 +156,8 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
   async function toResult<T>(res: Response): Promise<ApiResult<T>> {
     const json = await readJson(res);
     if (res.ok) {
+      const overwritten = json?.data?.overwrittenFields;
+      if (Array.isArray(overwritten) && overwritten.length > 0) config.onOverwritten?.(overwritten as string[]);
       return { data: json?.data as T, nextCursor: json?.meta?.nextCursor, status: res.status };
     }
     throw new ApiError({

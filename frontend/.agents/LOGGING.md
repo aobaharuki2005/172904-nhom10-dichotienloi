@@ -707,6 +707,10 @@ Dữ liệu thử còn lại (Cá nhân): danh sách "Thử R8" (Hành lá 7 bó
 - K2-03 **đóng theo thiết kế backend**, không phải lỗi app: `inventory/version.go` hợp nhất theo từng trường (last-write-wins): chỉ trả 409 khi `If-Match` lớn hơn phiên bản hiện tại; phiên bản cũ vẫn trả 200 kèm `overwrittenFields` (đã thử: `If-Match: 2` khi hiện tại 11 → 200; `99` → 409/4002). Vì thế sửa chồng ở mặt hàng không ra MSG35 (lần đầu thấy hộp thoại chưa lý giải được; hai lần lặp đều lưu thẳng). Việc "app chưa hiển thị gì khi backend trả `overwrittenFields` khác rỗng" vẫn là việc mở (người thực hiện cần quyết định có báo cho người dùng không). Bản sửa L9b (nạp lại form sau "Tải lại") giữ lại, chỉ có Jest.
 - K2-11 giữ nguyên (chờ backend gửi thông báo mua thay, L4). K2-30 (bộ chọn ngày, iPhone) và K2-39 (iPhone) cần iPhone, chưa làm.
 
+**Toast `overwrittenFields` và K2-11 (12/12/2026)**
+- Người thực hiện chốt: thêm toast khi backend báo ghi đè trường người khác vừa đổi. Hiện thực ở tầng client: `createApiClient` nhận `onOverwritten`, gọi khi phản hồi thành công có `data.overwrittenFields` khác rỗng; `api/index.ts` hiện toast "Đã lưu thay đổi. Một số trường đã được cập nhật từ người khác." (giữ tiền tố MSG10 vì thao tác đã lưu; hoãn một nhịp để thay toast "Đã lưu thay đổi." do màn gọi hiện ngay sau). Phủ mọi thao tác ghi dùng `api.request`. Jest thêm một ca ở `client.test.ts` (có/không có trường ghi đè); 83 suites / 698 tests. Đạt trên Android: thiết bị B đổi Hành lá thành 6, app (phiên bản cũ) lưu thành 8 → toast đúng chữ, backend 8.
+- K2-11 **không đóng được từ phía app**: kiểm lại bằng API thật (gán Đức, Hiếu mua thay `onBehalf`, đợi 15 giây): Đức nhận thông báo gán việc nhưng **không** có thông báo mua thay (backend chưa đổi, xem L4). Đã bỏ dòng khỏi bảng và chuyển vào "Lỗi và việc còn mở" ở `TESTER.md` kèm cách kiểm lại. Danh sách thử "Thử K2-11", "Thử K2-11b" ở nhóm Gia đình đã xóa.
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.
