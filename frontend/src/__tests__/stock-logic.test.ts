@@ -48,6 +48,16 @@ describe('UC11 · A rà soát', () => {
     expect(r.ok).toBe(false);
     expect(r.drafts[0].error).toBe('Ngày hết hạn không được trước ngày mua.');
   });
+  it('hạn để trống ở vị trí không có hạn gợi ý bị chặn tại dòng (backend 400/2002), có hạn gợi ý thì cho qua', () => {
+    const d = buildDraft(item(), '2025-12-08', food);
+    const noLife = changeLocation(d, 'freezer');
+    expect(noLife.expiresOn).toBe('');
+    const r = validateDrafts([noLife]);
+    expect(r.ok).toBe(false);
+    expect(r.drafts[0].error).toBe('Vui lòng nhập đầy đủ các trường bắt buộc.');
+    expect(validateDrafts([editExpiry(noLife, '20/12/2025')]).ok).toBe(true);
+    expect(validateDrafts([editExpiry(d, '')]).ok).toBe(true);
+  });
   it('E01: tên tự do chặn tới khi gắn thực phẩm hoặc bỏ qua', () => {
     const free = buildDraft(item({ foodId: null }), '2025-12-08');
     expect(validateDrafts([free]).ok).toBe(false);

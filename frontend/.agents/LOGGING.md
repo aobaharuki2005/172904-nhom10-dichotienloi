@@ -620,6 +620,21 @@ Dữ liệu thử còn lại: danh sách Đang lập "Thu K2-01", "Thu K2-05", "
 - K2-08 đạt: Hiếu mở chế độ chọn rồi "thiết bị B" chuyển quyền trưởng nhóm sang Đức; Hiếu bấm Phân công → Mạnh → "Giao việc": hộp thoại "Không có quyền" + "Bạn không có quyền thực hiện thao tác này." nút "Đã hiểu"; backend giữ nguyên (Rau thơm vẫn giao cho Đức). Đã trả quyền trưởng nhóm lại cho Hiếu bằng API.
 - Quan sát (không phải lỗi): với mặt hàng đã giao, sheet "Giao … cho" mặc định chọn "Bỏ phân công"; thành viên thường vẫn mở được form sửa mặt hàng bằng nhấn giữ (đặc tả không cấm).
 
+**Vòng 4 · Cất vào tủ (11/12/2026)**
+
+Công cụ: `sandbox.mjs stock` dựng ở Nhóm Gia đình hai danh sách "Thử cất C" (Cà chua, Thịt ba chỉ, Sữa tươi đã mua; "Rau thơm các loại" tên tự do chưa mua để người thực hiện đánh dấu mặt hàng cuối) và "Thử cất D" (Cá lóc đã mua, Trứng gà chưa mua, dùng cho E04); `adb.sh open "shopping-list?id=<id>"` mở danh sách bằng deep link.
+- K2-23 đạt: nút "Cất 3 mặt hàng đã mua vào tủ" → màn rà soát đúng hi-fi (Cà chua Ngăn rau củ HSD 18/12 = mua + 7 ngày, ghi "đề xuất theo vị trí"); sau khi đánh dấu mặt hàng cuối thì nút thành "Cất 4 …". "Xác nhận" (đã bỏ qua dòng Rau thơm) → màn "Đã cất vào tủ lạnh", 3 lô mới kèm vị trí, HSD, chip "Còn hạn"; backend: ba mặt hàng `stocked` có `lotId`, Rau thơm vẫn `purchased`, danh sách `completed`.
+- K2-24 đạt: tên tự do hiện thẻ cam MSG-giao diện "Mặt hàng chưa thuộc danh mục thực phẩm…" kèm "Bỏ qua"/"Chọn thực phẩm"; "Chọn thực phẩm" mở sheet, gõ "Hanh" (không dấu) ra "Hành lá" (Rau củ · bó), chọn xong dòng có Ngăn rau củ + hạn 18/12; nút "Bỏ qua" làm số mặt hàng giảm 4 → 3; hạn 10/12 (trước ngày mua 11/12) → "Ngày hết hạn không được trước ngày mua." dưới dòng, viền đỏ, backend không nhận request stock; "Xác nhận" khi còn dòng tên tự do bị chặn (không gọi API). Đổi vị trí tính lại hạn đã thấy ở Cà chua (xem L5), nhánh "đã sửa tay giữ nguyên" chỉ có Jest.
+- K2-26 **không đạt** (xem L5, đã sửa): Cà chua đổi sang Ngăn mát (không có hạn gợi ý) → ô hạn trống ghi "để trống: máy chủ đề xuất", "Xác nhận" → backend 400 mã 2002 "Cần nhập ngày hết hạn cho vị trí này", app chỉ hiện banner chung ở đầu màn.
+- K2-25 (phần E04) đạt: màn rà soát Cá lóc đang mở, thiết bị B cất cùng mặt hàng qua API (lô `01a264eb-ce3d…`) → "Xác nhận" hiện chip "Đã có trong tủ" cùng câu "Mặt hàng này đã được cất vào tủ trước đó – không tạo lô thứ hai."; backend chỉ có đúng một lô Cá lóc. Phần mất mạng gộp vào vòng 8.
+
+**Còn mở (vòng 4):**
+- L5 (**đã sửa 11/12/2026**: `validateDrafts` chặn dòng có hạn trống ở vị trí không có hạn gợi ý bằng MSG01 "Vui lòng nhập đầy đủ các trường bắt buộc." dưới dòng; nhãn đổi thành "chưa có hạn gợi ý: nhập ngày hết hạn"; thêm `hasSuggestedExpiry` và một ca Jest; đạt trên máy: lỗi hiện dưới Cà chua, không gọi API; nhập 20/12/2026 thì cất được) backend từ chối `stock` khi `expiresOn` trống và vị trí không có hạn gợi ý, app trước đây vẫn gửi và chỉ hiện banner chung.
+- L6 (quan sát, **cần người thực hiện quyết định**): danh sách chuyển "Hoàn tất" ngay khi mặt hàng cuối được đánh dấu mua; nút "Cất N mặt hàng…" chỉ còn ở màn chi tiết `shopping-list` (mở được tức thì sau khi đánh dấu hoặc bằng deep link), còn từ tab Lịch sử chỉ mở được màn chỉ xem `shopping-history-detail` ("Chỉ xem… Mua lại") không có nút. Nếu người dùng rời màn trước khi cất thì mặt hàng đã mua nhưng chưa vào tủ không còn lối cất trong giao diện (backend vẫn cho cất, đã thử bằng deep link). Hướng đề xuất: hiện nút cất ở màn lịch sử khi còn mặt hàng `purchased` chưa có `lotId`; chưa sửa vì đặc tả nói danh sách Hoàn tất "chỉ được xem hoặc sao chép".
+- Quan sát nhỏ: nút "Chọn thực phẩm" xuống hai dòng trong thẻ cam (còn dùng được); hạn gợi ý Thịt ba chỉ ở Ngăn mát là 7 ngày (dữ liệu seed), khác 3 ngày trong dữ liệu mẫu của hi-fi.
+
+Dữ liệu thử còn lại: danh sách "Thử cất tủ A" (1 mặt hàng, Hoàn tất, tạo nhầm khi dựng script), "Thử cất C" (Hoàn tất; ba lô Cà chua 1 kg Ngăn rau củ, Thịt ba chỉ 0,5 kg Ngăn mát, Sữa tươi 2 hộp Cánh tủ, đều HSD 18/12/2026; Rau thơm vẫn Đã mua), "Thử cất D" (Đang mua; lô Cá lóc 500 g HSD 14/12/2026, Trứng gà chưa mua). Hai lần "Xác nhận" bị backend từ chối (L5) không tạo lô nào.
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.

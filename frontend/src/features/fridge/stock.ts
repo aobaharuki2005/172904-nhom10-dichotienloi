@@ -108,6 +108,11 @@ export function expiryIso(text: string): string | null {
   return parseDate(t);
 }
 
+/** Vị trí đang chọn có hạn gợi ý để máy chủ tự đề xuất khi ô hạn để trống (không có thì máy chủ trả 400 mã 2002). */
+export function hasSuggestedExpiry(d: Pick<StockDraft, 'purchasedOn' | 'shelfLives' | 'location'>): boolean {
+  return suggestedExpiry(d.purchasedOn, d.shelfLives, d.location) !== '';
+}
+
 /** Kiểm tra từng dòng trước khi gửi (BR11): trả bản sao kèm lỗi MSG14/MSG02 tại dòng sai. */
 export function validateDrafts(drafts: StockDraft[]): { drafts: StockDraft[]; ok: boolean } {
   let ok = true;
@@ -118,6 +123,7 @@ export function validateDrafts(drafts: StockDraft[]): { drafts: StockDraft[]; ok
     else {
       const iso = expiryIso(d.expiresOn);
       if (iso === null) error = 'Ngày hết hạn không hợp lệ: nhập theo dd/MM/yyyy.';
+      else if (iso === '' && !hasSuggestedExpiry(d)) error = STOCK_MSG.required;
       else if (iso && iso < d.purchasedOn) error = STOCK_MSG.expiryBeforePurchase;
     }
     if (error) ok = false;

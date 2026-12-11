@@ -2,7 +2,7 @@
 
 Tóm tắt ngắn. Chi tiết (phát hiện backend, lệch hi-fi, lỗi đã sửa, dữ liệu thử còn sót) ở `LOGGING.md`; phần chưa kiểm ở `TESTER.md`. Cập nhật tệp này cuối mỗi pha.
 
-Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa push. Lần kiểm gần nhất: `npx tsc --noEmit` sạch; `npx jest` 82 suites / 687 tests đạt (09/12/2026). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
+Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa push. Lần kiểm gần nhất: `npx tsc --noEmit` sạch; `npx jest` 82 suites / 689 tests đạt (11/12/2026). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
 
 ## Bước kế tiếp (hiện tại)
 

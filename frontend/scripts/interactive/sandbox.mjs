@@ -100,7 +100,29 @@ if (scenario === 'cook') {
   const stocked = (await must('POST', `/spaces/${fid}/shopping-items/stock`, { body: { items: [{ itemId: bought.id, foodId: bought.foodId, storageLocation: 'crisper' }] } })).results[0];
   mergeCtx('shopping', { spaceId: fid, draft: { id: draft.id, items: Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v.id])) }, going: { id: going.id, scallion: scallion.id, milk: milk.id, scallionLot: stocked.lotId ?? stocked.lot?.id ?? null } });
   out('Đã dựng kịch bản shopping:', loadCtx().shopping);
+} else if (scenario === 'stock') {
+  // UC11-A ở Nhóm Gia đình: "Thử cất A" (Cà chua, Thịt ba chỉ, Sữa tươi Đã mua; "Rau thơm các loại" tên tự do chưa mua để người thực hiện đánh dấu mặt hàng cuối) và "Thử cất B" (Cá lóc, dùng cho E04 hai thiết bị).
+  const fid = await familySpaceId();
+  const bo = await unitId('bó');
+  const hop = await unitId('hộp');
+  const mk = async (name, specs) => {
+    const l = await must('POST', `/spaces/${fid}/shopping-lists`, { body: { name, plannedDate: day(0) } });
+    const ids = {};
+    for (const [key, body] of specs) ids[key] = (await must('POST', `/spaces/${fid}/shopping-lists/${l.id}/items`, { body })).id;
+    await must('POST', `/spaces/${fid}/shopping-items/purchase`, { body: { items: Object.values(ids).slice(0, -1).map((itemId) => ({ itemId })) } });
+    return { id: l.id, items: ids };
+  };
+  const food = async (n) => findFood(fid, n);
+  const A = await mk('Thử cất C', [
+    ['tomato', { foodId: await food('Cà chua'), unitId: UNIT.kg, quantity: '1.00' }],
+    ['pork', { foodId: await food('Thịt ba chỉ'), unitId: UNIT.kg, quantity: '0.50' }],
+    ['milk', { foodId: await food('Sữa tươi'), unitId: hop, quantity: '2.00' }],
+    ['herbs', { name: 'Rau thơm các loại', unitId: bo, quantity: '1.00' }],
+  ]);
+  const B = await mk('Thử cất D', [['fish', { foodId: await food('Cá lóc'), unitId: UNIT.g, quantity: '500.00' }], ['eggs', { foodId: await food('Trứng gà'), unitId: await unitId('quả'), quantity: '6.00' }]]);
+  mergeCtx('stock', { spaceId: fid, A, B });
+  out('Đã dựng kịch bản stock:', loadCtx().stock);
 } else {
-  console.error(`Kịch bản không có: ${scenario} (hiện có: cook, report, shopping)`);
+  console.error(`Kịch bản không có: ${scenario} (hiện có: cook, report, shopping, stock)`);
   process.exit(1);
 }

@@ -25,6 +25,7 @@ import {
   reviewSubtitle,
   stockItems,
   STOCK_MSG,
+  hasSuggestedExpiry,
   validateDrafts,
   type FoodSuggestion,
   type StockDraft,
@@ -240,7 +241,7 @@ function DraftCard({ d, unit, onLocation, onExpiry, onSkip, onPick }: { d: Stock
                 <Icon name="calendar" size={20} color={colors.gray.g04} />
               </View>
               {!d.expiryEdited && d.expiresOn ? <Text style={styles.suggested}>đề xuất theo vị trí</Text> : null}
-              {!d.expiresOn ? <Text style={styles.suggested}>để trống: máy chủ đề xuất</Text> : null}
+              {!d.expiresOn ? <Text style={styles.suggested}>{hasSuggestedExpiry(d) ? 'để trống: máy chủ đề xuất' : 'chưa có hạn gợi ý: nhập ngày hết hạn'}</Text> : null}
             </View>
           </View>
           {d.error ? <Text style={styles.error}>{d.error}</Text> : null}
