@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api, isApiError } from '@/api';
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
 import { Button } from '@/components/Button';
@@ -128,7 +129,7 @@ export default function LotEditScreen() {
         <ActivityIndicator style={styles.loading} color={colors.green.primary} />
       ) : (
         <>
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <KeyboardAwareScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             {banner ? (
               <View>
                 <Banner message={banner} />
@@ -164,7 +165,7 @@ export default function LotEditScreen() {
               </View>
             </View>
             <Field label="Ghi chú" value={form.notes} onChangeText={(t) => set({ notes: t }, ['notes'])} placeholder="Tối đa 200 ký tự" multiline error={errors.notes} />
-          </ScrollView>
+          </KeyboardAwareScrollView>
           <BottomCtaBar>
             <Button label="Lưu" loading={busy} onPress={() => void save()} />
           </BottomCtaBar>

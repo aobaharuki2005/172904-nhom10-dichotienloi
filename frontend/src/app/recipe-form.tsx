@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
 import { Button } from '@/components/Button';
@@ -139,7 +140,7 @@ export default function RecipeFormScreen() {
         )
       ) : (
         <>
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <KeyboardAwareScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
             {banner ? (
               <View>
                 <Banner message={banner} />
@@ -238,7 +239,7 @@ export default function RecipeFormScreen() {
             </View>
 
             <Field label="Ghi chú" value={draft.notes} onChangeText={(t) => { patch({ notes: t }); clear('notes'); }} placeholder="Ghi chú thêm (không bắt buộc)" multiline error={errors.notes} />
-          </ScrollView>
+          </KeyboardAwareScrollView>
 
           <BottomCtaBar>
             <Button label="Lưu" loading={busy} onPress={() => void save()} />

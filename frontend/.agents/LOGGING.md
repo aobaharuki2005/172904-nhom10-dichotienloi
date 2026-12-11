@@ -636,6 +636,18 @@ Công cụ: `sandbox.mjs stock` dựng ở Nhóm Gia đình hai danh sách "Th�
 
 Dữ liệu thử còn lại: danh sách "Thử cất tủ A" (1 mặt hàng, Hoàn tất, tạo nhầm khi dựng script), "Thử cất C" (Hoàn tất; ba lô Cà chua 1 kg Ngăn rau củ, Thịt ba chỉ 0,5 kg Ngăn mát, Sữa tươi 2 hộp Cánh tủ, đều HSD 18/12/2026; Rau thơm vẫn Đã mua), "Thử cất D" (Đang mua; lô Cá lóc 500 g HSD 14/12/2026, Trứng gà chưa mua). Hai lần "Xác nhận" bị backend từ chối (L5) không tạo lô nào.
 
+**Vòng 5 · Nhập tay UC11-B (11/12/2026, Android SM-G610F, không gian Cá nhân)**
+- K2-27 đạt: gõ "sua t" (không dấu) → gợi ý "Sữa tươi · Thực phẩm khác · hộp"; chọn xong điền sẵn hộp, Cánh tủ, hạn 18/12/2026 (mua 11/12 + 7 ngày) kèm "đề xuất theo vị trí (BR11)"; số lượng 2 → "Lưu" → toast "Đã lưu thay đổi."; backend: lô Sữa tươi 2 hộp, `door`, mua 11/12, hạn 18/12, `fresh`; hiện ở tab Cánh tủ "2 hộp · HSD 18/12 · còn 7 ngày · Còn hạn" (tab đã chọn hiện chip "Cánh tủ ×" và huy hiệu 1).
+- K2-28 đạt: để trống rồi Lưu → MSG01 "Vui lòng nhập đầy đủ các trường bắt buộc." dưới cả 5 ô; tên mới "Thu K2-28" → "+ Thêm thực phẩm mới" → màn "Thực phẩm mới" (nhắc lưu riêng và chờ duyệt) → loại "Thực phẩm khác" → "Dùng thực phẩm này"; "0,555" → MSG16 nguyên văn; hạn 10/12 (trước ngày mua 11/12) → MSG14 nguyên văn; ngày gõ dở → "Ngày hết hạn không hợp lệ: nhập theo dd/MM/yyyy."; hạn 20/12/2026 → lưu được; backend: lô Thu K2-28 0,5 kg Ngăn mát hạn 20/12, thực phẩm riêng `pending_review` (admin thấy trong D-danh sách thực phẩm; chưa xem trên giao diện quản trị).
+- K2-29 đạt (phần không cần mất mạng): ngày mua 01/12, hạn 05/12 → hộp thoại "Lưu thực phẩm đã hết hạn?" "Ngày hết hạn 05/12/2026 đã qua. Lô sẽ được lưu với trạng thái Đã hết hạn."; "Sửa lại" giữ nguyên form, backend không thêm lô (12); "Vẫn lưu" tạo lô `expired` (13). Phần mất mạng gộp vào vòng 8.
+- K2-30 đạt một phần: danh sách gợi ý không đè ô bên dưới; gõ ngày dd/MM/yyyy đạt; **bàn phím che ô Ghi chú (L8, đã sửa)**; biểu tượng lịch chưa thử (còn ở TESTER).
+
+**Còn mở / đã sửa (vòng 5):**
+- L7 (**đã sửa 11/12/2026**: `confirmNewFood` xóa cả lỗi `location`; Jest thêm ca "lỗi cũ của vị trí biến mất…", đỏ khi hoàn lại dòng sửa) sau "Dùng thực phẩm này", ô Vị trí tự đặt "Ngăn mát" nhưng vẫn viền đỏ và còn MSG01 cũ cho tới khi bấm Lưu.
+- L8 (**đã sửa 11/12/2026**) chạm ô Ghi chú ở cuối form "Thêm thực phẩm" thì bàn phím mở nhưng form không cuộn, ô đang gõ nằm dưới bàn phím (gõ mù). Chỉ `shopping-copy` có xử lý bàn phím nên các form có Ghi chú nhiều dòng cùng nguy cơ. Người thực hiện chốt sửa dùng chung: thêm `components/KeyboardAwareScrollView` (chừa chỗ cuối theo chiều cao bàn phím, sau `keyboardDidShow` đo ô đang focus bằng `TextInput.State.currentlyFocusedInput().measureInWindow` và cuộn lên nếu bị che); thay `ScrollView` ở `pantry-add` (cả hai chế độ), `lot-edit`, `shopping-item-add`, `recipe-form`, `admin/template`; `shopping-copy` giữ cách riêng. Jest: `keyboard-aware-scroll` (2 ca) đạt; toàn bộ 83 suites / 695 tests đạt, `tsc` sạch. Đạt trên Android: `pantry-add`, `lot-edit`, `recipe-form` (ô Ghi chú nằm trên bàn phím, thấy chữ gõ). Chưa kiểm: `shopping-item-add`, `admin/template`, iOS (K2-39, K7-27 ở TESTER). Hạn chế: chỉ cuộn khi bàn phím vừa mở; chuyển ô khi bàn phím đã mở hoặc ô nhiều dòng dài ra thì không cuộn lại.
+
+Dữ liệu thử còn lại (Cá nhân của Hiếu): lô "Thu K2-28" (thực phẩm riêng chờ duyệt, dùng được cho K7-22), lô Sữa tươi 2 hộp (Cánh tủ, hạn 18/12/2026) và 1 hộp (hết hạn 05/12/2026).
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.

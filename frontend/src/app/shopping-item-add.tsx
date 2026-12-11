@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
 import { BottomSheet } from '@/components/BottomSheet';
@@ -174,7 +175,7 @@ export default function ShoppingItemAdd() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {offline ? (
           <View style={styles.offline}>
             <Banner message={OFFLINE_MSG} />
@@ -256,7 +257,7 @@ export default function ShoppingItemAdd() {
             <Text style={styles.counter}>{notes.length}/200</Text>
           </>
         ) : null}
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       {ready ? (
         <BottomCtaBar>

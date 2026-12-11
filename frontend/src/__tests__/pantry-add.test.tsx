@@ -121,6 +121,19 @@ describe('UC11 · B Thêm thực phẩm', () => {
     expect((screen.getByLabelText('Thực phẩm *').props.value)).toBe('Sữa tươi thanh trùng');
   });
 
+  it('E05: lỗi cũ của vị trí biến mất khi thực phẩm mới tự đặt vị trí', async () => {
+    catalogQ.useFoodSuggest.mockReturnValue({ data: [] });
+    await setup();
+    await fireEvent.press(screen.getByRole('button', { name: 'Lưu' }));
+    expect(screen.getAllByText('Vui lòng nhập đầy đủ các trường bắt buộc.')).toHaveLength(5);
+    await fireEvent.changeText(screen.getByLabelText('Thực phẩm *'), 'Thử K2-28');
+    await fireEvent.press(screen.getByRole('button', { name: /Thêm thực phẩm mới/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Loại thực phẩm *' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Thực phẩm khác' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Dùng thực phẩm này' }));
+    expect(screen.getAllByText('Vui lòng nhập đầy đủ các trường bắt buộc.')).toHaveLength(3);
+  });
+
   it('mất kết nối giữ dữ liệu, hiện MSG33 và Thử lại', async () => {
     stock.createLot.mockRejectedValueOnce(new ApiError({ kind: 'network', message: 'x' }));
     await setup();

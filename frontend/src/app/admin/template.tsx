@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
 import { BottomSheet } from '@/components/BottomSheet';
@@ -105,7 +106,7 @@ export default function AdminTemplateForm() {
   return (
     <View style={styles.root}>
       <SubHeader title={isEdit ? 'Sửa công thức mẫu' : 'Thêm công thức mẫu'} subtitle={isEdit ? template?.name : 'Danh mục dùng chung'} />
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         {banner ? <Banner message={banner} /> : null}
         <Field label="Tên món *" value={draft.name} onChangeText={(t) => { patch({ name: t }); setErrors((e) => ({ ...e, name: undefined })); }} error={errors.name} maxLength={100} />
 
@@ -190,7 +191,7 @@ export default function AdminTemplateForm() {
         </View>
 
         <Field label="Ghi chú" value={draft.notes} onChangeText={(t) => { patch({ notes: t }); setErrors((e) => ({ ...e, notes: undefined })); }} placeholder="Ghi chú thêm (không bắt buộc)" multiline error={errors.notes} />
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       <BottomCtaBar>
         <Button label="Lưu" loading={busy} onPress={save} />

@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isApiError } from '@/api';
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
 import { Button } from '@/components/Button';
@@ -119,7 +120,7 @@ export default function PantryAddScreen() {
     if (errs.name || errs.category || !newCategory) return;
     setShelfLives({});
     setForm((f) => ({ ...f, name: newName.trim(), foodId: null, newFood: { name: newName.trim(), categoryId: newCategory }, unitId: f.unitId, location: f.location ?? 'chill', expiresOn: f.expiryEdited ? f.expiresOn : '' }));
-    setErrors((e) => ({ ...e, food: undefined }));
+    setErrors((e) => ({ ...e, food: undefined, location: undefined }));
     setMode('form');
   }
 
@@ -153,14 +154,14 @@ export default function PantryAddScreen() {
     return (
       <View style={styles.screen}>
         <Header top={top} title="Thực phẩm mới" subtitle={`Thêm vào danh mục riêng của ${spaceLabel}`} onClose={() => setMode('form')} />
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <KeyboardAwareScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Field label="Tên thực phẩm *" value={newName} onChangeText={(t) => { setNewName(t); setNewErrors((e) => ({ ...e, name: undefined })); }} error={newErrors.name} maxLength={100} />
           <SelectBox label="Loại thực phẩm *" value={categories.find((c) => c.id === newCategory)?.name} error={newErrors.category} onPress={() => setSheet('category')} />
           <View style={styles.info}>
             <Icon name="alert" size={20} color={colors.gray.g04} />
             <Text style={styles.infoText}>{STOCK_MSG.newFoodInfo(spaceLabel)}</Text>
           </View>
-        </ScrollView>
+        </KeyboardAwareScrollView>
         <BottomCtaBar>
           <Button label="Dùng thực phẩm này" onPress={confirmNewFood} />
         </BottomCtaBar>
@@ -179,7 +180,7 @@ export default function PantryAddScreen() {
   return (
     <View style={styles.screen}>
       <Header top={top} title="Thêm thực phẩm" subtitle={`Tủ lạnh · ${spaceLabel}`} onClose={() => router.back()} />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {banner ? (
           <View>
             <Banner message={banner} />
@@ -244,7 +245,7 @@ export default function PantryAddScreen() {
         </View>
 
         <Field label="Ghi chú" value={form.notes} onChangeText={(t) => patch({ notes: t }, ['notes'])} placeholder="Tối đa 200 ký tự" multiline error={errors.notes} />
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       <BottomCtaBar>
         <Button label="Lưu" loading={busy} onPress={() => void save()} />
