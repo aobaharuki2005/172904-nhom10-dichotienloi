@@ -102,6 +102,13 @@ describe('UC11 · A Cất mặt hàng đã mua vào tủ', () => {
     expect(screen.getByText('Mặt hàng này đã được cất vào tủ trước đó – không tạo lô thứ hai.')).toBeTruthy();
   });
 
+  it('làm mới nền thất bại khi đã có dữ liệu vẫn giữ các dòng rà soát', async () => {
+    shoppingQ.useShoppingList.mockReturnValue({ data: { list: { id: 'l1', name: 'Đi chợ cuối tuần' }, items: [tomato] }, isLoading: false, isError: true, refetch: jest.fn() });
+    await render(<SafeAreaProvider initialMetrics={metrics}><QueryClientProvider client={new QueryClient()}><StockItems /></QueryClientProvider></SafeAreaProvider>);
+    await screen.findByText('Cà chua · 1 kg');
+    expect(screen.getByRole('button', { name: 'Xác nhận' })).toBeTruthy();
+  });
+
   it('mất kết nối giữ dòng, hiện MSG33 và Thử lại', async () => {
     stock.stockItems.mockRejectedValueOnce(new ApiError({ kind: 'network', message: 'x' }));
     await setup([tomato]);

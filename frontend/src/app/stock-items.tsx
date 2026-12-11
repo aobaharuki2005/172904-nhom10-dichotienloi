@@ -105,7 +105,7 @@ export default function StockItemsScreen() {
     }
   }
 
-  const loadingList = list.isLoading || (!list.isError && !drafts && !results);
+  const loadingList = list.isLoading || (!(list.isError && !list.data) && !drafts && !results);
   const empty = !!drafts && drafts.length === 0;
 
   if (results && drafts) {
@@ -115,7 +115,7 @@ export default function StockItemsScreen() {
   return (
     <View style={styles.screen}>
       <Header top={top} title="Cất vào tủ lạnh" subtitle={reviewSubtitle(active.length, list.data?.list.name ?? '')} />
-      {list.isError ? (
+      {list.isError && !list.data ? (
         <View style={styles.pad}>
           <Banner message={OFFLINE} />
           <TextButton label="Thử lại" onPress={() => void list.refetch()} />

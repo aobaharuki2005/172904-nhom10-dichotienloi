@@ -192,6 +192,18 @@ describe('UC08 · 04 Thêm mặt hàng', () => {
 describe('UC08 · sửa và xóa mặt hàng', () => {
   const item = { id: 'i1', listId: 'l1', foodId: 'f-ca', name: 'Cà chua', unitId: 'u-kg', quantity: 1, status: 'to_buy', notes: 'Chọn quả chín vừa', version: 3 };
 
+  it('409 khi sửa: Tải lại nạp lại form theo dữ liệu mới của người kia', async () => {
+    mockParams = { listId: 'l1', itemId: 'i1' };
+    (shopping.patchItem as jest.Mock).mockRejectedValueOnce(new ApiError({ kind: 'http', status: 409, message: 'conflict' }));
+    await setup({ items: [item] });
+    await fireEvent.changeText(screen.getByLabelText('Số lượng *'), '5');
+    await fireEvent.press(screen.getByRole('button', { name: 'Lưu' }));
+    await screen.findByText('Dữ liệu đã thay đổi');
+    shoppingQ.useShoppingList.mockReturnValue({ data: { ...cached, items: [{ ...item, quantity: 3, version: 4 }] }, isLoading: false });
+    await fireEvent.press(screen.getByRole('button', { name: 'Tải lại' }));
+    await waitFor(() => expect(screen.getByLabelText('Số lượng *').props.value).toBe('3'));
+  });
+
   it('chế độ sửa điền sẵn dữ liệu, đơn vị chỉ đọc, Lưu gọi patchItem đúng tham số', async () => {
     mockParams = { listId: 'l1', itemId: 'i1' };
     await setup({ items: [item] });

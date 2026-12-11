@@ -675,6 +675,26 @@ Dữ liệu dựng bằng script ngoài dự án (API thật): Cà chua 0,4 kg (
 
 Không phát hiện lỗi mới của app trong vòng này. Dữ liệu thử (Cá nhân của Hiếu): Cà chua 0,5 kg (hạn 16/12) và 0,7 kg (13/12), Thịt ba chỉ 0,4 kg (ghi chú "thiet bi B", hạn 18/12), Sữa tươi 1 hộp; danh sách "Thử R7 giá" (Hoàn tất); nhật ký tiêu thụ và 2 lô lãng phí tháng 12 (ảnh hưởng UC21 của Cá nhân).
 
+**Vòng 8 · Mất kết nối và MSG35 (11/12/2026, Android SM-G610F, không gian Cá nhân)**
+
+Phương pháp: dữ liệu bằng script (danh sách "Thử R8": Cá lóc đã mua, Hành lá, Trứng gà, sau đó Cà rốt, Dứa; lô Cà chua, Thịt ba chỉ, Sữa tươi, Đậu phụ từ vòng 7). **Cách ngắt API:** `adb reverse --remove tcp:58080` chỉ chặn kết nối mới; lần đầu (K2-02) lưu vẫn thành công qua kết nối cũ nên lượt đó không hợp lệ. Ngắt cứng bằng `adb kill-server && adb start-server` rồi chỉ reverse 8083, 59000; bật lại bằng `adb.sh setup`. Một lần `adb reverse` mất hết sau khi khởi động lại adb (lỗi môi trường của tôi, app báo MSG33 oan), nên luôn chạy lại `setup`.
+- K2-13 đạt (phần mất mạng): chạm ô tròn khi mất mạng → toast MSG33, Hành lá vẫn Cần mua. Nhánh "Thử lại" trong 8 giây chưa thử.
+- K2-25 đạt sau khi sửa L9: bản đầu **không đạt** (xem L9). Sau sửa: màn rà soát giữ dòng Cá lóc, Xác nhận lúc mất mạng hiện banner MSG33 + "Thử lại"; bật API, "Thử lại" cất được, backend đúng một lô Cá lóc.
+- K2-02 đạt (ngắt cứng): form Thêm mặt hàng giữ dữ liệu, banner MSG33; "Thử lại" lưu được, backend đúng một mặt hàng Dứa. (Mặt hàng Cà rốt trong danh sách là kết quả lượt ngắt không hiệu lực.)
+- K2-29 đạt: Thêm thực phẩm (Trứng gà 6 quả, Ngăn mát, 25/12/2026) khi mất mạng giữ dữ liệu; "Thử lại" lưu được, backend đúng một lô.
+- K2-37 đạt phần mất mạng ở Sửa lô: Thịt ba chỉ lưu 0,3 kg sau "Thử lại" (backend 0,3 kg).
+- K2-20 đạt: tab Tủ lạnh (giữ dải thống kê, danh sách thay bằng MSG33 + "Thử lại"), chi tiết thực phẩm và Sắp hết hạn (mở bằng deep link, tiêu đề chi tiết trống vì thiếu tham số `name`) đều hiện MSG33 + "Thử lại"; bật API, "Thử lại" ở Sắp hết hạn tải lại đúng (Cà chua 0,7 kg · HSD 13/12).
+- K2-12 đạt: thiết bị B đánh dấu Trứng gà đã mua trong lúc màn cũ còn "cần mua"; chạm ô tròn → hộp thoại MSG35; "Xem lại danh sách" hiện "Đã mua bởi Hiếu", backend một bản ghi mua.
+- K2-03 đạt một phần: hộp thoại MSG35 hiện ở Sửa mặt hàng khi người kia đã đổi số lượng (người thực hiện báo đúng). Phát hiện L9b bên dưới.
+
+**Lỗi tìm thấy và đã sửa (vòng 8):**
+- L9 (**đã sửa 11/12/2026**): `stock-items.tsx` thay cả màn rà soát bằng thông báo lỗi khi làm mới nền của `useShoppingList` thất bại dù đã có dữ liệu (`isError` vẫn true khi còn `data`); các dòng đã dựng và nút Xác nhận biến mất lúc mất mạng. Sửa: chỉ hiện lỗi toàn màn khi `isError && !data`. Jest thêm một ca (đỏ khi bỏ bản sửa), 83 suites / 697 tests. Các màn khác dùng cùng kiểu `query.isError ? …` (search, expiring, recipe-suggestions, pantry-food, statistics, admin/*): với tab Tủ lạnh hành vi này đúng yêu cầu K2-20 nên không đổi; chưa rà từng màn còn lại.
+- L9b (**đã sửa 11/12/2026, chỉ Jest**): ở `shopping-item-add.tsx` (sửa mặt hàng), "Tải lại" sau 409 chỉ làm mới dữ liệu còn ô nhập giữ giá trị cũ; lưu lần nữa đè dữ liệu người kia không cảnh báo (đã xảy ra: Hành lá 3 → 5). Sửa: sau "Tải lại" nạp lại form theo mặt hàng mới (`prefilled.current = false`). Jest thêm một ca (đỏ khi bỏ bản sửa). Trên máy lần lặp không tái hiện được 409 nên chưa kiểm bản sửa ngoài Jest (K2-03 ở TESTER).
+
+Phương pháp: người thực hiện hai lần trả lời "Đúng" trước khi thực sự thao tác (tương tự vòng 7); luôn đối chiếu backend và chụp màn hình trước khi ghi đạt.
+
+Dữ liệu thử còn lại (Cá nhân): danh sách "Thử R8" (Hành lá 7 bó, Cà rốt, Dứa chưa mua; Trứng gà đã mua; Cá lóc đã cất), lô Cá lóc 0,5 kg, Trứng gà 6 quả, Cà chua 0,5/0,7 kg, Thịt ba chỉ 0,3 kg, Sữa tươi 1 hộp.
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.

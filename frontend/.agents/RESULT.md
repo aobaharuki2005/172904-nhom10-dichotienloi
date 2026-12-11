@@ -2,7 +2,7 @@
 
 Tóm tắt ngắn. Chi tiết (phát hiện backend, lệch hi-fi, lỗi đã sửa, dữ liệu thử còn sót) ở `LOGGING.md`; phần chưa kiểm ở `TESTER.md`. Cập nhật tệp này cuối mỗi pha.
 
-Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa push. Lần kiểm gần nhất: `npx tsc --noEmit` sạch; `npx jest` 83 suites / 695 tests đạt (11/12/2026). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
+Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa push. Lần kiểm gần nhất: `npx tsc --noEmit` sạch; `npx jest` 83 suites / 697 tests đạt (11/12/2026). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
 
 ## Bước kế tiếp (hiện tại)
 
@@ -35,8 +35,8 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 - Xong cả ba; 270 → 293 → 331 tests đạt. K2.2–K2.4 đã chạy các luồng chính trên Android thật; sửa lỗi nhấn giữ, viền ô nhập, padding.
 - Còn: K2-07…K2-22.
 
-### Kiểm K2 trên máy, vòng 1–7 (09–11/12/2026)
-- Vòng 1–4 (UC08, đánh dấu đã mua, phân công, cất vào tủ) và **vòng 5 (nhập tay UC11-B: K2-27, K2-28; K2-29 và K2-30 một phần)** đã chạy trên Android thật; sửa L1–L8 (L7, L8 ở vòng 5: lỗi vị trí cũ sau khi thêm thực phẩm mới, và bàn phím che ô Ghi chú → thành phần dùng chung `KeyboardAwareScrollView` cho 5 form). **Vòng 6 (xem/lọc tủ K2-17, 18, 19, 21) đạt**; K2-22 (>100 thực phẩm) chốt chấp nhận giới hạn, chưa phân trang. **Vòng 7 (điều chỉnh lô UC13: K2-31…K2-38) đạt**, không có lỗi mới; còn vài nhánh nhỏ ở `TESTER.md` (Một nửa/Hết, FEFO quay lại, Chuyển sang Bỏ đi, Giữ hạn cũ). Còn: vòng 8 (mất mạng, MSG35 ở sheet Đã dùng/Bỏ đi).
+### Kiểm K2 trên máy, vòng 1–8 (09–11/12/2026)
+- Vòng 1–4 (UC08, đánh dấu đã mua, phân công, cất vào tủ) và **vòng 5 (nhập tay UC11-B: K2-27, K2-28; K2-29 và K2-30 một phần)** đã chạy trên Android thật; sửa L1–L8 (L7, L8 ở vòng 5: lỗi vị trí cũ sau khi thêm thực phẩm mới, và bàn phím che ô Ghi chú → thành phần dùng chung `KeyboardAwareScrollView` cho 5 form). **Vòng 6 (xem/lọc tủ K2-17, 18, 19, 21) đạt**; K2-22 (>100 thực phẩm) chốt chấp nhận giới hạn, chưa phân trang. **Vòng 7 (điều chỉnh lô UC13: K2-31…K2-38) đạt**, không có lỗi mới; còn vài nhánh nhỏ ở `TESTER.md` (Một nửa/Hết, FEFO quay lại, Chuyển sang Bỏ đi, Giữ hạn cũ). **Vòng 8 (mất mạng, MSG35) đạt**: sửa 2 lỗi (L9 màn rà soát cất vào tủ mất dòng khi mất mạng, L9b "Tải lại" ở Sửa mặt hàng không nạp lại form); K2-02, 03 (một phần), 12, 20, 25, 29 xong; còn nhánh nhỏ ở `TESTER.md`. **Nhóm K2 kiểm xong về cơ bản**; còn iOS (K1-14, K2-30, K2-39) và các nhánh nhỏ trong bảng.
 
 ### K2.5 UC11 · K2.6 UC13 (01/12/2026)
 - Xong (làm trực tiếp, không giao Worker): cất hàng đã mua vào tủ, thêm thực phẩm nhập tay, sửa lô, dùng theo FEFO/đích danh, bỏ đi; 357 → 385 tests đạt.

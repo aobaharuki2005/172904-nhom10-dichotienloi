@@ -297,6 +297,7 @@ export default function ShoppingItemAdd() {
         primaryLabel="Tải lại"
         onPrimary={() => {
           setConflict(false);
+          prefilled.current = false;
           void refreshList();
         }}
       />
