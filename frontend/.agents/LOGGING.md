@@ -695,6 +695,18 @@ Phương pháp: người thực hiện hai lần trả lời "Đúng" trước k
 
 Dữ liệu thử còn lại (Cá nhân): danh sách "Thử R8" (Hành lá 7 bó, Cà rốt, Dứa chưa mua; Trứng gà đã mua; Cá lóc đã cất), lô Cá lóc 0,5 kg, Trứng gà 6 quả, Cà chua 0,5/0,7 kg, Thịt ba chỉ 0,3 kg, Sữa tươi 1 hộp.
 
+**Đóng nhánh còn lại của K2 (12/12/2026, Android SM-G610F, không gian Cá nhân và nhóm Gia đình)**
+- K2-31 đạt: "Một nửa" và "Hết" điền ô lượng (người thực hiện xác nhận đúng; tôi chỉ thấy sheet ở chế độ FEFO, không chụp giá trị).
+- K2-32 đạt: từ "Chọn lô cụ thể…" bấm "Dùng theo FEFO" quay về chế độ FEFO (người thực hiện xác nhận; ảnh sheet chụp ở chế độ FEFO). Trừ song song: backend `consume` không có `If-Match`, trừ theo lượng còn thực tế (lô 0,7 kg bị B trừ 0,3 rồi app trừ 0,2 → còn 0,2 kg, đúng), nên không có lỗi/MSG35 ở sheet.
+- K2-33 đạt: "Chuyển sang Bỏ đi" mở đúng sheet Bỏ đi cho lô Đậu phụ quá hạn.
+- K2-36 đạt: Ngăn đông → Ngăn mát hỏi, "Giữ hạn cũ" giữ hạn 18/12/2026, vị trí về Ngăn mát (backend khớp).
+- K2-37 đạt: mất mạng (ngắt cứng) ở sheet "Đã dùng" và "Bỏ đi" hiện MSG33 + "Thử lại", dữ liệu giữ nguyên; MSG35 ở sheet không áp dụng (xem K2-32). "Thử lại" ở hai sheet này chưa bấm riêng (cùng mã với Sửa lô đã đạt vòng 8).
+- K2-13 đạt: ngắt cứng, chạm ô tròn Cà rốt → toast MSG33 + "Thử lại"; bật API và chạm "Thử lại" trong 8 giây → đánh dấu được, backend một bản ghi (làm bằng adb liền mạch vì toast chỉ sống 8 giây; lần đầu chậm quá nên toast hết hạn).
+- K2-39 đạt trên Android cho `shopping-item-add` (ô Ghi chú nằm trên bàn phím, thấy chữ gõ; đóng bàn phím thì hết chừa chỗ). iPhone còn lại ở TESTER.
+- K2-09 đạt một phần: nhóm Gia đình, danh sách "Thử R9 giao việc" (đã xóa sau khi thử), chọn 3 mặt hàng giao cho Đức khi ngắt cứng → banner MSG33 trong sheet, lựa chọn giữ nguyên; bật API, "Giao việc" lại → cả 3 `assigned` cho Đức. Chưa tái hiện được lỗi giữa chừng (giao một phần rồi mất mạng) vì không canh được thời điểm.
+- K2-03 **đóng theo thiết kế backend**, không phải lỗi app: `inventory/version.go` hợp nhất theo từng trường (last-write-wins): chỉ trả 409 khi `If-Match` lớn hơn phiên bản hiện tại; phiên bản cũ vẫn trả 200 kèm `overwrittenFields` (đã thử: `If-Match: 2` khi hiện tại 11 → 200; `99` → 409/4002). Vì thế sửa chồng ở mặt hàng không ra MSG35 (lần đầu thấy hộp thoại chưa lý giải được; hai lần lặp đều lưu thẳng). Việc "app chưa hiển thị gì khi backend trả `overwrittenFields` khác rỗng" vẫn là việc mở (người thực hiện cần quyết định có báo cho người dùng không). Bản sửa L9b (nạp lại form sau "Tải lại") giữ lại, chỉ có Jest.
+- K2-11 giữ nguyên (chờ backend gửi thông báo mua thay, L4). K2-30 (bộ chọn ngày, iPhone) và K2-39 (iPhone) cần iPhone, chưa làm.
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.

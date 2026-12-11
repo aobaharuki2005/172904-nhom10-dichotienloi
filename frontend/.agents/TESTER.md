@@ -30,17 +30,9 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K2-03 | UC08 · "Tải lại" ở form Sửa mặt hàng sau 409 (L9, sửa 11/12 chỉ có Jest; vòng 8 đã thấy hộp thoại MSG35 đúng, lần lặp không tái hiện 409 vì app đã có phiên bản mới) | Mở Sửa mặt hàng, thiết bị B đổi số lượng, đổi số lượng khác và Lưu ngay (trước khi app làm mới), bấm "Tải lại" | Ô số lượng nạp lại giá trị của người kia, không tự ghi đè khi chưa Lưu lần nữa |
-| K2-09 | UC08-B · lỗi mạng giữa chừng khi giao | Giao nhiều mặt hàng rồi cắt kết nối giữa chừng | Banner MSG33 trong sheet, phần đã giao được làm mới sau khi thử lại |
 | K2-11 | UC09 · mua thay người được giao (E01/MSG12) (11/12: hộp thoại, Hủy, Mua thay đạt; còn thiếu thông báo cho Đức: lệch đặc tả do backend, chờ backend bổ sung, xem LOGGING L4; kiểm lại khi backend sửa) | Giao Rau muống cho Đức, Hiếu chạm ô tròn; thử "Hủy" rồi "Mua thay" | Hộp thoại "Mua thay?" đúng chữ MSG12 (đã thấy trên máy); "Hủy" không đổi gì; "Mua thay" đánh dấu và mở thanh nhập, Đức nhận thông báo trong hộp thư |
-| K2-13 | UC09 · E04 nhánh "Thử lại" (vòng 8 đã đạt: mất mạng hiện toast MSG33, mặt hàng vẫn Cần mua) | Ngắt cứng API, chạm ô tròn, bật API và chạm "Thử lại" trong 8 giây của toast | Đánh dấu được sau khi thử lại, không tạo bản ghi thứ hai |
-| K2-30 | UC11 · B còn lại của bố cục (vòng 5 đã kiểm bàn phím, danh sách gợi ý, nhập ngày) | Chạm biểu tượng lịch cạnh ô ngày (hi-fi B2/B3 có bộ chọn ngày hay không; hiện chỉ gõ dd/MM/yyyy); xem trên iPhone | Quyết định có cần bộ chọn ngày; trên iOS `KeyboardAwareScrollView` cuộn đúng như Android |
-| K2-31 | UC13 · B nút "Một nửa"/"Hết" (vòng 7 đã đạt FEFO 0,5 kg) | "Đã dùng" ở một thực phẩm có lô, chạm "Một nửa" rồi "Hết" | Ô lượng điền đúng (một nửa tổng, toàn bộ); xem trước đổi theo |
-| K2-32 | UC13 · B3a còn lại (vòng 7 đã đạt đích danh, trừ đúng lô, MSG17) | Nút "Dùng theo FEFO" quay lại; backend từ chối khi lô bị trừ song song | Quay về trừ theo FEFO; trừ song song: lỗi rõ ràng, không âm kho |
-| K2-33 | UC13 · E03/E04 nhánh còn lại (vòng 7 đã đạt hộp thoại và "Vẫn dùng lô này") | Chi tiết thực phẩm chỉ còn lô quá hạn → "Đã dùng" → "Chuyển sang Bỏ đi" | Mở sheet bỏ đi cho lô đó |
-| K2-36 | UC13 · E01 nhánh "Giữ hạn cũ" (vòng 7 đã đạt Ngăn đông → Ngăn mát hỏi, "Cập nhật hạn" đổi 18/12/2026; seed chỉ có hạn gợi ý Ngăn mát nên Ngăn mát → Ngăn đông không hỏi) | Đổi vị trí rồi chọn "Giữ hạn cũ", Lưu | Vị trí đổi, hạn giữ nguyên |
-| K2-37 | UC13 · MSG35 và mất kết nối ở sheet "Đã dùng"/"Bỏ đi" (vòng 8 đã đạt mất mạng ở Sửa lô: MSG33, form giữ 0,3, "Thử lại" lưu được) | Hai thiết bị cùng dùng/bỏ một lô; ngắt cứng API khi Xác nhận ở sheet Đã dùng/Bỏ đi | MSG35 / MSG33 trong sheet, dữ liệu giữ nguyên, "Thử lại" được |
-| K2-39 | `KeyboardAwareScrollView` ở các form còn lại (L8, vòng 5) | Android: mở Sửa mặt hàng (`shopping-item-add`, ô Ghi chú ở cuối) và chạm Ghi chú rồi gõ; iPhone: cả `pantry-add`, `lot-edit`, `recipe-form` | Ô đang gõ cuộn lên trên bàn phím, thấy được chữ vừa gõ; đóng bàn phím thì bỏ phần chừa chỗ (đã đạt trên Android: `pantry-add`, `lot-edit`, `recipe-form`) |
+| K2-30 | UC11 · B: bộ chọn ngày và iPhone | Chạm biểu tượng lịch cạnh ô ngày (hi-fi B2/B3 có bộ chọn ngày hay không; hiện chỉ gõ dd/MM/yyyy); xem trên iPhone | Người thực hiện quyết định có cần bộ chọn ngày; trên iOS `KeyboardAwareScrollView` cuộn đúng như Android |
+| K2-39 | `KeyboardAwareScrollView` trên iPhone (Android đã đạt cả `pantry-add`, `lot-edit`, `recipe-form`, `shopping-item-add`) | iPhone: mở `pantry-add`, `lot-edit`, `recipe-form`, `shopping-item-add`, chạm ô Ghi chú ở cuối rồi gõ | Ô đang gõ cuộn lên trên bàn phím, thấy được chữ vừa gõ; đóng bàn phím thì bỏ phần chừa chỗ |
 
 ### Nhóm K3 · Công thức, lịch bữa ăn, bù thiếu (UC15–UC17, UC10)
 
