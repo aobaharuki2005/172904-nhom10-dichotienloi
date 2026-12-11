@@ -648,6 +648,19 @@ Dữ liệu thử còn lại: danh sách "Thử cất tủ A" (1 mặt hàng, Ho
 
 Dữ liệu thử còn lại (Cá nhân của Hiếu): lô "Thu K2-28" (thực phẩm riêng chờ duyệt, dùng được cho K7-22), lô Sữa tươi 2 hộp (Cánh tủ, hạn 18/12/2026) và 1 hộp (hết hạn 05/12/2026).
 
+**Vòng 6 · Xem và lọc tủ UC12 (11/12/2026, Android SM-G610F, không gian Cá nhân)**
+
+Dữ liệu dựng bằng API (script ngoài dự án): 6 lô mới cho đa dạng vị trí và trạng thái (Cá lóc 500 g Ngăn đông +3 ngày, Thịt ba chỉ 0,5 kg Ngăn đông +10, Trứng gà 10 quả Ngăn mát +15, Hành lá 2 bó Ngăn rau củ +5, Cà chua 0,4 kg Ngăn rau củ +2, Dứa 200 g Kệ bếp +30), cộng các lô cũ; tủ 19 lô · 2 sắp · 11 hết hạn.
+- K2-17 đạt: "Tên A → Z" cho Cà chua, Cá lóc, Dứa, Hành lá, Rau muống, Sữa tươi, Thu K2-28… (thứ tự tiếng Việt, dấu huyền trước dấu sắc); "Ngày nhập mới nhất" đưa Dứa (nhập sau cùng) rồi nhóm Cà chua lên đầu; nhãn nút "Sắp xếp: …" đổi theo lựa chọn.
+- K2-18 đạt: tab "Ngăn đông" ra đúng 2 lô, chip "Ngăn đông ×" và huy hiệu 1; bộ lọc thêm "Ngăn rau củ" + "Sắp hết hạn" → không tab nào sáng, 3 thẻ, huy hiệu 3, kết quả Cà chua 0,4 kg và Cá lóc; chạm × trên một thẻ bỏ đúng điều kiện đó (huy hiệu 2, kết quả mở rộng); "Rau củ" + "Đã hết hạn" → "Không có thực phẩm nào khớp bộ lọc." kèm "Xóa bộ lọc"; "Xóa bộ lọc" khôi phục toàn danh sách. Sheet bộ lọc hiện số lượng theo loại (Rau củ 8, Thực phẩm khác 11).
+- K2-19 đạt: sau khi dùng hết mọi lô, dải thống kê 0 · 0 · 0, "Tủ lạnh đang trống" với câu "Thêm thực phẩm hoặc cất hàng vừa mua để bắt đầu theo dõi hạn dùng.", không có hàng sắp xếp/lọc/tab vị trí, nút "Thêm thực phẩm" vẫn có.
+- K2-21 đạt (mở `expiring` khi chỉ còn lô còn hạn): "Không có thực phẩm sắp hết hạn" / "Mọi thực phẩm trong tủ vẫn còn hạn." Thẻ ở Trang chủ chưa chụp riêng.
+- K2-22 **không tái hiện, người thực hiện chọn chấp nhận giới hạn (11/12/2026):** `fridge.ts` lấy `limit: 100` cho tóm tắt tủ, danh sách lô, chi tiết thực phẩm và Sắp hết hạn, bỏ qua `nextCursor` mà backend trả (xác nhận bằng gọi `lots/summary?limit=2`). Tủ có hơn 100 thực phẩm khác nhau (hoặc hơn 100 lô của một thực phẩm) sẽ mất im lặng phần còn lại. Không đổi mã.
+
+Quan sát nhỏ: chữ "Xóa bộ lọc" ở trạng thái rỗng căn trái trong khi câu mô tả căn giữa; hai lần chạm trượt của tôi vào Hành lá mở sheet "Đã dùng" nhưng không xác nhận nên không đổi dữ liệu.
+
+Dữ liệu thử: toàn bộ lô của Cá nhân đã được dùng hết bằng API (quy đổi thành nhật ký tiêu thụ, ảnh hưởng số liệu UC21 của Cá nhân); không gian Cá nhân hiện trống; thực phẩm riêng "Thu K2-28" vẫn chờ duyệt.
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.

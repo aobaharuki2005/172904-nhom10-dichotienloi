@@ -35,8 +35,8 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 - Xong cả ba; 270 → 293 → 331 tests đạt. K2.2–K2.4 đã chạy các luồng chính trên Android thật; sửa lỗi nhấn giữ, viền ô nhập, padding.
 - Còn: K2-07…K2-22.
 
-### Kiểm K2 trên máy, vòng 1–5 (09–11/12/2026)
-- Vòng 1–4 (UC08, đánh dấu đã mua, phân công, cất vào tủ) và **vòng 5 (nhập tay UC11-B: K2-27, K2-28; K2-29 và K2-30 một phần)** đã chạy trên Android thật; sửa L1–L8 (L7, L8 ở vòng 5: lỗi vị trí cũ sau khi thêm thực phẩm mới, và bàn phím che ô Ghi chú → thành phần dùng chung `KeyboardAwareScrollView` cho 5 form). Còn: vòng 6 (xem/lọc tủ), 7 (điều chỉnh lô), 8 (mất mạng, MSG35).
+### Kiểm K2 trên máy, vòng 1–6 (09–11/12/2026)
+- Vòng 1–4 (UC08, đánh dấu đã mua, phân công, cất vào tủ) và **vòng 5 (nhập tay UC11-B: K2-27, K2-28; K2-29 và K2-30 một phần)** đã chạy trên Android thật; sửa L1–L8 (L7, L8 ở vòng 5: lỗi vị trí cũ sau khi thêm thực phẩm mới, và bàn phím che ô Ghi chú → thành phần dùng chung `KeyboardAwareScrollView` cho 5 form). **Vòng 6 (xem/lọc tủ K2-17, 18, 19, 21) đạt**; K2-22 (>100 thực phẩm) chốt chấp nhận giới hạn, chưa phân trang. Còn: vòng 7 (điều chỉnh lô), 8 (mất mạng, MSG35).
 
 ### K2.5 UC11 · K2.6 UC13 (01/12/2026)
 - Xong (làm trực tiếp, không giao Worker): cất hàng đã mua vào tủ, thêm thực phẩm nhập tay, sửa lô, dùng theo FEFO/đích danh, bỏ đi; 357 → 385 tests đạt.
