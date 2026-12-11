@@ -661,6 +661,20 @@ Quan sát nhỏ: chữ "Xóa bộ lọc" ở trạng thái rỗng căn trái tro
 
 Dữ liệu thử: toàn bộ lô của Cá nhân đã được dùng hết bằng API (quy đổi thành nhật ký tiêu thụ, ảnh hưởng số liệu UC21 của Cá nhân); không gian Cá nhân hiện trống; thực phẩm riêng "Thu K2-28" vẫn chờ duyệt.
 
+**Vòng 7 · Điều chỉnh lô UC13 (11/12/2026, Android SM-G610F, không gian Cá nhân)**
+
+Dữ liệu dựng bằng script ngoài dự án (API thật): Cà chua 0,4 kg (+1 ngày) và 0,6 kg (+5), Thịt ba chỉ 0,5 kg, Đậu phụ 2 bìa quá hạn, Sữa tươi 2 hộp có giá 12.000 ₫ (qua danh sách "Thử R7 giá"), thêm Cà chua 1 kg Ngăn rau củ (+2) cho K2-32. Mỗi bước đối chiếu bằng đọc lại lô qua API.
+- K2-31 đạt: xem trước đúng hi-fi B2; sau "Xác nhận" lô 0,4 kg hết, lô 0,6 → 0,5 kg (FEFO).
+- K2-32 đạt: "Dùng lô này" trên lô 1 kg; nhập 2 → MSG17 (người thực hiện xác nhận, tôi không chụp); nhập 0,3 → xem trước "Lô HSD 13/12: 0,3 kg – còn 0,7 kg", sau Xác nhận backend: lô 1 kg → 0,7 kg, lô 0,5 kg không đổi. Lưu ý phương pháp: người thực hiện trả lời "Đúng" khi chưa bấm Xác nhận (chụp màn hình thấy sheet còn mở, backend không đổi); tôi bấm hộ rồi đối chiếu. Cần dặn rõ "NHẤN" nút và luôn đối chiếu backend trước khi ghi đạt.
+- K2-33 đạt phần chính: Đậu phụ chỉ còn lô quá hạn → hộp thoại đúng; "Vẫn dùng lô này" 1 bìa → backend 2 → 1. Chưa thử "Chuyển sang Bỏ đi".
+- K2-34 đạt: Sữa tươi có giá mặc định toàn bộ, lý do Hỏng, lưu 1 hộp → còn 1 hộp, toast có giá trị lãng phí; Đậu phụ không giá, mặc định Hết hạn, bỏ hết → lô biến mất; báo cáo lãng phí tháng 12 ghi 2 lô · 12.000 ₫ · 1 lô chưa đủ thông tin giá.
+- K2-35 đạt: đơn vị và ngày mua chỉ đọc; "0,555" → MSG16; hạn trước ngày mua → MSG14; lưu 0,4 kg, hạn 15/12, ghi chú "Thu sua lo" (backend `notes` đúng, version tăng). Lần đầu ghi chú trống chỉ vì người thực hiện chưa nhập, không phải lỗi app (PATCH `notes` qua API cũng lưu được).
+- K2-36 đạt (một nhánh): seed chỉ có hạn gợi ý Thịt ba chỉ ở Ngăn mát (7 ngày) nên Ngăn mát → Ngăn đông **không** hỏi (đúng thiết kế, kể cả khác hi-fi mẫu 120 ngày); Ngăn đông → Ngăn mát hiện hộp thoại "Cập nhật ngày hết hạn?"; "Cập nhật hạn" đổi hạn thành 18/12/2026 (hôm nay 11/12 + 7), backend khớp. Chưa thử "Giữ hạn cũ".
+- K2-37 đạt phần MSG35 ở Sửa lô: thiết bị B (script) đổi ghi chú lô trong lúc form mở; người thực hiện đổi lượng 0,3 và Lưu → hộp thoại "Dữ liệu đã thay đổi" / "Dữ liệu vừa được người khác thay đổi. Vui lòng xem lại trước khi tiếp tục." nút "Tải lại" (đã chụp); backend không bị ghi đè (0,4 kg, ghi chú "thiet bi B"); "Tải lại" nạp lại form 0,4 và "thiet bi B". Chưa thử mất mạng (vòng 8) và MSG35 ở sheet Đã dùng/Bỏ đi.
+- K2-38 đạt: chạm lô ở Sắp hết hạn mở menu 3 mục; "Dùng lô này" không bị bàn phím che, bố cục không tràn (người thực hiện xác nhận, không chụp).
+
+Không phát hiện lỗi mới của app trong vòng này. Dữ liệu thử (Cá nhân của Hiếu): Cà chua 0,5 kg (hạn 16/12) và 0,7 kg (13/12), Thịt ba chỉ 0,4 kg (ghi chú "thiet bi B", hạn 18/12), Sữa tươi 1 hộp; danh sách "Thử R7 giá" (Hoàn tất); nhật ký tiêu thụ và 2 lô lãng phí tháng 12 (ảnh hưởng UC21 của Cá nhân).
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.
