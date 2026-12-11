@@ -7,7 +7,7 @@ import { ApiError } from '@/api/errors';
 import * as shopping from '@/features/shopping/shopping';
 import { useToastStore } from '@/state/toast';
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({ id: 'l1' }) }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({ id: 'l1' }), useNavigation: () => ({ dispatch: () => undefined }), usePreventRemove: () => undefined }));
 jest.mock('@/features/shopping/queries', () => ({ useShoppingList: jest.fn() }));
 jest.mock('@/features/shopping/shopping', () => ({ ...jest.requireActual('@/features/shopping/shopping'), assignItems: jest.fn() }));
 jest.mock('@/features/groups/queries', () => ({ useSpaceDetail: jest.fn() }));

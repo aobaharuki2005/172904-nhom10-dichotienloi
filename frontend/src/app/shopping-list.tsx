@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { router, useLocalSearchParams, useNavigation, usePreventRemove, type NavigationAction } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -48,6 +48,15 @@ export default function ShoppingListScreen() {
   const list = query.data?.list;
   const items = query.data?.items ?? [];
   const members = useSpaceDetail(space?.kind === 'family' ? (spaceId ?? undefined) : undefined).data?.members ?? [];
+
+  const navigation = useNavigation();
+  const [leaveAction, setLeaveAction] = useState<NavigationAction | null>(null);
+  const [leaveNow, setLeaveNow] = useState(false);
+  const needsStock = list?.status === 'completed' && items.some((i) => i.status === 'purchased');
+  usePreventRemove(needsStock && !leaveNow, ({ data }) => setLeaveAction(data.action));
+  useEffect(() => {
+    if (leaveNow && leaveAction) navigation.dispatch(leaveAction);
+  }, [leaveNow, leaveAction, navigation]);
 
   const [selecting, setSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -451,6 +460,20 @@ export default function ShoppingListScreen() {
         onPrimary={() => void removeList()}
         secondaryLabel="Hủy"
         onSecondary={() => setConfirmDelete(false)}
+      />
+      <Dialog
+        visible={!!leaveAction && !leaveNow}
+        title="Cất vào tủ ngay?"
+        message="Danh sách còn mặt hàng đã mua chưa được cất vào tủ lạnh. Sau khi rời màn này, danh sách hoàn tất chỉ còn để xem."
+        primaryLabel="Cất vào tủ"
+        onPrimary={() => {
+          setLeaveAction(null);
+          router.push({ pathname: '/stock-items', params: { listId } });
+        }}
+        secondaryLabel="Để sau"
+        onSecondary={() => {
+          setLeaveNow(true);
+        }}
       />
       <Dialog
         visible={noPermission}

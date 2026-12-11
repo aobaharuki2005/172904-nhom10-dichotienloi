@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -7,7 +7,9 @@ import { ApiError } from '@/api/errors';
 import * as shopping from '@/features/shopping/shopping';
 import { useToastStore } from '@/state/toast';
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({ id: 'l1' }) }));
+const mockNav = { dispatch: jest.fn() };
+const mockPrevent = jest.fn();
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({ id: 'l1' }), useNavigation: () => mockNav, usePreventRemove: (...a: unknown[]) => mockPrevent(...a) }));
 jest.mock('@/features/shopping/queries', () => ({ useShoppingList: jest.fn() }));
 jest.mock('@/features/shopping/shopping', () => ({
   ...jest.requireActual('@/features/shopping/shopping'),
@@ -199,5 +201,34 @@ describe('UC08 · 04b Menu ⋮', () => {
     await fireEvent.press(screen.getAllByRole('button', { name: 'Xóa danh sách' }).at(-1)!);
     await waitFor(() => expect(shopping.deleteList).toHaveBeenCalledWith('s1', 'l1'));
     await waitFor(() => expect(router.back).toHaveBeenCalled());
+  });
+});
+
+describe('UC11 · rời danh sách Hoàn tất còn mặt hàng chưa cất (L6)', () => {
+  const done = { ...list, status: 'completed' };
+  const lastPrevent = () => mockPrevent.mock.calls.at(-1) as [boolean, (o: { data: { action: unknown } }) => void];
+
+  it('chặn rời màn khi Hoàn tất còn mặt hàng đã mua chưa cất; hỏi "Cất vào tủ ngay?", "Cất vào tủ" mở màn rà soát', async () => {
+    await setup({ list: done });
+    expect(lastPrevent()[0]).toBe(true);
+    await act(async () => lastPrevent()[1]({ data: { action: { type: 'GO_BACK' } } }));
+    expect(await screen.findByText('Cất vào tủ ngay?')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cất vào tủ' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/stock-items', params: { listId: 'l1' } });
+  });
+
+  it('"Để sau" bỏ chặn rồi thực hiện lại thao tác rời màn', async () => {
+    await setup({ list: done });
+    await act(async () => lastPrevent()[1]({ data: { action: { type: 'GO_BACK' } } }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Để sau' }));
+    await waitFor(() => expect(mockNav.dispatch).toHaveBeenCalledWith({ type: 'GO_BACK' }));
+    expect(lastPrevent()[0]).toBe(false);
+  });
+
+  it('không chặn khi đang mua hoặc khi mọi mặt hàng đã vào tủ', async () => {
+    await setup();
+    expect(lastPrevent()[0]).toBe(false);
+    await setup({ list: done, items: [items[2]] });
+    expect(lastPrevent()[0]).toBe(false);
   });
 });
