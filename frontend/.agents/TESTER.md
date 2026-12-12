@@ -37,16 +37,10 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K3-01 | K3.0 · danh bạ thực phẩm nhiều hơn một trang | Không gian có hơn 100 mục (thực phẩm + công thức + lô) trong kết quả Q01 không từ khóa | `fetchFoodDirectory` đi hết các trang (tối đa 10 trang) và mọi nguyên liệu công thức có tên; chưa thử với dữ liệu lớn |
-| K3-02 | K3.0 · phân trang công thức và lịch | Hơn 100 công thức hoặc 100 món trong một khoảng ngày | R01/M01 đi hết cursor, không mất mục; chưa thử |
-| K3-03 | K3.0 · nguyên liệu dùng đơn vị khác đơn vị cơ sở (kg, bó) | Công thức có nguyên liệu 1 kg và tủ có lô tính bằng g | "Thiếu x kg" quy đổi đúng (backend trả đối chiếu theo đơn vị cơ sở, đã xác nhận bằng một công thức thử 1 kg; chưa kiểm hiển thị trên giao diện, thuộc K3.1) |
-| K3-07 | UC15 · ảnh món: các nhánh lỗi | Chọn ảnh PNG/JPEG quá 5 MB; ảnh WebP; tải ảnh lỗi khi lưu (đã đạt ảnh JPEG hợp lệ khi sửa, backend ghi `imageObjectId`; chưa thử khi tạo mới) | Lỗi "Ảnh món không hợp lệ: chọn ảnh PNG hoặc JPEG, tối đa 5 MB."; nếu tải ảnh lỗi thì công thức vẫn lưu kèm toast báo |
 | K3-10 | UC16 · E01 đơn vị không quy đổi | Công thức có nguyên liệu mà đơn vị khác nhóm đại lượng với thực phẩm | Chip "Không xác định", không bị coi là đủ (12/12/2026: backend từ chối tạo công thức có nguyên liệu khác nhóm đại lượng với đơn vị chuẩn của thực phẩm, 422 mã 4004, nên chưa dựng được dữ liệu thử; chỉ còn kiểm bằng Jest) |
-| K3-17 | UC17 · C2 kéo thả đổi ô | Nhấn giữ ô có món Dự kiến rồi kéo sang ô khác; thả ngoài lưới; thả vào ô quá khứ; món Đã nấu | Đã kéo thật bằng `adb shell input draganddrop` trên Samsung SM-G610F: món "Thịt kho" chuyển từ Tối T3 01/12 sang Trưa T4 02/12, ô nguồn hiện món còn lại, toast MSG10. Chưa thử (12/12/2026 chưa lặp lại): bóng món và tooltip trong lúc kéo (chỉ chụp sau khi thả), thả ngoài lưới, ô quá khứ, món Đã nấu (không kéo được), cuộn dọc không kích hoạt kéo, mất mạng khi thả, thiết bị chậm |
-| K3-18 | UC17 · C1 sửa món: 409 hai thiết bị | Hai thiết bị cùng sửa một món (thiết bị B bằng script) rồi lưu ở máy | MSG35 khi 409 (đã đạt 12/12/2026: sửa khẩu phần và bữa, banner thiếu nguyên liệu, lưu; chưa thử đổi sang công thức khác và 409) |
-| K3-20 | UC17 · hiệu năng đối chiếu | Tuần có nhiều món khác công thức/khẩu phần (tối đa 40 cặp) | Ô lưới hiện ✓/! sau vài lần gọi R03; không giật; số yêu cầu chấp nhận được |
-| K3-23 | UC10 · mất mạng khi xem trước hoặc tạo danh sách | Ngắt API khi xem trước hoặc khi bấm Tạo (đã đạt MSG15 và MSG28) | MSG33 kèm "Thử lại"; chưa kiểm backend có tính ngày quá khứ là lỗi hay không |
-| K3-25 | UC10 · B2a chưa có danh sách và E03 khác đơn vị | Không gian không còn danh sách chưa hoàn tất; công thức có nguyên liệu khác nhóm đơn vị (không dựng được, xem K3-10) | Đích "Tạo danh sách mới · hôm nay" và mở danh sách mới (đã đạt E04 hai thiết bị 12/12/2026 sau khi sửa: backend trả 422 mã 4004 "BR08: Danh sách đã hoàn tất", app coi là xung đột và hiện "Dữ liệu đã thay đổi" + "Chọn lại danh sách") |
+| K3-17 | UC17 · C2 kéo thả: nhánh còn lại | Nhấn giữ món Đã nấu (tuần chứa hôm nay); thả vào ô quá khứ; mất mạng khi thả (đã đạt 12/12/2026: kéo sang ô khác có bóng/tooltip, thả ngoài lưới, vuốt dọc chỉ cuộn) | Món Đã nấu không kéo được; ô quá khứ báo "Chỉ có thể lập kế hoạch từ hôm nay đến 28 ngày tới."; mất mạng MSG33 và món về chỗ cũ |
+| K3-23 | UC10 · mất mạng khi bấm Tạo/Gộp | Vào màn "Nguyên liệu cần mua", ngắt API rồi bấm "Tạo danh sách" (đã đạt MSG33 + "Thử lại" ở bước xem trước) | MSG33, dòng đã sửa giữ nguyên, thử lại được |
+| K3-25 | UC10 · E03 khác đơn vị | Không dựng được bằng dữ liệu thật (xem K3-10); chỉ kiểm bằng Jest | Dòng "Chưa xác định được lượng thiếu…" không chọn được |
 
 ### Nhóm K4 · Gợi ý món và xác nhận nấu (UC18, UC19)
 

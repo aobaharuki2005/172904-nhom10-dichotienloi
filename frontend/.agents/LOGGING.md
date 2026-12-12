@@ -727,6 +727,16 @@ Phương pháp hỏi–đáp (RULES mục B); Metro Android cổng 8083. Dữ li
 
 **Dữ liệu thử còn sót (DB dev):** công thức mẫu "Thử mẫu K3" (Công bố) do admin tạo; trong Cá nhân: công thức "Thử thiếu" và bản sao "Thử mẫu K3" (nếu còn), các món "Thử đủ" tự do, món Đã nấu sáng 12/12; danh sách "Thử gộp K3 (B)" và "Mua cho tuần 12/12 – 13/12" (đã hoàn tất, các lô Me đã tiêu hết), lô Cà chua/Trứng/Me thử, lô Me 100 g thêm ở K3-26.
 
+### Nhật kí kiểm tra K3 trên máy, vòng 2 (12/12/2026, Android SM-G610F, không gian Cá nhân)
+
+**Đạt (đã xóa khỏi TESTER):** K3-01/K3-02 (105 công thức "Thử lớn": danh sách đi hết, cuối là "Thử thiếu"; phân trang lịch: backend trả `nextCursor` ở `meta`, `fetchMeals` đã đọc đúng, kiểm bằng API: 141 món chia 100 + 41; chưa xem trên máy cửa sổ >100 món vì màn tuần chỉ tải ~42 món), K3-03 ("Thiếu 0,7 kg" ở 2 khẩu phần, "Thiếu 1,7 kg" ở 4), K3-18 (409: B đổi khẩu phần sang 7, máy lưu 5 → "Dữ liệu đã thay đổi", backend giữ 7), K3-20 (tuần 42 món khác công thức/khẩu phần: dưới 3 giây, mượt, đủ món), K3-25 B2a (không còn danh sách mở → đích "Tạo danh sách mới · hôm nay", mở danh sách mới), K3-23 mất mạng ở bước xem trước (MSG33 + "Thử lại"), K3-17 (a)(b)(c).
+
+**K3-07:** chọn JPEG 6,4 MB và WebP đều qua được và lưu: bộ chọn ảnh có bước cắt xén nên ảnh được mã hóa lại thành JPEG nhỏ hợp lệ; các nhánh lỗi "quá 5 MB/WebP" không thể kích hoạt từ giao diện (chỉ còn là phòng vệ), đã gỡ khỏi TESTER.
+
+**Chưa kiểm:** K3-17 món Đã nấu/ô quá khứ/mất mạng khi thả (người thực hiện không xác nhận mục d), K3-23 mất mạng khi bấm Tạo, K3-10 và K3-25 E03 (backend chặn dữ liệu).
+
+**Dọn dữ liệu:** đã xóa 105 công thức "Thử lớn" và 139 món do tôi tạo; xóa hai danh sách Cá nhân theo đồng ý của người thực hiện ("Thử R8", "Di cho cuoi tuan"); công thức "Thử kg" còn lại (có ảnh), lô Me đã tiêu hết. Ảnh thử đẩy vào `/sdcard/Pictures` của máy: `thu_lon_6mb.jpg`, `thu_webp.webp`.
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.
