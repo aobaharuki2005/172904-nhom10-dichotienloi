@@ -1,3 +1,4 @@
+import { isApiError } from '@/api';
 import { formatDate, formatQuantity, parseDate, parseQuantity } from '@/features/shared/format';
 import { SHOPPING_MSG, type ShoppingListSummary } from '@/features/shopping/shopping';
 import { MSG16 } from '@/features/shared/messages';
@@ -97,6 +98,11 @@ function addHorizon(today: string): string {
   const d = new Date(`${today}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + MEAL_HORIZON_DAYS);
   return d.toISOString().slice(0, 10);
+}
+
+/** Danh sách đích đã bị hoàn tất ở thiết bị khác: backend trả 422 mã 4004 "BR08…" thay vì 409; coi như xung đột (MSG35). */
+export function isListCompleted(e: unknown): boolean {
+  return isApiError(e) && e.code === 4004 && e.message.startsWith('BR08');
 }
 
 export const SHORTAGE_MSG = {

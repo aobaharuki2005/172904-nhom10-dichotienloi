@@ -4,7 +4,7 @@ const VN_OFFSET_MS = 7 * 3600 * 1000;
 export function parseQuantity(input: string): string | null {
   const raw = input.trim();
   // Dạng do formatQuantity sinh ra: "1.250" hay "1.250,5" (dấu chấm tách nghìn); ba chữ số sau dấu chấm không thể là phần thập phân (tối đa hai chữ số).
-  const t = /^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(raw) ? raw.replace(/\./g, '').replace(',', '.') : raw.replace(',', '.');
+  const t = /^[1-9]\d{0,2}(\.\d{3})+(,\d{1,2})?$/.test(raw) ? raw.replace(/\./g, '').replace(',', '.') : raw.replace(',', '.');
   if (!/^\d{1,10}(\.\d{1,2})?$/.test(t)) return null;
   const n = Number(t);
   if (!(n > 0)) return null;

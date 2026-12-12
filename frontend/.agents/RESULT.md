@@ -2,7 +2,7 @@
 
 Tóm tắt ngắn. Chi tiết (phát hiện backend, lệch hi-fi, lỗi đã sửa, dữ liệu thử còn sót) ở `LOGGING.md`; phần chưa kiểm ở `TESTER.md`. Cập nhật tệp này cuối mỗi pha.
 
-Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa push. Lần kiểm gần nhất: `npx tsc --noEmit` sạch; `npx jest` 83 suites / 698 tests đạt (11/12/2026). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
+Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa push. Lần kiểm gần nhất: `npx tsc --noEmit` sạch; `npx jest` 83 suites / 699 tests đạt (12/12/2026). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
 
 ## Bước kế tiếp (hiện tại)
 
@@ -38,6 +38,9 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 ### Kiểm K2 trên máy, vòng 1–8 (09–11/12/2026)
 - Vòng 1–4 (UC08, đánh dấu đã mua, phân công, cất vào tủ) và **vòng 5 (nhập tay UC11-B: K2-27, K2-28; K2-29 và K2-30 một phần)** đã chạy trên Android thật; sửa L1–L8 (L7, L8 ở vòng 5: lỗi vị trí cũ sau khi thêm thực phẩm mới, và bàn phím che ô Ghi chú → thành phần dùng chung `KeyboardAwareScrollView` cho 5 form). **Vòng 6 (xem/lọc tủ K2-17, 18, 19, 21) đạt**; K2-22 (>100 thực phẩm) chốt chấp nhận giới hạn, chưa phân trang. **Vòng 7 (điều chỉnh lô UC13: K2-31…K2-38) đạt**, không có lỗi mới; còn vài nhánh nhỏ ở `TESTER.md` (Một nửa/Hết, FEFO quay lại, Chuyển sang Bỏ đi, Giữ hạn cũ). **Vòng 8 (mất mạng, MSG35) đạt**: sửa 2 lỗi (L9 màn rà soát cất vào tủ mất dòng khi mất mạng, L9b "Tải lại" ở Sửa mặt hàng không nạp lại form); K2-02, 03 (một phần), 12, 20, 25, 29 xong; còn nhánh nhỏ ở `TESTER.md`. **Nhóm K2 đã đóng trên Android (12/12/2026)**; chỉ còn ở `TESTER.md`: K2-30 và K2-39 (cần iPhone, để sau cùng); K2-11 chờ backend (đã chuyển sang "Lỗi và việc còn mở"). Đã thêm toast khi backend báo `overwrittenFields`. K2-03 đóng theo thiết kế backend (gộp theo trường, không 409 khi sửa chồng).
 
+### Kiểm K3 trên máy, vòng 1 (12/12/2026)
+- Đạt trên Android thật: tab Công thức (tim, sao chép, form, lỗi, ảnh, xóa), chi tiết và đối chiếu, lịch tuần/ngày, thêm/sửa/xóa-hoàn tác món, MSG28, món trùng, UC10 (đề xuất, tạo, gộp, MSG15, thêm phần thiếu, E04), làm mới cache. Sửa 2 lỗi: `parseQuantity('0.555')` thành 555; lỗi 422 mã 4004 "BR08" (danh sách đích đã hoàn tất) phải hiện MSG35. Còn lại ở `TESTER.md`: K3-01/02/03, 07 (nhánh lỗi), 10, 17, 18 (409), 20, 23 (mất mạng), 25 (B2a, E03). Chi tiết ở `LOGGING.md`.
+
 ### K2.5 UC11 · K2.6 UC13 (01/12/2026)
 - Xong (làm trực tiếp, không giao Worker): cất hàng đã mua vào tủ, thêm thực phẩm nhập tay, sửa lô, dùng theo FEFO/đích danh, bỏ đi; 357 → 385 tests đạt.
 - **Chưa chạy trên máy**: K2-23…K2-38. Lệch chính: chưa có cử chỉ vuốt trên lô, chưa có nút "Cho vào tủ lạnh" từng mặt hàng.
@@ -45,7 +48,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 ### K3 · UC15–UC17 và UC10 (01–02/12/2026)
 - K3.0 nền (API R01–R09, M01–M04, S15), K3.1 công thức + sheet UC18 · 03, K3.2 lịch bữa ăn (kéo thả bằng PanResponder), K3.3 bù thiếu, K3.4 nối và rà làm mới cache. 483 tests đạt.
 - Trên máy: K3.2 chạy một phần (kéo thả thật đạt); K3.1, K3.3 chưa mở máy.
-- Còn: K3-01…K3-26 ở `TESTER.md`.
+- Còn: xem mục "Kiểm K3 trên máy" bên dưới.
 
 ### K4 · UC18 gợi ý món, UC19 xác nhận đã nấu (02/12/2026; kiểm máy ngày hệ thống 30/11/2026)
 - Xong K4.0–K4.4; 530 tests đạt. Lối vào UC18 thêm ở Trang chủ và Sắp hết hạn; UC19 dùng một ô lượng cho mỗi nguyên liệu.

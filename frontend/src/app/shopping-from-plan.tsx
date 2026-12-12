@@ -15,7 +15,7 @@ import { TextButton } from '@/components/TextButton';
 import { unitName, useCatalog } from '@/features/catalog/queries';
 import { useActiveSpace } from '@/features/home/queries';
 import { confirmShoppingFromPlan, isStocked, previewShoppingFromPlan } from '@/features/plan/plan';
-import { lineErrors, listChoiceLabel, listsInRange, planListName, proposalLines, selectedLines, SHORTAGE_MSG, skippedNote, type ProposalLine } from '@/features/plan/shortage';
+import { isListCompleted, lineErrors, listChoiceLabel, listsInRange, planListName, proposalLines, selectedLines, SHORTAGE_MSG, skippedNote, type ProposalLine } from '@/features/plan/shortage';
 import { formatDate, parseDate, todayVn } from '@/features/shared/format';
 import { failureKind, failureMessage, MSG33 } from '@/features/shared/messages';
 import { useShoppingLists } from '@/features/shopping/queries';
@@ -98,7 +98,7 @@ export default function ShoppingFromPlanScreen() {
       if (r.listId) router.replace({ pathname: '/shopping-list', params: { id: r.listId } });
       else router.back();
     } catch (e) {
-      if (failureKind(e) === 'conflict') {
+      if (failureKind(e) === 'conflict' || isListCompleted(e)) {
         setMerging(false);
         setConflict(true);
         void lists.refetch();

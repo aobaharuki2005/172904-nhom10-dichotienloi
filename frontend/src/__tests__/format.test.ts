@@ -11,6 +11,8 @@ describe('lượng', () => {
     expect(parseQuantity('1.250')).toBe('1250.00');
     expect(parseQuantity('1.250,5')).toBe('1250.50');
     expect(parseQuantity('1.2500')).toBeNull();
+    expect(parseQuantity('0.555')).toBeNull();
+    expect(parseQuantity('0,555')).toBeNull();
   });
   it('parseQuantity từ chối rỗng, 0, âm, quá 2 chữ số thập phân, chữ', () => {
     for (const bad of ['', '0', '0,00', '-1', '1,234', 'abc', '1,2,3']) expect(parseQuantity(bad)).toBeNull();

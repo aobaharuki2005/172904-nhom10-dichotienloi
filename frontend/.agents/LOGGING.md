@@ -711,6 +711,22 @@ Dữ liệu thử còn lại (Cá nhân): danh sách "Thử R8" (Hành lá 7 bó
 - Người thực hiện chốt: thêm toast khi backend báo ghi đè trường người khác vừa đổi. Hiện thực ở tầng client: `createApiClient` nhận `onOverwritten`, gọi khi phản hồi thành công có `data.overwrittenFields` khác rỗng; `api/index.ts` hiện toast "Đã lưu thay đổi. Một số trường đã được cập nhật từ người khác." (giữ tiền tố MSG10 vì thao tác đã lưu; hoãn một nhịp để thay toast "Đã lưu thay đổi." do màn gọi hiện ngay sau). Phủ mọi thao tác ghi dùng `api.request`. Jest thêm một ca ở `client.test.ts` (có/không có trường ghi đè); 83 suites / 698 tests. Đạt trên Android: thiết bị B đổi Hành lá thành 6, app (phiên bản cũ) lưu thành 8 → toast đúng chữ, backend 8.
 - K2-11 **không đóng được từ phía app**: kiểm lại bằng API thật (gán Đức, Hiếu mua thay `onBehalf`, đợi 15 giây): Đức nhận thông báo gán việc nhưng **không** có thông báo mua thay (backend chưa đổi, xem L4). Đã bỏ dòng khỏi bảng và chuyển vào "Lỗi và việc còn mở" ở `TESTER.md` kèm cách kiểm lại. Danh sách thử "Thử K2-11", "Thử K2-11b" ở nhóm Gia đình đã xóa.
 
+### Nhật kí kiểm tra K3 trên máy (12/12/2026, Android SM-G610F API 27, tài khoản Hiếu, không gian Cá nhân)
+
+Phương pháp hỏi–đáp (RULES mục B); Metro Android cổng 8083. Dữ liệu dựng bằng script ngoài dự án (scratchpad) gọi API thật: công thức mẫu "Thử mẫu K3" (admin, Công bố), hai công thức "Thử đủ"/"Thử thiếu", lô Cà chua 1 kg và Trứng 4 quả, 5 món lịch (Đã nấu bỏ trừ kho, Dự kiến đủ, Dự kiến thiếu, món tự do), danh sách "Thử gộp K3".
+
+**Đạt (đã xóa khỏi TESTER):** K3-04 (tab, tim, Sao chép; backend có `favorite` và bản `space` sao), K3-05 (sửa bản sao, ghi chú `abc`; bàn phím không che), K3-06 (sau khi sửa lỗi bên dưới: MSG01, MSG16, MSG02, khẩu phần 25 bị chặn), K3-08 (xóa công thức không/có món: "3 món dự kiến… chuyển thành món tự do", món Đã nấu còn), K3-09 (chip đối chiếu theo tủ thật 1,7 kg/10 quả, ghi chú "Còn 1 ngày" đúng lô 0,2 kg), K3-11, K3-12 (mặc định, MSG28 khi ngày quá xa), K3-13, K3-14 (thêm nhiều món, món tự do, bàn phím), K3-15 (hộp thoại món trùng), K3-16 (MSG28 ô quá khứ), K3-18 một phần (sửa khẩu phần/bữa, backend đúng 3 khẩu phần Trưa), K3-19 (xóa + Hoàn tác, backend có món lại), K3-21, K3-22 (gộp cộng dồn Me 10 → 55 g), K3-23 (MSG15, MSG28), K3-24, K3-25 phần E04, K3-26 (chip và ô lịch đổi ngay), K3-07 một phần (ảnh JPEG khi sửa, `imageObjectId` ở backend).
+
+**Lỗi tìm được và đã sửa:**
+1. `parseQuantity("0.555")` hiểu là 555 (dấu chấm tách nghìn) nên K3-06 không báo MSG16 và backend lưu 555 kg Cà chua. Nhóm tách nghìn nay phải bắt đầu bằng chữ số 1–9 (`features/shared/format.ts`); test thêm ở `format.test.ts`.
+2. Thêm phần thiếu vào danh sách đã bị thiết bị khác hoàn tất: backend trả **422 mã 4004 "BR08: Danh sách đã hoàn tất"** (không phải 409) nên app chỉ hiện "Không thể thực hiện thao tác". Thêm `isListCompleted` (`features/plan/shortage.ts`), dùng ở `MissingSheet.tsx` và `shopping-from-plan.tsx` để hiện "Dữ liệu đã thay đổi" + "Chọn lại danh sách"; test thêm ở `shortage-logic.test.ts`. Đã xác nhận lại trên máy.
+
+**Phát hiện không phải lỗi:** (a) đổi tên danh sách đích ở thiết bị B không gây xung đột (backend không kiểm phiên bản ở R08), chỉ trạng thái Hoàn tất mới chặn; (b) backend từ chối tạo công thức có nguyên liệu khác nhóm đại lượng (422 mã 4004), nên K3-10 và K3-25 E03 không dựng được bằng dữ liệu thật; (c) khi thiết bị B hoàn tất danh sách thì Me được cất vào tủ, làm chip đối chiếu đổi (sai sót khi dựng kịch bản, đã dọn).
+
+**Còn chưa kiểm:** K3-01/02/03 (dữ liệu lớn, kg/g), K3-07 nhánh lỗi, K3-10, K3-17 các nhánh cử chỉ, K3-18 409, K3-20, K3-23 mất mạng, K3-25 B2a/E03 (xem TESTER).
+
+**Dữ liệu thử còn sót (DB dev):** công thức mẫu "Thử mẫu K3" (Công bố) do admin tạo; trong Cá nhân: công thức "Thử thiếu" và bản sao "Thử mẫu K3" (nếu còn), các món "Thử đủ" tự do, món Đã nấu sáng 12/12; danh sách "Thử gộp K3 (B)" và "Mua cho tuần 12/12 – 13/12" (đã hoàn tất, các lô Me đã tiêu hết), lô Cà chua/Trứng/Me thử, lô Me 100 g thêm ở K3-26.
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.

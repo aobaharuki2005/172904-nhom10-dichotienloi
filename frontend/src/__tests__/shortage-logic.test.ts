@@ -1,4 +1,5 @@
-import { listChoiceLabel, listsInRange, nearestOpenList, planListName, proposalLines, lineErrors, selectedLines, skippedNote, usedForText, validateRange } from '@/features/plan/shortage';
+import { ApiError } from '@/api';
+import { isListCompleted, listChoiceLabel, listsInRange, nearestOpenList, planListName, proposalLines, lineErrors, selectedLines, skippedNote, usedForText, validateRange } from '@/features/plan/shortage';
 
 const list = (o: any) => ({ id: 'l', name: 'L', plannedDate: '2025-12-08', status: 'shopping', ...o });
 
@@ -54,5 +55,11 @@ describe('UC10 · bù thiếu từ lịch (logic)', () => {
     expect(validateRange('10/12/2025', '09/12/2025', '2025-12-08').to).toMatch(/không được trước/);
     expect(validateRange('01/12/2025', '09/12/2025', '2025-12-08').to).toBe('Chỉ có thể lập kế hoạch từ hôm nay đến 28 ngày tới.');
     expect(validateRange('08/12/2025', '10/03/2026', '2025-12-08').to).toBe('Chỉ có thể lập kế hoạch từ hôm nay đến 28 ngày tới.');
+  });
+  it('isListCompleted nhận lỗi 422 mã 4004 BR08 (danh sách đích đã hoàn tất)', () => {
+    const err = (code: number, message: string) => new ApiError({ kind: 'http', status: 422, code, message });
+    expect(isListCompleted(err(4004, 'BR08: Danh sách đã hoàn tất'))).toBe(true);
+    expect(isListCompleted(err(4004, 'Không thể quy đổi giữa các nhóm đại lượng'))).toBe(false);
+    expect(isListCompleted(new Error('x'))).toBe(false);
   });
 });

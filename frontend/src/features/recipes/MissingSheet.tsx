@@ -12,7 +12,7 @@ import { TextButton } from '@/components/TextButton';
 import { unitName, useCatalog } from '@/features/catalog/queries';
 import { ChoiceSheet, SelectBox } from '@/features/fridge/pickers';
 import { useActiveSpace } from '@/features/home/queries';
-import { listChoiceLabel, nearestOpenList, SHORTAGE_MSG } from '@/features/plan/shortage';
+import { isListCompleted, listChoiceLabel, nearestOpenList, SHORTAGE_MSG } from '@/features/plan/shortage';
 import { formatDate, formatQuantity, todayVn } from '@/features/shared/format';
 import { failureKind, failureMessage, MSG33 } from '@/features/shared/messages';
 import { useShoppingLists } from '@/features/shopping/queries';
@@ -124,7 +124,7 @@ export function MissingSheet({ visible, recipe, servings, names, onClose }: Prop
       useToastStore.getState().show(SHORTAGE_MSG.saved, listId ? { label: 'Mở danh sách', onPress: () => router.push({ pathname: '/shopping-list', params: { id: listId } }) } : undefined);
       if (target === NEW && r.listId) router.push({ pathname: '/shopping-list', params: { id: r.listId } });
     } catch (e) {
-      if (failureKind(e) === 'conflict') {
+      if (failureKind(e) === 'conflict' || isListCompleted(e)) {
         setConflict(true);
         void lists.refetch();
       } else setBanner(failureMessage(e));
