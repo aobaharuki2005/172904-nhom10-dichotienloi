@@ -2,7 +2,7 @@
 
 Dành cho tester. Tệp này là **nơi duy nhất** liệt kê những gì đã dựng nhưng **chưa được kiểm trên thiết bị hoặc chưa chạy thật**. Quy tắc cập nhật cho agent nằm ở `RULES.md` (mục 0, điểm 2–3) và ở phần đầu bên dưới. Kiểm xong một kịch bản: xóa dòng, ghi kết quả vào `LOGGING.md`.
 
-Mục lục: K7 (Quản trị) · K1 (UC01–UC07) · K2 (UC08, UC09, UC11–UC13) · K3 (UC10, UC15–UC17) · K4 (UC18, UC19) · K5 (UC14, UC21, UC22). Khoảng trống trong số mã (K4-03, K4-07, K4-10, K4-12, K4-13, K4-15) là các mã đã kiểm xong và đã xóa khỏi bảng.
+Mục lục: K7 (Quản trị) · K1 (UC01–UC07) · K2 (UC08, UC09, UC11–UC13) · K3 (UC10, UC15–UC17) · K4 (UC18, UC19) · K5 (UC14, UC21, UC22). Khoảng trống trong số mã là các mã đã kiểm xong và đã xóa khỏi bảng (K4 còn K4-02; K5 còn K5-05; đợt 12/12/2026 xem `LOGGING.md` "Nhật kí kiểm tra K4–K5").
 
 ---
 
@@ -46,22 +46,8 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K4-01 | K4.0 · nguyên liệu dùng đơn vị không phải cơ sở (bó, hộp, bìa) trong xem trước M06 | Món có nguyên liệu tính theo bó/bìa (đơn vị đếm có hệ số khác 1 so với cái) rồi mở xem trước | Lượng hiển thị theo đơn vị công thức đúng (chỉ đã thử g, kg, quả bằng test logic và backend thật); không lệch tổng trừ |
-| K4-02 | K4.0 · khẩu phần làm lượng không biểu diễn chính xác (M05 trả 400 mã 2002) | Chọn khẩu phần 20 ở bộ lọc gợi ý (công thức có 22,5 ml chẳng hạn) | Hiện chữ "Số khẩu phần này không tính được chính xác…", không treo màn (chưa có giao diện, kiểm ở K4.1) |
-| K4-06 | UC18 · E01 tủ trống (không gian Cá nhân) | Chọn không gian Cá nhân (không còn lô) → "Gợi ý món ăn" | (Đã thấy trên máy 30/11: câu nhắc, nút, tiêu đề "Công thức mẫu phổ biến".) Còn kiểm: danh sách công thức mẫu có nội dung (DB dev chưa có công thức mẫu, hiện câu "Chưa có công thức mẫu nào.") và nút "Thêm thực phẩm" mở màn nhập tay |
-| K4-08 | UC18 · thẻ "Gợi ý cho bạn" ở UC17 · A2 | Tab Kế hoạch → "+" ở một ô bữa; thẻ mặc định là Gợi ý; chọn nhiều món → "Thêm" | Món gợi ý đúng bữa/ngày của ô, nhãn Đủ/Thiếu, chọn và thêm được; tủ trống và MSG31 hiện câu giải thích thay danh sách |
-| K4-09 | UC18 · mất kết nối và khẩu phần không tính được | Ngắt API khi mở màn; chọn khẩu phần 20 | MSG33 kèm "Thử lại"; chữ "Số khẩu phần này không tính được chính xác…" |
-| K4-11 | UC19 · sửa lượng thực dùng và khẩu phần | Đổi khẩu phần thực tế 3 → 4; sửa lượng một nguyên liệu (kg ↔ g); nhập "0,555" | Xem trước nhân lượng theo khẩu phần; lô ước tính lấp lại theo FEFO; sau xác nhận tủ giảm đúng lượng đã nhập; "0,555" hiện MSG16, không gọi API; bàn phím không che ô và nút |
-| K4-14 | UC19 · E02 bỏ qua trừ kho | "Bỏ qua trừ kho" | (Đã kiểm 30/11: món thành Đã nấu với `skippedStock`, tủ không đổi.) Còn kiểm thẻ món ghi "Không trừ kho · Không sửa được" trên lịch ngày |
-| K4-16 | UC19 · mất kết nối và hết hạn đồng hồ | Ngắt API khi mở và khi "Xác nhận"; món ngày tương lai mở bằng deep link | MSG33, bảng và lượng đã sửa giữ nguyên, thử lại được; món tương lai báo lỗi chung (chặn ở nút "Đã nấu" từ K4.3) |
-| K4-17 | UC19 · 01 nút "Đã nấu" ở lịch ngày | Tab Kế hoạch → Ngày: món Dự kiến có công thức hôm nay/đã qua; món tương lai, món tự do, món Đã nấu | (Đã kiểm 30/11: bố cục ba nút, mở màn xác nhận, thẻ thành Đã nấu "Đã trừ kho · Không sửa được".) Còn kiểm: món tương lai, món tự do và món Đã nấu không có nút |
-| K4-18 | UC16/UC19 nút "Đã nấu" ở chi tiết công thức | Chi tiết công thức: (a) chưa có món Dự kiến hôm nay/đã qua dùng công thức; (b) có một món; (c) có từ hai món | (a) nút mờ kèm câu hướng dẫn, (c) hộp chọn "Chọn món đã nấu" rồi mở màn xác nhận — **đã kiểm 30/11 trên máy**; còn kiểm (b) mở thẳng khi chỉ có một món; món lập lịch quá 28 ngày trước không tìm thấy (cửa sổ truy vấn −28 ngày) |
-| K4-19 | Làm mới sau khi nấu | Sau xác nhận nấu: mở tab Tủ lạnh, chi tiết công thức, thẻ sắp hết hạn Trang chủ, màn gợi ý | Tủ lạnh và thẻ Trang chủ trừ đúng; chip đối chiếu công thức và gợi ý cập nhật ngay không cần kéo làm mới |
-| K5-01 | UC14 · 03 hộp thư theo hi-fi | Hộp thư (chuông): có thông báo hôm nay, hôm qua và cũ hơn; có chưa đọc và đã đọc | Nhóm "Hôm nay"/"Hôm qua"/dd/MM/yyyy; chưa đọc nền xanh nhạt + chấm xanh + tiêu đề đậm; biểu tượng cảnh báo (nhắc hạn), giỏ hàng (báo cáo, phân công), chuông (khác); giờ HH:mm. **Đã kiểm trên Android 30/11/2026** (bố cục, nhóm "Hôm nay", nền xanh nhạt, chấm, giờ; chưa có thông báo nhắc hạn thật để xem biểu tượng cảnh báo) |
-| K5-02 | UC14 chạm thông báo | Chạm "Nhắc hạn thực phẩm", "Báo cáo đã sẵn sàng", "Phân công mua sắm", thông báo khác | Mở Sắp hết hạn / Thống kê / tab Mua sắm / không chuyển màn; thông báo chưa đọc thành đã đọc, chấm chuông Trang chủ cập nhật khi quay về. **Đã kiểm 30/11:** chạm "Báo cáo đã sẵn sàng" mở Thống kê và backend ghi đã đọc; còn kiểm nhắc hạn, phân công (cần dữ liệu thật) |
-| K5-03 | UC21 ba tab, số liệu đúng backend | Không gian Cá nhân sau `sandbox.mjs report`: tab Mua sắm, Tiêu thụ, Lãng phí, "Tháng này" | **Đã kiểm 30/11:** Mua sắm 357.000 ₫ · 7 lô, Cà chua 3 kg · 80.000 ₫; Lãng phí 6 lô · 79.500 ₫ · 6/29 (21%), lý do 3/3/1, dòng "chưa đủ thông tin giá" và chú thích BR21; Tiêu thụ 16 bữa, 20 lô, cơ cấu Rau củ 96%/khác 4%, chú thích "Không vẽ: 27 cái" (BR16). Sửa trong lúc kiểm: đường xu hướng bỏ vòng tròn ở ngày không dữ liệu |
-| K5-04 | UC21 · B2 khoảng tùy chọn quá 12 tháng | Tùy chọn → 01/01/2026 – 30/11/2026 → Áp dụng | **Đã kiểm 30/11:** MSG25 dưới ô, ô Từ ngày viền đỏ, không áp dụng. Còn kiểm: từ > đến, nhập sai định dạng, khoảng hợp lệ |
-| K5-05 | UC22 xuất PDF và CSV | Lãng phí → Xuất báo cáo → PDF; Tiêu thụ → CSV; chọn ứng dụng đích hoặc đóng | **Đã kiểm 30/11:** toast "Đang tạo tệp…", bảng chia sẻ mở, quay lại app bình thường; cache máy không còn tệp .pdf/.csv (`run-as find`); backend có thêm thông báo "Báo cáo đã sẵn sàng". **Chưa kiểm:** thất bại xuất (E01, không tái hiện được bằng backend thật), rời màn khi đang tạo (xuất xong trong ~0,6 s), iOS, tab Mua sắm không có nút Xuất (đã thấy), nút mờ khi báo cáo rỗng (E02/E03b), mất mạng MSG33 |
+| K4-02 | UC18 · khẩu phần làm lượng không biểu diễn chính xác (M05 trả 400 mã 2002) và K4-09 nửa sau | Chọn khẩu phần 20 ở bộ lọc gợi ý với công thức có lượng lẻ | Hiện chữ "Số khẩu phần này không tính được chính xác…", không treo màn. **12/12/2026: không tái hiện được** (M05 luôn trả 200 với khẩu phần 1–20, kể cả nguyên liệu 0,01 g và 900.000 g), chỉ kiểm bằng Jest |
+| K5-05 | UC22 xuất báo cáo: các nhánh còn lại | (Đã kiểm: PDF/CSV mở bảng chia sẻ, báo cáo rỗng nút mờ MSG26, mất mạng hộp thoại MSG33 + Thử lại, 30/11 và 12/12/2026.) Còn: thất bại xuất E01 (`failed`, không tái hiện được bằng backend thật), rời màn khi đang tạo (xuất xong trong ~0,6 s nên khó chen), iOS | E01: màn lỗi + "Thử lại"; rời màn: tệp vẫn tạo xong và thông báo "Báo cáo đã sẵn sàng" đến hộp thư; iOS: bảng chia sẻ hệ điều hành mở được |
 
 
 ---
@@ -76,7 +62,8 @@ Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi
 - Ngày seed tính theo hôm nay (2026), không khớp mốc 08/12/2025 của hi-fi (đúng quy ước "giữ khoảng cách ngày"; chưa có xác nhận mới).
 - Dữ liệu thử còn lại trên DB dev: danh sách "Đi chợ cuối tuần" (04/12) có thêm "dau phu" và Thịt ba chỉ đã cất vào tủ (S14); "Chợ đầu tuần" đã khôi phục tên; danh sách thử "Mua lai t3" đã xóa.
 - (K5) Chưa làm mới chuông Trang chủ sau khi xuất báo cáo xong; chưa chặn quản trị viên vào Thống kê (BR23); thông báo phân công và báo cáo không có `spaceId`/`exportId` nên chỉ mở tab Mua sắm và màn Thống kê.
-- (K3/K4) Dữ liệu thử còn sót trên DB dev: xem `LOGGING.md` mục K3.2, K4.0, K4.4, K5.0.
+- (K4, mức thấp, 12/12/2026) Đổi `mealId` bằng liên kết sâu ngay trên màn Xác nhận đang mở làm đơn vị hiển thị rơi về đơn vị cơ sở (`useRecipe` giữ dữ liệu cũ); chi tiết công thức giữ banner MSG33 sau khi có mạng lại tới lần tải kế tiếp. Chi tiết ở `LOGGING.md`.
+- (K3/K4/K5) Dữ liệu thử còn sót trên DB dev: xem `LOGGING.md` mục K3.2, K4.0, K4.4, K5.0 và "Nhật kí kiểm tra K4–K5".
 
 
 ### Nhóm K7 · Quản trị (UC23–UC25)

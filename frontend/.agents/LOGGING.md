@@ -737,6 +737,38 @@ Phương pháp hỏi–đáp (RULES mục B); Metro Android cổng 8083. Dữ li
 
 **Dọn dữ liệu:** đã xóa 105 công thức "Thử lớn" và 139 món do tôi tạo; xóa hai danh sách Cá nhân theo đồng ý của người thực hiện ("Thử R8", "Di cho cuoi tuan"); công thức "Thử kg" còn lại (có ảnh), lô Me đã tiêu hết. Ảnh thử đẩy vào `/sdcard/Pictures` của máy: `thu_lon_6mb.jpg`, `thu_webp.webp`.
 
+### Nhật kí kiểm tra K4–K5 trên máy (12/12/2026, Android SM-G610F API 27, tài khoản Hiếu, không gian Cá nhân)
+
+Phương pháp hỏi–đáp (RULES mục B) nhưng agent tự thao tác bằng `adb` và đối chiếu backend (không cần hỏi người thực hiện vì kết quả đọc được từ ảnh chụp và API). Dữ liệu dựng bằng `sandbox.mjs cook` cộng script ngoài dự án (scratchpad): công thức "Thử bó bìa" (Rau muống bó, Đậu phụ bìa), "Thử đơn" (một món duy nhất hôm nay), "Thử lạng" (Thịt ba chỉ/Cá lóc tính bằng lạng), món tự do, món ngày mai; thông báo phân công tạo bằng cách chuyển quyền trưởng nhóm Gia đình sang Đức, Đức giao mặt hàng cho Hiếu, rồi chuyển quyền trả lại Hiếu (đã khôi phục, backend xác nhận Hiếu là leader).
+
+**Đạt (đã xóa khỏi TESTER):**
+- K4-01: xem trước hiển thị "1 bó"/"1 bìa" (khớp backend); "3 lạng"/"2 lạng" quy đổi đúng từ 300 g/200 g; nhân khẩu phần 4 → "6 lạng, trừ 5 lạng, Thiếu 1 lạng" khớp M06 (600 g, thiếu 100 g). Trong seed mọi đơn vị đếm (cái, bó, bìa, hộp, quả) đều có hệ số 1 nên chưa gặp đơn vị đếm hệ số khác 1 (cần quản trị viên tạo, ví dụ "chục").
+- K4-06: tủ Cá nhân trống hiện câu nhắc, nút "Thêm thực phẩm" (mở màn nhập tay), tiêu đề "Công thức mẫu phổ biến" và công thức mẫu "Thử mẫu K3" (chip "Công thức mẫu").
+- K4-08: thẻ "Gợi ý cho bạn" mặc định ở UC17 · A2, nhãn Đủ/Thiếu nguyên liệu, chọn hai món và "Thêm" → backend có hai món đúng ngày 14/12, bữa Sáng, 1 khẩu phần; tủ trống hiện "Tủ lạnh đang trống. Thêm thực phẩm để nhận gợi ý phù hợp hơn." thay danh sách.
+- K4-11: khẩu phần 2 → 4 nhân đúng lượng và lô FEFO lấp lại; "0,555" hiện MSG16 "Số lượng phải là số dương, tối đa hai chữ số thập phân.", ô viền đỏ, không gọi API (món vẫn Dự kiến); sửa Cá lóc 3 → 1,5 lạng rồi xác nhận → backend Cá lóc 500 → 350 g, Thịt ba chỉ 300 → 100 g. Bàn phím: ô lượng nằm trên bàn phím, nút "Xác nhận" bị che khi bàn phím mở (đóng bằng Done để bấm). Màn không có chuyển đơn vị kg ↔ g (đơn vị theo công thức).
+- K4-14: thẻ món Đã nấu bỏ trừ kho ghi "2 khẩu phần · Không trừ kho · Không sửa được" ở lịch ngày.
+- K4-16: mất mạng khi mở màn nấu → MSG33 "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại." + "Thử lại"; mất mạng khi "Xác nhận" → banner MSG33, bảng và lượng giữ nguyên, có mạng lại xác nhận thành công (Trứng 2 → 1, món `cooked`); món ngày mai mở bằng liên kết sâu → backend 422 mã 4004 "Không xác nhận nấu món trong tương lai", app hiện "Không thể thực hiện thao tác. Vui lòng thử lại." + "Thử lại".
+- K4-17: nút "Đã nấu" chỉ có ở món Dự kiến có công thức hôm nay; món Đã nấu (khóa 🔒, không nút), món tự do (chỉ Sửa/Xóa) và món ngày mai (chỉ Sửa/Xóa) không có.
+- K4-18: (a) nút mờ + "Chưa có bữa Dự kiến từ hôm nay trở về trước." (b) công thức "Thử đơn" chỉ một món → mở thẳng màn xác nhận "Thử đơn · Tối hôm nay" không qua hộp chọn.
+- K4-19: sau nấu từ lịch ngày, tab Tủ lạnh (Trứng 14 → 12 quả, lô Cà chua 13/12 hết, HSD gần nhất 14/12) và thẻ Sắp hết hạn Trang chủ (3 → 2) đổi ngay không cần kéo; chi tiết công thức hiện chip đúng (Cá lóc "Đủ", Thịt ba chỉ "Thiếu 1 lạng"). Màn Gợi ý được làm mới theo `COOK_INVALIDATE_KEYS` (có `['suggestions']`, `['recipe']`); không có thay đổi hiển thị nào để chụp nên chỉ dựa vào mã.
+- K4-09 (nửa mất kết nối): MSG33 + "Thử lại" ở màn Gợi ý; có mạng lại "Thử lại" nạp được danh sách.
+- K5-01, K5-02: hộp thư (nhóm Hôm nay/Hôm qua/dd/MM/yyyy, nền xanh nhạt + chấm + tiêu đề đậm khi chưa đọc, biểu tượng cảnh báo cho nhắc hạn, giỏ hàng cho báo cáo và phân công, chuông cho loại khác, giờ HH:mm); chạm "Nhắc hạn thực phẩm" mở Sắp hết hạn (đủ 3 lô sắp hết hạn + 1 đã hết hạn), "Quyền trưởng nhóm" không chuyển màn và vẫn ghi đã đọc, "Phân công mua sắm" mở tab Mua sắm; `readAt` ghi đúng ở backend; "Đánh dấu tất cả đã đọc" làm chấm chuông Trang chủ biến mất (14 thông báo đã đọc).
+- K5-03: màn Thống kê mở được và khớp backend ở khoảng "Tháng này" (24.000 đ · 3 lô; đối chiếu `deviceB.mjs report`); các con số chi tiết đã kiểm ngày 30/11.
+- K5-04: Từ > Đến hiện MSG25 "Khoảng thời gian không hợp lệ. Vui lòng chọn tối đa 12 tháng." (viền đỏ ô Từ ngày); ngày sai ("32/13/2026") hiện "Đến ngày không hợp lệ: nhập theo dd/MM/yyyy."; khoảng hợp lệ 12/12–12/12/2026 áp dụng, số liệu khớp backend (0 đ, 2 lô, Me 210 g); sheet nằm trên bàn phím, nút "Áp dụng" vẫn thấy.
+- K5-05 (các nhánh bổ sung): khoảng không dữ liệu → "Chưa có dữ liệu trong khoảng thời gian đã chọn." (MSG26) và nút "Xuất báo cáo" mờ, bấm không tạo báo cáo; mất mạng khi xuất PDF → hộp thoại "Không tạo được báo cáo" + MSG33 + "Thử lại"/"Đóng"; có mạng lại "Thử lại" mở bảng "Chia sẻ báo cáo" và backend thêm thông báo "Báo cáo đã sẵn sàng".
+
+**Không tái hiện được bằng dữ liệu thật (còn ghi ở TESTER, chỉ Jest):**
+- K4-02 và nửa sau K4-09: M05 `recipe-suggestions` luôn trả 200 với khẩu phần 1–20 kể cả nguyên liệu 0,01 g và 900.000 g (công thức khẩu phần chuẩn 2), nên không gặp 400 mã 2002.
+- K4-18 "món lập lịch quá 28 ngày trước": backend từ chối tạo món ở quá khứ (400 mã 2002 "Ngày ngoài khoảng lập kế hoạch" từ hôm qua trở về trước), nên chỉ gặp khi thời gian trôi qua.
+
+**Phát hiện (không chặn, ghi để xử lý sau):**
+1. `cook.tsx`: nếu chuyển món bằng liên kết sâu ngay trên màn Xác nhận đang mở (cùng route, đổi `mealId`), `useRecipe` giữ dữ liệu công thức cũ (`keepPreviousData`) nên đơn vị hiển thị rơi về đơn vị cơ sở (hiện "300 g" thay vì "3 lạng"); mở lại sạch thì đúng. Đường dùng thật (mở màn mới từ lịch hoặc công thức) không dính. Mức thấp.
+2. Chi tiết công thức giữ banner MSG33 sau khi mạng đã có lại, khi quay về từ màn nấu đã mở lúc mất mạng (làm mới khi lấy tiêu điểm thất bại lúc còn mất mạng); không tự mất cho tới lần tải kế tiếp. Chưa xác nhận lại sau khi hết; mức thấp.
+3. Thông báo "Phân công mua sắm" mở tab Mua sắm của không gian đang chọn (Cá nhân), không phải nhóm Gia đình chứa danh sách (đã biết: thông báo không có `spaceId`).
+4. Backend: mỗi người chỉ ở một nhóm gia đình (422 mã 4004 "Bạn đã tham gia một nhóm gia đình"), chỉ trưởng nhóm phân công; thông báo chỉ gửi cho người được giao khác người thao tác. Muốn thử thông báo phân công phải chuyển quyền trưởng nhóm tạm thời.
+
+**Dữ liệu thử còn sót (DB dev):** tủ Cá nhân đã tiêu hết (`cleanup.mjs`); các món Đã nấu của sandbox (Thử lạng, Thử tương tác sáng, Thử đơn, Thử bó bìa) không xóa được; nhật ký tiêu thụ tăng (K5-03 phần Tiêu thụ sẽ đổi so với 30/11); công thức mẫu "Thử mẫu K3" còn; món tự do "Cháo" 14/12 còn; thêm hai thông báo "Quyền trưởng nhóm" và một "Phân công mua sắm" cho Hiếu; đã xóa danh sách "Thử phân công" (nhóm Gia đình), "Mua cho Thử thiếu" và các công thức "Thử …"; quyền trưởng nhóm Gia đình đã trả về Hiếu.
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.
