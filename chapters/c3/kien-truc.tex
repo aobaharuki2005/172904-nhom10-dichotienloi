@@ -53,8 +53,8 @@ Hệ thống gồm ứng dụng di động và máy chủ, phục vụ người 
 \multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
 \hd{Vùng chứa} & \hd{Công nghệ} & \hd{Trách nhiệm} & \hd{Giao tiếp chính}\\ \hline
 \endhead
-Ứng dụng di động & Flutter 3, Riverpod, dio & Giao diện, hàng đợi lệnh ngoại tuyến & HTTPS, WSS tới Caddy; PUT ảnh lên URL ký sẵn\\ \hline
-CSDL cục bộ & SQLite qua drift & Bản sao dữ liệu không gian, lệnh chờ gửi (\nfr{NFR23}) & Trong tiến trình ứng dụng\\ \hline
+Ứng dụng di động & React Native (Expo), TanStack Query, fetch & Giao diện, hàng đợi lệnh ngoại tuyến & HTTPS, WSS tới Caddy; PUT ảnh lên URL ký sẵn\\ \hline
+CSDL cục bộ & SQLite qua expo-sqlite & Bản sao dữ liệu không gian, lệnh chờ gửi (\nfr{NFR23}) & Trong tiến trình ứng dụng\\ \hline
 Reverse proxy & Caddy 2~\cite{caddy} & TLS $\ge$ 1.2, HTTP/2, chia tải tới các bản API; phục vụ \path{/.well-known} cho liên kết mời & HTTP tới API; \texttt{media.} tới MinIO\\ \hline
 API (×2 bản) & Go 1.23, chi v5, pgx, sqlc & REST \path{/it4788/v1}, WebSocket, phân quyền, nghiệp vụ, chèn tác vụ & PostgreSQL, Redis, ES, MinIO\\ \hline
 Worker & Go 1.23, River~\cite{river} & Tác vụ nền và định kỳ: nhắc, đẩy, thư, chỉ mục, ảnh, xuất tệp & PostgreSQL, Redis, FCM, SMTP, ES, MinIO\\ \hline

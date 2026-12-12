@@ -18,7 +18,7 @@ UpdateElementStyle("external_system", $legendText="hệ thống bên ngoài")
 Person(user, "Người dùng", "Thành viên không gian cá nhân hoặc gia đình")
 Person(admin, "Quản trị viên", "Khu vực quản trị trong ứng dụng")
 
-System(sys, "Hệ thống Đi chợ tiện lợi", "Ứng dụng Flutter và máy chủ backend")
+System(sys, "Hệ thống Đi chợ tiện lợi", "Ứng dụng React Native và máy chủ backend")
 
 System_Ext(fcm, "Firebase Cloud Messaging", "API đẩy HTTP v1 chung")
 System_Ext(apns, "Apple Push Notification service", "Đẩy tới thiết bị iOS")

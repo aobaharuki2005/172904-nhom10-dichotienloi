@@ -14,19 +14,19 @@ skinparam component<<be>> {
 }
 hide stereotype
 
-package "Ứng dụng Flutter – một mã nguồn cho Android và iOS" as APP {
+package "Ứng dụng React Native – một mã nguồn cho Android và iOS" as APP {
   package "Tầng giao diện (UI layer)" as UI {
-    component "**View**\nwidget, go_router" as V
-    component "**ViewModel**\nRiverpod Notifier" as VM
+    component "**View**\nmàn hình React,\nExpo Router" as V
+    component "**ViewModel**\nhook TanStack Query,\nZustand" as VM
   }
   package "Tầng dữ liệu (data layer)" as DATA {
     component "**Bộ đồng bộ (ứng dụng)**\nSyncWorker, chạy dưới\nWorkManager (Android),\nBGTaskScheduler (iOS)" as SW
-    component "**Repository**\nnguồn sự thật duy nhất,\nđọc Stream từ SQLite" as R
+    component "**Repository**\nnguồn sự thật duy nhất,\nđọc truy vấn phản ứng\ntừ SQLite" as R
     component "**WebSocket-**\n**Service**" as WSS
     component "**PushService**\nFCM SDK" as PS
     component "**SecureStorage**\nKeychain (iOS),\nKeystore (Android)" as SS
-    component "**ApiClient**\ndart-dio sinh\ntừ OpenAPI" as API
-    component "**DriftDatabase**\nSQLite: bản sao,\npending_ops" as DB
+    component "**ApiClient**\nfetch, kiểu sinh\ntừ OpenAPI" as API
+    component "**LocalDatabase**\nSQLite: bản sao,\npending_ops" as DB
   }
 }
 
@@ -40,7 +40,7 @@ package "Backend" as BE {
 
 V -right-> VM : sự kiện
 VM -left-> V : trạng thái
-VM -down-> R : lệnh, Stream
+VM -down-> R : lệnh, truy vấn
 SW -right-> R : đọc hàng đợi,\náp thay đổi
 R -down-> DB : một giao dịch:\nbản ghi + lệnh chờ
 R -down-> API : thao tác\nchỉ trực tuyến

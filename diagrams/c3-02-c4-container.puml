@@ -22,8 +22,8 @@ Person(user, "Người dùng, Quản trị viên", "Trên Android hoặc iOS")
 
 System_Boundary(sys, "Hệ thống Đi chợ tiện lợi") {
   Boundary(dev, "Thiết bị Android / iOS") {
-    Container(app, "Ứng dụng di động", "Flutter 3, Riverpod, dio", "Giao diện, hàng đợi ngoại tuyến")
-    ContainerDb(sqlite, "CSDL cục bộ", "SQLite, drift", "Bản sao cục bộ, lệnh chờ")
+    Container(app, "Ứng dụng di động", "React Native (Expo), TanStack Query", "Giao diện, hàng đợi ngoại tuyến")
+    ContainerDb(sqlite, "CSDL cục bộ", "SQLite, expo-sqlite", "Bản sao cục bộ, lệnh chờ")
   }
   Container(caddy, "Reverse proxy", "Caddy 2", "TLS, chia tải, media. tới MinIO")
   Container(api, "API (×2 bản)", "Go 1.23, chi v5", "REST /it4788/v1, WebSocket")

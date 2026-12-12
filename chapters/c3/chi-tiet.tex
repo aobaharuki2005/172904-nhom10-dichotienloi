@@ -33,7 +33,7 @@ dicho-backend/
 `-- .gitlab-ci.yml         # verify, test, build, scan, deploy
 \end{Verbatim}
 
-Tệp \path{api/openapi.yaml} là nguồn sự thật của hợp đồng API theo hướng thiết kế API trước (contract-first)~\cite{openapi}: \texttt{oapi-codegen} sinh interface \texttt{ServerInterface} cho máy chủ, ứng dụng Flutter sinh client từ cùng tệp (\nfr{NFR20}). Câu SQL trong \path{db/queries} được \texttt{sqlc}~\cite{sqlc} biên dịch thành hàm Go an toàn kiểu; CI so sánh mã sinh lại với mã đã commit để chặn lệch hợp đồng hoặc lược đồ. Hình~\ref{fig:phan-tang-module} thể hiện cấu trúc lục giác của một module, lấy \texttt{shopping} làm ví dụ cho hai loại cổng nối với module khác.
+Tệp \path{api/openapi.yaml} là nguồn sự thật của hợp đồng API theo hướng thiết kế API trước (contract-first)~\cite{openapi}: \texttt{oapi-codegen} sinh interface \texttt{ServerInterface} cho máy chủ, ứng dụng React Native sinh kiểu TypeScript từ cùng tệp (\nfr{NFR20}). Câu SQL trong \path{db/queries} được \texttt{sqlc}~\cite{sqlc} biên dịch thành hàm Go an toàn kiểu; CI so sánh mã sinh lại với mã đã commit để chặn lệch hợp đồng hoặc lược đồ. Hình~\ref{fig:phan-tang-module} thể hiện cấu trúc lục giác của một module, lấy \texttt{shopping} làm ví dụ cho hai loại cổng nối với module khác.
 
 \diagram[\textwidth]{c3-07-phan-tang-module}{Phân tầng lục giác bên trong một module}{fig:phan-tang-module}
 

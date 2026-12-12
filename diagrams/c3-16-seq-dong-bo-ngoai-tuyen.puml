@@ -5,7 +5,7 @@ hide footbox
 
 box "Thiết bị" #FAFAFA
   participant "Giao diện" as UI
-  database "SQLite\n(drift)" as L
+  database "SQLite\n(expo-sqlite)" as L
   participant "Bộ đồng bộ\n(ứng dụng)" as SE
 end box
 box "Máy chủ" #FAFAFA

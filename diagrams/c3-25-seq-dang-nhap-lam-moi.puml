@@ -3,7 +3,7 @@
 hide footbox
 skinparam BoxPadding 6
 
-participant "Ứng dụng\nFlutter" as APP
+participant "Ứng dụng\nReact Native" as APP
 box "Tiến trình api" #F7F9FC
 participant "Middleware\nxác thực" as MW
 participant "Module\nidentity" as ID

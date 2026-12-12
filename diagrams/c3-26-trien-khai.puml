@@ -20,7 +20,7 @@ skinparam rectangle {
 }
 hide stereotype
 
-node "<<device>>\n**Điện thoại Android / iOS**\nỨng dụng Flutter, SQLite (drift),\nKeychain/Keystore" as PHONE
+node "<<device>>\n**Điện thoại Android / iOS**\nỨng dụng React Native, SQLite (expo-sqlite),\nKeychain/Keystore" as PHONE
 cloud "**Dịch vụ thông báo**\nFCM HTTP v1 (→ APNs)\nSMTP relay" as NOTI
 
 ' Đệm chữ trắng đẩy tiêu đề sang phải để đường worker → dịch vụ thông báo không cắt qua chữ

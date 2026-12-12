@@ -88,7 +88,7 @@ Nhập tủ (\uc{UC11}) dùng cùng khuôn giao dịch nhưng đi qua cổng \te
 
 \emph{Phạm vi:} nội dung dưới đây là thiết kế mục tiêu cho định hướng phát triển (\nfr{NFR10}, \nfr{NFR11}), không thuộc tiêu chí chấp nhận và không cần cài đặt ở giai đoạn hiện tại.
 
-\nfr{NFR11} yêu cầu bốn nhóm thao tác dùng được khi mất mạng mà không mất hay ghi trùng dữ liệu. Ứng dụng theo hướng ưu tiên ngoại tuyến (offline-first): mỗi thao tác ghi cập nhật bản sao SQLite (drift) và chèn vào hàng đợi \texttt{pending\_ops} trong cùng một giao dịch cục bộ, kèm \texttt{Idempotency-Key}, phiên bản gốc, ảnh chụp các trường trước khi sửa và thời điểm thao tác, đồng thời hiển thị \msg{MSG20}. Khi có mạng, bộ đồng bộ của ứng dụng phát lại hàng đợi bằng đúng các API REST thông thường, nên quy tắc nghiệp vụ và phân quyền chỉ cài đặt một nơi (Hình~\ref{fig:seq-dong-bo-ngoai-tuyen}); phía máy chủ không có thành phần đồng bộ riêng ngoài nhật ký thay đổi và bảng khóa lũy đẳng.
+\nfr{NFR11} yêu cầu bốn nhóm thao tác dùng được khi mất mạng mà không mất hay ghi trùng dữ liệu. Ứng dụng theo hướng ưu tiên ngoại tuyến (offline-first): mỗi thao tác ghi cập nhật bản sao SQLite (expo-sqlite) và chèn vào hàng đợi \texttt{pending\_ops} trong cùng một giao dịch cục bộ, kèm \texttt{Idempotency-Key}, phiên bản gốc, ảnh chụp các trường trước khi sửa và thời điểm thao tác, đồng thời hiển thị \msg{MSG20}. Khi có mạng, bộ đồng bộ của ứng dụng phát lại hàng đợi bằng đúng các API REST thông thường, nên quy tắc nghiệp vụ và phân quyền chỉ cài đặt một nơi (Hình~\ref{fig:seq-dong-bo-ngoai-tuyen}); phía máy chủ không có thành phần đồng bộ riêng ngoài nhật ký thay đổi và bảng khóa lũy đẳng.
 
 \diagram[\textwidth]{c3-16-seq-dong-bo-ngoai-tuyen}{Biểu đồ tuần tự đồng bộ ngoại tuyến với phát lại lũy đẳng}{fig:seq-dong-bo-ngoai-tuyen}
 
@@ -158,7 +158,7 @@ Xử lý và commit giao dịch & API, PostgreSQL & 250 ms & Truy vấn theo ch�
 Phát tán tới bản API giữ socket & Redis Pub/Sub & 50 ms & Cùng mạng Docker nội bộ\\ \hline
 Gửi gợi ý xuống thiết bị B & WebSocket & 300 ms & Socket mở sẵn, khung dữ liệu nhỏ\\ \hline
 Gom gợi ý và kéo \texttt{/changes} & Thiết bị B, API & 800 ms & Gom 200 ms; truy vấn theo khóa \texttt{(space\_id, seq)}\\ \hline
-Áp vào SQLite, vẽ lại giao diện & drift, Riverpod & 300 ms & Áp theo lô trong một giao dịch SQLite\\ \hline
+Áp vào SQLite, vẽ lại giao diện & expo-sqlite, TanStack Query & 300 ms & Áp theo lô trong một giao dịch SQLite\\ \hline
 \textbf{Tổng} & & \textbf{2,1 s} & Dự trữ 0,9 s cho dao động mạng di động\\ \hline
 \end{longtable}
 }

@@ -46,7 +46,7 @@ Tuần & Bắt đầu từ thứ Hai & — & T2 08/12 – CN 14/12\\ \hline
 
 \subsection{Tính dễ bảo trì và khả chuyển (Maintainability, Portability)}\label{ssec:nfr-bao-tri}
 
-\nfr{NFR19}, \nfr{NFR20} yêu cầu một mã nguồn Flutter~\cite{flutter}, phân tách trình bày, nghiệp vụ và dữ liệu. Quy tắc có tham số được đọc từ cấu hình \uc{UC25}; bộ kiểm thử tập trung vào quy đổi đơn vị, FEFO, sinh phần thiếu và xử lý giao dịch đồng thời.
+\nfr{NFR19}, \nfr{NFR20} yêu cầu một mã nguồn React Native~\cite{reactnative}, phân tách trình bày, nghiệp vụ và dữ liệu. Quy tắc có tham số được đọc từ cấu hình \uc{UC25}; bộ kiểm thử tập trung vào quy đổi đơn vị, FEFO, sinh phần thiếu và xử lý giao dịch đồng thời.
 
 \subsection{Các ràng buộc kỹ thuật}\label{ssec:nfr-rang-buoc}
 
@@ -81,7 +81,7 @@ NFR15 & Bảo mật & Quản lý phiên & Mã lưu trong Keystore, Keychain; b�
 NFR16 & Bảo mật & Phân quyền phía máy chủ & 100\% API kiểm tra không gian và vai trò\\ \hline
 NFR17 & Bảo mật & Chống dò mật khẩu, OTP & Giới hạn tần suất; khóa tạm theo \br{BR02}, \br{BR03}\\ \hline
 NFR18 & Bảo mật & Quyền riêng tư & Xin quyền đúng lúc; hỗ trợ xóa tài khoản và dữ liệu\\ \hline
-NFR19 & Khả chuyển & Đa nền tảng & Một mã nguồn Flutter; Android $\ge$ 8.0, iOS $\ge$ 13\\ \hline
+NFR19 & Khả chuyển & Đa nền tảng & Một mã nguồn React Native; Android $\ge$ 8.0, iOS $\ge$ 13\\ \hline
 NFR20 & Bảo trì & Kiến trúc và chất lượng mã & Phân tầng; tham số hóa quy tắc; bao phủ kiểm thử tầng nghiệp vụ $\ge$ 70\%; có tài liệu OpenAPI\\ \hline
 NFR21 & Ràng buộc & Giao tiếp API & REST, JSON, đường dẫn \texttt{/it4788/}, bộ mã phản hồi thống nhất\\ \hline
 NFR22 & Ràng buộc & Hạ tầng máy chủ & CSDL quan hệ; lưu trữ tệp riêng; FCM; bộ lập lịch phía máy chủ\\ \hline

@@ -1,13 +1,473 @@
 % =====================================================================
-%  CHƯƠNG 4. THIẾT KẾ GIAO DIỆN  (khung — hoàn thiện ở giai đoạn sau)
+%  CHƯƠNG 4. THIẾT KẾ GIAO DIỆN
+%  Nguồn: file Figma lo-fi và hi-fi của nhóm (ảnh màn hình ở figures/lofi, figures/hifi).
 % =====================================================================
 \chapter{THIẾT KẾ GIAO DIỆN}\label{chap:giao-dien}
 
-\section{Thiết kế giao diện low-fidelity / mid-fidelity prototype}
-% Trình bày theo từng use case ở Chương 2.
-\pending
+% Hình hai / ba màn hình đặt cạnh nhau: tệp, chú thích dưới ảnh, ..., chú thích hình, nhãn.
+\newcommand{\hinhhai}[6]{%
+  \begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.38\textwidth}\centering
+      \includegraphics[width=\linewidth]{#1}\\[3pt]{\small #2}
+    \end{minipage}\hspace{0.05\textwidth}%
+    \begin{minipage}[t]{0.38\textwidth}\centering
+      \includegraphics[width=\linewidth]{#3}\\[3pt]{\small #4}
+    \end{minipage}
+    \caption{#5}\label{#6}
+  \end{figure}}
+\newcommand{\hinhba}[8]{%
+  \begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.29\textwidth}\centering
+      \includegraphics[width=\linewidth]{#1}\\[3pt]{\small #2}
+    \end{minipage}\hspace{0.02\textwidth}%
+    \begin{minipage}[t]{0.29\textwidth}\centering
+      \includegraphics[width=\linewidth]{#3}\\[3pt]{\small #4}
+    \end{minipage}\hspace{0.02\textwidth}%
+    \begin{minipage}[t]{0.29\textwidth}\centering
+      \includegraphics[width=\linewidth]{#5}\\[3pt]{\small #6}
+    \end{minipage}
+    \caption{#7}\label{#8}
+  \end{figure}}
 
-\section{Xây dựng các màn hình giao diện của ứng dụng (high-fidelity)}
-% Mỗi màn hình: bố cục, cây widget, theme và style, xử lý dữ liệu nhập và cử chỉ;
-% sơ đồ điều hướng giữa các màn hình.
-\pending
+Chương~\ref{chap:dac-ta} xác định 25 use case và Chương~\ref{chap:backend} thiết kế phần máy chủ phục vụ chúng. Chương này trình bày thiết kế giao diện của ứng dụng di động theo hai bước: bản phác thảo độ trung thực thấp (low-fidelity, mục~\ref{sec:lofi}) để chốt luồng và bố cục, rồi bản độ trung thực cao (high-fidelity, mục~\ref{sec:hifi}) để chốt hình thức, nội dung chữ và hành vi. Cả hai bản được dựng trên Figma, mỗi use case một trang, nên việc truy vết từ use case tới màn hình là trực tiếp. Hi-fi là bản chuẩn của giao diện; lo-fi chỉ là mốc lịch sử và không được cập nhật ngược.
+
+% ---------------------------------------------------------------------
+\section{Thiết kế giao diện low-fidelity / mid-fidelity prototype}\label{sec:lofi}
+
+\subsection{Mục tiêu và nguyên tắc}
+Bản lo-fi phục vụ ba mục tiêu: (1) chốt luồng thao tác và vị trí các khối nội dung của từng use case trước khi tốn công chọn màu và hình ảnh; (2) kiểm tra sớm xem mỗi bước trong đặc tả ở Chương~\ref{chap:dac-ta} và mỗi thông điệp \msg{MSG} có chỗ hiển thị; (3) để ba thành viên cùng đọc một bản vẽ khi thống nhất dữ liệu mẫu và cách đặt tên màn hình.
+
+Các nguyên tắc chung của bản lo-fi:
+\begin{itemize}[nosep]
+  \item Chủ yếu dùng đen, trắng và xám; màu không mang nghĩa nghiệp vụ. Hình ảnh được thay bằng ô trống có đường chéo, biểu đồ thay bằng ô nét đứt ghi tên biểu đồ.
+  \item Chữ và con số là dữ liệu mẫu thật (ví dụ cà chua $1$ kg, thịt ba chỉ $0{,}5$ kg, ngày hôm nay là thứ Hai $08/12/2025$) để đánh giá độ dài nội dung và việc ngắt dòng.
+  \item Các quy tắc nghiệp vụ và thông điệp xuất hiện ngay trên màn hình hoặc trong ghi chú đi kèm (ví dụ \br{BR11}, \msg{MSG14}), nhờ đó đối chiếu với đặc tả được ngay.
+  \item Mỗi màn có một mục tiêu chính và một nút hành động chính; nút phụ dùng viền thay vì nền đặc.
+\end{itemize}
+
+\subsection{Tổ chức tệp lo-fi}
+File lo-fi gồm ba trang khung thiết bị gốc (Android, iOS, Generic) và 25 trang use case, đặt tên theo dạng \emph{Nhóm chức năng (UCxx)}. Cả 25 use case đều có thiết kế lo-fi; cách tổ chức trang có hai kiểu (Bảng~\ref{tab:lofi-to-chuc}).
+
+\begin{longtable}{|L{2.2cm}|L{3.4cm}|L{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth-2.2cm-3.4cm\relax}|}
+\caption{Cách tổ chức các trang lo-fi}\label{tab:lofi-to-chuc}\\
+\hline
+\hd{Kiểu tổ chức} & \hd{Use case} & \hd{Cách tổ chức}\\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Kiểu tổ chức} & \hd{Use case} & \hd{Cách tổ chức}\\ \hline
+\endhead
+Section theo luồng & UC08–UC22 & Mỗi trang có khung “Thông tin UC” và các section theo luồng (Chính, A, B, C và “P2 – Ngoại lệ”); mỗi màn là một khung có viền thiết bị. Ở nhiều trang, dưới mỗi màn có khung “Ghi chú” nêu nguồn rẽ, thông điệp và liên kết, kèm hộp “Chuyển tới” khi đích ở trang khác.\\ \hline
+Khung phẳng và mũi tên & UC01–UC07, UC23, UC24, UC25 & Các khung màn đặt phẳng trên trang, tên tiếng Anh theo dạng “UCxx - Tên màn”; luồng thể hiện bằng mũi tên vector kèm nhãn điều kiện và chú giải ngay trên trang.\\ \hline
+\end{longtable}
+
+Kích thước khung thiết bị chưa thống nhất vì các trang dựng trên những bộ khung khác nhau: các trang UC08–UC22 dùng khung hình điện thoại $381\times 818$, trang UC04 và UC06 dùng khung Android $360\times 900$. Sự khác biệt này không ảnh hưởng tới việc chốt luồng; bản hi-fi thống nhất lại trên một khung iPhone $375\times 812$ (mục~\ref{sec:hifi-nen-tang}).
+
+\subsection{Mid-fidelity: nối màn hình thành luồng}
+Mức trung gian giữa lo-fi và hi-fi là việc nối các màn lo-fi thành luồng có thể đọc từ đầu tới cuối. Với kiểu khung phẳng, luồng được vẽ bằng mũi tên và nhãn điều kiện ngay trên trang (ví dụ ở UC01 có các nhánh “Wrong OTP”, “Expired OTP”, “Resend available”). Với kiểu section theo luồng, luồng được thể hiện bằng thứ tự section từ trái sang phải, các màn ngoại lệ ở section riêng và hộp “Chuyển tới” cho đích nằm ở trang khác. Nhờ đó mỗi luồng trong đặc tả có một chuỗi màn tương ứng để rà soát trước khi vẽ hi-fi.
+
+\subsection{Lo-fi các use case tầng 1}
+Tám use case tầng 1 (UC04, UC06, UC10, UC11, UC18, UC19, UC21, UC22) được đặc tả và kiểm thử đầy đủ nên được chọn để minh họa. Mỗi hình dưới đây là một màn tiêu biểu của use case.
+
+\hinhhai{lofi/uc04}{UC04 – Cài đặt nhắc nhở}{lofi/uc06}{UC06 – Mời thành viên}{Lo-fi của UC04 và UC06 (khung Android)}{fig:lofi-uc04-uc06}
+
+\paragraph{UC04 – Hồ sơ và thiết lập nhắc nhở.} Màn cài đặt nhắc nhở nhóm ba công tắc loại thông báo (thực phẩm sắp hết hạn, công việc mua sắm, hoạt động nhóm) và một bộ tăng giảm số ngày nhắc trước hạn trong khoảng $1$–$7$, mặc định $3$ ngày. Màn có khối cảnh báo “Chưa cấp quyền thông báo” kèm lối vào hướng dẫn cấp quyền, và nút “Lưu” ở cuối.
+
+\paragraph{UC06 – Mời và tham gia nhóm bằng mã mời.} Màn mời thành viên đặt mã mời tám ký tự ở vị trí nổi nhất, ngay dưới là mã QR và đồng hồ đếm ngược thời hạn; ba hành động “Chia sẻ lời mời”, “Tạo mã mới” và “Thu hồi mã” xếp theo mức dùng thường xuyên.
+
+\hinhhai{lofi/uc10}{UC10 – Nguyên liệu cần mua}{lofi/uc11}{UC11 – Cất vào tủ lạnh}{Lo-fi của UC10 và UC11}{fig:lofi-uc10-uc11}
+
+\paragraph{UC10 – Bổ sung nguyên liệu thiếu.} Màn liệt kê nguyên liệu còn thiếu cho khoảng ngày đã chọn, mỗi dòng có hộp chọn, tên, công thức và ngày cần dùng, ô số lượng và đơn vị; cuối màn là hai nút “Tạo danh sách” và “Gộp vào danh sách có sẵn”.
+
+\paragraph{UC11 – Nhập thực phẩm vào tủ lạnh.} Màn rà soát hiển thị mỗi mặt hàng đã mua trong một thẻ riêng gồm tên, số lượng, ngày mua, giá, vị trí lưu trữ và hạn dùng đề xuất; dòng giải thích ngắn nêu công thức đề xuất hạn dùng (\br{BR11}) để người dùng hiểu vì sao ngày đã được điền sẵn.
+
+\hinhhai{lofi/uc18}{UC18 – Gợi ý món ăn}{lofi/uc19}{UC19 – Xác nhận đã nấu}{Lo-fi của UC18 và UC19}{fig:lofi-uc18-uc19}
+
+\paragraph{UC18 – Gợi ý món từ thực phẩm sẵn có.} Danh sách món gợi ý đặt hai bộ lọc “Bữa” và “Khẩu phần” ngay trên đầu; mỗi món là một thẻ có ảnh, thời gian nấu, nhãn đủ hoặc thiếu nguyên liệu, các thực phẩm sắp hết hạn được dùng, cùng hai nút “Xem công thức” và “Thêm vào lịch”.
+
+\paragraph{UC19 – Xác nhận đã nấu.} Màn xem trước trừ kho cho phép chỉnh khẩu phần thực tế bằng bộ tăng giảm, rồi liệt kê từng nguyên liệu với các lô sẽ bị trừ theo thứ tự hạn dùng gần nhất trước (FEFO) và ô số lượng trừ của mỗi lô; nút phụ “Bỏ qua trừ kho” nằm dưới nút “Xác nhận”.
+
+\hinhhai{lofi/uc21}{UC21 – Tab Lãng phí}{lofi/uc22}{UC22 – Chọn định dạng xuất}{Lo-fi của UC21 và UC22}{fig:lofi-uc21-uc22}
+
+\paragraph{UC21 – Báo cáo mua sắm, tiêu thụ, lãng phí.} Màn thống kê dùng ba tab (Mua sắm, Tiêu thụ, Lãng phí), ba lựa chọn khoảng thời gian, ba chỉ số tổng hợp, một ô giữ chỗ cho biểu đồ cột theo tuần, dòng tóm tắt lý do và danh sách thực phẩm bị bỏ nhiều nhất; ghi chú cuối màn nhắc rằng lô thiếu đơn giá chỉ tính vào số lượng (\br{BR21}).
+
+\paragraph{UC22 – Xuất báo cáo.} Bảng chọn định dạng hiện lên trên màn thống kê với hai lựa chọn PDF và CSV cùng nút “Hủy”.
+
+\subsection{Những điều chỉnh khi chuyển từ lo-fi sang hi-fi}
+Khi dựng hi-fi, ngoài việc thêm màu, biểu tượng và kiểu chữ, một số quyết định về bố cục và hành vi được thay đổi so với lo-fi (Bảng~\ref{tab:lofi-hifi}).
+
+\begin{longtable}{|L{1.6cm}|L{\dimexpr0.5\textwidth-3\tabcolsep-1.5\arrayrulewidth-1.6cm\relax}|L{\dimexpr0.5\textwidth-3\tabcolsep-1.5\arrayrulewidth\relax}|}
+\caption{Các thay đổi chính từ lo-fi sang hi-fi}\label{tab:lofi-hifi}\\
+\hline
+\hd{UC} & \hd{Lo-fi} & \hd{Hi-fi}\\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{UC} & \hd{Lo-fi} & \hd{Hi-fi}\\ \hline
+\endhead
+UC04 & Số ngày nhắc chỉnh bằng bộ tăng giảm; có nút “Lưu”. & Thanh trượt $1$–$7$; lưu ngay khi đổi và báo “Đã lưu thay đổi.”, không còn nút “Lưu”; thêm dòng ví dụ ngày được nhắc và dòng “Giờ nhắc hằng ngày $08{:}00$” chỉ đọc (\br{BR13}).\\ \hline
+UC06 & Màn mời có nút “Sao chép mã”, “Tải/chia sẻ QR” và lối “Tham gia nhóm bằng mã”; thời hạn đếm ngược tới giây. & Mã mời hiển thị trong một thẻ cùng nhãn “Còn hiệu lực” và thời hạn tính theo giờ và phút; chia sẻ đi qua một nút “Chia sẻ”; tham gia nhóm là màn riêng có ô nhập mã và nút “Quét mã QR”; “Tạo mã mới” và “Thu hồi” đều qua hộp thoại xác nhận (\msg{MSG19}).\\ \hline
+UC10 & Chỉ liệt kê nguyên liệu và hai nút. & Thêm khối thông tin báo mặt hàng không gắn công thức đã bị bỏ qua, ô chọn ngày có biểu tượng lịch và nhãn “Hôm nay”, hộp chọn và nút chính màu xanh.\\ \hline
+UC11 & Khung nhập đơn sắc, chỉ có chữ. & Thêm biểu tượng lịch ở ô ngày, mũi tên ở ô chọn vị trí và khối thông tin giải thích hạn dùng đề xuất; nút chính cố định ở chân màn.\\ \hline
+UC18 & Hai bộ lọc “Bữa”, “Khẩu phần” nằm trên danh sách; nhãn đơn sắc. & Bộ lọc gom vào biểu tượng ở góc phải mở bảng lọc riêng, tóm tắt hiện thành nhãn “Bữa tối · 4 khẩu phần”; nhãn trạng thái đổi sang màu (vàng cho thiếu hoặc sắp hết hạn, xanh cho đủ) và luôn kèm chữ (\nfr{NFR04}); “Xem công thức” thành nút chữ.\\ \hline
+UC19 & Các lô liệt kê cùng một màu chữ; nút “Bỏ qua trừ kho” là nút viền. & Lô có hạn dùng gần nhất được tô màu vàng ở dòng “Còn 1 ngày”; nút “Bỏ qua trừ kho” là nút phụ nền xám.\\ \hline
+UC21 & Ô giữ chỗ nét đứt cho biểu đồ; lý do lãng phí viết thành một dòng. & Biểu đồ cột theo tuần có nhãn giá trị trên cột; lý do lãng phí là thanh phân đoạn có chú giải màu; nút “Xuất báo cáo” cố định ở chân màn.\\ \hline
+UC22 & Bảng chọn định dạng đơn sắc. & Bảng chọn có chữ xanh theo bảng màu; thêm màn đang tạo tệp, hộp thoại lỗi “Không thể xuất báo cáo” với nút “Thử lại” và các ngoại lệ về lô thiếu đơn giá hoặc đóng bảng chia sẻ không lưu.\\ \hline
+\end{longtable}
+
+% ---------------------------------------------------------------------
+\section{Xây dựng các màn hình giao diện của ứng dụng (high-fidelity)}\label{sec:hifi}
+
+\subsection{Phạm vi và tổ chức bản hi-fi}\label{sec:hifi-pham-vi}
+Bản hi-fi gồm 25 trang use case với 261 màn hình, kèm khoảng 430 liên kết prototype chia thành 109 luồng. Ứng dụng hiện chỉ có giao diện sáng và chỉ có tiếng Việt. Mỗi trang use case được tổ chức như sau:
+\begin{itemize}[nosep]
+  \item Khung “Thông tin UC” ở góc trên bên trái nêu tác nhân, tầng ưu tiên, các quy tắc nghiệp vụ liên quan, cách đọc trang và những quyết định riêng của bản hi-fi.
+  \item Mỗi \emph{section} là một luồng: luồng chính hoặc biến thể (A, B, C) và các luồng ngoại lệ. Màn được đặt tên theo dạng \texttt{UCxx · A1 Tên màn}; màn ngoại lệ có mã E và thông điệp, ví dụ \texttt{UC11 · E03 Hạn trước ngày mua (MSG14)}.
+  \item Dưới mỗi màn có ghi chú nêu nguồn rẽ (“Rẽ từ”), bước tiếp theo (“Sau đó”) và liên kết; đích nằm ở trang khác được thể hiện bằng hộp “Chuyển tới”.
+  \item Mũi tên xanh biểu diễn luồng thành công, mũi tên cam biểu diễn luồng thay thế.
+\end{itemize}
+Bảng~\ref{tab:hifi-pham-vi} liệt kê số màn của từng use case.
+
+\begin{longtable}{|C{1.4cm}|L{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth-1.4cm-1.2cm-1.8cm\relax}|C{1.2cm}|C{1.8cm}|}
+\caption{Use case, tầng ưu tiên và số màn hi-fi}\label{tab:hifi-pham-vi}\\
+\hline
+\hd{UC} & \hd{Tên use case} & \hd{Tầng} & \hd{Số màn}\\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{UC} & \hd{Tên use case} & \hd{Tầng} & \hd{Số màn}\\ \hline
+\endhead
+UC01 & Đăng ký và xác thực & 2 & 6\\ \hline
+UC02 & Đăng nhập và đăng xuất & 2 & 9\\ \hline
+UC03 & Đặt lại và đổi mật khẩu & 3 & 3\\ \hline
+UC04 & Hồ sơ và thiết lập nhắc nhở & 1 & 20\\ \hline
+UC05 & Tạo nhóm và xem thành viên & 2 & 7\\ \hline
+UC06 & Mời và tham gia nhóm bằng mã mời & 1 & 29\\ \hline
+UC07 & Rời nhóm, xóa thành viên, chuyển quyền & 2 & 14\\ \hline
+UC08 & Quản lý danh sách và mặt hàng mua sắm & 2 & 24\\ \hline
+UC09 & Đánh dấu đã mua & 2 & 7\\ \hline
+UC10 & Bổ sung nguyên liệu thiếu & 1 & 15\\ \hline
+UC11 & Nhập thực phẩm vào tủ lạnh & 1 & 25\\ \hline
+UC12 & Xem và lọc tủ lạnh & 2 & 12\\ \hline
+UC13 & Điều chỉnh lô thực phẩm & 2 & 13\\ \hline
+UC14 & Nhắc thực phẩm sắp hết hạn & 2 & 3\\ \hline
+UC15 & Quản lý công thức & 2 & 9\\ \hline
+UC16 & Xem công thức và đối chiếu nguyên liệu & 2 & 7\\ \hline
+UC17 & Quản lý lịch bữa ăn & 2 & 15\\ \hline
+UC18 & Gợi ý món từ thực phẩm sẵn có & 1 & 7\\ \hline
+UC19 & Xác nhận đã nấu & 1 & 8\\ \hline
+UC20 & Tìm kiếm và lọc & 3 & 4\\ \hline
+UC21 & Báo cáo mua sắm, tiêu thụ, lãng phí & 1 & 11\\ \hline
+UC22 & Xuất báo cáo & 1 & 6\\ \hline
+UC23 & Danh mục dùng chung & 3 & 3\\ \hline
+UC24 & Quản lý tài khoản người dùng & 3 & 3\\ \hline
+UC25 & Cấu hình tham số hệ thống & 3 & 3\\ \hline
+\end{longtable}
+
+Theo phân tầng ở Chương~\ref{chap:dac-ta}, các use case tầng 1 được mô tả từng màn ở mục~\ref{sec:hifi-tang1}; các use case tầng 2 và 3 được mô tả qua màn tiêu biểu ở mục~\ref{sec:hifi-tang23}.
+
+\subsection{Nền tảng thiết kế dùng chung}\label{sec:hifi-nen-tang}
+
+\subsubsection{Thiết bị, lưới và kiểu chữ}
+Màn hình được thiết kế cho iPhone $375\times 812$ điểm, dựng từ các thành phần (component) dùng chung; lề nội dung hai bên là $16$ điểm. Kiểu chữ là Inter với bốn độ đậm: thường, vừa, bán đậm và đậm. Tiêu đề màn chính (Trang chủ, Tủ lạnh, Kế hoạch) dùng cỡ $28$ đậm, nội dung dùng cỡ $15$ thường, nút bấm dùng cỡ $16$ bán đậm. Màn phụ có thanh tiêu đề với nút quay lại, tên màn và dòng phụ nêu ngữ cảnh (ví dụ tên nhóm).
+
+\subsubsection{Bảng màu và màu trạng thái}
+Bảng màu được định nghĩa một lần trong trang thành phần dùng chung của Figma và áp dụng cho mọi màn (Bảng~\ref{tab:mau}). Xanh lá là màu thương hiệu và là màu của hành động chính; vàng và đỏ chỉ dùng cho cảnh báo và lỗi.
+
+\begin{longtable}{|L{3.4cm}|L{3.6cm}|L{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth-3.4cm-3.6cm\relax}|}
+\caption{Bảng màu của giao diện}\label{tab:mau}\\
+\hline
+\hd{Nhóm màu} & \hd{Giá trị} & \hd{Vai trò}\\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Nhóm màu} & \hd{Giá trị} & \hd{Vai trò}\\ \hline
+\endhead
+Xanh lá & \#5DB075 (chính), \#4B9460, \#2F6B40, nền \#E8F5EC & Nút chính, tab đang chọn, nhãn trạng thái tốt, chữ liên kết.\\ \hline
+Vàng hổ phách & \#F5A524, chữ \#A15C00, nền \#FFF4DB & Sắp hết hạn, thiếu nguyên liệu, khối cảnh báo.\\ \hline
+Đỏ & \#E5484D, chữ \#B42318, nền \#FDECEC & Đã hết hạn, lỗi, hành động hủy bỏ như “Thu hồi”.\\ \hline
+Xám & \#F6F6F6, \#E8E8E8, \#BDBDBD, \#666666 & Nền ô nhập, đường kẻ, nhãn trung tính, chữ phụ.\\ \hline
+Biểu đồ & \#2A78D6, \#EB6834, \#1BAF7A & Ba chuỗi màu của biểu đồ ở UC21; loại Rau củ và Thực phẩm khác dùng hai trong ba màu này.\\ \hline
+Đen, trắng & \#000000, \#FFFFFF & Chữ chính, nền màn hình.\\ \hline
+\end{longtable}
+
+Để không phụ thuộc vào màu (\nfr{NFR04}), trạng thái luôn có nhãn chữ cùng màu. Trạng thái hạn dùng áp dụng cho từng lô, không áp dụng cho thực phẩm nói chung (Bảng~\ref{tab:trang-thai}).
+
+\begin{longtable}{|L{3.2cm}|L{\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth-3.2cm\relax}|}
+\caption{Nhãn trạng thái và màu tương ứng}\label{tab:trang-thai}\\
+\hline
+\hd{Màu} & \hd{Nhãn trạng thái}\\ \hline
+\endfirsthead
+\multicolumn{2}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Màu} & \hd{Nhãn trạng thái}\\ \hline
+\endhead
+Xanh & Còn hạn, Đủ, Đã nấu, Đang mua, Hoạt động\\ \hline
+Vàng & Sắp hết hạn, Thiếu\\ \hline
+Đỏ & Đã hết hạn, Không có, Bị khóa\\ \hline
+Xám & Dự kiến, Đang lập, Đã có trong tủ, Riêng của nhóm\\ \hline
+\end{longtable}
+
+\subsubsection{Thư viện thành phần dùng chung}
+Các màn được dựng từ một bộ thành phần chung, đặt ở trang “Exclusive components for DiChoThongMinh” của file hi-fi và có tên tương ứng trong mã nguồn ứng dụng React Native (Bảng~\ref{tab:thanh-phan}). Việc dùng chung giúp một thay đổi về bo góc, màu hay khoảng cách được áp dụng đồng loạt, và giúp ba người vẽ cùng một ngôn ngữ giao diện.
+
+\begin{longtable}{|L{2.8cm}|L{3.2cm}|L{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth-2.8cm-3.2cm\relax}|}
+\caption{Các thành phần giao diện dùng chung}\label{tab:thanh-phan}\\
+\hline
+\hd{Thành phần} & \hd{Tên trong mã} & \hd{Vai trò và hành vi}\\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Thành phần} & \hd{Tên trong mã} & \hd{Vai trò và hành vi}\\ \hline
+\endhead
+Thanh tiêu đề màn phụ & \texttt{SubHeader} & Nút quay lại hoặc đóng, tên màn, dòng phụ, hành động bên phải.\\ \hline
+Thanh đầu trang chủ & \texttt{AppHeader} & Bộ chọn không gian, chuông hộp thư, ảnh đại diện mở menu tài khoản.\\ \hline
+Thanh tab & \texttt{TabBar} & Năm mục: Trang chủ, Mua sắm, Tủ lạnh, Công thức, Kế hoạch.\\ \hline
+Nút & \texttt{Button}, \texttt{TextButton} & Nút chính nền xanh, nút phụ nền xám, nút nguy hiểm nền đỏ, nút chữ; có trạng thái vô hiệu và đang tải.\\ \hline
+Thanh nút cuối màn & \texttt{BottomCtaBar} & Cố định ở chân màn, chứa nút chính (và nút phụ); nội dung phía trên cuộn độc lập.\\ \hline
+Ô nhập & \texttt{Field}, \texttt{OtpInput} & Nhãn, ô nhập, gợi ý bên dưới và thông báo lỗi theo từng ô; ô nhập mã OTP gồm sáu ô.\\ \hline
+Nhãn và chip & \texttt{Pill}, \texttt{StatusChip} & Chip lựa chọn (bộ lọc, khoảng thời gian) và nhãn trạng thái có màu.\\ \hline
+Khối thông báo & \texttt{Banner} & Khối thông tin hoặc cảnh báo nằm trong nội dung màn.\\ \hline
+Hộp thoại & \texttt{Dialog} & Xác nhận hành động (\msg{MSG19}), báo lỗi nghiêm trọng, xung đột (\msg{MSG35}).\\ \hline
+Bảng trượt từ dưới & \texttt{BottomSheet} & Chọn giá trị, bộ lọc, menu tài khoản.\\ \hline
+Toast & \texttt{Toast} & Thông báo ngắn tự tắt, ví dụ \msg{MSG10} và \msg{MSG33} kèm nút “Thử lại”.\\ \hline
+Điều khiển & \texttt{Stepper}, \texttt{Checkbox}, \texttt{SegmentedTabs}, \texttt{SearchBar} & Bộ tăng giảm khẩu phần, hộp chọn, tab phân đoạn, ô tìm kiếm.\\ \hline
+Hàng thêm mới & \texttt{DashedAddRow} & Dòng viền nét đứt có dấu cộng để thêm phần tử (ví dụ “Thêm thực phẩm”).\\ \hline
+\end{longtable}
+
+\subsubsection{Điều hướng giữa các màn hình}
+Ứng dụng có hai khu vực độc lập (Bảng~\ref{tab:dieu-huong}): khu vực người dùng với thanh tab năm mục và khu vực quản trị không có thanh tab, vì quản trị viên là tác nhân độc lập, không kế thừa người dùng (\br{BR23}). Màn chào là lối vào đăng ký và đăng nhập, đồng thời là đích sau khi đăng xuất. Kích hoạt tài khoản xong thì mở Trang chủ của không gian cá nhân.
+
+\begin{longtable}{|L{3.4cm}|L{\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth-3.4cm\relax}|}
+\caption{Cấu trúc điều hướng của ứng dụng}\label{tab:dieu-huong}\\
+\hline
+\hd{Thành phần} & \hd{Nội dung}\\ \hline
+\endfirsthead
+\multicolumn{2}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Thành phần} & \hd{Nội dung}\\ \hline
+\endhead
+Thanh tab & Trang chủ; Mua sắm (UC08–UC10); Tủ lạnh (UC11–UC13); Công thức (UC15, UC16); Kế hoạch (UC17–UC19).\\ \hline
+Đầu trang & Bộ chọn không gian với các mục Cá nhân, Nhóm Gia đình và Quản lý nhóm (UC05–UC07); chuông mở hộp thư thông báo (UC14); ảnh đại diện mở menu tài khoản.\\ \hline
+Menu tài khoản & Hồ sơ cá nhân (UC04-A), Cài đặt (UC04-B), Đổi mật khẩu (UC03-B), Thống kê (UC21), Đăng xuất (UC02-B).\\ \hline
+Tìm kiếm & Ô tìm kiếm toàn cục ở Trang chủ (UC20); màn Tủ lạnh chỉ có nút bộ lọc.\\ \hline
+Khu vực quản trị & Danh mục dùng chung (thực phẩm dùng chung, loại mặt hàng, đơn vị đo, công thức mẫu: UC23), Tài khoản người dùng (UC24), Cấu hình hệ thống (UC25).\\ \hline
+\end{longtable}
+
+Hình~\ref{fig:dieu-huong} minh họa các đường điều hướng chính giữa các nhóm màn hình.
+
+\diagram[\textwidth]{c4-01-dieu-huong}{Sơ đồ điều hướng giữa các nhóm màn hình}{fig:dieu-huong}
+
+\subsubsection{Quy ước nhập liệu, cử chỉ và phản hồi}
+Các quy ước dưới đây được áp dụng nhất quán ở mọi use case:
+\begin{itemize}[nosep]
+  \item \textbf{Kiểm tra dữ liệu nhập:} thiếu trường bắt buộc hiện \msg{MSG01}; giá trị sai định dạng hiện lỗi dưới từng ô theo mẫu \msg{MSG02} (“\{Tên trường\} không hợp lệ: \{yêu cầu\}.”); số lượng sai hiện \msg{MSG16}. Trường bắt buộc có dấu sao ở nhãn; hạn chế về độ dài hoặc định dạng được ghi ngay dưới ô nhập (ví dụ “$2$–$50$ ký tự”).
+  \item \textbf{Nút chính:} nằm trong thanh cố định ở chân màn; bị làm mờ cho tới khi dữ liệu hợp lệ hoặc có thay đổi (ví dụ nút “Lưu” ở hồ sơ cá nhân).
+  \item \textbf{Phản hồi thành công:} thông báo ngắn “Đã lưu thay đổi.” (\msg{MSG10}) dưới dạng toast; một số cài đặt lưu ngay khi đổi, không có nút lưu.
+  \item \textbf{Xác nhận:} hành động khó hoàn tác (thu hồi mã mời, xóa thành viên, xóa tài khoản, loại bỏ lô) đi qua hộp thoại \msg{MSG19}, nút hủy nằm cạnh nút xác nhận.
+  \item \textbf{Lỗi mạng và xung đột:} mất kết nối hiện \msg{MSG33} dạng toast với nút “Thử lại” và thao tác không được lưu; dữ liệu bị người khác thay đổi hiện \msg{MSG35} trong hộp thoại có nút nêu rõ hành động tiếp theo. Ứng dụng không có hàng đợi ngoại tuyến hay đồng bộ thời gian thực (định hướng phát triển).
+  \item \textbf{Trạng thái tải và rỗng:} mỗi danh sách có màn đang tải và màn rỗng riêng kèm lời gợi ý hành động (ví dụ “Tủ lạnh trống” ở UC12).
+  \item \textbf{Cử chỉ:} chạm để mở chi tiết hoặc đánh dấu; vuốt ngang trên một lô để thao tác nhanh (UC12); kéo thả món sang ô bữa khác trong lịch tuần (UC17); kéo thanh trượt để chọn số ngày nhắc (UC04); cuộn dọc nội dung trong khi thanh nút cuối màn đứng yên.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Các màn hình của use case tầng 1}\label{sec:hifi-tang1}
+Mỗi use case dưới đây được mô tả theo bốn phần: các màn và luồng, bố cục, cây thành phần của màn tiêu biểu, và xử lý dữ liệu nhập và cử chỉ.
+
+% ---- UC04 ----
+\subsubsection{UC04 – Hồ sơ và thiết lập nhắc nhở}
+\textbf{Màn và luồng.} Trang gồm luồng A (cập nhật hồ sơ: menu tài khoản, hồ sơ cá nhân, chọn nguồn ảnh, đã chọn ảnh mới, đã lưu), luồng B (cài đặt thông báo: chưa cấp quyền, đổi ngưỡng $N$, đã cấp quyền), luồng C (xóa tài khoản) và các ngoại lệ về họ tên, ảnh, mất kết nối và trưởng nhóm chưa thể xóa tài khoản.
+
+\textbf{Bố cục.} Màn Hồ sơ cá nhân xếp dọc: ảnh đại diện chữ cái đầu và nút “Đổi ảnh”, ô họ tên, ô email bị khóa, lựa chọn ngôn ngữ hiển thị; nút “Lưu” cố định ở chân màn. Màn Cài đặt thông báo xếp dọc: khối cảnh báo quyền thông báo, thanh trượt ngưỡng nhắc, câu ví dụ, ba công tắc, dòng giờ nhắc chỉ đọc.
+
+\hinhhai{hifi/uc04-a2}{UC04 · A2 Hồ sơ cá nhân}{hifi/uc04-b3}{UC04 · B3 Đổi ngưỡng $N=5$}{Màn hi-fi của UC04}{fig:hifi-uc04}
+
+\textbf{Cây thành phần (Cài đặt thông báo).}
+\begin{itemize}[nosep]
+  \item \texttt{SubHeader} “Cài đặt thông báo”
+  \item \texttt{ScrollView}
+  \begin{itemize}[nosep]
+    \item \texttt{Banner} (vàng) “Thông báo đang tắt…” và \texttt{TextButton} “Mở Cài đặt” khi chưa cấp quyền
+    \item Khối ngưỡng nhắc: nhãn, giá trị “$5$ ngày”, thanh trượt $1$–$7$ với các vạch số, dòng giải thích, \texttt{Banner} ví dụ ngày nhắc
+    \item Danh sách công tắc: Nhắc hạn dùng, Phân công mua sắm, Hoạt động nhóm
+    \item Dòng “Giờ nhắc hằng ngày” $08{:}00$ kèm biểu tượng khóa
+  \end{itemize}
+  \item \texttt{Toast} “Đã lưu thay đổi.”
+\end{itemize}
+
+\textbf{Nhập liệu và cử chỉ.} Họ tên $2$–$50$ ký tự, lỗi hiện theo \msg{MSG02}; email chỉ đọc. Ảnh chọn từ máy ảnh hoặc thư viện, ảnh không hợp lệ hiện \msg{MSG02}. Cài đặt thông báo lưu ngay khi kéo thanh trượt hoặc gạt công tắc, không có nút lưu; ngưỡng $N$ chỉ nhận số nguyên từ $1$ đến $7$, giờ nhắc cố định theo cấu hình hệ thống (\br{BR13}). Tắt nhắc hạn dùng không khóa thanh trượt (\br{BR12}). Với quản trị viên, hai công tắc Phân công mua sắm và Hoạt động nhóm bị ẩn vì không áp dụng. Xóa tài khoản yêu cầu nhập lại mật khẩu và xác nhận \msg{MSG19}; trưởng nhóm còn thành viên khác bị chặn bằng \msg{MSG24}.
+
+% ---- UC06 ----
+\subsubsection{UC06 – Mời và tham gia nhóm bằng mã mời}
+\textbf{Màn và luồng.} Luồng A dành cho trưởng nhóm: bộ chọn không gian, màn Gia đình, Mời thành viên với mã còn hiệu lực, bảng chia sẻ của hệ điều hành, xác nhận tạo mã mới, mã mới đã tạo, xác nhận thu hồi và màn không còn mã hiệu lực. Luồng B dành cho người được mời: bộ chọn không gian, màn Gia đình khi chưa có nhóm, nhập mã mời, xác nhận tham gia và Trang chủ của nhóm. Các ngoại lệ gồm không còn là trưởng nhóm, nhóm đã đủ thành viên (\msg{MSG09}), mã hết hạn, mã không hợp lệ (\msg{MSG07}), đang ở nhóm khác (\msg{MSG08}), xin quyền camera, quét mã QR và mở liên kết mời từ tin nhắn.
+
+\textbf{Bố cục.} Màn Mời thành viên đặt mã mời tám ký tự cỡ lớn, chia hai nhóm bốn ký tự, trong một thẻ cùng mã QR, nhãn “Còn hiệu lực”, thời gian còn lại và thời điểm hết hạn; bên dưới là nút “Chia sẻ” chiếm cả hàng và hai nút cạnh nhau “Tạo mã mới” và “Thu hồi”. Màn Tham gia nhóm gồm một ô nhập mã, dòng ngăn cách “hoặc” và nút “Quét mã QR”; nút “Tiếp tục” cố định ở chân màn.
+
+\hinhhai{hifi/uc06-a3}{UC06 · A3 Mời thành viên}{hifi/uc06-b3}{UC06 · B3 Nhập mã mời}{Màn hi-fi của UC06}{fig:hifi-uc06}
+
+\textbf{Cây thành phần (Mời thành viên).}
+\begin{itemize}[nosep]
+  \item \texttt{SubHeader} “Mời thành viên”, dòng phụ là tên nhóm
+  \item Thẻ mã mời: nhãn “Mã mời”, chữ mã, \texttt{QRCode}, \texttt{StatusChip} “Còn hiệu lực”, thời gian còn lại, thời điểm hết hạn
+  \item Dòng hướng dẫn cho người nhận
+  \item \texttt{Button} “Chia sẻ” (chính), hàng hai \texttt{Button}: “Tạo mã mới” (phụ), “Thu hồi” (nguy hiểm)
+  \item \texttt{Dialog} xác nhận (\msg{MSG19}) cho “Tạo mã mới” và “Thu hồi”
+\end{itemize}
+
+\textbf{Nhập liệu và cử chỉ.} Mã mời gồm tám ký tự, chỉ dùng ký tự hợp lệ và không gồm $0$, $\mathrm{O}$, $1$, $\mathrm{I}$ (\br{BR06}); ô nhập hiển thị mã theo hai nhóm bốn ký tự. Mã sai, hết hạn hoặc đã bị thu hồi đều hiện một thông điệp \msg{MSG07}. Nút “Chia sẻ” mở bảng chia sẻ của hệ điều hành với liên kết mời do máy chủ trả về. “Quét mã QR” xin quyền camera trước khi mở máy quét. Thời gian còn lại là số giờ và phút tính từ thời điểm hết hạn máy chủ trả về.
+
+% ---- UC10 ----
+\subsubsection{UC10 – Bổ sung nguyên liệu thiếu}
+\textbf{Màn và luồng.} Biến thể A (từ lịch bữa ăn): chọn khoảng ngày trên màn Kế hoạch, danh sách đề xuất nguyên liệu, danh sách mới được tạo. Biến thể B (từ một công thức): chi tiết công thức, chọn nguyên liệu thiếu, đã thêm vào danh sách. Các ngoại lệ gồm tủ đã đủ nguyên liệu (\msg{MSG15}), gộp vào danh sách có sẵn, nguyên liệu không quy đổi được đơn vị và danh sách đích vừa bị người khác đổi (\msg{MSG35}).
+
+\textbf{Bố cục.} Màn đề xuất gồm khối thông tin ở đầu, ô chọn ngày dự kiến mua, danh sách nguyên liệu mỗi dòng có hộp chọn, tên, dòng “Dùng cho: món · ngày” và ô số lượng cùng đơn vị; hai nút “Tạo danh sách” và “Gộp vào danh sách có sẵn” cố định ở chân màn. Ở biến thể B, nguyên liệu thiếu hiện trong bảng “Thêm phần thiếu” trượt từ dưới lên trên màn chi tiết công thức: mỗi dòng có hộp chọn, tên, lượng cần mua và lý do (ví dụ “Không có trong tủ”); nguyên liệu tùy chọn không được chọn sẵn; dưới cùng là ô chọn danh sách đích và nút “Thêm”. Biến thể B không cho sửa số lượng.
+
+\hinhhai{hifi/uc10-a2}{UC10 · A2 Danh sách đề xuất}{hifi/uc10-b2}{UC10 · B2 Thêm phần thiếu}{Màn hi-fi của UC10}{fig:hifi-uc10}
+
+\textbf{Cây thành phần (Danh sách đề xuất).}
+\begin{itemize}[nosep]
+  \item \texttt{SubHeader} “Nguyên liệu cần mua”, dòng phụ nêu khoảng ngày và nhóm
+  \item \texttt{ScrollView}: \texttt{Banner} (món không gắn công thức bị bỏ qua), ô chọn ngày (\texttt{Field} có biểu tượng lịch), danh sách hàng gồm \texttt{Checkbox}, tên, dòng “Dùng cho…”, ô số lượng, đơn vị
+  \item \texttt{BottomCtaBar}: \texttt{Button} “Tạo danh sách”, \texttt{Button} “Gộp vào danh sách có sẵn”
+  \item Biến thể B: \texttt{BottomSheet} “Thêm phần thiếu” gồm các hàng \texttt{Checkbox}, ô chọn danh sách đích (mặc định là danh sách chưa hoàn tất có ngày dự kiến gần nhất, hoặc “Tạo danh sách mới”) và \texttt{Button} “Thêm”
+\end{itemize}
+
+\textbf{Nhập liệu và cử chỉ.} Ngày dự kiến mua mặc định là hôm nay và chọn bằng bộ chọn ngày. Số lượng là số dương tối đa hai chữ số thập phân; bỏ chọn một dòng thì loại nguyên liệu đó khỏi danh sách. Khi nguyên liệu khác đơn vị so với tủ và không quy đổi được, ứng dụng nêu rõ dòng nào không xác định được lượng. Khi danh sách đích bị người khác đổi trong lúc chọn, hộp thoại \msg{MSG35} mời chọn lại danh sách.
+
+% ---- UC11 ----
+\subsubsection{UC11 – Nhập thực phẩm vào tủ lạnh}
+\textbf{Màn và luồng.} Biến thể A (chuyển mặt hàng đã mua vào tủ): danh sách mua sắm đã mua $2/3$, rà soát vị trí và hạn dùng, kết quả đã cất vào tủ. Biến thể B (nhập tay): màn Tủ lạnh, chọn thực phẩm từ gợi ý, biểu mẫu đã điền sẵn, lô mới trong tab Cánh tủ. Các ngoại lệ của A: mặt hàng tên tự do (chọn thực phẩm hoặc bỏ qua), đổi vị trí và tính lại hạn, hạn trước ngày mua (\msg{MSG14}), đã nhập tủ từ thiết bị khác. Các ngoại lệ của B: thêm thực phẩm mới, thiếu trường bắt buộc (\msg{MSG01}), số lượng không hợp lệ (\msg{MSG16}), hạn trước ngày mua (\msg{MSG14}) và lưu lô đã quá hạn.
+
+\textbf{Bố cục.} Màn rà soát hiển thị mỗi mặt hàng trong một thẻ: dòng tên và số lượng, dòng ngày mua và giá, rồi hai ô cạnh nhau “Vị trí” và “Hạn dùng” với chú thích “đề xuất theo vị trí”. Màn nhập tay là một biểu mẫu dọc gồm Thực phẩm, Số lượng và Đơn vị cạnh nhau, Vị trí lưu trữ, Ngày mua và Ngày hết hạn cạnh nhau, Ghi chú; nút “Lưu” ở chân màn.
+
+\hinhhai{hifi/uc11-a2}{UC11 · A2 Rà soát vị trí và hạn dùng}{hifi/uc11-b3}{UC11 · B3 Biểu mẫu đã điền sẵn}{Màn hi-fi của UC11}{fig:hifi-uc11}
+
+\textbf{Cây thành phần (Biểu mẫu nhập tay).}
+\begin{itemize}[nosep]
+  \item \texttt{SubHeader} “Thêm thực phẩm”, nút đóng, dòng phụ “Tủ lạnh · Nhóm Gia đình”
+  \item \texttt{KeyboardAwareScrollView}
+  \begin{itemize}[nosep]
+    \item \texttt{Field} Thực phẩm (có gợi ý, có lối “Thêm thực phẩm mới”)
+    \item Hàng: \texttt{Field} Số lượng, ô chọn Đơn vị
+    \item Ô chọn Vị trí lưu trữ
+    \item Hàng: ô ngày Ngày mua, ô ngày Ngày hết hạn kèm chú thích “đề xuất theo vị trí (BR11)”
+    \item \texttt{Field} Ghi chú (tối đa $200$ ký tự)
+  \end{itemize}
+  \item \texttt{BottomCtaBar}: \texttt{Button} “Lưu”
+\end{itemize}
+
+\textbf{Nhập liệu và cử chỉ.} Chọn thực phẩm từ gợi ý thì đơn vị, vị trí mặc định, ngày mua là hôm nay và ngày hết hạn đề xuất được điền sẵn (\br{BR11}); đổi vị trí thì hạn đề xuất được tính lại, trừ khi người dùng đã tự sửa ngày. Số lượng dương tối đa hai chữ số thập phân (\br{BR14}); ngày hết hạn không trước ngày mua. Ngày hết hạn đã qua vẫn lưu được sau khi xác nhận, lô có trạng thái Đã hết hạn. Ở biến thể A, nút “Xác nhận” xử lý cả danh sách; mặt hàng đã được nhập từ thiết bị khác hiện kết quả đã có thay vì tạo lô thứ hai.
+
+% ---- UC18 ----
+\subsubsection{UC18 – Gợi ý món từ thực phẩm sẵn có}
+\textbf{Màn và luồng.} Danh sách món gợi ý, bảng bộ lọc (bữa, khẩu phần) và bảng thêm món vào lịch. Ngoại lệ: tủ lạnh trống và chưa có món phù hợp (\msg{MSG31}).
+
+\textbf{Bố cục.} Dòng phụ của thanh tiêu đề nêu “Từ thực phẩm sẵn có”; nhãn tóm tắt bộ lọc (“Bữa tối · $4$ khẩu phần”) nằm dưới thanh tiêu đề, biểu tượng bộ lọc ở góc phải. Mỗi món là một thẻ: ảnh (ô giữ chỗ khi chưa có ảnh), tên, thời gian nấu, danh sách thực phẩm được dùng, các nhãn tình trạng nguyên liệu và hai nút “Thêm vào lịch” và “Xem công thức”. Bảng “Thêm vào lịch” trượt từ dưới lên với ngày, bữa (Sáng, Trưa, Tối), khẩu phần mặc định bằng số thành viên và nút “Thêm”.
+
+\hinhhai{hifi/uc18-02}{UC18 · 02 Danh sách món gợi ý}{hifi/uc18-03}{UC18 · 03 Thêm vào lịch}{Màn hi-fi của UC18}{fig:hifi-uc18}
+
+\textbf{Cây thành phần (Danh sách gợi ý).}
+\begin{itemize}[nosep]
+  \item \texttt{SubHeader} “Gợi ý món ăn” kèm biểu tượng bộ lọc
+  \item \texttt{Pill} tóm tắt bộ lọc
+  \item \texttt{ScrollView}: danh sách \texttt{SuggestionCard}, mỗi thẻ gồm \texttt{MediaImage}, tên và thời gian, các \texttt{StatusChip} (Thiếu $n$ nguyên liệu, Đủ nguyên liệu, tên thực phẩm kèm “Còn $k$ ngày”), \texttt{Button} “Thêm vào lịch”, \texttt{TextButton} “Xem công thức”
+  \item \texttt{BottomSheet} lọc và \texttt{BottomSheet} thêm vào lịch (\texttt{Pill} chọn bữa, \texttt{Stepper} khẩu phần, \texttt{Button} “Thêm”)
+\end{itemize}
+
+\textbf{Nhập liệu và cử chỉ.} Món được xếp ưu tiên dùng thực phẩm sắp hết hạn; nhãn “Còn $k$ ngày” màu vàng cho thấy mức gấp. Chạm vào thẻ hoặc “Xem công thức” mở chi tiết công thức. Khẩu phần trong bảng thêm vào lịch tăng giảm bằng \texttt{Stepper}. Khi tủ trống hoặc không có món đạt ngưỡng phù hợp (\msg{MSG31}), danh sách được thay bằng màn trạng thái riêng.
+
+% ---- UC19 ----
+\subsubsection{UC19 – Xác nhận đã nấu}
+\textbf{Màn và luồng.} Chọn món “Đã nấu” trên màn Kế hoạch chế độ ngày, xem trước trừ kho, món đã nấu (khóa). Ngoại lệ: thiếu tồn kho và lô đã hết hạn (phần thiếu dùng nguồn ngoài tủ), bỏ qua trừ kho, tồn kho vừa thay đổi (\msg{MSG35}) và món đã nấu trên thiết bị khác.
+
+\textbf{Bố cục.} Màn Kế hoạch chế độ ngày chia ba nhóm Sáng, Trưa, Tối; mỗi món là một thẻ có nhãn trạng thái (Dự kiến, Đã nấu) và ba nút “Sửa”, “Xóa”, “Đã nấu”; món đã nấu bị khóa và hiện biểu tượng khóa với chữ “Không sửa được”. Màn xem trước trừ kho có đầu màn là khẩu phần thực tế với bộ tăng giảm, tiếp theo là từng nguyên liệu, dưới mỗi nguyên liệu là các lô sẽ trừ.
+
+\hinhhai{hifi/uc19-01}{UC19 · 01 Chọn món “Đã nấu”}{hifi/uc19-02}{UC19 · 02 Xem trước trừ kho}{Màn hi-fi của UC19}{fig:hifi-uc19}
+
+\textbf{Cây thành phần (Xem trước trừ kho).}
+\begin{itemize}[nosep]
+  \item \texttt{SubHeader} “Xác nhận đã nấu”, nút đóng, dòng phụ nêu món và bữa
+  \item Hàng khẩu phần thực tế với \texttt{Stepper}, dòng giải thích FEFO
+  \item Danh sách nguyên liệu: tiêu đề “Cà chua · cần $0{,}5$ kg”, các hàng lô gồm “Lô HSD dd/MM”, dòng “Còn $k$ ngày”, ô số lượng trừ, đơn vị
+  \item \texttt{BottomCtaBar}: \texttt{Button} “Xác nhận”, \texttt{Button} “Bỏ qua trừ kho”
+  \item \texttt{Dialog} xác nhận khi bỏ qua trừ kho hoặc khi có xung đột
+\end{itemize}
+
+\textbf{Nhập liệu và cử chỉ.} Đổi khẩu phần thì số lượng cần dùng và lượng trừ đề xuất được tính lại. Hệ thống phân bổ lượng trừ theo FEFO (lô hạn gần nhất trước) và điền sẵn vào ô số lượng của từng lô. Lô đã hết hạn và phần thiếu được báo rõ; phần thiếu được ghi nhận là dùng nguồn ngoài tủ. Xác nhận thành công đổi thẻ món sang trạng thái đã nấu và khóa không cho sửa.
+
+% ---- UC21 ----
+\subsubsection{UC21 – Báo cáo mua sắm, tiêu thụ, lãng phí}
+\textbf{Màn và luồng.} Luồng A xem báo cáo tiêu thụ (menu tài khoản, tab Mua sắm ở mức tối giản, tab Tiêu thụ). Luồng B xem báo cáo lãng phí (tab Lãng phí tháng này, cuộn tới danh sách, chọn khoảng tùy chọn, kết quả khoảng tùy chọn). Ngoại lệ: khoảng thời gian không hợp lệ (\msg{MSG25}), không có dữ liệu (\msg{MSG26}) và không có thực phẩm bị bỏ.
+
+\textbf{Bố cục.} Màn Thống kê có tab phân đoạn Mua sắm, Tiêu thụ, Lãng phí; hàng chip khoảng thời gian (Tuần này, Tháng này, Tùy chọn) và dòng khoảng ngày; ba thẻ chỉ số (lô bỏ đi, giá trị lãng phí, tỷ lệ lãng phí) có so sánh với kỳ trước; biểu đồ cột lãng phí theo tuần; thanh phân đoạn theo lý do với chú giải; danh sách “Bị bỏ nhiều nhất”.
+
+\hinhhai{hifi/uc21-b1}{UC21 · B1 Tab Lãng phí}{hifi/uc21-a3}{UC21 · A3 Tab Tiêu thụ}{Màn hi-fi của UC21}{fig:hifi-uc21}
+
+\textbf{Cây thành phần (Tab Lãng phí).}
+\begin{itemize}[nosep]
+  \item \texttt{SubHeader} “Thống kê”, dòng phụ là tên nhóm
+  \item \texttt{SegmentedTabs} ba tab; hàng \texttt{Pill} khoảng thời gian
+  \item \texttt{ScrollView}: ba thẻ chỉ số; thẻ biểu đồ cột (\texttt{charts}) với trục tuần; thẻ lý do với thanh phân đoạn và chú giải; danh sách thực phẩm bị bỏ nhiều nhất
+  \item \texttt{BottomCtaBar}: \texttt{Button} “Xuất báo cáo”
+  \item \texttt{BottomSheet} chọn khoảng tùy chọn với hai ô ngày
+\end{itemize}
+
+\textbf{Nhập liệu và cử chỉ.} Chạm chip hoặc tab thì tải lại số liệu cho khoảng tương ứng. Khoảng tùy chọn gồm ngày bắt đầu và ngày kết thúc; ngày bắt đầu sau ngày kết thúc hiện \msg{MSG25}. Khoảng không có dữ liệu hiện \msg{MSG26} thay cho biểu đồ. Lô thiếu đơn giá chỉ tính vào số lượng, không cộng vào giá trị (\br{BR21}). Biểu đồ không chỉ dựa vào màu: cột có nhãn giá trị, chú giải ghi cả tên và số lượng của từng lý do.
+
+% ---- UC22 ----
+\subsubsection{UC22 – Xuất báo cáo}
+\textbf{Màn và luồng.} Từ nút “Xuất báo cáo” của UC21 (tab Lãng phí và tab Tiêu thụ), người dùng chọn PDF hoặc CSV, thấy màn đang tạo tệp, rồi mở bảng chia sẻ của hệ điều hành. Ngoại lệ: kết xuất thất bại, tệp có lô thiếu đơn giá và đóng bảng chia sẻ khi chưa lưu.
+
+\textbf{Bố cục.} Bảng chọn định dạng trượt từ dưới lên trên nền màn Thống kê đã được làm mờ: tiêu đề “Xuất báo cáo lãng phí · khoảng ngày”, hai lựa chọn “PDF – có biểu đồ” và “CSV – bảng dữ liệu”, nút “Hủy” tách riêng. Báo lỗi dùng hộp thoại có hai nút.
+
+\hinhhai{hifi/uc22-01}{UC22 · 01 Chọn định dạng}{hifi/uc22-e01}{UC22 · E01 Kết xuất thất bại}{Màn hi-fi của UC22}{fig:hifi-uc22}
+
+\textbf{Cây thành phần (Chọn định dạng).}
+\begin{itemize}[nosep]
+  \item Màn Thống kê của UC21 làm nền, phủ lớp mờ
+  \item \texttt{BottomSheet} (kiểu action sheet): dòng tiêu đề, hai hàng chọn định dạng, nút “Hủy”
+  \item \texttt{Dialog} lỗi “Không thể xuất báo cáo” với \texttt{Button} “Thử lại” và \texttt{TextButton} “Đóng”
+\end{itemize}
+
+\textbf{Nhập liệu và cử chỉ.} Việc xuất chạy bất đồng bộ qua các trạng thái chờ, sẵn sàng hoặc thất bại; trong lúc chờ nút xuất bị làm mờ. Thất bại hiện hộp thoại lỗi với “Thử lại”; thành công mở bảng chia sẻ của hệ điều hành, đóng bảng mà chưa lưu thì không còn gì thay đổi. Tệp có lô thiếu đơn giá kèm ghi chú nêu các lô này không được tính vào giá trị.
+
+% ---------------------------------------------------------------------
+\subsection{Các màn hình của use case tầng 2 và 3}\label{sec:hifi-tang23}
+Các use case tầng 2 và 3 được trình bày qua một màn tiêu biểu mỗi use case (Hình~\ref{fig:hifi-t23-a}–\ref{fig:hifi-t23-f}). Bảng~\ref{tab:hifi-tang23} nêu bố cục chính và điểm cần lưu ý khi nhập liệu và thao tác.
+
+\hinhba{hifi/uc01-02}{UC01 · 02 Nhập mã}{hifi/uc02-a2}{UC02 · A2 Đăng nhập}{hifi/uc03-a1}{UC03 · A1 Quên mật khẩu}{Màn hi-fi của UC01, UC02 và UC03}{fig:hifi-t23-a}
+
+\hinhba{hifi/uc05-a2}{UC05 · A2 Gia đình (trưởng nhóm)}{hifi/uc07-a3}{UC07 · A3 Xác nhận xóa}{hifi/uc08-03}{UC08 · 03 Chi tiết danh sách}{Màn hi-fi của UC05, UC07 và UC08}{fig:hifi-t23-b}
+
+\hinhba{hifi/uc09-02}{UC09 · 02 Thanh nhập nhanh}{hifi/uc12-a1}{UC12 · A1 Tủ lạnh}{hifi/uc13-b2}{UC13 · B2 Nhập lượng đã dùng}{Màn hi-fi của UC09, UC12 và UC13}{fig:hifi-t23-c}
+
+\hinhba{hifi/uc14-03}{UC14 · 03 Hộp thư thông báo}{hifi/uc15-01}{UC15 · 01 Bộ sưu tập công thức}{hifi/uc16-01}{UC16 · 01 Chi tiết công thức}{Màn hi-fi của UC14, UC15 và UC16}{fig:hifi-t23-d}
+
+\hinhba{hifi/uc17-a1}{UC17 · A1 Kế hoạch tuần}{hifi/uc20-02}{UC20 · 02 Kết quả tìm kiếm}{hifi/uc23-02}{UC23 · 02 Loại mặt hàng}{Màn hi-fi của UC17, UC20 và UC23}{fig:hifi-t23-e}
+
+\hinhhai{hifi/uc24-01}{UC24 · 01 Tài khoản người dùng}{hifi/uc25-01}{UC25 · 01 Cấu hình hệ thống}{Màn hi-fi của UC24 và UC25}{fig:hifi-t23-f}
+
+\begin{longtable}{|C{1.2cm}|L{4.6cm}|L{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth-1.2cm-4.6cm\relax}|}
+\caption{Màn tiêu biểu và lưu ý của các use case tầng 2 và 3}\label{tab:hifi-tang23}\\
+\hline
+\hd{UC} & \hd{Bố cục và thành phần chính} & \hd{Nhập liệu, cử chỉ và lưu ý}\\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{UC} & \hd{Bố cục và thành phần chính} & \hd{Nhập liệu, cử chỉ và lưu ý}\\ \hline
+\endhead
+UC01 & Màn “Xác thực email” gồm sáu ô \texttt{OtpInput}, dòng đếm ngược “Mã hết hạn sau mm:ss” và nút “Gửi lại mã (sau $45$ giây)” bị làm mờ. & Tự gửi khi nhập đủ sáu số, không có nút xác nhận; mã sai hiện \msg{MSG04}; email đã dùng hiện \msg{MSG03} kèm nút đăng nhập bằng email đó. Mật khẩu $8$–$32$ ký tự có chữ hoa, chữ thường và chữ số (\br{BR01}).\\ \hline
+UC02 & Màn đăng nhập có ô email, ô mật khẩu, liên kết “Quên mật khẩu?”, lối “Tạo tài khoản” và nút “Đăng nhập” ở chân màn. & Sai thông tin hiện \msg{MSG05}; khóa tạm $15$ phút hiện \msg{MSG06}; tài khoản chưa xác thực hiện \msg{MSG34}. Đăng xuất đi qua menu tài khoản và hộp thoại \msg{MSG19}.\\ \hline
+UC03 & Quên mật khẩu có một ô email và nút “Gửi mã”; sau đó nhập mã sáu chữ số và đặt mật khẩu mới; đổi mật khẩu có ba ô. & Mật khẩu mới theo \br{BR01}; ô xác nhận phải trùng ô mật khẩu mới.\\ \hline
+UC05 & Màn Gia đình có thẻ nhóm kèm số thành viên, danh sách thành viên với nhãn vai trò, mục “Hoạt động gần đây”, nút “Rời nhóm” và nút “Mời thành viên” ở chân màn; trưởng nhóm có thêm menu trên từng thành viên. & Tên nhóm hợp lệ theo \msg{MSG02}; tạo nhóm cho chọn sao chép dữ liệu cá nhân, mặc định không chọn.\\ \hline
+UC07 & Menu thành viên mở các thao tác xóa và chuyển quyền; hộp thoại xác nhận nêu hệ quả (ví dụ mặt hàng đang giao cho thành viên bị xóa sẽ trở về “Cần mua”) với nút nguy hiểm “Xóa khỏi nhóm”. & Mọi thao tác qua \msg{MSG19}; trưởng nhóm còn thành viên khác không rời được (\msg{MSG24}); trưởng nhóm duy nhất rời thì nhóm giải tán.\\ \hline
+UC08 & Chi tiết danh sách có tiêu đề, ngày dự kiến mua, trạng thái, tiến độ đã mua, thanh “Thêm nhanh” và danh sách mặt hàng. & Thanh thêm nhanh nhận gợi ý nhập như “$2$ bó rau muống”; mặt hàng trùng được gộp (\msg{MSG11}); trưởng nhóm chọn nhiều mặt hàng để phân công người mua.\\ \hline
+UC09 & Chạm ô tròn để đánh dấu; bảng nhập nhanh trượt từ dưới lên để nhập số lượng thực tế và đơn giá, có nút “Cho vào tủ lạnh” (nối UC11) và “Xong”. & Có thao tác hoàn tác đánh dấu; mặt hàng giao cho người khác hiện \msg{MSG12}; xung đột hiện \msg{MSG35}.\\ \hline
+UC12 & Thẻ tổng hợp ba số (tổng, sắp hết hạn, đã hết hạn), chip vị trí, nút thêm, bộ sắp xếp và danh sách lô. & Chip vị trí lọc tức thì; nhãn hạn dùng luôn có chữ (\nfr{NFR04}); vuốt trên lô để thao tác nhanh; bảng lọc theo loại thực phẩm.\\ \hline
+UC13 & Bảng “Đã dùng” trượt từ dưới lên: ô lượng sử dụng, chip “Một nửa” và “Hết”, khối “Sẽ trừ theo FEFO” liệt kê các lô bị trừ và lối “Chọn lô cụ thể…”. & Vượt lượng còn lại hiện \msg{MSG17}; “Chọn lô cụ thể” trừ riêng một lô; loại bỏ lô ghi lý do (hết hạn, hỏng, khác).\\ \hline
+UC14 & Hộp thư “Thông báo” nhóm theo “Hôm nay” và “Hôm qua”; thông báo chưa đọc có nền xanh nhạt và chấm xanh; chuông ở đầu trang có chấm báo mới. & Nội dung do máy chủ sinh (“Có $n$ lô thực phẩm sắp hoặc vừa hết hạn…”); chạm để mở danh sách sắp hết hạn.\\ \hline
+UC15 & Ba tab “Của tôi”, “Yêu thích”, “Công thức mẫu”; hàng “Tạo công thức” nét đứt; mỗi công thức là một thẻ có ảnh, tên, thời gian, khẩu phần chuẩn và biểu tượng yêu thích. & Thiếu trường hiện \msg{MSG01}, \msg{MSG02}; xóa qua \msg{MSG19}; công thức mẫu chỉ xem.\\ \hline
+UC16 & Chi tiết công thức có ảnh bìa, bộ đổi khẩu phần, danh sách nguyên liệu kèm nhãn Đủ hoặc Thiếu và ba nút ở chân màn: “Thêm phần thiếu vào danh sách mua sắm”, “Thêm vào lịch”, “Đã nấu”. & Đổi khẩu phần tính lại lượng; “Thêm phần thiếu…” mở bảng của UC10; “Thêm vào lịch” mở bảng của UC18; “Đã nấu” bị vô hiệu khi không có món dự kiến dùng công thức.\\ \hline
+UC17 & Lịch tuần là lưới $7$ ngày $\times$ $3$ bữa, ô có món hiển thị tên và biểu tượng đủ hoặc thiếu nguyên liệu; chế độ ngày liệt kê theo bữa. & Chạm dấu cộng ở một ô để thêm món; kéo thả để chuyển món; xóa có hoàn tác; ngày ngoài giới hạn hiện \msg{MSG28}.\\ \hline
+UC20 & Ô tìm kiếm toàn cục ở Trang chủ; kết quả gom thành các nhóm “Trong tủ lạnh”, “Công thức”, “Danh mục thực phẩm” kèm số lượng; biểu tượng bộ lọc cạnh ô tìm. & Lọc theo danh mục ở bảng riêng; kết quả thực phẩm trong tủ vẫn hiện nhãn hạn dùng.\\ \hline
+UC23 & Trang Quản trị gồm bốn danh mục; mỗi danh mục là một danh sách có nhãn Đang dùng hoặc Ngừng sử dụng, hàng “Thêm” nét đứt và màn sửa. & Quản trị viên vào trang riêng không có thanh tab (\br{BR23}); các thao tác ẩn, công bố cần xác nhận.\\ \hline
+UC24 & Danh sách tài khoản có ô tìm kiếm theo email và họ tên, chip lọc trạng thái kèm số lượng (Tất cả, Hoạt động, Bị khóa) và dòng “Đăng nhập gần nhất”; chi tiết tài khoản có nút khóa. & Chỉ hiển thị lần đăng nhập gần nhất, không có ngày tạo tài khoản; khóa tài khoản cần xác nhận \msg{MSG19}.\\ \hline
+UC25 & Danh sách tham số, mỗi dòng có tên, miền giá trị, use case liên quan và giá trị hiện tại. & Sửa được; hiển thị giá trị cũ và mới trước khi lưu; lưu thành công báo \msg{MSG10}.\\ \hline
+\end{longtable}
+
+\subsection{Nhận xét}
+Bản hi-fi bám sát lo-fi về luồng và vị trí các khối nội dung, chỉ thay đổi ở những chỗ giúp giảm số bước (lưu ngay trong cài đặt thông báo), tăng khả năng đọc (nhãn trạng thái kèm chữ) hoặc phản ánh đúng dữ liệu mà máy chủ trả về. Quy ước đặt tên màn, ghi chú và mũi tên liên kết giúp ánh xạ giữa đặc tả, thiết kế và mã nguồn: một màn có thể truy từ bước của use case, tới mã màn trên Figma, tới tệp màn hình trong ứng dụng.

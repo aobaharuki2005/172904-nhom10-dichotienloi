@@ -1,0 +1,47 @@
+@startuml c4-01-dieu-huong
+!include _style.iuml
+left to right direction
+
+rectangle "Màn chào\n(UC02 · A1)" as W
+rectangle "Đăng ký, nhập mã OTP\n(UC01)" as REG
+rectangle "Đăng nhập\n(UC02 · A2)" as LOGIN
+rectangle "Quên mật khẩu\n(UC03 · A)" as FORGOT
+
+package "Khung ứng dụng người dùng (thanh tab 5 mục)" as APP {
+  rectangle "Trang chủ\n(thẻ sắp hết hạn,\nô tìm kiếm UC20)" as HOME
+  rectangle "Mua sắm\n(UC08, UC09, UC10)" as SHOP
+  rectangle "Tủ lạnh\n(UC11 – UC13)" as FRIDGE
+  rectangle "Công thức\n(UC15, UC16)" as RECIPE
+  rectangle "Kế hoạch\n(UC17 – UC19)" as PLAN
+}
+
+rectangle "Menu avatar\n(bottom sheet)" as AV
+rectangle "Hồ sơ, Cài đặt\n(UC04)" as PROF
+rectangle "Đổi mật khẩu\n(UC03 · B)" as CHG
+rectangle "Thống kê, xuất báo cáo\n(UC21, UC22)" as STAT
+rectangle "Bộ chọn không gian\n(UC05 – UC07)" as SPACE
+rectangle "Hộp thư thông báo\n(UC14)" as INBOX
+
+rectangle "Trang Quản trị\n(không có thanh tab)" as ADMIN
+rectangle "Danh mục dùng chung (UC23)\nTài khoản (UC24)\nCấu hình (UC25)" as ADM2
+
+W --> REG
+W --> LOGIN
+LOGIN --> FORGOT
+REG --> HOME : kích hoạt xong
+LOGIN --> HOME : người dùng
+LOGIN --> ADMIN : quản trị viên
+ADMIN --> ADM2
+
+HOME --> SHOP
+HOME --> FRIDGE
+HOME --> RECIPE
+HOME --> PLAN
+HOME --> AV : ảnh đại diện
+HOME --> SPACE : tên không gian
+HOME --> INBOX : chuông
+AV --> PROF
+AV --> CHG
+AV --> STAT
+AV --> W : đăng xuất (UC02 · B)
+@enduml

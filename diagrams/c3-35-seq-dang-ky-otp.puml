@@ -3,7 +3,7 @@
 autonumber "<b>0."
 hide footbox
 
-participant "Ứng dụng\nFlutter" as APP
+participant "Ứng dụng\nReact Native" as APP
 participant "API\n(AuthHandler)" as API
 participant "identity\nService" as SVC
 participant "household\n(ActivationHook)" as HK
