@@ -5,6 +5,7 @@ import (
 	"dicho/internal/kernel"
 	"dicho/internal/platform"
 	"errors"
+	"fmt"
 	"github.com/jackc/pgx/v5"
 	"sort"
 	"strings"
@@ -307,7 +308,8 @@ func (s *Service) Purchase(ctx context.Context, sid, uid string, inputs []Purcha
 			if item.Status != "to_buy" && item.Status != "assigned" {
 				return platform.Rule("BR10: Không thể đánh dấu mặt hàng này")
 			}
-			if item.AssigneeID != nil && *item.AssigneeID != uid && !in.OnBehalf {
+			onBehalf := item.AssigneeID != nil && *item.AssigneeID != uid
+			if onBehalf && !in.OnBehalf {
 				return platform.Rule("BR10: Cần xác nhận mua thay người được giao")
 			}
 			amount := item.Quantity
@@ -330,6 +332,17 @@ func (s *Service) Purchase(ctx context.Context, sid, uid string, inputs []Purcha
 			item, err = scanItem(tx.QueryRow(ctx, `UPDATE shopping.shopping_items i SET status='purchased',actual_quantity=$3,unit_price=$4,purchased_by=$5,purchased_at=$6,version=version+1 WHERE id=$1 AND space_id=$2 RETURNING `+itemColumns, item.ID, sid, amount.String(), in.UnitPrice, uid, purchased))
 			if err != nil {
 				return err
+			}
+			if onBehalf {
+				key := fmt.Sprintf("shopping.purchased_on_behalf:%s:%d", item.ID, item.Version)
+				payload := map[string]string{
+					"userId": *item.AssigneeID, "spaceId": sid, "entityId": item.ID, "type": "assignment",
+					"title": "Mặt hàng đã được mua thay",
+					"body":  fmt.Sprintf("Mặt hàng %s đã được thành viên khác mua thay.", item.Name),
+				}
+				if err := s.db.Enqueue(ctx, tx, "notification", key, payload, s.db.Clock.Now()); err != nil {
+					return err
+				}
 			}
 			results = append(results, PurchaseResult{item.ID, "purchased", item})
 			changed++

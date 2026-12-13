@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 )
 
 func api(t *testing.T, f fixture, method, path, body, uid string, version string) *httptest.ResponseRecorder {
@@ -90,5 +91,56 @@ func TestShoppingAssignmentAndLeave(t *testing.T) {
 	var assignee *string
 	if err := f.db.Pool.QueryRow(ctx, `SELECT status,assignee_id::text FROM shopping.shopping_items WHERE id=$1`, item.ID).Scan(&state, &assignee); err != nil || state != "to_buy" || assignee != nil {
 		t.Fatalf("cleanup %s %v %v", state, assignee, err)
+	}
+}
+
+func TestBuyingOnBehalfNotifiesAssigneeOnce(t *testing.T) {
+	f := setup(t)
+	ctx := context.Background()
+	if _, err := f.db.Pool.Exec(ctx, `INSERT INTO household.space_members(space_id,user_id,role,space_kind) VALUES($1,$2,'member','family')`, f.sid, f.other); err != nil {
+		t.Fatal(err)
+	}
+	list, err := f.s.CreateList(ctx, f.sid, f.uid, ListInput{Name: "Market", PlannedDate: "2026-11-09"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	item, err := f.s.AddItem(ctx, f.sid, f.uid, list.ID, ItemInput{FoodID: f.food, UnitID: f.unit, Quantity: qty("1")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := json.Marshal(map[string]string{"userId": f.other})
+	path := "/it4788/v1/spaces/" + f.sid + "/shopping-items/" + item.ID + "/assignee"
+	if w := api(t, f, "PUT", path, string(body), f.uid, "1"); w.Code != 200 {
+		t.Fatalf("assign %d %s", w.Code, w.Body.String())
+	}
+
+	var notifications []map[string]any
+	enqueue := f.db.EnqueueFunc
+	f.db.EnqueueFunc = func(ctx context.Context, tx pgx.Tx, kind, key string, payload any, at time.Time) error {
+		if kind == "notification" {
+			raw, err := json.Marshal(payload)
+			if err != nil {
+				return err
+			}
+			var event map[string]any
+			if err := json.Unmarshal(raw, &event); err != nil {
+				return err
+			}
+			notifications = append(notifications, event)
+		}
+		return enqueue(ctx, tx, kind, key, payload, at)
+	}
+
+	input := []PurchaseInput{{ItemID: item.ID, OnBehalf: true}}
+	if _, err := f.s.Purchase(ctx, f.sid, f.uid, input); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.s.Purchase(ctx, f.sid, f.uid, input); err == nil {
+		t.Fatal("duplicate purchase accepted")
+	}
+	if len(notifications) != 1 || notifications[0]["userId"] != f.other ||
+		notifications[0]["entityId"] != item.ID || notifications[0]["spaceId"] != f.sid ||
+		notifications[0]["type"] != "assignment" {
+		t.Fatalf("expected one purchase notification for the assignee, got %+v", notifications)
 	}
 }

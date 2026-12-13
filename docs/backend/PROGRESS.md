@@ -862,3 +862,9 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 - [x] Smoke K1–K5 qua backend TCP đạt 40 lượt gọi, gồm SMTP Mailpit, signed S3 và CSV/PDF. 21 lượt gọi bổ sung xác nhận origin mời cấu hình được, nhóm tủ lạnh, preview/confirm, tiền P06, lọc B02 và Swagger. Chứng cứ `fe-backend-final-smoke.json` và `fe-backend-final-probes.json` trong `output/backend-qa`.
 - [x] `c2453de`: chạy lại hai test schema và sáu test hợp đồng HTTP sau khi cho phép phát lại phản hồi P06 cũ. OpenAPI có 78 đường dẫn, 106 thao tác và 219 schema. Hướng dẫn tích hợp tại [FE-HANDOFF.md](../FE-HANDOFF.md).
 - [ ] Runner GitLab, staging, FCM và App Links/Universal Links trên thiết bị thật cần kiểm riêng.
+
+### UC09 · Thông báo khi mua thay — 13/12/2026
+
+- Khi một người xác nhận mua thay, S12 ghi tác vụ thông báo cho người được giao trong cùng giao dịch cập nhật mặt hàng. Worker dùng loại thông báo phân công hiện có. Mua lại yêu cầu đã xử lý không tạo tác vụ thứ hai.
+- `TestBuyingOnBehalfNotifiesAssigneeOnce` tái hiện thiếu tác vụ trước bản sửa và đạt sau bản sửa. `make verify openapi` đạt. `make integration` đạt 855 ca, coverage tổng 86,49%.
+- Smoke backend K1–K5 đạt 39 lượt HTTP với SMTP Mailpit, S3 và CSV/PDF. Artifact local `output/backend-qa/dec13-k1-k5-smoke.json`. OpenAI, SMTP internet và FCM staging chưa chạy với credential thật.
