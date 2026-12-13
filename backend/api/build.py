@@ -38,7 +38,7 @@ put('ProfilePatch',obj({'fullName':nullable(st(minLength=2,maxLength=50)),'local
 put('Settings',obj({'reminderDays':nullable(integer(minimum=1,maximum=7)),'expiryNotifyOn':boolean(),'assignmentNotifyOn':boolean(),'activityNotifyOn':boolean(),'reminderRunAt':st(pattern=r'^\d{2}:\d{2}$'),'defaultReminderDays':integer(minimum=1,maximum=7)}))
 put('SettingsInput',obj({'reminderDays':nullable(integer(minimum=1,maximum=7)),'expiryNotifyOn':nullable(boolean()),'assignmentNotifyOn':nullable(boolean()),'activityNotifyOn':nullable(boolean())},[]))
 put('DeviceInput',obj({'deviceId':uuid,'fcmToken':st(minLength=1,maxLength=4096),'platform':enum('android','ios')},['fcmToken','platform']))
-put('Notification',obj({'id':uuid,'title':text,'body':text,'type':text,'readAt':nullable(timestamp),'createdAt':timestamp}))
+put('Notification',obj({'id':uuid,'title':text,'body':text,'type':text,'readAt':nullable(timestamp),'createdAt':timestamp,'spaceId':uuid,'entityId':uuid},['id','title','body','type','readAt','createdAt']))
 put('SpaceBrief',obj({'id':uuid,'kind':enum('personal','family'),'name':text,'role':enum('leader','member'),'changeSeq':integer(minimum=0),'avatarObjectId':nullable(uuid)}))
 put('SpaceInput',obj({'name':st(minLength=3,maxLength=50),'copyPersonalData':obj({'lists':boolean(),'lots':boolean(),'recipes':boolean()},[])},['name'],examples=[{'name':'Gia đình An','copyPersonalData':{'lots':True,'recipes':True}}]))
 put('Member',obj({'userId':uuid,'role':enum('leader','member'),'fullName':text,'avatarObjectId':nullable(uuid)}))

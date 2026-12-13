@@ -100,7 +100,7 @@ func (s *Service) Handle(ctx context.Context, e platform.Event) error {
 			return nil
 		}
 		id = platform.ID()
-		tag, err := tx.Exec(ctx, "INSERT INTO notification.notifications(id,user_id,dedupe_key,title,body,type,created_at) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(dedupe_key) DO NOTHING", id, p.UserID, e.Key, p.Title, p.Body, p.Type, s.db.Clock.Now())
+		tag, err := tx.Exec(ctx, "INSERT INTO notification.notifications(id,user_id,dedupe_key,title,body,type,created_at,space_id,entity_id) VALUES($1,$2,$3,$4,$5,$6,$7,NULLIF($8,'')::uuid,NULLIF($9,'')::uuid) ON CONFLICT(dedupe_key) DO NOTHING", id, p.UserID, e.Key, p.Title, p.Body, p.Type, s.db.Clock.Now(), p.SpaceID, p.EntityID)
 		if err != nil {
 			return err
 		}

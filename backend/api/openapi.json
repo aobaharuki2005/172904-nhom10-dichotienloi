@@ -12386,6 +12386,14 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "spaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "additionalProperties": false,

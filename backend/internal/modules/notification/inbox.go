@@ -20,6 +20,8 @@ type Item struct {
 	Type      string     `json:"type"`
 	ReadAt    *time.Time `json:"readAt"`
 	CreatedAt time.Time  `json:"createdAt"`
+	SpaceID   *string    `json:"spaceId,omitempty"`
+	EntityID  *string    `json:"entityId,omitempty"`
 }
 type Page struct {
 	Items      []Item
@@ -71,14 +73,14 @@ func (s *Service) List(ctx context.Context, user string, limit int, encoded stri
 		}
 		at, id = &cur.At, &cur.ID
 	}
-	rows, err := s.db.Pool.Query(ctx, `SELECT id::text,title,body,type,read_at,created_at FROM notification.notifications WHERE user_id=$1 AND ($2::timestamptz IS NULL OR created_at<$2 OR (created_at=$2 AND id>$3::uuid)) ORDER BY created_at DESC,id LIMIT $4`, user, at, id, limit+1)
+	rows, err := s.db.Pool.Query(ctx, `SELECT id::text,title,body,type,read_at,created_at,space_id::text,entity_id::text FROM notification.notifications WHERE user_id=$1 AND ($2::timestamptz IS NULL OR created_at<$2 OR (created_at=$2 AND id>$3::uuid)) ORDER BY created_at DESC,id LIMIT $4`, user, at, id, limit+1)
 	if err != nil {
 		return out, err
 	}
 	defer rows.Close()
 	for rows.Next() {
 		var item Item
-		if err = rows.Scan(&item.ID, &item.Title, &item.Body, &item.Type, &item.ReadAt, &item.CreatedAt); err != nil {
+		if err = rows.Scan(&item.ID, &item.Title, &item.Body, &item.Type, &item.ReadAt, &item.CreatedAt, &item.SpaceID, &item.EntityID); err != nil {
 			return out, err
 		}
 		item.CreatedAt = item.CreatedAt.UTC()

@@ -196,3 +196,37 @@ func TestNotificationEligibilityAndMissingProviderPersistOutcomes(t *testing.T) 
 		t.Fatal("disabled preference still retried")
 	}
 }
+
+func TestInboxKeepsNavigationMetadataForRecipientOnly(t *testing.T) {
+	db := testutil.NewDB(t)
+	ctx := context.Background()
+	user, other := notifyUser(t, db), notifyUser(t, db)
+	space, job := platform.ID(), platform.ID()
+	payload, _ := json.Marshal(map[string]string{
+		"userId": user, "spaceId": space, "entityId": job, "title": "Gợi ý món ăn đã sẵn sàng",
+		"body": "Mở gợi ý để xem kết quả.", "type": "activity",
+	})
+	s := New(db, nil, nil)
+	if err := s.Handle(ctx, platform.Event{Event: "notification", Key: "ai.completed:" + job, Payload: payload}); err != nil {
+		t.Fatal(err)
+	}
+	page, err := s.List(ctx, user, 20, "")
+	if err != nil || len(page.Items) != 1 {
+		t.Fatalf("owner inbox: %+v %v", page, err)
+	}
+	encoded, err := json.Marshal(page.Items[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var item map[string]any
+	if err := json.Unmarshal(encoded, &item); err != nil {
+		t.Fatal(err)
+	}
+	if item["spaceId"] != space || item["entityId"] != job {
+		t.Fatalf("missing navigation metadata: %s", encoded)
+	}
+	page, err = s.List(ctx, other, 20, "")
+	if err != nil || len(page.Items) != 0 {
+		t.Fatalf("other inbox: %+v %v", page, err)
+	}
+}

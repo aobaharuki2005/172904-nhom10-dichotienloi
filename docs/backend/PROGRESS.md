@@ -868,3 +868,9 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 - Khi một người xác nhận mua thay, S12 ghi tác vụ thông báo cho người được giao trong cùng giao dịch cập nhật mặt hàng. Worker dùng loại thông báo phân công hiện có. Mua lại yêu cầu đã xử lý không tạo tác vụ thứ hai.
 - `TestBuyingOnBehalfNotifiesAssigneeOnce` tái hiện thiếu tác vụ trước bản sửa và đạt sau bản sửa. `make verify openapi` đạt. `make integration` đạt 855 ca, coverage tổng 86,49%.
 - Smoke backend K1–K5 đạt 39 lượt HTTP với SMTP Mailpit, S3 và CSV/PDF. Artifact local `output/backend-qa/dec13-k1-k5-smoke.json`. OpenAI, SMTP internet và FCM staging chưa chạy với credential thật.
+
+### UC18 · Mở lại gợi ý AI từ Hộp thư — 13/12/2026
+
+- Migration 051 lưu đích điều hướng của thông báo và bổ sung đích cho thông báo hoàn tất AI còn hiệu lực. A17 trả trường tùy chọn `spaceId`, `entityId` theo hộp thư của người gọi. AI02 tiếp tục kiểm quyền thành viên và chủ tác vụ khi mở từ app.
+- Test tích hợp xác nhận chỉ người nhận đọc được thông báo kèm đích. `make verify` đạt, OpenAPI tái sinh giống hệt, `make integration` đạt 856 ca với coverage tổng 86,50%. Smoke K1–K5 trên backend áp dụng migration mới đạt 39 lượt HTTP.
+- Adapter SMTP đã chuyển một thư kiểm thử địa chỉ người dùng yêu cầu vào Mailpit local. Smoke SMTP staging yêu cầu STARTTLS nên thất bại khi trỏ vào Mailpit. Gửi đến Gmail cần cấu hình SMTP relay thực tế.
