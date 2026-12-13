@@ -49,13 +49,7 @@ func (s *Service) Handle(ctx context.Context, e platform.Event) error {
 		if s.email == nil {
 			return providerFailure(ctx, "Dịch vụ thư điện tử chưa được cấu hình")
 		}
-		if p.Subject == "" {
-			p.Subject = "Đi chợ tiện lợi — xác thực tài khoản"
-		}
-		if p.Code != "" {
-			p.Body = "Mã xác thực của bạn: " + p.Code + ". Không chia sẻ mã này."
-		}
-		if err := s.email.Send(ctx, p.To, p.Subject, p.Body); err != nil {
+		if err := s.sendEmail(ctx, p); err != nil {
 			return providerFailure(ctx, "Dịch vụ thư điện tử tạm thời không khả dụng")
 		}
 		return nil

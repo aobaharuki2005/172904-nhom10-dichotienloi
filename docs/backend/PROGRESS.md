@@ -874,3 +874,8 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 - Migration 051 lưu đích điều hướng của thông báo và bổ sung đích cho thông báo hoàn tất AI còn hiệu lực. A17 trả trường tùy chọn `spaceId`, `entityId` theo hộp thư của người gọi. AI02 tiếp tục kiểm quyền thành viên và chủ tác vụ khi mở từ app.
 - Test tích hợp xác nhận chỉ người nhận đọc được thông báo kèm đích. `make verify` đạt, OpenAPI tái sinh giống hệt, `make integration` đạt 856 ca với coverage tổng 86,50%. Smoke K1–K5 trên backend áp dụng migration mới đạt 39 lượt HTTP.
 - Adapter SMTP đã chuyển một thư kiểm thử địa chỉ người dùng yêu cầu vào Mailpit local. Smoke SMTP staging yêu cầu STARTTLS nên thất bại khi trỏ vào Mailpit. Gửi đến Gmail cần cấu hình SMTP relay thực tế.
+
+### UC01, UC03, UC24 · Mẫu HTML cho email tài khoản — 13/12/2026
+
+- OTP đăng ký, OTP đặt lại mật khẩu và thông báo khóa dùng chung bố cục HTML tiếng Việt, cùng bản văn bản thuần. Giá trị động được escape trong HTML. SMTP giữ thư UTF-8 qua multipart/alternative.
+- Kiểm thử SMTP qua Mailpit xác nhận tiêu đề, nội dung hai phần và escape lý do khóa. `make verify openapi` đạt. `make integration` đạt 860 ca, coverage tổng 86,48%. Backend local đã khởi động lại và readiness đạt.

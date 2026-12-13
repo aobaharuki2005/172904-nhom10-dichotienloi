@@ -16,6 +16,8 @@ Native runtime dùng đường dẫn local, ví dụ `.local/openai.key`. Compos
 
 Production yêu cầu SMTP STARTTLS, FCM và HTTPS S3; SMTP cổng465 dùng TLS ngay từ đầu không phải giao thức của adapter hiện tại. Mailpit chỉ dùng ở local, không chuyển tiếp thư ra internet. Đăng ký/xác thực và đặt lại mật khẩu tạo email trong encrypted River queue; thông báo phân công, sắp hết hạn và hoàn tất AI đi qua inbox/FCM và thiết lập nhắc của người nhận.
 
+Thư OTP đăng ký, OTP đặt lại mật khẩu và thông báo khóa tài khoản dùng mẫu tại `backend/internal/modules/notification/account_email.html`. SMTP gửi hai phần UTF-8 trong cùng thư, `text/plain` và `text/html`. Dùng Mailpit để kiểm nội dung và bố cục khi sửa mẫu.
+
 ## Luồng AI hỗ trợ UC18
 
 `POST /it4788/v1/spaces/{sid}/ai-recommendations` nhận `date`, `mealSlot`, `servings`, `limit` (tối đa10), yêu cầu JWT, `X-App-Version`, `Idempotency-Key`; trả `202` và job. Dùng `GET /it4788/v1/spaces/{sid}/ai-recommendations/{jobId}` để đọc trạng thái `pending`, `ready`, `failed`. Chỉ chủ job hiện còn quyền trong nhóm được đọc. Kết quả hết hạn sau24giờ.

@@ -10,10 +10,13 @@ import (
 	"fmt"
 	"io"
 	"mime"
+	"mime/multipart"
+	"mime/quotedprintable"
 	"net"
 	"net/http"
 	"net/mail"
 	"net/smtp"
+	"net/textproto"
 	"net/url"
 	"strings"
 	"time"
@@ -24,7 +27,11 @@ type SMTP struct {
 	RequireTLS                 bool
 }
 
-func (s SMTP) Send(ctx context.Context, to, subject, body string) (err error) {
+func (s SMTP) Send(ctx context.Context, to, subject, body string) error {
+	return s.SendHTML(ctx, to, subject, body, "")
+}
+
+func (s SMTP) SendHTML(ctx context.Context, to, subject, plain, html string) (err error) {
 	if err = ctx.Err(); err != nil {
 		return err
 	}
@@ -90,7 +97,7 @@ func (s SMTP) Send(ctx context.Context, to, subject, body string) (err error) {
 	if err != nil {
 		return err
 	}
-	_, err = fmt.Fprintf(out, "From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s", sender.String(), recipient.String(), mime.QEncoding.Encode("UTF-8", subject), body)
+	err = writeSMTPMessage(out, sender, recipient, subject, plain, html)
 	if closeErr := out.Close(); err == nil {
 		err = closeErr
 	}
@@ -98,6 +105,36 @@ func (s SMTP) Send(ctx context.Context, to, subject, body string) (err error) {
 		return err
 	}
 	return client.Quit()
+}
+
+func writeSMTPMessage(out io.Writer, sender, recipient *mail.Address, subject, plain, html string) error {
+	if _, err := fmt.Fprintf(out, "From: %s\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\n", sender.String(), recipient.String(), mime.QEncoding.Encode("UTF-8", subject)); err != nil {
+		return err
+	}
+	if html == "" {
+		_, err := fmt.Fprintf(out, "Content-Type: text/plain; charset=UTF-8\r\n\r\n%s", plain)
+		return err
+	}
+	message := multipart.NewWriter(out)
+	contentType := mime.FormatMediaType("multipart/alternative", map[string]string{"boundary": message.Boundary()})
+	if _, err := fmt.Fprintf(out, "Content-Type: %s\r\n\r\n", contentType); err != nil {
+		return err
+	}
+	for _, part := range []struct{ mediaType, body string }{{"text/plain", plain}, {"text/html", html}} {
+		header := textproto.MIMEHeader{"Content-Type": {part.mediaType + "; charset=UTF-8"}, "Content-Transfer-Encoding": {"quoted-printable"}}
+		out, err := message.CreatePart(header)
+		if err != nil {
+			return err
+		}
+		encoded := quotedprintable.NewWriter(out)
+		if _, err := io.WriteString(encoded, part.body); err != nil {
+			return err
+		}
+		if err := encoded.Close(); err != nil {
+			return err
+		}
+	}
+	return message.Close()
 }
 
 type FCM struct {
