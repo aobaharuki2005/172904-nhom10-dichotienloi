@@ -2,6 +2,7 @@ import type { Schemas } from '@/api';
 
 type Notification = Schemas['Notification'];
 
+export const AI_READY_TITLE = 'Gợi ý món ăn đã sẵn sàng';
 export const REPORT_READY_TITLE = 'Báo cáo đã sẵn sàng';
 
 export type InboxKind = 'expiry' | 'report' | 'assignment' | 'other';

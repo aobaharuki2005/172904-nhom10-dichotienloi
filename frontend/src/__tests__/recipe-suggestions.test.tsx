@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import AIRecommendationScreen from '@/app/ai-recommendation';
 import RecipeSuggestions from '@/app/recipe-suggestions';
 import { ApiError } from '@/api/errors';
 
@@ -40,7 +41,7 @@ const normal = [
 ];
 
 async function setup() {
-  await render(<SafeAreaProvider initialMetrics={metrics}><QueryClientProvider client={new QueryClient()}><RecipeSuggestions /></QueryClientProvider></SafeAreaProvider>);
+  await render(<SafeAreaProvider initialMetrics={metrics}><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity } } })}><RecipeSuggestions /></QueryClientProvider></SafeAreaProvider>);
 }
 
 beforeEach(() => {
@@ -133,4 +134,84 @@ describe('UC18 · 02 Gợi ý món ăn', () => {
     await setup();
     expect(screen.getByText('Số khẩu phần này không tính được chính xác cho một số công thức. Hãy chọn số khẩu phần khác.')).toBeTruthy();
   });
+});
+
+it('chỉ gửi yêu cầu AI sau khi đồng ý và mở công thức được AI đề xuất', async () => {
+  const { api } = jest.requireActual('@/api');
+  const request = jest.spyOn(api, 'request').mockImplementation(async (opts: any) => ({
+    data: opts.method === 'POST'
+      ? { jobId: 'j1', status: 'pending', items: [] }
+      : { jobId: 'j1', status: 'ready', items: [{ recipe: rec('r2', 'Trứng xào cà chua'), reason: 'Có đủ nguyên liệu.' }] },
+  }));
+  try {
+    await setup();
+    expect(request).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Gợi ý bằng AI' }));
+    expect(request).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Đồng ý và gửi' }));
+    expect(request).toHaveBeenCalledWith({
+      method: 'POST', path: '/spaces/s1/ai-recommendations',
+      body: { servings: 3, limit: 5 }, idempotencyKey: expect.any(String),
+    });
+    await screen.findByText('Có đủ nguyên liệu.');
+    await fireEvent.press(screen.getByRole('button', { name: 'Gợi ý AI: Trứng xào cà chua' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/recipe-detail', params: { id: 'r2' } });
+  } finally {
+    request.mockRestore();
+  }
+});
+
+it('thử lại lỗi mạng khi tạo job bằng cùng khóa idempotency', async () => {
+  const { api } = jest.requireActual('@/api');
+  const request = jest.spyOn(api, 'request')
+    .mockRejectedValueOnce(new ApiError({ kind: 'network', message: 'offline' }))
+    .mockResolvedValueOnce({ data: { jobId: 'j1', status: 'ready', items: [] } });
+  try {
+    await setup();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await fireEvent.press(screen.getByRole('button', { name: 'Gợi ý bằng AI' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Đồng ý và gửi' }));
+      if (attempt === 0) await screen.findByText(/Không thể kết nối tới máy chủ/);
+    }
+    await screen.findByText('Chưa có công thức phù hợp để gợi ý.');
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(request.mock.calls[1]).toEqual(request.mock.calls[0]);
+  } finally {
+    request.mockRestore();
+  }
+});
+
+it('máy chủ thiếu cấu hình AI vẫn hiển thị các món gợi ý theo tồn kho', async () => {
+  const { api } = jest.requireActual('@/api');
+  const request = jest.spyOn(api, 'request').mockRejectedValue(
+    new ApiError({ kind: 'http', status: 503, message: 'unavailable' }),
+  );
+  try {
+    await setup();
+    await fireEvent.press(screen.getByRole('button', { name: 'Gợi ý bằng AI' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Đồng ý và gửi' }));
+    await screen.findByText('Gợi ý AI hiện chưa khả dụng.');
+    expect(screen.getByRole('button', { name: 'Xem công thức Trứng xào cà chua' })).toBeTruthy();
+    expect(request).toHaveBeenCalledTimes(1);
+  } finally {
+    request.mockRestore();
+  }
+});
+
+it('đọc lại job AI từ liên kết hộp thư mà không tạo job mới', async () => {
+  useLocalSearchParams.mockReturnValue({ spaceId: 's1', jobId: 'j1' });
+  const { api } = jest.requireActual('@/api');
+  const request = jest.spyOn(api, 'request').mockResolvedValue({
+    data: { jobId: 'j1', status: 'ready', items: [{ recipe: rec('r1', 'Canh chua cá lóc'), reason: 'Ưu tiên nguyên liệu sắp hết hạn.' }] },
+  });
+  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  try {
+    await render(<SafeAreaProvider initialMetrics={metrics}><QueryClientProvider client={client}><AIRecommendationScreen /></QueryClientProvider></SafeAreaProvider>);
+    await screen.findByText('Ưu tiên nguyên liệu sắp hết hạn.');
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledWith({ path: '/spaces/s1/ai-recommendations/j1', signal: expect.anything() });
+    expect(screen.queryByRole('button', { name: 'Lấy gợi ý AI mới' })).toBeNull();
+  } finally {
+    request.mockRestore();
+  }
 });

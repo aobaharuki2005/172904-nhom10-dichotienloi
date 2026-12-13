@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { Banner } from '@/components/Banner';
 import { Icon } from '@/components/Icon';
 import { SubHeader } from '@/components/SubHeader';
-import { groupByDay, formatTime, inboxKind, inboxRoute } from '@/features/account/inbox';
+import { AI_READY_TITLE, groupByDay, formatTime, inboxKind, inboxRoute } from '@/features/account/inbox';
 import { listNotifications, markNotificationsRead } from '@/features/account/account';
 import type { Schemas } from '@/api';
 import { colors } from '@/theme/colors';
@@ -64,6 +64,10 @@ export default function Inbox() {
 
   function open(notification: Notification) {
     void markRead(notification);
+    if (notification.type === 'activity' && notification.title === AI_READY_TITLE && notification.spaceId && notification.entityId) {
+      router.push({ pathname: '/ai-recommendation', params: { spaceId: notification.spaceId, jobId: notification.entityId } });
+      return;
+    }
     const route = inboxRoute(notification);
     if (route) router.push(route);
   }

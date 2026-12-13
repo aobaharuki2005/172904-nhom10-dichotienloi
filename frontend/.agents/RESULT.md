@@ -2,7 +2,7 @@
 
 Tóm tắt ngắn. Chi tiết (phát hiện backend, lệch hi-fi, lỗi đã sửa, dữ liệu thử còn sót) ở `LOGGING.md`; phần chưa kiểm ở `TESTER.md`. Cập nhật tệp này cuối mỗi pha.
 
-Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa push. Lần kiểm gần nhất: `npx tsc --noEmit` sạch; `npx jest` 83 suites / 699 tests đạt (12/12/2026). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
+Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa push. Lần kiểm gần nhất: `npm run typecheck` đạt, Jest 83 suites / 705 tests đạt (13/12/2026). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
 
 ## Bước kế tiếp (hiện tại)
 
@@ -94,3 +94,8 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 ### K6.2 · Nối UC20 (30/11/2026)
 - Xong: chạm mục danh mục mở Thêm thực phẩm đã điền sẵn (UC11 · B3); `['search']` được làm mới sau mọi thao tác ghi lô và công thức; bộ lọc giữ trong phiên màn hình.
 - Kiểm: `tsc` sạch; 81 suites / 675 tests đạt. **Chưa chạy trên máy**: K6-01…K6-03.
+
+## Tích hợp AI và nhật ký quản trị · 13/12/2026
+
+- UC18 nối AI01/AI02 với đồng ý gửi dữ liệu, chờ kết quả, lý do và mở công thức. Kiểm trên thiết bị với OpenAI thật đang chờ cấu hình staging. Khi tác vụ hoàn tất, thông báo trong Hộp thư mở lại đúng kết quả.
+- UC25 mở Nhật ký quản trị (D10) từ Cấu hình hệ thống. Có tải thêm theo cursor và giá trị cũ/mới cho thay đổi cấu hình.

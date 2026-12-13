@@ -1557,6 +1557,10 @@ export interface components {
             readAt: string | null;
             /** Format: date-time */
             createdAt: string;
+            /** Format: uuid */
+            spaceId?: string;
+            /** Format: uuid */
+            entityId?: string;
         };
         SpaceBrief: {
             /** Format: uuid */

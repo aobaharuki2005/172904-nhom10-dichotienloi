@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -43,6 +44,7 @@ export default function AdminConfigs() {
   return (
     <View style={styles.root}>
       <SubHeader title="Cấu hình hệ thống" subtitle="Quản trị" />
+      <Button label="Nhật ký quản trị" variant="secondary" onPress={() => router.push('/admin/audit-logs')} />
       {configs.isError ? (
         <View style={styles.state}>
           <Text style={styles.stateText}>{MSG33}</Text>

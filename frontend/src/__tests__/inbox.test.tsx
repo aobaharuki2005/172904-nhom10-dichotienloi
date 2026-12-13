@@ -104,3 +104,16 @@ describe('UC04 · Hộp thư thông báo', () => {
     expect(markNotificationsRead).not.toHaveBeenCalled();
   });
 });
+
+it('mở đúng job AI đã hoàn tất từ hộp thư', async () => {
+  jest.clearAllMocks();
+  listNotifications.mockResolvedValue({ items: [{
+    ...notification('ai', '2026-12-13T10:00:00Z', { title: 'Gợi ý món ăn đã sẵn sàng' }),
+    spaceId: 's1', entityId: 'j1',
+  }] });
+  await wrap(<Inbox />);
+  await fireEvent.press(await screen.findByLabelText('Thông báo đã đọc: Gợi ý món ăn đã sẵn sàng'));
+  expect(router.push).toHaveBeenCalledWith({
+    pathname: '/ai-recommendation', params: { spaceId: 's1', jobId: 'j1' },
+  });
+});

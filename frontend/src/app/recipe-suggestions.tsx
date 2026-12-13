@@ -13,6 +13,7 @@ import { useFoodDirectory } from '@/features/catalog/queries';
 import { useSpaceDetail } from '@/features/groups/queries';
 import { useActiveSpace } from '@/features/home/queries';
 import { AddToPlanSheet } from '@/features/plan/AddToPlanSheet';
+import { AIRecommendations } from '@/features/plan/AIRecommendations';
 import { defaultServings, type MealSlot } from '@/features/plan/plan';
 import { useSuggestions } from '@/features/plan/queries';
 import { SuggestionCard } from '@/features/plan/SuggestionCard';
@@ -109,6 +110,14 @@ export default function RecipeSuggestionsScreen() {
           <>
             {mode === 'belowThreshold' ? <Banner tone="warning" message={SUGGEST_MSG.noMatch} /> : null}
             {query.data && query.data.items.length === 0 && mode === 'normal' ? <Text style={styles.empty}>{SUGGEST_MSG.noMatch}</Text> : null}
+            {spaceId && !!query.data?.items.length ? (
+              <AIRecommendations
+                key={JSON.stringify([spaceId, params.date, active.mealSlot, active.servings])}
+                spaceId={spaceId}
+                input={{ servings: active.servings, ...(active.mealSlot ? { mealSlot: active.mealSlot } : {}), ...(params.date ? { date: params.date } : {}) }}
+                onOpen={open}
+              />
+            ) : null}
             {(query.data?.items ?? []).map((item) => (
               <SuggestionCard
                 key={item.recipe.id}

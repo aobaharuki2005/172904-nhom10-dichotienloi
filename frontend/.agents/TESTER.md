@@ -46,6 +46,7 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
+| K4-AI | UC18 · Gợi ý bằng AI | Mở Gợi ý món ăn khi có công thức, chọn Gợi ý bằng AI. Thử Hủy rồi thử Đồng ý và gửi trên staging có key. Lặp lại trên backend chưa có key. | Hủy giữ màn hiện tại. Đồng ý hiển thị trạng thái chờ rồi tên món và lý do, chạm mở công thức. Rời màn trước khi xử lý xong rồi mở thông báo hoàn tất trong Hộp thư để đọc lại đúng kết quả. Thiếu key báo “Gợi ý AI hiện chưa khả dụng.” và gợi ý theo tồn kho vẫn mở được. |
 | K4-02 | UC18 · khẩu phần làm lượng không biểu diễn chính xác (M05 trả 400 mã 2002) và K4-09 nửa sau | Chọn khẩu phần 20 ở bộ lọc gợi ý với công thức có lượng lẻ | Hiện chữ "Số khẩu phần này không tính được chính xác…", không treo màn. **12/12/2026: không tái hiện được** (M05 luôn trả 200 với khẩu phần 1–20, kể cả nguyên liệu 0,01 g và 900.000 g), chỉ kiểm bằng Jest |
 | K5-05 | UC22 xuất báo cáo: các nhánh còn lại | (Đã kiểm: PDF/CSV mở bảng chia sẻ, báo cáo rỗng nút mờ MSG26, mất mạng hộp thoại MSG33 + Thử lại, 30/11 và 12/12/2026.) Còn: thất bại xuất E01 (`failed`, không tái hiện được bằng backend thật), rời màn khi đang tạo (xuất xong trong ~0,6 s nên khó chen), iOS | E01: màn lỗi + "Thử lại"; rời màn: tệp vẫn tạo xong và thông báo "Báo cáo đã sẵn sàng" đến hộp thư; iOS: bảng chia sẻ hệ điều hành mở được |
 
@@ -56,7 +57,7 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi vào `LOGGING.md`.
 
-- (Chờ backend, K2-11/L4) Mua thay mặt hàng được giao (UC09, bước 2a, S12) không phát sinh thông báo cho người được giao, trái đặc tả; kiểm lại khi backend sửa bằng `purchase` với `onBehalf: true` rồi xem `GET /me/notifications` của người được giao sau ~15 giây (gán việc có thông báo "Bạn được giao mua…", mua thay thì không). Phần giao diện của K2-11 (hộp thoại MSG12, Hủy, Mua thay) đã đạt.
+- (K2-11) Backend đã ghi tác vụ thông báo mua thay và kiểm chống trùng. Kiểm tiếp hai tài khoản trên app: xác nhận Mua thay rồi mở Hộp thư ở tài khoản được giao, thấy một thông báo “Mặt hàng đã được mua thay”.
 - Header trống (tên không gian, chữ cái avatar) khi mở app lúc mất mạng.
 - Lỗi trong sheet tạo danh sách chỉ cập nhật khi bấm lại "Tạo" (còn hiện lỗi cũ khi đang sửa).
 - Ngày seed tính theo hôm nay (2026), không khớp mốc 08/12/2025 của hi-fi (đúng quy ước "giữ khoảng cách ngày"; chưa có xác nhận mới).
@@ -81,6 +82,7 @@ Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi
 | K7-09 | UC24 · 3b cấp/thu hồi quyền quản trị | Cấp quyền cho một tài khoản thử, đăng nhập tài khoản đó; sau đó thu hồi; thử thu hồi chính mình khi còn admin khác (KHÔNG làm với `admin@example.com` đang dùng) và khi là admin cuối cùng | Hộp thoại xác nhận trước khi đổi; sau đổi vai trò, phiên của tài khoản bị thu hồi (phải đăng nhập lại) và vào đúng giao diện theo vai trò mới; admin cuối cùng: báo lỗi chữ máy chủ (chưa biết chữ), không đổi |
 | K7-10 | UC24 · tự khóa mình | Mở chi tiết chính admin đang đăng nhập | Không có nút "Khóa tài khoản" (chỉ có nút thu hồi quyền); backend 422 nếu gọi |
 | K7-11 | UC24 · MSG35 và mất mạng | Hai thiết bị cùng khóa/mở khóa một tài khoản (thiết bị B bằng script); ngắt API rồi bấm khóa/mở khóa | Thiết bị chậm: "Dữ liệu vừa được người khác thay đổi. Vui lòng xem lại trước khi tiếp tục." và danh sách làm mới; mất mạng: MSG33, sheet giữ nguyên lý do đã nhập |
+| K7-D10 | UC25 · Nhật ký quản trị | Đổi một tham số. Mở Cấu hình hệ thống → Nhật ký quản trị. Nếu có hơn 25 mục, chạm Tải thêm. | Mục mới đứng đầu, có người thao tác, thời gian và giá trị cũ → mới. Tải thêm giữ trang trước. Người dùng thường bị chặn truy cập màn quản trị. |
 | K7-12 | UC25 · 01 danh sách tham số | Admin → Cấu hình hệ thống | 10 hàng đúng thứ tự và giá trị như DB (3 ngày, 08:00, 10, 48 giờ, 5 phút, 0,6, 0,6; 0,3; 0,1, 10, 28 ngày, 5); dòng phụ "1–7 ngày · UC04, UC14"…; hàng không tràn, cách 1 px xám |
 | K7-13 | UC25 · 02/03 đổi một tham số rồi khôi phục | Số thành viên tối đa mỗi nhóm 10 → 12 → Xác nhận; mở lại và đổi về 10 (ghi lại giá trị gốc trước khi đổi) | Sheet có "Giá trị hiện tại: 10" và "Thay đổi: 10 → 12. Có hiệu lực cho lần xử lý kế tiếp."; toast "Đã lưu thay đổi.", danh sách đổi ngay; bàn phím không che nút; sau khi thử phải trả giá trị về như cũ |
 | K7-14 | UC25 · MSG27 và trọng số | Nhập 31 cho số thành viên; giờ 04:00; θ 0,2; trọng số 0,5/0,5/0,5 rồi 0,5/0,3/0,2 | Lỗi dưới ô "Giá trị của {tham số} phải nằm trong khoảng {miền}." không gọi API; trọng số tổng 1 lưu được (khôi phục về 0,6/0,3/0,1 sau khi thử) |

@@ -783,3 +783,10 @@ Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode b
 
 **Còn mở:** `env_init.sh` chưa theo dõi trong Git (có từ đầu phiên, không phải của phiên này).
 
+
+
+### 13/12/2026 · Tích hợp AI, D10 và rà lại email
+
+- UC18 gọi AI01 sau khi người dùng đồng ý gửi dữ liệu cho OpenAI, tiếp tục đọc job bằng AI02 khi còn chờ. Yêu cầu lặp sau lỗi mạng giữ cùng khóa idempotency. Trường hợp thiếu key vẫn xem được gợi ý theo tồn kho. Hộp thư mở lại đúng job sau khi rời màn, với quyền đọc, trạng thái hết hạn và phạm vi nhóm do AI02 kiểm tra.
+- D10 bổ sung màn Nhật ký quản trị trong Cấu hình hệ thống, dùng endpoint hiện có với phân trang cursor. Màn dùng các thành phần giao diện hiện có vì chưa có hi-fi.
+- Test tích hợp frontend dùng UUID của Node trong môi trường Jest để gọi API và Mailpit thật, kiểm đăng ký, xác thực, refresh, quyền và đọc D10. Bản kiểm trên thiết bị ghi ở TESTER.md.
