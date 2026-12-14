@@ -11,7 +11,7 @@ describe('BR23 · phân quyền màn hình', () => {
   it('mỗi màn trong src/app thuộc đúng một nhóm truy cập', () => {
     const files = fs
       .readdirSync(appDir)
-      .filter((f) => f !== '_layout.tsx')
+      .filter((f) => f !== '_layout.tsx' && f !== '+not-found.tsx')
       .map((f) => f.replace(/\.tsx$/, ''))
       .sort();
     expect(files).toEqual([...all].sort());

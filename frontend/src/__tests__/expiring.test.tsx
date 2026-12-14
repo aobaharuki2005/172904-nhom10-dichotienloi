@@ -141,15 +141,15 @@ describe('UC12 · B2 Sắp hết hạn', () => {
   });
 });
 
-describe('Trang chủ · thẻ Sắp hết hạn', () => {
-  it('chạm thẻ mở /expiring', async () => {
-    home.useExpirySummary.mockReturnValue({ data: { expiring: 5, expired: 1, names: ['Cá lóc'], expiredNames: ['Đậu phụ'] } });
+describe('Trang chủ · hạn dùng trong tủ', () => {
+  it('Xem tủ mở /expiring', async () => {
+    home.useExpirySummary.mockReturnValue({ data: { previewLots: [{ id: 'l1', name: 'Đậu phụ', expiryState: 'expired', expiresOn: '2025-12-01' }] } });
     await render(
       <SafeAreaProvider initialMetrics={metrics}>
         <QueryClientProvider client={new QueryClient()}><HomeScreen /></QueryClientProvider>
       </SafeAreaProvider>,
     );
-    fireEvent.press(screen.getByRole('button', { name: /Sắp hết hạn/ }));
+    fireEvent.press(screen.getByRole('button', { name: 'Xem tủ' }));
     expect(router.push).toHaveBeenCalledWith('/expiring');
   });
 });

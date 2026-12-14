@@ -10,10 +10,10 @@ import { fetchMeals } from './plan';
 import { fetchSuggestions, type SuggestionParams } from './suggestions';
 
 /** Các món trong khoảng ngày của không gian đang chọn (M01). */
-export function useMeals(from: string, to: string) {
+export function useMeals(from: string, to: string, enabled = true) {
   const spaceId = useSpaceStore((s) => s.spaceId);
   const signedIn = useSessionStore((s) => !!s.session);
-  return useQuery({ queryKey: ['meals', spaceId, from, to], enabled: signedIn && !!spaceId, queryFn: () => fetchMeals(spaceId!, from, to) });
+  return useQuery({ queryKey: ['meals', spaceId, from, to], enabled: enabled && signedIn && !!spaceId, queryFn: () => fetchMeals(spaceId!, from, to) });
 }
 
 /** Làm mới lịch và các danh sách mua sắm sau thao tác ghi (tạo danh sách từ lịch đổi cả danh sách mua sắm). */

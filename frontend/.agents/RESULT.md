@@ -99,3 +99,8 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 
 - UC18 nối AI01/AI02 với đồng ý gửi dữ liệu, chờ kết quả, lý do và mở công thức. Kiểm trên thiết bị với OpenAI thật đang chờ cấu hình staging. Khi tác vụ hoàn tất, thông báo trong Hộp thư mở lại đúng kết quả.
 - UC25 mở Nhật ký quản trị (D10) từ Cấu hình hệ thống. Có tải thêm theo cursor và giá trị cũ/mới cho thay đổi cấu hình.
+
+## Trang chủ và phân quyền quản trị · 14/12/2026
+
+- Trang chủ thu gọn phần đầu, mở nhanh thêm mặt hàng, thêm thực phẩm và lên bữa. Dữ liệu hiển thị gồm danh sách đang mua, hạn dùng theo món và công thức gợi ý. Trang Quản trị có lối vào trực tiếp Nhật ký quản trị.
+- Kiểm trên Pixel 7 với backend Docker. Typecheck đạt, Jest 84 suites / 706 tests đạt.

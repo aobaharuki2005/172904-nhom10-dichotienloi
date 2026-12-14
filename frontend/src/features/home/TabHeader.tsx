@@ -14,7 +14,7 @@ import { loadErrorMessage } from '@/features/home/loadError';
 const ROLE_LABEL = { leader: 'Trưởng nhóm', member: 'Thành viên' } as const;
 
 /** App Header gắn dữ liệu thật: không gian đang chọn, chấm chưa đọc, avatar mở menu tài khoản (UC02 · B). */
-export function TabHeader({ title }: { title: string }) {
+export function TabHeader({ title }: { title?: string }) {
   const { space } = useActiveSpace();
   const profile = useProfile();
   const spaces = useSpaces();

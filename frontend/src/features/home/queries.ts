@@ -44,6 +44,7 @@ export interface ExpirySummary {
   expired: number;
   names: string[];
   expiredNames: string[];
+  previewLots: Schemas['Lot'][];
 }
 
 /** Thẻ "Sắp hết hạn" của Trang chủ: số lô theo trạng thái (facets) và tên thực phẩm gần hạn nhất. */
@@ -58,11 +59,18 @@ export function useExpirySummary() {
         facets: { expiryState: Record<string, number> };
       }>(`/spaces/${spaceId}/lots/expiring`, { sort: 'expiry', limit: 20 });
       const uniq = (state: string) => [...new Set(r.data.lots.filter((l) => l.expiryState === state).map((l) => l.name))];
+      const seen = new Set<string>();
+      const previewLots = r.data.lots.filter((lot) => {
+        if (seen.has(lot.foodId)) return false;
+        seen.add(lot.foodId);
+        return true;
+      }).slice(0, 2);
       return {
         expiring: r.data.facets.expiryState.expiring ?? 0,
         expired: r.data.facets.expiryState.expired ?? 0,
         names: uniq('expiring'),
         expiredNames: uniq('expired'),
+        previewLots,
       };
     },
   });

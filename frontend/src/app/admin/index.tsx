@@ -16,7 +16,7 @@ interface Item {
 }
 
 /** Các mục đã có màn đích; mục chưa dựng chỉ báo toast (cập nhật khi thêm màn ở K7.1–K7.3). */
-const BUILT = new Set<string>(['users', 'configs', 'categories', 'units', 'foods', 'templates']);
+const BUILT = new Set<string>(['users', 'configs', 'categories', 'units', 'foods', 'templates', 'audit']);
 
 /** UC23 · 01 Trang Quản trị: lối vào danh mục dùng chung (UC23), Tài khoản (UC24), Cấu hình (UC25). */
 export default function AdminHome() {
@@ -42,6 +42,7 @@ export default function AdminHome() {
   ];
   const system: Item[] = [
     { key: 'users', title: 'Tài khoản người dùng', description: 'Tìm kiếm, khóa, mở khóa, phân quyền', route: '/admin/users' },
+    { key: 'audit', title: 'Nhật ký quản trị', description: 'Xem thay đổi tài khoản và cấu hình', route: '/admin/audit-logs' },
     { key: 'configs', title: 'Cấu hình hệ thống', description: configCount === undefined ? ' ' : `${configCount} tham số`, route: '/admin/configs' },
   ];
 
