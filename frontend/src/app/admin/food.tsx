@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
@@ -9,6 +9,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { Field } from '@/components/Field';
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { SearchInput } from '@/components/SearchInput';
 import { SubHeader } from '@/components/SubHeader';
 import { TextButton } from '@/components/TextButton';
@@ -99,7 +100,7 @@ export default function AdminFoodForm() {
   return (
     <View style={styles.root}>
       <SubHeader title={isEdit ? 'Sửa thực phẩm' : 'Thêm thực phẩm'} subtitle={isEdit ? food?.name : 'Danh mục dùng chung'} />
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         {banner ? <Banner message={banner} /> : null}
         {pending ? <Banner tone="warning" message="Thực phẩm riêng của nhóm đang chờ duyệt. Duyệt để dùng chung, hoặc gộp vào thực phẩm dùng chung có sẵn." /> : null}
         <Field label="Tên thực phẩm *" value={form.name} onChangeText={(t) => patch({ name: t })} error={errors.name} maxLength={100} />
@@ -116,7 +117,7 @@ export default function AdminFoodForm() {
             hint="Không bắt buộc; áp dụng cho vị trí mặc định (BR11)"
           />
         ) : null}
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <BottomCtaBar>
         {pending && food ? (
           <>
