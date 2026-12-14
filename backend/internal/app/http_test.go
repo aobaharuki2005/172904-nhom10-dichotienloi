@@ -105,14 +105,14 @@ func TestAdministratorCannotReachSpaceHandlersThroughGateway(t *testing.T) {
 	h := NewHandler(nil, func(context.Context, string) (platform.Principal, error) {
 		return platform.Principal{UserID: "admin", SystemRole: "admin"}, nil
 	}, Config{}, func(m *http.ServeMux) {
-		for _, path := range []string{"/it4788/v1/spaces", "/it4788/v1/spaces/{sid}", "/it4788/v1/spaces/{sid}/lots", "/it4788/v1/me"} {
+		for _, path := range []string{"/it4788/v1/spaces", "/it4788/v1/spaces/{sid}", "/it4788/v1/spaces/{sid}/lots", "/it4788/v1/me", "/it4788/v1/me/notifications"} {
 			m.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
 				calls++
 				platform.Write(w, 200, map[string]bool{"reached": true})
 			})
 		}
 	})
-	for _, path := range []string{"/it4788/v1/spaces", "/it4788/v1/spaces/household", "/it4788/v1/spaces/household/lots"} {
+	for _, path := range []string{"/it4788/v1/spaces", "/it4788/v1/spaces/household", "/it4788/v1/spaces/household/lots", "/it4788/v1/me/notifications"} {
 		r := httptest.NewRequest("GET", path, nil)
 		r.Header.Set("X-App-Version", "1.0.0")
 		r.Header.Set("Authorization", "Bearer captured")

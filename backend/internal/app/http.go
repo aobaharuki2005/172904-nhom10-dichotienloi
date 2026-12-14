@@ -131,7 +131,10 @@ func compareVersion(a, b string) (int, error) {
 }
 func scopeGuard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if platform.Current(r).SystemRole == "admin" && (r.URL.Path == "/it4788/v1/spaces" || strings.HasPrefix(r.URL.Path, "/it4788/v1/spaces/")) {
+		path := r.URL.Path
+		userRoute := path == "/it4788/v1/spaces" || strings.HasPrefix(path, "/it4788/v1/spaces/") ||
+			path == "/it4788/v1/me/notifications" || strings.HasPrefix(path, "/it4788/v1/me/notifications/")
+		if platform.Current(r).SystemRole == "admin" && userRoute {
 			platform.Fail(w, platform.NotFound())
 			return
 		}
