@@ -843,6 +843,18 @@ Cách làm: như vòng 1 (agent điều khiển bằng `adb`, đối chiếu bac
 - **K7-28 (một phần):** bộ lọc và sắp xếp tủ lạnh giữ hình dạng; bộ chọn nguyên liệu cuộn tốt. Các sheet còn lại chưa mở.
 - Dữ liệu thử còn sót: công thức mẫu "Thu canh K7" (Công bố, 25 phút), bản sao "Ban sao K7-24" ở không gian Cá nhân Hiếu; "Mau xoa K7" đã xóa. Avatar admin trong hub hiện chữ "Q".
 
+### Nhật kí kiểm tra K7 và K6 trên máy, vòng 4 (15/12/2026, Android SM-G610F API 27; Hiếu, admin, k1d, k1c)
+
+- **K6-01 đạt:** "ca chua" (không dấu) ra nhóm "Trong tủ lạnh (1)" và "Danh mục thực phẩm (1)"; × xóa ô; nhóm "Công thức" hiện khi từ khóa khớp (gõ "a" ra 3 công thức). Không gõ được chữ có dấu bằng `adb input text` nên "Cà" chưa thử trực tiếp.
+- **K6-02 đạt:** sheet "Bộ lọc" có phụ đề `Áp dụng cho thực phẩm trong kết quả "ca chua"`, "Thực phẩm khác (0)" bị mờ; chọn Rau củ + Còn hạn hiện thẻ "Rau củ ×", "Còn hạn ×", chỉ còn nhóm "Trong tủ lạnh" với dòng "Lô HSD 20/12 · còn 5 ngày"; × bỏ đúng một bộ lọc; "Xóa bộ lọc" trả đủ hai nhóm. Chưa thử "Sắp hết hạn" vì không gian Cá nhân không có lô sắp hết hạn.
+- **K6-03 (một phần đạt):** "zzzz" → "Không tìm thấy kết quả phù hợp."; chạm lô → chi tiết thực phẩm (UC12 · A2); chạm công thức → chi tiết công thức; chạm mục danh mục → "Thêm thực phẩm" điền sẵn Cà chua, kg, Ngăn rau củ, hạn 22/12 ("đề xuất theo vị trí (BR11)"); lưu 1 kg xong quay lại tìm kiếm tự cập nhật thành "2 lô · 2 kg". **Chưa kiểm:** mất kết nối (xem TESTER). Lưu ý thao tác: phím Back khi bàn phím đã đóng thoát hẳn app ra màn hình chính (hành vi Android, không phải lỗi app).
+- **K7-01 đạt:** khởi động lại (đóng hẳn, mở lại) khi đang là admin vẫn về Trang Quản trị.
+- **K7-03 đạt:** chạm "Công thức mẫu" từ hub mở danh sách; quay lại về hub.
+- **K7-05 đạt:** tab Hoạt động (9), Bị khóa (1: Quân), Chờ xác thực (3, đều "Chưa đăng nhập"); thanh tab cuộn ngang, chip không tràn; chân trang "Hiển thị 1–3 / 3 tài khoản".
+- **K7-07 đạt:** đăng nhập k1d trên máy, khóa bằng `PATCH /admin/users/{id}` (status disabled): ở thao tác kế tiếp app bị đưa về màn Chào. (Khóa bằng API vì admin và k1d dùng chung một máy; luồng khóa trên UI đã đạt 14/12.)
+- **K7-09 đạt:** đăng nhập k1c, cấp `systemRole: admin` bằng API: thao tác kế tiếp về màn Chào (phiên bị thu hồi); đăng nhập lại vào Trang Quản trị; hạ về `user` thì phiên lại bị thu hồi. Chưa thử đăng nhập lại sau khi hạ quyền. Khác K7-04 (đổi `system_role` thẳng trên DB, app tự làm mới token): đổi qua API admin thu hồi phiên.
+- Dữ liệu thử còn sót: lô "Cà chua" 1 kg thứ hai ở Cá nhân của Hiếu; k1d đã mở khóa, k1c về `user`.
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.
