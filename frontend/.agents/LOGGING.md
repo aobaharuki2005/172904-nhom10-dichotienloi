@@ -769,6 +769,39 @@ Phương pháp hỏi–đáp (RULES mục B) nhưng agent tự thao tác bằng 
 
 **Dữ liệu thử còn sót (DB dev):** tủ Cá nhân đã tiêu hết (`cleanup.mjs`); các món Đã nấu của sandbox (Thử lạng, Thử tương tác sáng, Thử đơn, Thử bó bìa) không xóa được; nhật ký tiêu thụ tăng (K5-03 phần Tiêu thụ sẽ đổi so với 30/11); công thức mẫu "Thử mẫu K3" còn; món tự do "Cháo" 14/12 còn; thêm hai thông báo "Quyền trưởng nhóm" và một "Phân công mua sắm" cho Hiếu; đã xóa danh sách "Thử phân công" (nhóm Gia đình), "Mua cho Thử thiếu" và các công thức "Thử …"; quyền trưởng nhóm Gia đình đã trả về Hiếu.
 
+### Nhật kí kiểm tra K7 trên máy, vòng 1 (14/12/2026, Android SM-G610F API 27, đăng nhập `admin@example.com`)
+
+Cách làm: agent điều khiển máy bằng `adb` (chạm, gõ, chụp màn hình) và đối chiếu backend bằng script (`/admin/users`, `/admin/configs`, đăng nhập thử, Mailpit `:58025`); người thực hiện quan sát máy. Chưa dùng `AskUserQuestion` vì các bước đều xác định được bằng ảnh chụp và backend. Phiên bị ngắt giữa K7-13 (xem "Dừng ở đâu").
+
+**Môi trường phải dựng lại đầu phiên:** `frontend/node_modules` không có (chạy `npm ci`); Colima không chạy nên API trả 5000 "Lỗi hệ thống" (`colima start`, rồi `docker compose up -d --wait postgres redis s3 mailpit` trong `backend/`, dữ liệu volume còn nguyên); Metro Android cổng 8083; Mailpit ở cổng host **58025** (không phải 8025). Metro đã tắt cuối phiên.
+
+**Đạt:**
+- K7-01 (phần admin): đăng xuất Hiếu rồi đăng nhập admin vào thẳng Trang Quản trị, không có thanh tab, không có bộ chọn không gian.
+- K7-02: menu avatar "Quản trị viên" có Hồ sơ cá nhân, Cài đặt, Đổi mật khẩu, Đăng xuất (không có Thống kê); Cài đặt chỉ có Nhắc hạn dùng và Giờ nhắc (08:00, khóa), không có Phân công mua sắm/Hoạt động nhóm; quay lại về Trang Quản trị.
+- K7-03 (phần số liệu): hub hiện "3 loại", "10 đơn vị · Khối lượng, Thể tích, Số đếm", "10 tham số" khớp DB. Đã mở Loại mặt hàng, Đơn vị đo, Tài khoản người dùng, Cấu hình hệ thống; chưa mở Thực phẩm dùng chung và Công thức mẫu.
+- K7-05: danh sách 13 tài khoản (Hoạt động 9, Bị khóa 1, 3 Chờ xác thực; khớp backend); tìm "quan" ra Quân (chip "Bị khóa" đỏ) và số đếm các tab đổi theo; "zzzz" hiện "Không tìm thấy kết quả phù hợp." và "Hiển thị 0 / 0 tài khoản"; nút × xóa ô tìm. Chưa chạm từng tab và chưa cuộn ngang thanh tab.
+- K7-06: chi tiết Đức (avatar chữ, email, "Vai trò hệ thống: Người dùng", "Đăng nhập gần nhất" giờ Việt Nam, banner BR23, "Khóa tài khoản" + "Cấp quyền quản trị"); chi tiết Quân có thêm "Lý do khóa" và nút "Mở khóa".
+- K7-07: sheet khóa có bàn phím không che; lý do trống hiện "Vui lòng nhập đầy đủ các trường bắt buộc." viền đỏ; nhập lý do và khóa được, toast "Đã lưu thay đổi."; backend `disabled` kèm `lockReason`; đăng nhập tài khoản bị khóa bằng script trả 403 mã 3005 "Tài khoản bị khóa"; Mailpit có thư "Tài khoản bị khóa" gửi quan@example.com. Chưa kiểm phiên cũ trên máy khác bị thu hồi.
+- K7-08: Mở khóa Quân ra "Hoạt động" + toast, khóa lại được.
+- K7-09: cấp quyền cho `k1d@example.com` (hộp thoại "Cấp quyền quản trị?", toast, vai trò "Quản trị viên", backend `admin`), thu hồi (hộp thoại "Thu hồi quyền quản trị?", backend về `user`). Admin cuối cùng (đã tạm hạ `fe-it-…` về user): thu hồi chính `admin@example.com` bị từ chối, khung lỗi đỏ "Không thể hạ quyền quản trị viên cuối cùng", vai trò không đổi (xem "Phát hiện" 1). Chưa kiểm: tài khoản vừa đổi vai trò phải đăng nhập lại và vào đúng giao diện.
+- K7-10: chi tiết chính admin chỉ có "Thu hồi quyền quản trị", không có "Khóa tài khoản".
+- K7-12: 10 tham số (hiện thấy 9 hàng đầu: 3 ngày, 08:00, 10, 48 giờ, 5 phút, 0,6, 0,6; 0,3; 0,1, 10, 28 ngày) khớp DB, dòng phụ miền hợp lệ và UC đúng; hàng thứ 10 (số lô tối đa mỗi thông báo) chưa cuộn tới xem.
+- K7-13 (một phần): sheet có "Giá trị hiện tại: 10", với 12 hiện "Thay đổi: 10 → 12. Có hiệu lực cho lần xử lý kế tiếp."; bàn phím số không che nút. **Chưa bấm Xác nhận ở giá trị hợp lệ** nên chưa kiểm toast, danh sách đổi ngay và khôi phục.
+- K7-14 (một phần): nhập 31 cho số thành viên và Xác nhận: "Giá trị của Số thành viên tối đa mỗi nhóm phải nằm trong khoảng 2–30." viền đỏ, không lưu. Chưa thử giờ 04:00, θ 0,2, trọng số.
+- K7-16: danh sách Rau củ, Thử K73b (Ngừng sử dụng), Thực phẩm khác; thêm "Thu K7 A" được + toast; thêm "thu k7 a" báo "Tên loại không hợp lệ: đã tồn tại, vui lòng nhập tên khác." (so sánh không phân biệt hoa/thường; chưa gõ được "rau củ" có dấu bằng `adb input text`).
+- K7-17: Ngừng sử dụng → Dùng lại → Xóa loại chưa dùng ("Thu K7 A" biến mất, toast); xóa "Rau củ" hiện hộp thoại "Không thể xóa" "Dữ liệu danh mục đang được sử dụng nên không thể xóa, chỉ có thể chuyển sang Ngừng sử dụng." (Ngừng sử dụng/Đóng); chỉ bấm Đóng.
+- K7-18: ba nhóm, g/ml/cái là "Đơn vị cơ sở", "1 kg = 1000 g", bó/bìa/hộp/quả thuộc Số đếm (trong DB có sẵn "lạng" = 100 g, tổng 10 đơn vị).
+- K7-19: hệ số 0 và 1.23456 đều hiện "Hệ số quy đổi không hợp lệ: số dương, tối đa bốn chữ số thập phân."; thêm "tdv" = 50 g được; sửa hệ số thành 120 hiện "Thay đổi quy đổi?" ("Thay đổi hệ số hoặc nhóm đại lượng của đơn vị đang được dùng sẽ ảnh hưởng tới phép quy đổi của lô thực phẩm, danh sách mua sắm và công thức. Bạn có chắc chắn muốn tiếp tục?") rồi lưu; xóa "tdv" (backend còn đúng 10 đơn vị); xóa "bó" (đang dùng) hiện MSG22; đơn vị cơ sở "g": hệ số 1 chỉ đọc kèm "Đơn vị cơ sở của nhóm luôn có hệ số 1 (BR16)", không có Ngừng/Xóa.
+
+**Phát hiện (chưa sửa):**
+1. UC24 · thu hồi quyền admin cuối cùng: hộp thoại xác nhận "Thu hồi quyền quản trị?" không tự đóng khi backend từ chối; khung lỗi đỏ nằm phía sau hộp thoại, người dùng chỉ thấy sau khi bấm Hủy. Nên đóng hộp thoại khi có lỗi (hoặc hiện lỗi trong hộp thoại).
+2. `TESTER.md` ghi sẵn dữ liệu cũ: danh sách tài khoản nay là 13 (không phải 8), "lạng" đã có sẵn trong đơn vị, có thêm tài khoản admin thứ hai `fe-it-1795927850607@example.com` (đã dùng được cho kịch bản admin cuối cùng). Đã sửa các dòng liên quan.
+3. Khi thao tác bằng `adb`: lần chạm đầu sau khi đóng bàn phím thường chỉ làm mất focus, cần chạm lần hai mới mở được dòng; `adb input keyevent 4` khi bàn phím đã đóng sẽ lùi một màn (đã làm nhầm vào màn "Sửa loại mặt hàng Thử K73b" nhưng chưa lưu gì).
+
+**Dừng ở đâu:** K7-13 đang ở sheet số thành viên với giá trị 31 (chưa lưu, đã đóng); cấu hình DB so với đầu phiên không đổi. Tiếp theo: K7-13 (xác nhận 12 rồi trả về 10), K7-14, K7-15, K7-11, K7-20…K7-24 (Thực phẩm dùng chung, Công thức mẫu), K7-25, K7-26, K7-27, K7-04, phần còn lại K7-01/K7-03/K7-05, rồi K6-01…K6-03.
+
+**Dữ liệu thử còn sót trên DB dev (kèm dòng nhật ký quản trị):** `quan@example.com` đã mở khóa rồi khóa lại, lý do đã khôi phục "Dữ liệu mẫu" (có thêm ba thư "Tài khoản bị khóa" trong Mailpit); `k1d@example.com` cấp rồi thu hồi quyền admin (về `user`); loại "Thu K7 A" tạo, ngừng, dùng lại, xóa; đơn vị "tdv" tạo, sửa, xóa; `fe-it-…` hạ về `user` bằng `make-admin.sh` rồi khôi phục `admin` (đã kiểm). Không còn trạng thái đổi so với đầu phiên.
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.

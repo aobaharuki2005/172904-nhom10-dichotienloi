@@ -95,6 +95,12 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 - Xong: chạm mục danh mục mở Thêm thực phẩm đã điền sẵn (UC11 · B3); `['search']` được làm mới sau mọi thao tác ghi lô và công thức; bộ lọc giữ trong phiên màn hình.
 - Kiểm: `tsc` sạch; 81 suites / 675 tests đạt. **Chưa chạy trên máy**: K6-01…K6-03.
 
+### K7 · Kiểm trên máy vòng 1 (14/12/2026, Android thật)
+- Đạt trên máy: K7-02, 06, 08, 10, 12, 16, 17, 18, 19; một phần K7-01, 03, 05, 07, 09, 13, 14 (phần còn lại đã ghi lại ở `TESTER.md`). Chi tiết, phát hiện và dữ liệu thử ở `LOGGING.md` "Nhật kí kiểm tra K7 trên máy, vòng 1".
+- Phát hiện: hộp thoại thu hồi quyền admin không tự đóng khi backend từ chối (lỗi hiện phía sau hộp thoại); chưa sửa.
+- Chưa kiểm: K7-04, 11, 15, 20–27 và các phần còn lại nêu trên; K6-01…K6-03. Bước kế tiếp: tiếp tục từ K7-13 (cấu hình), rồi Thực phẩm dùng chung, Công thức mẫu, BR23 và hồi quy.
+- Chưa commit (chờ người thực hiện bảo).
+
 ## Tích hợp AI và nhật ký quản trị · 13/12/2026
 
 - UC18 nối AI01/AI02 với đồng ý gửi dữ liệu, chờ kết quả, lý do và mở công thức. Kiểm trên thiết bị với OpenAI thật đang chờ cấu hình staging. Khi tác vụ hoàn tất, thông báo trong Hộp thư mở lại đúng kết quả.
