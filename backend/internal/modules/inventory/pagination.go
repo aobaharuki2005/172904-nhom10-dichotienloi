@@ -150,8 +150,9 @@ func (s *Service) listLots(w http.ResponseWriter, r *http.Request) error {
 
 type ListSummary struct {
 	List
-	ItemCount   int      `json:"itemCount"`
-	PurchasedBy []string `json:"purchasedBy"`
+	ItemCount          int      `json:"itemCount"`
+	RemainingItemCount int      `json:"remainingItemCount"`
+	PurchasedBy        []string `json:"purchasedBy"`
 }
 type MonthSummary struct {
 	Month     string `json:"month"`
@@ -160,7 +161,7 @@ type MonthSummary struct {
 }
 
 const listStatsSQL = ` FROM shopping.shopping_lists l LEFT JOIN LATERAL (
- SELECT count(*) AS item_count,COALESCE(sum(round(COALESCE(i.actual_quantity,i.quantity)*i.unit_price)) FILTER(WHERE i.status IN ('purchased','stocked') AND i.unit_price IS NOT NULL),0) AS total_cost,
+ SELECT count(*) AS item_count, count(*) FILTER(WHERE i.status IN ('to_buy','assigned')) AS remaining_item_count,COALESCE(sum(round(COALESCE(i.actual_quantity,i.quantity)*i.unit_price)) FILTER(WHERE i.status IN ('purchased','stocked') AND i.unit_price IS NOT NULL),0) AS total_cost,
  COALESCE(array_agg(DISTINCT i.purchased_by::text ORDER BY i.purchased_by::text) FILTER(WHERE i.status IN ('purchased','stocked') AND i.purchased_by IS NOT NULL),ARRAY[]::text[]) AS purchased_by
  FROM shopping.shopping_items i WHERE i.space_id=l.space_id AND i.list_id=l.id AND i.deleted_at IS NULL
  ) stats ON true WHERE l.space_id=$1 AND l.deleted_at IS NULL
@@ -170,7 +171,7 @@ const listStatsSQL = ` FROM shopping.shopping_lists l LEFT JOIN LATERAL (
 func scanListSummary(row pgx.Row) (ListSummary, error) {
 	var out ListSummary
 	var cost string
-	err := row.Scan(&out.ID, &out.Name, &out.PlannedDate, &out.Status, &out.Notes, &out.Version, &out.ItemCount, &cost, &out.PurchasedBy)
+	err := row.Scan(&out.ID, &out.Name, &out.PlannedDate, &out.Status, &out.Notes, &out.Version, &out.ItemCount, &out.RemainingItemCount, &cost, &out.PurchasedBy)
 	if err != nil {
 		return out, err
 	}
@@ -204,7 +205,7 @@ func (s *Service) listLists(w http.ResponseWriter, r *http.Request) error {
 	}
 	args := []any{r.PathValue("sid"), filterValues(filters(r, "status")), from, to}
 	params := append(append([]any{}, args...), page.After[0], page.After[1], page.Limit+1)
-	rows, err := s.db.Pool.Query(r.Context(), `SELECT l.id::text,l.name,to_char(l.planned_date,'YYYY-MM-DD'),l.status,l.notes,l.version,stats.item_count,stats.total_cost::text,stats.purchased_by`+listStatsSQL+`
+	rows, err := s.db.Pool.Query(r.Context(), `SELECT l.id::text,l.name,to_char(l.planned_date,'YYYY-MM-DD'),l.status,l.notes,l.version,stats.item_count,stats.remaining_item_count,stats.total_cost::text,stats.purchased_by`+listStatsSQL+`
  AND ($5='' OR l.planned_date<NULLIF($5,'')::date OR (l.planned_date=NULLIF($5,'')::date AND l.id>NULLIF($6,'')::uuid)) ORDER BY l.planned_date DESC,l.id LIMIT $7`, params...)
 	if err != nil {
 		return err
