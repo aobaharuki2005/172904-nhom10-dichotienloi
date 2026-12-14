@@ -795,3 +795,8 @@ Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode b
 
 - Kiểm trên Pixel 7 với nhóm mẫu. Ba lối tắt mở đúng biểu mẫu và không tạo dữ liệu kiểm thử. Kiểm đăng nhập admin, hiển thị Trang Quản trị và nội dung Nhật ký quản trị. Ảnh local tại `output/demo/android-trang-chu-moi.png` và `output/demo/android-quan-tri.png`.
 - Người dùng mở liên kết vào khu vực quản trị bị chặn. Kiểm API qua Docker với admin, trưởng nhóm, thành viên và khách. API Hộp thư nay chặn admin theo BR23, hồ sơ và cài đặt cá nhân vẫn dùng được.
+
+### 14/12/2026 · Đối chiếu request Trang chủ
+
+- UI UX Pro Max gợi ý làm rõ loading, retry, empty và phản hồi khi chạm. Ô tìm kiếm được tăng tương phản và có nhãn nút. Trạng thái lỗi không che nội dung đã tải từ phần khác.
+- Pixel 7 hiển thị đúng số món của nhóm mẫu và trạng thái rỗng ở Cá nhân. Backend Docker không ghi request chi tiết danh sách từ Trang chủ. Dev client vẫn ghi hai nhóm request khởi động trong phép thử mở lại.

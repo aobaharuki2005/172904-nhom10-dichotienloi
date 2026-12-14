@@ -884,3 +884,8 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 
 - Gateway chặn tài khoản quản trị gọi API Hộp thư và đánh dấu đã đọc, đồng nhất với quyền vào màn Hộp thư. Quản trị viên vẫn dùng hồ sơ, thiết lập tài khoản và các API quản trị.
 - Kiểm hồi quy gateway tái hiện lỗi trước bản sửa. Go unit suite và các ca tích hợp về admin, trưởng nhóm và thành viên đạt. Kiểm trực tiếp qua Docker với tài khoản mẫu xác nhận admin đọc API quản trị được, bị chặn Hộp thư và kho nhóm. Trưởng nhóm và thành viên bị chặn API quản trị.
+
+### UC08 · Số mặt hàng còn cần mua trên danh sách — 14/12/2026
+
+- API danh sách trả `remainingItemCount` từ các mặt hàng cần mua hoặc đã phân công. OpenAPI khai báo trường tùy chọn để frontend tương thích khi chạy với backend cũ.
+- Kiểm qua Docker đối chiếu ba danh sách. Trang chủ Pixel không gọi chi tiết danh sách khi mở trang. `go test ./...`, `make openapi` và `make integration` đạt, 860 ca tích hợp.

@@ -104,3 +104,8 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 
 - Trang chủ thu gọn phần đầu, mở nhanh thêm mặt hàng, thêm thực phẩm và lên bữa. Dữ liệu hiển thị gồm danh sách đang mua, hạn dùng theo món và công thức gợi ý. Trang Quản trị có lối vào trực tiếp Nhật ký quản trị.
 - Kiểm trên Pixel 7 với backend Docker. Typecheck đạt, Jest 84 suites / 706 tests đạt.
+
+## Rà luồng Trang chủ và làm mới dữ liệu · 14/12/2026
+
+- Trang chủ có trạng thái đang tải, rỗng và thử lại. Số món còn mua dùng trường tổng hợp. Lần focus tiếp theo dùng truy vấn của không gian đang chọn.
+- Typecheck và Jest 709 ca đạt. Pixel 7 kiểm số món và đổi giữa nhóm mẫu và không gian Cá nhân. Bản xem trước Brave đã cập nhật.
