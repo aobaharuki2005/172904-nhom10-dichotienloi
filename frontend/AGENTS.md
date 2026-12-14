@@ -11,4 +11,4 @@ Nội dung hướng dẫn cho agent được tách thành bốn tệp trong `.ag
 
 Quy ước chung của dự án (nguồn chuẩn: đặc tả > backend > hi-fi Figma; phạm vi UC; Git) ở `../AGENTS.md`; môi trường máy và cách gỡ ở `../docs/frontend/dev-environment.md`.
 
-Cuối mỗi pha: cập nhật `RESULT.md` và `LOGGING.md`, thêm phần chưa kiểm vào `TESTER.md`, rồi commit local trên nhánh `frontend`.
+Cuối mỗi pha: cập nhật `RESULT.md` và `LOGGING.md`, thêm phần chưa kiểm vào `TESTER.md`, rồi commit local trực tiếp trên nhánh `baocao`.
