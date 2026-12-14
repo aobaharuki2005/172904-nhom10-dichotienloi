@@ -1,12 +1,16 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 
-/** Tải lại dữ liệu mỗi khi màn (tab) được focus; tab giữ nguyên trạng thái nên không tự tải lại khi quay về. */
+/** Tải lại truy vấn hiện tại khi tab được focus, kể cả sau khi đổi không gian. */
 export function useRefetchOnFocus(...refetches: (() => unknown)[]) {
+  const latest = useRef(refetches);
+  useLayoutEffect(() => {
+    latest.current = refetches;
+  });
+
   useFocusEffect(
     useCallback(() => {
-      refetches.forEach((r) => void r());
-      // eslint-disable-next-line react-hooks/exhaustive-deps
+      latest.current.forEach((refetch) => void refetch());
     }, []),
   );
 }
