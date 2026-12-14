@@ -831,6 +831,18 @@ Cách làm: như vòng 1 (agent điều khiển bằng `adb`, đối chiếu bac
 
 **Dữ liệu thử còn sót trên DB dev:** thực phẩm dùng chung "Thu nam K7 B" (đang Dùng, v6; xóa qua giao diện sẽ chuyển Ngừng sử dụng) và "Thu K7 duyet" (đang Dùng, đã duyệt từ riêng); "Thu K7 gop" (Ngừng sử dụng, đã gộp vào Cà chua); ở không gian Cá nhân của Hiếu: lô "Thu K7 duyet" 1 kg HSD 20/12 và lô Cà chua 1 kg HSD 20/12 (từ gộp), `cleanup.mjs` tiêu hết được; mã mời nhóm Gia đình: mã cũ đã hết hạn được thay bằng mã mới rồi thu hồi (nay không có mã hiệu lực); Quân đã mở khóa rồi khóa lại (version tăng, thêm thư "Tài khoản bị khóa" trong Mailpit); `Thu K2-28` vẫn Chờ duyệt (không đụng tới); cấu hình hệ thống đã trả đúng mặc định (kiểm bằng `/admin/configs`). Metro của phiên (cổng 8083) đã tắt cuối phiên.
 
+### Nhật kí kiểm tra K7 trên máy, vòng 3 (15/12/2026, Android SM-G610F API 27, admin rồi Hiếu)
+
+- Jest `--runInBand`: 83 suites, 699 tests đạt; `tsc --noEmit` không lỗi.
+- **K7-23 đạt:** thêm "Thu canh K7" (Nháp, 2 nguyên liệu) → Công bố; bộ chọn nguyên liệu đủ tiêu đề cố định, ô tìm, cuộn được. API Hiếu `source=template` thấy cả hai bản Công bố.
+- **K7-27 đạt:** ô Ghi chú nằm trên bàn phím, thấy chữ đang gõ.
+- **K7-24:** "0,555" → MSG16 ngay tại ô, không gọi API; bước khẩu phần dừng ở 20 (nút "+" vô hiệu nên không nhập được 21); tên 1 ký tự → "Tên món không hợp lệ: 2–100 ký tự."; xóa mẫu đã có bản sao bị backend chặn ("Dữ liệu danh mục đang được sử dụng nên không thể xóa, chỉ có thể chuyển sang Ngừng sử dụng."), bản sao người dùng còn nguyên; xóa mẫu chưa có bản sao thành công. **Chưa kiểm:** lưu khi mất mạng (gỡ `adb reverse 58080` không đủ, kết nối keep-alive cũ vẫn lưu được).
+- **K7-25 đạt:** admin mở `statistics`, `group`, `recipe-form`, `cook` đều ở lại Trang Quản trị; chưa đăng nhập đều ở màn Chào; Hiếu mở Thống kê, Gia đình bình thường.
+- **K7-04 đạt:** API ngắt (khởi động lại app) hub vẫn hiện, số liệu trống, không báo lỗi. Đổi `system_role` của Hiếu bằng `make-admin.sh`: app tự làm mới token và chuyển sang Trang Quản trị mà không cần đăng nhập lại (khác mô tả cũ "phải đăng nhập lại"); đổi về `user` thì quay lại giao diện người dùng. Vai trò Hiếu đã khôi phục `user`.
+- **K7-01 (một phần):** đăng xuất admin (hộp thoại đúng) → màn Chào → đăng nhập Hiếu vào Trang chủ như cũ.
+- **K7-28 (một phần):** bộ lọc và sắp xếp tủ lạnh giữ hình dạng; bộ chọn nguyên liệu cuộn tốt. Các sheet còn lại chưa mở.
+- Dữ liệu thử còn sót: công thức mẫu "Thu canh K7" (Công bố, 25 phút), bản sao "Ban sao K7-24" ở không gian Cá nhân Hiếu; "Mau xoa K7" đã xóa. Avatar admin trong hub hiện chữ "Q".
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.
