@@ -1,7 +1,8 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Banner } from '@/components/Banner';
 import { Icon, type IconName } from '@/components/Icon';
 import { MediaImage } from '@/components/MediaImage';
 import { SearchBar } from '@/components/SearchBar';
@@ -12,7 +13,7 @@ import { AddMealSheet } from '@/features/plan/AddMealSheet';
 import { useMeals, useSuggestions } from '@/features/plan/queries';
 import { suggestionLabel } from '@/features/plan/suggestions';
 import { todayVn } from '@/features/shared/format';
-import { useShoppingList, useShoppingLists } from '@/features/shopping/queries';
+import { useShoppingLists } from '@/features/shopping/queries';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -25,7 +26,6 @@ export default function Home() {
   const lists = useShoppingLists();
   const options = lists.data ?? [];
   const current = options.find((list) => list.status === 'shopping') ?? options.find((list) => list.status === 'draft');
-  const details = useShoppingList(current?.id);
   const suggestions = useSuggestions({});
   const { refetch: refreshExpiry } = expiry;
   const { refetch: refreshLists } = lists;
@@ -39,7 +39,13 @@ export default function Home() {
 
   const lots = expiry.data?.previewLots ?? [];
   const suggested = suggestions.data?.items.slice(0, 2) ?? [];
-  const remaining = details.data?.items.filter((item) => item.status === 'assigned' || item.status === 'to_buy').length;
+  const remaining = current?.remainingItemCount;
+  const queries = [lists, expiry, suggestions];
+  const failed = queries.filter((query) => query.isError && !query.data);
+  const loading = !!spaceId && queries.some((query) => query.isLoading);
+  const allLoaded = queries.every((query) => query.isSuccess);
+  const listSummary = remaining === undefined ? 'Mở danh sách mua sắm' :
+    remaining === 0 ? 'Chưa có món cần mua' : `Còn ${remaining} món cần mua`;
   const openSuggestions = () => router.push('/recipe-suggestions');
 
   return (
@@ -56,6 +62,13 @@ export default function Home() {
           <Shortcut label="Lên bữa" icon="calendar" onPress={() => setPlanning(true)} />
         </View>
 
+        {failed.length > 0 ? (
+          <Banner message="Chưa tải được một số nội dung." actionLabel="Thử tải lại" onAction={() => {
+            failed.forEach((query) => void query.refetch());
+          }} />
+        ) : null}
+        {loading ? <ActivityIndicator accessibilityLabel="Đang tải Trang chủ" color={colors.green.dark} /> : null}
+
         {current || lots.length > 0 ? (
           <View style={styles.section}>
             <Text accessibilityRole="header" style={styles.heading}>Cần xử lý hôm nay</Text>
@@ -64,7 +77,7 @@ export default function Home() {
                 <View style={styles.icon}><Icon name="cart" color={colors.green.dark} size={22} /></View>
                 <View style={styles.grow}>
                   <Text style={styles.title} numberOfLines={1}>{current.name}</Text>
-                  <Text style={styles.detail}>{remaining ? `Còn ${remaining} món cần mua` : 'Mở danh sách mua sắm'}</Text>
+                  <Text style={styles.detail}>{listSummary}</Text>
                 </View>
                 <Icon name="chevronRight" color={colors.green.dark} />
               </Pressable>
@@ -105,6 +118,9 @@ export default function Home() {
               <Text style={styles.link}>Xem gợi ý</Text>
             </Pressable>
           </View>
+          {allLoaded && suggested.length === 0 ? (
+            <Text style={styles.detail}>Chưa có món gợi ý. Bạn có thể thêm thực phẩm vào tủ rồi thử lại.</Text>
+          ) : null}
           {suggested.map((item) => (
             <Pressable
               key={item.recipe.id}

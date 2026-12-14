@@ -1799,6 +1799,8 @@ export interface components {
             totalCost: number;
             itemCount: number;
             purchasedBy: string[];
+            /** @description Số mặt hàng còn cần mua hoặc đã phân công. */
+            remainingItemCount?: number;
         };
         ShoppingMonth: {
             month: string;
