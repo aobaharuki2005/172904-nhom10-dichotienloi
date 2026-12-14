@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import Home from '@/app/(app)/home';
@@ -40,4 +40,17 @@ it('cho thử lại phần chưa tải và vẫn mở được công thức đã
   await fireEvent.press(screen.getByRole('button', { name: 'Thử tải lại' }));
   expect(refetch).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('button', { name: 'Canh chua' })).toBeTruthy();
+});
+
+it('uses automatic loading on first focus and refreshes on return', async () => {
+  const { useShoppingLists } = jest.requireMock('@/features/shopping/queries');
+  const refetch = jest.fn();
+  useShoppingLists.mockReturnValueOnce({ data: [], refetch });
+  await render(<Home />);
+  const focus = jest.mocked(useFocusEffect).mock.lastCall?.[0];
+  expect(focus).toBeDefined();
+  focus?.();
+  expect(refetch).not.toHaveBeenCalled();
+  focus?.();
+  expect(refetch).toHaveBeenCalledTimes(1);
 });

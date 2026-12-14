@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Banner } from '@/components/Banner';
@@ -19,6 +19,7 @@ import { font } from '@/theme/typography';
 
 export default function Home() {
   const { spaceId } = useActiveSpace();
+  const lastFocusedSpace = useRef<string | null>(null);
   const [planning, setPlanning] = useState(false);
   const today = todayVn();
   const meals = useMeals(today, today, planning);
@@ -32,6 +33,10 @@ export default function Home() {
   const { refetch: refreshSuggestions } = suggestions;
   useFocusEffect(useCallback(() => {
     if (!spaceId) return;
+    if (lastFocusedSpace.current !== spaceId) {
+      lastFocusedSpace.current = spaceId;
+      return;
+    }
     void refreshExpiry();
     void refreshLists();
     void refreshSuggestions();
