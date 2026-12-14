@@ -879,3 +879,8 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 
 - OTP đăng ký, OTP đặt lại mật khẩu và thông báo khóa dùng chung bố cục HTML tiếng Việt, cùng bản văn bản thuần. Giá trị động được escape trong HTML. SMTP giữ thư UTF-8 qua multipart/alternative.
 - Kiểm thử SMTP qua Mailpit xác nhận tiêu đề, nội dung hai phần và escape lý do khóa. `make verify openapi` đạt. `make integration` đạt 860 ca, coverage tổng 86,48%. Backend local đã khởi động lại và readiness đạt.
+
+### BR23 · Quyền truy cập Hộp thư — 14/12/2026
+
+- Gateway chặn tài khoản quản trị gọi API Hộp thư và đánh dấu đã đọc, đồng nhất với quyền vào màn Hộp thư. Quản trị viên vẫn dùng hồ sơ, thiết lập tài khoản và các API quản trị.
+- Kiểm hồi quy gateway tái hiện lỗi trước bản sửa. Go unit suite và các ca tích hợp về admin, trưởng nhóm và thành viên đạt. Kiểm trực tiếp qua Docker với tài khoản mẫu xác nhận admin đọc API quản trị được, bị chặn Hộp thư và kho nhóm. Trưởng nhóm và thành viên bị chặn API quản trị.
