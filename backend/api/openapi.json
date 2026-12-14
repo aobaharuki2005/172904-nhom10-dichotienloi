@@ -13419,6 +13419,11 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "remainingItemCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Số mặt hàng còn cần mua hoặc đã phân công."
           }
         },
         "additionalProperties": false,

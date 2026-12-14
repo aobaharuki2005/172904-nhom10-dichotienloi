@@ -1557,6 +1557,10 @@ export interface components {
             readAt: string | null;
             /** Format: date-time */
             createdAt: string;
+            /** Format: uuid */
+            spaceId?: string;
+            /** Format: uuid */
+            entityId?: string;
         };
         SpaceBrief: {
             /** Format: uuid */
@@ -1795,6 +1799,8 @@ export interface components {
             totalCost: number;
             itemCount: number;
             purchasedBy: string[];
+            /** @description Số mặt hàng còn cần mua hoặc đã phân công. */
+            remainingItemCount?: number;
         };
         ShoppingMonth: {
             month: string;

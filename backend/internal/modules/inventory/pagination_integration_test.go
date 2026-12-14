@@ -143,11 +143,11 @@ func TestShoppingHistoryTotalsCoverTheWholeFilterAndRoundEachItem(t *testing.T) 
 	if err := json.Unmarshal(page.Data["months"], &months); err != nil {
 		t.Fatal(err)
 	}
-	if len(items) != 1 || len(months) != 1 || months[0].Month != "2026-11" || months[0].TotalCost != 1351 || months[0].ListCount != 2 {
+	if len(items) != 1 || items[0]["remainingItemCount"] != float64(0) || len(months) != 1 || months[0].Month != "2026-11" || months[0].TotalCost != 1351 || months[0].ListCount != 2 {
 		t.Fatalf("monthly totals%+v items%+v", months, items)
 	}
 	_, items = readInventoryPage(t, api(t, f, "GET", path+"?status=shopping", "", f.uid, ""), "lists")
-	if len(items) != 1 || items[0]["totalCost"] != float64(351) || items[0]["itemCount"] != float64(3) {
+	if len(items) != 1 || items[0]["totalCost"] != float64(351) || items[0]["itemCount"] != float64(3) || items[0]["remainingItemCount"] != float64(1) {
 		t.Fatalf("history summary%+v", items)
 	}
 	buyers, ok := items[0]["purchasedBy"].([]any)

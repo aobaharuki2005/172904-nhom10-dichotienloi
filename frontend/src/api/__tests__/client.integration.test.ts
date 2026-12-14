@@ -11,6 +11,8 @@ import { createApiClient, type Schemas, type Session, type TokenStore } from '..
 import { ApiError } from '../errors';
 import { systemRoleFromToken } from '../jwt';
 
+jest.mock('expo-crypto', () => jest.requireActual('node:crypto'));
+
 const API = process.env.EXPO_PUBLIC_API_URL ?? 'http://127.0.0.1:58080';
 const MAILPIT = process.env.MAILPIT_URL ?? 'http://127.0.0.1:58025';
 
@@ -81,6 +83,10 @@ describe('HTTP client với backend thật', () => {
     expect(meAgain.data.email).toBe(email);
     expect(current!.refreshToken).not.toBe(before);
     expect(systemRoleFromToken(current!.accessToken)).toBe('admin');
+
+    const logs = await client.get<{ items: Schemas['Audit'][] }>('/admin/audit-logs', { limit: 25 });
+    expect(Array.isArray(logs.data.items)).toBe(true);
+    expect(logs.data.items.length).toBeLessThanOrEqual(25);
 
     const logout = await client.request({ method: 'POST', path: '/auth/logout', idempotencyKey: randomUUID() });
     expect(logout.status).toBe(200);

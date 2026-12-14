@@ -783,3 +783,20 @@ Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode b
 
 **Còn mở:** `env_init.sh` chưa theo dõi trong Git (có từ đầu phiên, không phải của phiên này).
 
+
+
+### 13/12/2026 · Tích hợp AI, D10 và rà lại email
+
+- UC18 gọi AI01 sau khi người dùng đồng ý gửi dữ liệu cho OpenAI, tiếp tục đọc job bằng AI02 khi còn chờ. Yêu cầu lặp sau lỗi mạng giữ cùng khóa idempotency. Trường hợp thiếu key vẫn xem được gợi ý theo tồn kho. Hộp thư mở lại đúng job sau khi rời màn, với quyền đọc, trạng thái hết hạn và phạm vi nhóm do AI02 kiểm tra.
+- D10 bổ sung màn Nhật ký quản trị trong Cấu hình hệ thống, dùng endpoint hiện có với phân trang cursor. Màn dùng các thành phần giao diện hiện có vì chưa có hi-fi.
+- Test tích hợp frontend dùng UUID của Node trong môi trường Jest để gọi API và Mailpit thật, kiểm đăng ký, xác thực, refresh, quyền và đọc D10. Bản kiểm trên thiết bị ghi ở TESTER.md.
+
+### 14/12/2026 · Trang chủ theo tác vụ và kiểm quyền
+
+- Kiểm trên Pixel 7 với nhóm mẫu. Ba lối tắt mở đúng biểu mẫu và không tạo dữ liệu kiểm thử. Kiểm đăng nhập admin, hiển thị Trang Quản trị và nội dung Nhật ký quản trị. Ảnh local tại `output/demo/android-trang-chu-moi.png` và `output/demo/android-quan-tri.png`.
+- Người dùng mở liên kết vào khu vực quản trị bị chặn. Kiểm API qua Docker với admin, trưởng nhóm, thành viên và khách. API Hộp thư nay chặn admin theo BR23, hồ sơ và cài đặt cá nhân vẫn dùng được.
+
+### 14/12/2026 · Đối chiếu request Trang chủ
+
+- UI UX Pro Max gợi ý làm rõ loading, retry, empty và phản hồi khi chạm. Ô tìm kiếm được tăng tương phản và có nhãn nút. Trạng thái lỗi không che nội dung đã tải từ phần khác.
+- Pixel 7 hiển thị đúng số món của nhóm mẫu và trạng thái rỗng ở Cá nhân. Backend Docker không ghi request chi tiết danh sách từ Trang chủ. Dev client vẫn ghi hai nhóm request khởi động trong phép thử mở lại.

@@ -58,6 +58,7 @@ describe('UC23 · 01 Trang Quản trị', () => {
       ['Loại mặt hàng', '/admin/categories'],
       ['Đơn vị đo', '/admin/units'],
       ['Công thức mẫu', '/admin/templates'],
+      ['Nhật ký quản trị', '/admin/audit-logs'],
     ];
     for (const [name, route] of routes) {
       router.push.mockClear();

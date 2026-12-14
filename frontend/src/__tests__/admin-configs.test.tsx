@@ -126,3 +126,11 @@ describe('UC25 · 02/03 sửa tham số', () => {
     expect(admin.putAdminConfigs).not.toHaveBeenCalled();
   });
 });
+
+it('mở nhật ký quản trị từ màn cấu hình', async () => {
+  const { router } = jest.requireMock('expo-router');
+  router.push = jest.fn();
+  await setup();
+  await fireEvent.press(screen.getByRole('button', { name: 'Nhật ký quản trị' }));
+  expect(router.push).toHaveBeenCalledWith('/admin/audit-logs');
+});

@@ -8,7 +8,7 @@ import { Avatar } from './Avatar';
 import { Icon } from './Icon';
 
 interface Props {
-  title: string;
+  title?: string;
   spaceName?: string;
   avatarName?: string;
   avatarObjectId?: string | null;
@@ -43,7 +43,7 @@ export function AppHeader({ title, spaceName, avatarName, avatarObjectId, hasUnr
           </Pressable>
         </View>
       </View>
-      <Text accessibilityRole="header" style={styles.title}>{title}</Text>
+      {title ? <Text accessibilityRole="header" style={styles.title}>{title}</Text> : null}
     </View>
   );
 }
