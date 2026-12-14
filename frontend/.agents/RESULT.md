@@ -101,6 +101,12 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 - Chưa kiểm: K7-04, 11, 15, 20–27 và các phần còn lại nêu trên; K6-01…K6-03. Bước kế tiếp: tiếp tục từ K7-13 (cấu hình), rồi Thực phẩm dùng chung, Công thức mẫu, BR23 và hồi quy.
 - Chưa commit (chờ người thực hiện bảo).
 
+### K7 · Kiểm trên máy vòng 2 (15/12/2026, Android thật)
+- Đạt trên máy: K7-11, 13, 14, 15, 20, 21, 22 (Duyệt và Gộp với dữ liệu thật). Chi tiết, đối chiếu backend và dữ liệu thử ở `LOGGING.md` "Nhật kí kiểm tra K7 trên máy, vòng 2".
+- Sửa mã: `admin/food.tsx` dùng `KeyboardAwareScrollView` (ô Hạn dùng gợi ý bị bàn phím che; đã kiểm trên máy); `components/BottomSheet.tsx` giới hạn 92% chiều cao và cuộn nội dung (danh sách dài như sheet Gộp và bộ chọn nguyên liệu bị tràn khỏi màn hình). **Bản sửa `BottomSheet` chưa kiểm trên máy; Jest chưa chạy lại** (phiên bị ngắt), `tsc` sạch.
+- Chưa kiểm: K7-23, 24, 25, 26, 27, 04, các phần còn lại của K7-01, 03, 05, 07, 09; K6-01…K6-03; hồi quy các sheet sau khi sửa `BottomSheet` (K7-28). Bước kế tiếp: chạy `npx jest --runInBand`, kiểm K7-28 rồi tiếp từ K7-23.
+- Chưa commit (chờ người thực hiện bảo).
+
 ## Tích hợp AI và nhật ký quản trị · 13/12/2026
 
 - UC18 nối AI01/AI02 với đồng ý gửi dữ liệu, chờ kết quả, lý do và mở công thức. Kiểm trên thiết bị với OpenAI thật đang chờ cấu hình staging. Khi tác vụ hoàn tất, thông báo trong Hộp thư mở lại đúng kết quả.

@@ -802,6 +802,35 @@ Cách làm: agent điều khiển máy bằng `adb` (chạm, gõ, chụp màn h�
 
 **Dữ liệu thử còn sót trên DB dev (kèm dòng nhật ký quản trị):** `quan@example.com` đã mở khóa rồi khóa lại, lý do đã khôi phục "Dữ liệu mẫu" (có thêm ba thư "Tài khoản bị khóa" trong Mailpit); `k1d@example.com` cấp rồi thu hồi quyền admin (về `user`); loại "Thu K7 A" tạo, ngừng, dùng lại, xóa; đơn vị "tdv" tạo, sửa, xóa; `fe-it-…` hạ về `user` bằng `make-admin.sh` rồi khôi phục `admin` (đã kiểm). Không còn trạng thái đổi so với đầu phiên.
 
+### Nhật kí kiểm tra K7 trên máy, vòng 2 (15/12/2026, Android SM-G610F API 27, đăng nhập `admin@example.com`)
+
+Cách làm: như vòng 1 (agent điều khiển bằng `adb`, đối chiếu backend bằng script; một lần dùng `AskUserQuestion` cho K7-11 MSG35). Môi trường: backend và Docker đã chạy sẵn, Metro Android cổng 8083 do phiên này khởi động. Phiên bị ngắt khi đang chạy `npx jest --runInBand` sau khi sửa `BottomSheet` (**Jest chưa chạy lại sau hai thay đổi mã bên dưới**; `tsc --noEmit` sạch sau cả hai).
+
+**Đạt (có đối chiếu backend):**
+- K7-13: số thành viên tối đa 10 → 12, bấm Xác nhận: toast "Đã lưu thay đổi.", danh sách đổi ngay thành 12, backend `group.maxMembers` = 12; đổi về 10 qua giao diện, backend 10.
+- K7-14: giờ nhắc 04:00 và θ 0,2 hiện "Giá trị của {tham số} phải nằm trong khoảng …" (05:00–21:00, 0,3–1,0), backend không đổi; trọng số 0,5/0,5/0,5 hiện "Giá trị của Trọng số R, E, F phải nằm trong khoảng 0–1 và có tổng bằng 1."; 0,5/0,3/0,2 lưu được (backend `r 0.5, e 0.3, f 0.2`, hàng danh sách đổi ngay); khôi phục 0,6/0,3/0,1 qua giao diện, backend đúng. Sheet trọng số hiện dòng "Thay đổi: a; b; c → …".
+- K7-15: đổi `invite.ttlHours` 48 → 24, tạo mã mời mới ở nhóm Gia đình bằng script: `expiresAt` đúng 24 giờ sau lúc tạo; trả về 48. Ngắt API (kill-server, chỉ reverse 8083/59000), sửa số thành viên 10 → 11, Xác nhận: banner "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại." trong sheet, giá trị 11 giữ nguyên, backend vẫn 10.
+- K7-11: (a) MSG35: màn chi tiết Quân đang "Bị khóa", thiết bị B (script) mở khóa, bấm "Mở khóa" ở màn cũ: khung đỏ **trong màn** (không phải hộp thoại) "Dữ liệu vừa được người khác thay đổi. Vui lòng xem lại trước khi tiếp tục.", trạng thái làm mới thành "Hoạt động" và nút thành "Khóa tài khoản"; (b) mất mạng: sheet khóa giữ lý do đã nhập, banner MSG33, backend vẫn `active`. Đã khóa lại Quân với lý do "Dữ liệu mẫu".
+- K7-20: danh sách (Tất cả/Chờ duyệt/Ngừng sử dụng, số đếm đúng), tìm "chua" ra Cà chua, thêm "Thu nam K7" (Rau củ, kg, Ngăn mát, hạn 5 ngày): toast, backend `global/active`, API gợi ý của người dùng trả `shelfLives: {chill: 5}`; tên trùng khác hoa/thường hiện "Tên thực phẩm không hợp lệ: đã tồn tại, vui lòng nhập tên khác."; bộ chọn loại chỉ liệt kê loại đang dùng; bộ chọn đơn vị liệt kê đủ 10 đơn vị.
+- K7-21: đổi loại sang "Thực phẩm khác" (version 2), "Ngừng sử dụng" (biến mất khỏi gợi ý của người dùng), "Dùng lại" (hiện lại), "Xóa thực phẩm" có hộp thoại xác nhận, kết quả chuyển Ngừng sử dụng (kể cả thực phẩm chưa dùng). MSG35: mở màn sửa, thiết bị B đổi tên (v5 → v6), bấm Lưu ở màn cũ: khung đỏ cùng chữ MSG35, không ghi đè.
+- K7-22 (có dữ liệu thật, tạo bằng script `P02` với `newFood` ở không gian Cá nhân của Hiếu): hai thực phẩm riêng hiện ở tab Chờ duyệt với chip vàng. **Duyệt** "Thu K7 duyet": thành `global/active`, toast. **Gộp** "Thu K7 gop" vào "Cà chua": backend `merged_into` = Cà chua, thực phẩm nguồn Ngừng sử dụng, lô chuyển thành "Cà chua" (cùng `foodId` đích).
+
+**Lỗi tìm thấy và đã sửa trong phiên (chưa kiểm hồi quy đủ):**
+1. `admin/food.tsx` dùng `ScrollView` thường nên ô "Hạn dùng gợi ý" (cuối form) nằm sau bàn phím, gõ không thấy chữ. Sửa: dùng `KeyboardAwareScrollView`. Đã kiểm trên máy sau khi tải lại app: ô nằm trên bàn phím, nhập và lưu được. Thiếu: chưa đối chiếu `unit.tsx`/`category.tsx` (ô nhập ở đầu form nên chưa thấy lỗi).
+2. `BottomSheet` không giới hạn chiều cao và không cuộn: danh sách dài (sheet Gộp ~15 mục, bộ chọn nguyên liệu của công thức mẫu ~15 thực phẩm) tràn quá màn hình, tiêu đề và ô tìm bị đẩy ra ngoài, các mục đầu không với tới được. Bản vá đầu (cuộn riêng trong sheet Gộp) đã kiểm trên máy: tiêu đề, ô tìm hiện, danh sách cuộn, Gộp được. Sau đó đổi thành sửa chung ở `components/BottomSheet.tsx` (`maxHeight` 92% màn hình, nội dung bọc `ScrollView` `flexGrow 0, flexShrink 1`, `nestedScrollEnabled`) và bỏ bản vá cục bộ. **Bản sửa chung chưa kiểm trên máy và chưa chạy Jest**; nó ảnh hưởng mọi sheet trong app (xem TESTER K7-28).
+
+**Quan sát (chưa coi là lỗi, chưa sửa):**
+- Ô tìm ở Thực phẩm dùng chung lọc phía máy không bỏ dấu ("ca" không ra "Cà chua"); khác UC20 (backend bỏ dấu). TESTER K7-20 ghi tìm "cà" (có dấu), `adb input text` không gõ được dấu nên chỉ thử không dấu.
+- Dòng phụ của hàng thực phẩm bị cắt "…" khi có chip trạng thái dài ("Ngừng sử dụng"), mất đơn vị ở cuối.
+- Ở màn sửa thực phẩm, nút "Xóa thực phẩm" lệch trái và cùng màu xanh với nút phụ (các nút "Ngừng sử dụng"/"Dùng lại" căn giữa); chưa đối chiếu hi-fi.
+- `PUT /admin/foods/{id}` bỏ trống `status` thì backend đặt lại `active` (ứng dụng luôn gửi `status`, nên không ảnh hưởng).
+- Danh sách Công thức mẫu không trống như TESTER ghi: còn "Thử mẫu K3" (Công bố) từ K3.
+- Thao tác `adb`: phím Back khi bàn phím đã đóng sẽ thoát màn; chạm đầu sau khi đóng bàn phím có thể chỉ mất focus; Tab không chuyển ô trên bàn phím số.
+
+**Dừng ở đâu:** K7-23 đang ở form "Thêm công thức mẫu" (đã nhập tên "Thu canh K7", thời gian 20, đang Nháp) và bấm "Thêm nguyên liệu" thì gặp lỗi tràn của `BottomSheet`; chưa lưu gì. Tiếp theo: kiểm bản sửa `BottomSheet` (K7-28), chạy Jest, rồi K7-23, 24, 25, 27, 04 (K7-26 hồi quy) và K6.
+
+**Dữ liệu thử còn sót trên DB dev:** thực phẩm dùng chung "Thu nam K7 B" (đang Dùng, v6; xóa qua giao diện sẽ chuyển Ngừng sử dụng) và "Thu K7 duyet" (đang Dùng, đã duyệt từ riêng); "Thu K7 gop" (Ngừng sử dụng, đã gộp vào Cà chua); ở không gian Cá nhân của Hiếu: lô "Thu K7 duyet" 1 kg HSD 20/12 và lô Cà chua 1 kg HSD 20/12 (từ gộp), `cleanup.mjs` tiêu hết được; mã mời nhóm Gia đình: mã cũ đã hết hạn được thay bằng mã mới rồi thu hồi (nay không có mã hiệu lực); Quân đã mở khóa rồi khóa lại (version tăng, thêm thư "Tài khoản bị khóa" trong Mailpit); `Thu K2-28` vẫn Chờ duyệt (không đụng tới); cấu hình hệ thống đã trả đúng mặc định (kiểm bằng `/admin/configs`). Metro của phiên (cổng 8083) đã tắt cuối phiên.
+
 ## iOS · build và cài lên iPhone thật (09/12/2026)
 
 Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode bật. Xcode 26.6.
