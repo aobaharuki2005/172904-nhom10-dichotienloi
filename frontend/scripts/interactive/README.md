@@ -40,3 +40,7 @@ node scripts/interactive/deviceB.mjs discard "Cà chua" 0.2 spoiled   # B bỏ t
 ```
 
 Xuất báo cáo: bấm "Xuất báo cáo" → PDF/CSV, quan sát toast, bảng chia sẻ; rồi `deviceB.mjs`/hộp thư để thấy thông báo "Báo cáo đã sẵn sàng". `cleanup.mjs` tiêu hết lô nhưng **không xóa** lô đã bỏ, nhật ký tiêu thụ, danh sách mua đã hoàn tất, thông báo.
+
+## Lái máy bằng cây giao diện (15/12/2026)
+
+`ui.py texts|has <chữ>|tap <chữ> [thứ tự]` đọc `uiautomator dump` để chạm theo chữ thay vì tọa độ (kiểm nhanh, ít phải xem ảnh); `login.sh <email>` đăng nhập từ Màn chào (mật khẩu `MatKhau123`, tọa độ SM-G610F). Chỉ dùng trên backend local.

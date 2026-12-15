@@ -4,9 +4,34 @@ Tóm tắt ngắn. Chi tiết (phát hiện backend, lệch hi-fi, lỗi đã s�
 
 Trạng thái chung: toàn bộ commit **local** trên nhánh `baocao` (từ 15/12/2026; trước đó nhánh `frontend`), chưa push. Lần kiểm gần nhất (15/12/2026): `npx tsc --noEmit` sạch, Jest 85 suites / 709 tests đạt (`--runInBand`, sau khi sửa `BottomSheet`). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
 
+## Kế hoạch xử lý kiểm thử tồn đọng (6 bước, lập 15/12/2026)
+
+Nguyên tắc: xếp theo mức khó và mức phụ thuộc thao tác trực tiếp của người thực hiện tăng dần. Danh sách mã, cách làm và kết quả mong đợi ở `TESTER.md`; kết quả từng lần chạy ở `LOGGING.md` ("Nhật ký kiểm tra bước 1…"). Còn **20 kịch bản** (K3-10, K3-25, K4-02 đã đóng "chỉ kiểm bằng Jest" ngày 15/12; K7-25, K7-26 đạt).
+
+| Bước | Nội dung | Kịch bản | Người cần làm | Tiến độ (15/12/2026) |
+|---|---|---|---|---|
+| 0 | Chốt mốc `tsc` + Jest; sửa tài liệu | (việc chung) | Duyệt đóng 3 mục Jest-only | **Xong:** tsc sạch, Jest 85 suites / 709 tests; đã đóng K3-10, K3-25, K4-02; K2-30 chốt dùng bộ chọn ngày |
+| 1 | Agent tự lái Android bằng `adb` + `uiautomator`, đối chiếu backend bằng script | K7-25, K7-26, K7-28, K7-10, KH-01, KH-03, K1-15, K1-16, K1-04 | Cắm máy, mở khóa | **Đang làm.** Đạt: K7-25, K7-26. Một phần: K7-10 (nhánh admin cuối cùng còn lỗi), K7-28 (còn sheet sao chép danh sách và "Thiếu"). **Chưa làm:** KH-01, KH-03, K1-15, K1-16, K1-04 |
+| 2 | Thiết bị B / tài khoản thứ hai bằng script; AI với key OpenAI | K2-11, K4-AI, KH-06 | Cầm máy, trả lời `AskUserQuestion` | Chưa bắt đầu. Backend đã chạy kèm `OPENAI_API_KEY_FILE`; cần thêm tài khoản ngoài nhóm cho KH-06 và một lần chạy không key cho nhánh "Gợi ý AI hiện chưa khả dụng." |
+| 3 | Ngắt mạng thật một lượt (`adb kill-server`, chỉ reverse 8083 và 59000) | K3-23, K6-03, K7-24, KH-07 (+ "Header trống khi mở app lúc mất mạng") | Xác nhận chữ MSG33 | Chưa bắt đầu |
+| 4 | Cử chỉ và trợ năng | K3-17 (nhấn giữ, thả ô quá khứ, mất mạng khi thả), KH-10 (TalkBack, tương phản), K5-05 nhánh rời màn khi đang tạo | Thao tác trực tiếp | Chưa bắt đầu |
+| 5 | Dịch vụ ngoài | KH-11 (Mailpit local: agent kiểm HTML và bản văn bản thuần; Gmail/iOS Mail cần SMTP thật do người thực hiện cấp, kiểm nhánh STARTTLS ở Mailpit nếu cấu hình được) | Cấp SMTP thật, xem thư trên máy | Chưa bắt đầu. Không dùng Mailcow (xem trao đổi 15/12) |
+| 6 | iPhone và iPad | K1-14, K2-30 (cần dựng bộ chọn ngày và build lại dev client trước), K2-39, KH-12, K5-05 (iOS), K7-24 (iPhone, chế độ máy bay) | Cắm máy, chạy từng luồng; build lại iOS (`supportsTablet`) | Chưa bắt đầu |
+
+**Việc sửa lỗi song song (không phải kiểm thử):** hộp thoại thu hồi quyền admin không tự đóng khi backend từ chối (K7-10); sheet tạo danh sách chỉ cập nhật lỗi khi bấm lại; BR23 chưa chặn quản trị viên vào Thống kê; chuông Trang chủ chưa làm mới sau xuất báo cáo; chưa có ESLint; Jest in cảnh báo "did not exit one second after the test run"; dựng bộ chọn ngày UC11 · B (K2-30).
+
+**Quan sát cần xét (chưa quyết):** khi bàn phím mở, sheet bị đẩy lên và tiêu đề sheet bị cắt dưới thanh trạng thái, nút cuối sheet phải cuộn mới thấy.
+
+**Cách tiếp tục ở phiên sau (Android):**
+1. `colima start`; `cd backend && make deps`; backend kèm key: `OPENAI_API_KEY_FILE="$PWD/.openai.key" make run` (tệp `backend/.openai.key` quyền 600, nằm trong `.git/info/exclude`, **không commit, không đọc nội dung**). Dùng PATH ở `env_init.sh` (Go `~/.dicho-dev/go/bin`, MacPorts, Android platform-tools). Lần biên dịch Go đầu mất vài phút.
+2. Metro Android: `cd frontend && EXPO_PUBLIC_API_URL=http://127.0.0.1:58080 npx expo start --dev-client --port 8083 < /dev/null` (bundle lần đầu ~40 giây); `./scripts/interactive/adb.sh setup` rồi `launch`; `npm run seed` nếu DB trống.
+3. Công cụ lái máy (đã thêm vào repo): `scripts/interactive/ui.py` (`texts`, `has`, `tap <chữ> [thứ tự]`, đọc `uiautomator`) và `scripts/interactive/login.sh <email>` (từ Màn chào, mật khẩu `MatKhau123`). Sau `adb shell pm clear com.nhom7.dichothongminh` lần mở đầu có hộp thoại dev menu: chạm "Continue" (540,1727) rồi nút × (953,906). Nút bánh răng của dev menu che avatar: chạm góc trên phải (1010,112). Danh sách mua của nhóm có nút "Tạo danh sách" ở cuối, phải cuộn.
+4. Tài khoản admin: nếu hạ nhầm, khôi phục bằng `scripts/make-admin.sh admin@example.com admin` (hiện có hai admin: `admin@example.com`, `fe-it-1795927850607@example.com`; thử thu hồi nhánh admin cuối cùng thì tạm hạ cái còn lại rồi khôi phục).
+5. Cuối phiên: tắt Metro (cổng 8083), tiến trình `dicho` và `colima stop`; chỉ tắt các tiến trình do phiên này khởi động.
+
 ## Bước kế tiếp (hiện tại)
 
-0. **K6** (thứ tự đã chốt 30/11: K7 trước, K6 sau): K7.0–K7.4 và **K6.0 (nền Q01)** và **K6.1 (giao diện)** đã dựng; **K6.2** (nối) cũng đã dựng, UC20 xong về mã; K6-01…K6-03 chờ kiểm trên máy. Sau đó: kịch bản testing theo `TESTER.md`, ESLint, hạng mục treo ở mục 1 và 5. Kế hoạch ở `LOGGING.md` mục 7, nhật kí K6 ở cuối mục đó. K7 cần Metro khởi động lại và chạy trên máy (K7-01…K7-26).
+0. (Đã cũ; xem kế hoạch 6 bước ở trên.) **K6** (thứ tự đã chốt 30/11: K7 trước, K6 sau): K7.0–K7.4 và **K6.0 (nền Q01)** và **K6.1 (giao diện)** đã dựng; **K6.2** (nối) cũng đã dựng, UC20 xong về mã; K6-01…K6-03 chờ kiểm trên máy. Sau đó: kịch bản testing theo `TESTER.md`, ESLint, hạng mục treo ở mục 1 và 5. Kế hoạch ở `LOGGING.md` mục 7, nhật kí K6 ở cuối mục đó. K7 cần Metro khởi động lại và chạy trên máy (K7-01…K7-26).
 
 1. **K4–K5 đã kiểm trên máy (12/12/2026, Android):** gợi ý, xác nhận nấu, lịch ngày, hộp thư, thống kê và xuất báo cáo đạt các kịch bản chính và ngoại lệ dựng được (chi tiết ở `LOGGING.md` "Nhật kí kiểm tra K4–K5"). Còn lại ở `TESTER.md`: K4-02 (400 mã 2002 không tái hiện được, chỉ Jest) và K5-05 (E01 thất bại xuất, rời màn khi đang tạo, iOS). Phát hiện mức thấp: đổi món bằng liên kết sâu trên màn nấu đang mở làm sai đơn vị hiển thị; banner MSG33 còn sót ở chi tiết công thức sau khi có mạng lại. Chưa có thay đổi mã trong đợt này.
 2. Làm K6 → K7 theo `../../docs/FE-HANDOFF.md`; trang Quản trị riêng (UC23–UC25, BR23) **làm sau cùng**; UC20 (tìm kiếm) và các mục tầng 2–3 còn lại theo thứ tự đó.
