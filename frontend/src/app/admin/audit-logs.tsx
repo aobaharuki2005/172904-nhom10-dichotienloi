@@ -14,24 +14,66 @@ type Audit = Schemas['Audit'];
 const ACTION_LABELS: Record<string, string> = {
   'config.update': 'Cập nhật cấu hình',
   'user.update': 'Cập nhật tài khoản',
+  'catalog.POST': 'Thêm mục danh mục',
+  'catalog.PUT': 'Cập nhật mục danh mục',
+  'catalog.DELETE': 'Xóa hoặc vô hiệu hóa mục danh mục',
+  'food.approve': 'Duyệt thực phẩm',
+  'food.merge': 'Gộp thực phẩm',
+  'recipe_template.save': 'Lưu công thức mẫu',
+  'recipe_template.delete': 'Xóa công thức mẫu',
 };
 const CONFIG_LABELS = new Map<string, string>(CONFIG_DEFS.map(({ key, title }) => [key, title]));
 
+const ROLE_LABELS = { admin: 'Quản trị viên', user: 'Người dùng' };
+const STATUS_LABELS = { active: 'Đang hoạt động', disabled: 'Đã khóa' };
+
+function auditFields(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function optionalText(value: unknown) {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+function valueLabel(value: unknown, labels: Record<string, string> = {}) {
+  if (value == null || value === '') return '—';
+  if (typeof value === 'boolean') return value ? 'Bật' : 'Tắt';
+  if (typeof value === 'string') return Object.hasOwn(labels, value) ? labels[value] : value;
+  return JSON.stringify(value);
+}
+
 function AuditEntry({ entry }: { entry: Audit }) {
-  const isConfig = entry.action === 'config.update';
-  const oldConfig = entry.oldValue as Record<string, unknown> | null;
-  const newConfig = entry.newValue as Record<string, unknown> | null;
+  const before = auditFields(entry.oldValue);
+  const after = auditFields(entry.newValue);
+  const isUser = entry.action === 'user.update';
+  const title = Object.hasOwn(ACTION_LABELS, entry.action) ? ACTION_LABELS[entry.action] : 'Hoạt động quản trị';
+  const entity = isUser
+    ? optionalText(before.email) ?? optionalText(before.full_name) ?? entry.entityId
+    : optionalText(after.name) ?? optionalText(before.name) ?? entry.entityId;
+  const changes: { key: string; label: string; before: unknown; after: unknown; labels?: Record<string, string> }[] =
+    entry.action === 'config.update'
+    ? Object.keys(after).map((key) => ({ key, label: CONFIG_LABELS.get(key) ?? key, before: before[key], after: after[key] }))
+    : isUser ? [
+      { key: 'role', label: 'Vai trò', before: before.system_role, after: after.systemRole, labels: ROLE_LABELS },
+      { key: 'status', label: 'Trạng thái', before: before.status, after: after.status, labels: STATUS_LABELS },
+      { key: 'reason', label: 'Lý do khóa', before: before.lock_reason ?? '', after: after.lockReason ?? '' },
+    ].filter((change) => change.after !== undefined && change.before !== change.after) : [];
+
   return (
     <View style={styles.entry}>
-      <Text style={styles.title}>{ACTION_LABELS[entry.action] ?? entry.action}</Text>
+      <Text style={styles.title}>{title}</Text>
       <Text style={styles.detail}>{new Date(entry.createdAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</Text>
-      <Text style={styles.detail}>Quản trị viên {entry.actorId}</Text>
-      {isConfig ? Object.entries(newConfig ?? {}).map(([key, value]) => (
-        <View key={key}>
-          <Text style={styles.title}>{CONFIG_LABELS.get(key) ?? key}</Text>
-          <Text style={styles.detail}>{JSON.stringify(oldConfig?.[key]) ?? '—'} → {JSON.stringify(value)}</Text>
+      <Text style={styles.detail}>Người thao tác: {optionalText(entry.actorName) ?? entry.actorId}</Text>
+      {entry.action !== 'config.update' && entity ? (
+        <Text style={styles.detail}>{isUser ? 'Tài khoản' : 'Đối tượng'}: {entity}</Text>
+      ) : null}
+      {changes.map((change) => (
+        <View key={change.key}>
+          <Text style={styles.title}>{change.label}</Text>
+          <Text style={styles.detail}>{valueLabel(change.before, change.labels)} → {valueLabel(change.after, change.labels)}</Text>
         </View>
-      )) : entry.entityId ? <Text style={styles.detail}>Đối tượng {entry.entityId}</Text> : null}
+      ))}
+      {title === 'Hoạt động quản trị' ? <Text style={styles.detail}>Mã thao tác: {entry.action}</Text> : null}
     </View>
   );
 }

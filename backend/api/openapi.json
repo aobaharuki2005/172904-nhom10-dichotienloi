@@ -16667,6 +16667,16 @@
             "type": "string",
             "format": "uuid"
           },
+          "actorName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "action": {
             "type": "string"
           },

@@ -94,8 +94,8 @@ func TestAuditKeysetReturnsAllTiesAndHidesInternalFieldHistory(t *testing.T) {
 	f := setupAuth(t)
 	token := makeAdmin(t, f, "audit-pagination-admin@example.com")
 	ctx := context.Background()
-	var actor string
-	if err := f.db.Pool.QueryRow(ctx, `SELECT id::text FROM identity.users WHERE email='audit-pagination-admin@example.com'`).Scan(&actor); err != nil {
+	var actor, actorName string
+	if err := f.db.Pool.QueryRow(ctx, `SELECT id::text,full_name FROM identity.users WHERE email='audit-pagination-admin@example.com'`).Scan(&actor, &actorName); err != nil {
 		t.Fatal(err)
 	}
 	at := f.clock.Now()
@@ -115,6 +115,9 @@ func TestAuditKeysetReturnsAllTiesAndHidesInternalFieldHistory(t *testing.T) {
 	}
 	if first.Data.Items[0]["id"] != "20000000-0000-7000-8000-000000000021" {
 		t.Fatalf("audit tie order %+v", first.Data.Items[0])
+	}
+	if first.Data.Items[0]["actorName"] != actorName || first.Data.Items[0]["actorId"] != actor {
+		t.Fatalf("audit actor identity %+v", first.Data.Items[0])
 	}
 	old := first.Data.Items[0]["oldValue"].(map[string]any)
 	if old["name"] != "Old" || old["field_versions"] != nil {

@@ -800,3 +800,8 @@ Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode b
 
 - UI UX Pro Max gợi ý làm rõ loading, retry, empty và phản hồi khi chạm. Ô tìm kiếm được tăng tương phản và có nhãn nút. Trạng thái lỗi không che nội dung đã tải từ phần khác.
 - Pixel 7 hiển thị đúng số món của nhóm mẫu và trạng thái rỗng ở Cá nhân. Backend Docker không ghi request chi tiết danh sách từ Trang chủ. Dev client vẫn ghi hai nhóm request khởi động trong phép thử mở lại.
+
+## 15/12/2026 · Phân trang và nhật ký quản trị
+
+- Hai bộ lọc mua sắm dùng trang 50 mục, ghép các trang đã tải và giữ truy vấn riêng theo không gian. Kiểm tra trên Android emulator: màn Danh sách mở được với dữ liệu Nhóm Gia đình hiện có.
+- Nhật ký giữ ID làm dự phòng khi API cũ hoặc tài khoản đã xóa không có tên. Thay đổi tài khoản dùng dữ liệu trước/sau của nhật ký; kiểm bằng Jest.

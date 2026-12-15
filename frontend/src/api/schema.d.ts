@@ -2511,6 +2511,7 @@ export interface components {
             id: string;
             /** Format: uuid */
             actorId: string;
+            actorName?: string | null;
             action: string;
             entityId: string | null;
             oldValue: unknown;

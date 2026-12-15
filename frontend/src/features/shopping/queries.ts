@@ -1,20 +1,29 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { useSessionStore } from '@/api';
 import { useSpaceStore } from '@/state/space';
 
-import { fetchHistory, fetchList, fetchLists } from './shopping';
+import { fetchList, fetchLists } from './shopping';
 
-export function useShoppingLists() {
+function useShoppingPages(status: 'active' | 'completed') {
   const spaceId = useSpaceStore((s) => s.spaceId);
   const signedIn = useSessionStore((s) => !!s.session);
-  return useQuery({ queryKey: ['shopping-lists', spaceId], enabled: signedIn && !!spaceId, queryFn: () => fetchLists(spaceId!) });
+  const query = useInfiniteQuery({
+    queryKey: [status === 'active' ? 'shopping-lists' : 'shopping-history', spaceId],
+    enabled: signedIn && !!spaceId,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => fetchLists(spaceId!, status, pageParam, signal),
+    getNextPageParam: (page) => page.nextCursor || undefined,
+  });
+  return { ...query, data: query.data?.pages.flatMap((page) => page.data.lists) };
+}
+
+export function useShoppingLists() {
+  return useShoppingPages('active');
 }
 
 export function useShoppingHistory() {
-  const spaceId = useSpaceStore((s) => s.spaceId);
-  const signedIn = useSessionStore((s) => !!s.session);
-  return useQuery({ queryKey: ['shopping-history', spaceId], enabled: signedIn && !!spaceId, queryFn: () => fetchHistory(spaceId!) });
+  return useShoppingPages('completed');
 }
 
 export function useShoppingList(listId: string | undefined) {

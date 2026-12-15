@@ -129,12 +129,13 @@ func (s *Service) auditLogs(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	items, err := s.adminQuery(r.Context(), platform.Current(r).UserID, `SELECT id::text,actor_id::text AS "actorId",action,entity_id AS "entityId",
- CASE WHEN jsonb_typeof(old_value)='object' THEN old_value-'field_versions' ELSE old_value END AS "oldValue",
- CASE WHEN jsonb_typeof(new_value)='object' THEN new_value-'field_versions' ELSE new_value END AS "newValue",
- created_at AS "createdAt" FROM admin.audit_logs
- WHERE ($1='' OR (created_at,id)<(NULLIF($1,'')::timestamptz,NULLIF($2,'')::uuid))
- ORDER BY created_at DESC,id DESC LIMIT $3`, page.After[0], page.After[1], page.Limit+1)
+	items, err := s.adminQuery(r.Context(), platform.Current(r).UserID, `SELECT a.id::text,a.actor_id::text AS "actorId",u.full_name AS "actorName",a.action,a.entity_id AS "entityId",
+ CASE WHEN jsonb_typeof(a.old_value)='object' THEN a.old_value-'field_versions' ELSE a.old_value END AS "oldValue",
+ CASE WHEN jsonb_typeof(a.new_value)='object' THEN a.new_value-'field_versions' ELSE a.new_value END AS "newValue",
+ a.created_at AS "createdAt" FROM admin.audit_logs a
+ LEFT JOIN identity.users u ON u.id=a.actor_id AND u.deleted_at IS NULL
+ WHERE ($1='' OR (a.created_at,a.id)<(NULLIF($1,'')::timestamptz,NULLIF($2,'')::uuid))
+ ORDER BY a.created_at DESC,a.id DESC LIMIT $3`, page.After[0], page.After[1], page.Limit+1)
 	if err != nil {
 		return err
 	}
