@@ -887,6 +887,23 @@ Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode b
 - UI UX Pro Max gợi ý làm rõ loading, retry, empty và phản hồi khi chạm. Ô tìm kiếm được tăng tương phản và có nhãn nút. Trạng thái lỗi không che nội dung đã tải từ phần khác.
 - Pixel 7 hiển thị đúng số món của nhóm mẫu và trạng thái rỗng ở Cá nhân. Backend Docker không ghi request chi tiết danh sách từ Trang chủ. Dev client vẫn ghi hai nhóm request khởi động trong phép thử mở lại.
 
+## 15/12/2026 · Kiểm nhóm KH trên Android (Samsung SM-G610F, API 27, build dev client, Metro 8083)
+
+Đã đạt (xóa khỏi `TESTER.md`): KH-02 (ba lối tắt; không có danh sách đang mua ở Cá nhân thì mở tab Mua sắm), KH-04 (chip Đã hết hạn đỏ, Hôm nay, Còn 1/2 ngày vàng, kèm chữ; "Xem tủ" mở Sắp hết hạn, "Xem món có thể nấu" mở Gợi ý món ăn, thẻ công thức mở chi tiết; tiêu đề không lặp), KH-05 (đổi Nhóm ↔ Cá nhân và chuyển tab sau khi thêm lô bằng script: Trang chủ cập nhật đúng không gian), KH-08 (admin mở `inbox` và `ai-recommendation` bị đưa về Quản trị, không có chuông, Cài đặt vẫn dùng được), KH-09 (ba biến thể "Về màn chào", "Về Trang chủ", "Về Quản trị"; Back sau "Về Trang chủ" không quay lại màn lỗi), KH-13 (Hiếu "Mua thay" Sữa tươi giao cho Đức, Đức có đúng một thông báo "Mặt hàng đã được mua thay" trong hộp thư). Đạt một phần: KH-01 ("Còn 3 → 2 → 1 món cần mua" khi mua/bỏ qua, không đếm bỏ qua), KH-03 (đang tải; mất API: banner MSG33 "Thử lại", bấm lại sau khi mở API hồi phục), KH-07 (mục "Cập nhật cấu hình 10 → 11" đứng đầu, Tải thêm giữ trang trước, hai lối vào), KH-10 (uiautomator: nút `content-desc` "Tìm thực phẩm, món ăn…", chạm mở màn tìm).
+
+**Chưa kiểm:** KH-06 (cần khóa OpenAI), KH-11 (email), KH-12 (iPad/iPhone), phần còn lại của KH-01/03/07/10 (xem `TESTER.md`).
+
+**Quan sát cần xem lại (chưa sửa):**
+1. Nhật ký quản trị hiện UUID thô cho "Quản trị viên" và "Đối tượng" (không có tên/email); trọng số R, E, F hiện JSON thô `{"e":0.3,"f":0.1,"r":0.6}`; mục "Cập nhật tài khoản" không có giá trị cũ → mới. Kỳ vọng ở KH-07 là "người thao tác" đọc được.
+2. KH-13: bỏ đánh dấu rồi mua thay lại cùng mặt hàng sinh thông báo thứ hai (hai thông báo cách nhau 90 giây). Nếu "mua lại" trong kịch bản nghĩa là cả hai bước này thì chưa khớp "không tạo thông báo thứ hai"; nếu nghĩa là gọi mua lặp một mặt hàng đã mua thì chưa kiểm.
+3. KH-01: khi danh sách đang mua đầu tiên hết món, Trang chủ chuyển sang danh sách đang mua kế tiếp còn món (hiện "Đi chợ cuối tuần · Còn 2 món") thay vì ghi "Chưa có món cần mua"; đúng ý hay không cần chốt.
+4. KH-03: mất toàn bộ API thì header hiện "—" và avatar xám, banner là MSG33 + "Thử lại" (không phải "Chưa tải được một số nội dung" + "Thử tải lại"); nên coi là hai trạng thái khác nhau, chưa dựng được lỗi một phần.
+5. KH-07: người dùng thường mở `dichothongminh://admin/audit-logs` được đưa về Trang chủ, không hiện màn "Không mở được trang này".
+6. Danh sách mua: sau khi đánh dấu lại Cà chua (có ghi chú), dòng này một lúc không có gạch ngang như Rau muống, Thịt ba chỉ (dòng Cà chua trước đó có gạch); chưa lặp lại, nghi dòng chưa vẽ lại sau mutation.
+7. Dev menu nổi của dev client che chip ở cạnh phải trên một số màn (chỉ trong bản dev).
+
+**Dữ liệu thử còn sót:** danh sách "Thử mua lập" (nhóm Gia đình): Rau thơm các loại và Trứng gà đã chuyển Bỏ qua (không hoàn tác được), Sữa tươi đã mua bởi Hiếu, Cà chua đánh dấu lại; Đức có hai thông báo "Mặt hàng đã được mua thay"; Nhật ký quản trị thêm hai mục cấu hình "Số món gợi ý tối đa" (10 → 11, 11 → 10, giá trị đã khôi phục là 10); lô thử ở Cá nhân đã tiêu hết bằng `cleanup.mjs` (nhật ký tiêu thụ còn). Phiên cuối: app đăng nhập Hiếu, không gian Cá nhân.
+
 ## 15/12/2026 · Phân trang và nhật ký quản trị
 
 - Hai bộ lọc mua sắm dùng trang 50 mục, ghép các trang đã tải và giữ truy vấn riêng theo không gian. Kiểm tra trên Android emulator: màn Danh sách mở được với dữ liệu Nhóm Gia đình hiện có.
