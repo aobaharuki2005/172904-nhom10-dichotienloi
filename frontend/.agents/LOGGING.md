@@ -904,7 +904,14 @@ Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode b
 
 **Dữ liệu thử còn sót:** danh sách "Thử mua lập" (nhóm Gia đình): Rau thơm các loại và Trứng gà đã chuyển Bỏ qua (không hoàn tác được), Sữa tươi đã mua bởi Hiếu, Cà chua đánh dấu lại; Đức có hai thông báo "Mặt hàng đã được mua thay"; Nhật ký quản trị thêm hai mục cấu hình "Số món gợi ý tối đa" (10 → 11, 11 → 10, giá trị đã khôi phục là 10); lô thử ở Cá nhân đã tiêu hết bằng `cleanup.mjs` (nhật ký tiêu thụ còn). Phiên cuối: app đăng nhập Hiếu, không gian Cá nhân.
 
-## 15/12/2026 · Phân trang và nhật ký quản trị
+## Rà soát kịch bản tồn đọng · 15/12/2026
 
-- Hai bộ lọc mua sắm dùng trang 50 mục, ghép các trang đã tải và giữ truy vấn riêng theo không gian. Kiểm tra trên Android emulator: màn Danh sách mở được với dữ liệu Nhóm Gia đình hiện có.
-- Nhật ký giữ ID làm dự phòng khi API cũ hoặc tài khoản đã xóa không có tên. Thay đổi tài khoản dùng dữ liệu trước/sau của nhật ký; kiểm bằng Jest.
+**Đóng "chỉ kiểm bằng Jest" (người thực hiện duyệt 15/12/2026):**
+- K3-10 (UC16 · E01 đơn vị không quy đổi): backend từ chối tạo công thức có nguyên liệu khác nhóm đại lượng với đơn vị chuẩn của thực phẩm (422 mã 4004, thử 12/12/2026), nên không dựng được dữ liệu thật cho chip "Không xác định". Logic được kiểm bằng Jest; trên máy thật không có đường tới màn này.
+- K3-25 (UC10 · E03 khác đơn vị): cùng nguyên nhân với K3-10; dòng "Chưa xác định được lượng thiếu…" chỉ kiểm bằng Jest.
+- K4-02 (UC18 · khẩu phần làm lượng không biểu diễn chính xác, M05 trả 400 mã 2002): không tái hiện được (M05 luôn trả 200 với khẩu phần 1–20, kể cả nguyên liệu 0,01 g và 900.000 g, thử 12/12/2026); chữ "Số khẩu phần này không tính được chính xác…" chỉ kiểm bằng Jest. Nếu backend sau này trả 2002 cho M05 thì mở lại.
+- Điều kiện mở lại cả ba: backend cho phép dữ liệu hoặc phản hồi tương ứng.
+
+**K2-30 (quyết định 15/12/2026):** UC11 · B dùng **bộ chọn ngày** cho ô Hạn dùng; hi-fi chỉ mang tính minh họa. Việc dựng chưa làm: cần thư viện native (`npx expo install` module bộ chọn ngày theo SDK 58) nên phải build lại dev client Android và iOS; kiểm trên máy theo K2-30 ở `TESTER.md`.
+
+**Ghi nhận cuối ngày:** `npx tsc --noEmit` sạch; Jest `--runInBand` 85 suites / 709 tests đạt (cảnh báo "did not exit one second after the test run": còn tác vụ bất đồng bộ chưa dọn, chưa điều tra).
