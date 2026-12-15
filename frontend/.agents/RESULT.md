@@ -2,16 +2,16 @@
 
 Tóm tắt ngắn. Chi tiết (phát hiện backend, lệch hi-fi, lỗi đã sửa, dữ liệu thử còn sót) ở `LOGGING.md`; phần chưa kiểm ở `TESTER.md`. Cập nhật tệp này cuối mỗi pha.
 
-Trạng thái chung: toàn bộ commit **local** trên nhánh `baocao` (từ 15/12/2026; trước đó nhánh `frontend`), chưa push. Lần kiểm gần nhất (15/12/2026): `npx tsc --noEmit` sạch, Jest 85 suites / 709 tests đạt (`--runInBand`, sau khi sửa `BottomSheet`). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
+Trạng thái chung: toàn bộ commit **local** trên nhánh `baocao` (từ 15/12/2026; trước đó nhánh `frontend`), chưa push. Lần kiểm gần nhất (15/12/2026): `npx tsc --noEmit` sạch, Jest 85 suites / 710 tests đạt (`--runInBand`, 16/12 sau sửa màn Mời thành viên). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
 
 ## Kế hoạch xử lý kiểm thử tồn đọng (6 bước, lập 15/12/2026)
 
-Nguyên tắc: xếp theo mức khó và mức phụ thuộc thao tác trực tiếp của người thực hiện tăng dần. Danh sách mã, cách làm và kết quả mong đợi ở `TESTER.md`; kết quả từng lần chạy ở `LOGGING.md` ("Nhật ký kiểm tra bước 1…"). Còn **20 kịch bản** (K3-10, K3-25, K4-02 đã đóng "chỉ kiểm bằng Jest" ngày 15/12; K7-25, K7-26 đạt).
+Nguyên tắc: xếp theo mức khó và mức phụ thuộc thao tác trực tiếp của người thực hiện tăng dần. Danh sách mã, cách làm và kết quả mong đợi ở `TESTER.md`; kết quả từng lần chạy ở `LOGGING.md` ("Nhật ký kiểm tra bước 1…"). Còn **15 kịch bản** (K3-10, K3-25, K4-02 đã đóng "chỉ kiểm bằng Jest" ngày 15/12; K7-25, K7-26 đạt).
 
 | Bước | Nội dung | Kịch bản | Người cần làm | Tiến độ (15/12/2026) |
 |---|---|---|---|---|
 | 0 | Chốt mốc `tsc` + Jest; sửa tài liệu | (việc chung) | Duyệt đóng 3 mục Jest-only | **Xong:** tsc sạch, Jest 85 suites / 709 tests; đã đóng K3-10, K3-25, K4-02; K2-30 chốt dùng bộ chọn ngày |
-| 1 | Agent tự lái Android bằng `adb` + `uiautomator`, đối chiếu backend bằng script | K7-25, K7-26, K7-28, K7-10, KH-01, KH-03, K1-15, K1-16, K1-04 | Cắm máy, mở khóa | **Đang làm.** Đạt: K7-25, K7-26. Một phần: K7-10 (nhánh admin cuối cùng còn lỗi), K7-28 (còn sheet sao chép danh sách và "Thiếu"). **Chưa làm:** KH-01, KH-03, K1-15, K1-16, K1-04 |
+| 1 | Agent tự lái Android bằng `adb` + `uiautomator`, đối chiếu backend bằng script | K7-25, K7-26, K7-28, K7-10, KH-01, KH-03, K1-15, K1-16, K1-04 | Cắm máy, mở khóa | **Xong 16/12:** K7-25, K7-26, K7-28, K1-04, K1-15, KH-01, KH-03, K1-16a đạt; K1-16c đạt phía người nhập mã, phía trưởng nhóm backend không trả `maxMembers` khi nhóm đầy (đã sửa câu hiện sai, cần quyết định); K7-10 còn lỗi hộp thoại không tự đóng (chờ sửa) |
 | 2 | Thiết bị B / tài khoản thứ hai bằng script; AI với key OpenAI | K2-11, K4-AI, KH-06 | Cầm máy, trả lời `AskUserQuestion` | Chưa bắt đầu. Backend đã chạy kèm `OPENAI_API_KEY_FILE`; cần thêm tài khoản ngoài nhóm cho KH-06 và một lần chạy không key cho nhánh "Gợi ý AI hiện chưa khả dụng." |
 | 3 | Ngắt mạng thật một lượt (`adb kill-server`, chỉ reverse 8083 và 59000) | K3-23, K6-03, K7-24, KH-07 (+ "Header trống khi mở app lúc mất mạng") | Xác nhận chữ MSG33 | Chưa bắt đầu |
 | 4 | Cử chỉ và trợ năng | K3-17 (nhấn giữ, thả ô quá khứ, mất mạng khi thả), KH-10 (TalkBack, tương phản), K5-05 nhánh rời màn khi đang tạo | Thao tác trực tiếp | Chưa bắt đầu |

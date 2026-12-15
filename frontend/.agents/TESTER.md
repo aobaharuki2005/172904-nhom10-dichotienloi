@@ -21,10 +21,7 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K1-04 | UC03 · mã hết hạn (đếm 5 phút), token/liên kết sai ở màn đặt lại | Đợi mã hết hạn rồi nhập; mở màn đặt lại với token sai (đã kiểm: mã sai hiện MSG04) | Lỗi đúng chữ Phụ lục C |
 | K1-14 | Toàn bộ K1 trên iOS | Đã build, cài và mở được app trên iPhone 11 (09/12/2026; cách chạy ở `frontend/dev/README.md`); **chưa chạy từng luồng K1 trên iPhone** (kể cả đăng nhập qua API LAN, camera/QR, chọn ảnh, chia sẻ). Chạy từng luồng K1 và các nhóm K khác trên iPhone thật | Các luồng K1 chạy như Android; khi hiện quyền Mạng cục bộ/Camera/Ảnh thì chữ khớp `app.json` |
-| K1-15 | UC04 · ảnh đại diện quản trị viên và tải ảnh mới cập nhật header | Đăng nhập quản trị viên, Hồ sơ → Đổi ảnh → Lưu; rồi người dùng thường đổi ảnh và quay về Trang chủ (Android đã kiểm ảnh có sẵn và chữ cái thay thế, chưa kiểm đổi ảnh xong cập nhật header) | Avatar ở header/AdminHeader đổi sang ảnh mới ngay sau toast MSG10 |
-| K1-16 | Sửa a, c (08/12/2026) | a: UC01 đăng ký email đã dùng → "Đăng nhập bằng email này"; c: quản trị đặt `group.maxMembers` = 3, trưởng nhóm mở Gia đình và tạo mã khi nhóm đầy, người khác nhập mã nhóm đầy | a: ô Email ở Đăng nhập điền sẵn; c: Gia đình "3/3 thành viên", MSG09 "(3 người)" phía trưởng nhóm, phía người nhập mã "Nhóm đã đạt số thành viên tối đa."; trả `group.maxMembers` về 10 |
 
 ### Nhóm K2 · Mua sắm (UC08)
 
@@ -56,6 +53,9 @@ Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi
 
 - (K2-11) Backend đã ghi tác vụ thông báo mua thay và kiểm chống trùng. Kiểm tiếp hai tài khoản trên app: xác nhận Mua thay rồi mở Hộp thư ở tài khoản được giao, thấy một thông báo “Mặt hàng đã được mua thay”.
 - (K7-10, 15/12/2026) Hộp thoại "Thu hồi quyền quản trị?" không tự đóng khi backend từ chối (admin cuối cùng, "Không thể hạ quyền quản trị viên cuối cùng"): banner lỗi hiện phía sau hộp thoại. Chưa sửa.
+- (K1-16c, 16/12/2026) Nhóm đầy: backend trả 422 "Nhóm đã đủ thành viên" cho `GET /spaces/{id}/invites/current` nên trưởng nhóm không biết `maxMembers`: Gia đình hiện "3 thành viên" (không "3/3"), MSG09 không có "(n người)", và không xem/thu hồi được mã hiện có. Đã sửa app: màn Mời thành viên hiện "Nhóm đã đạt số thành viên tối đa." thay vì câu mất kết nối (Jest thêm 1). Cần quyết định: chấp nhận (thiếu số) hay nhờ backend trả `maxMembers`.
+- (K1-04, 16/12/2026) Token đặt lại sai hiện "Mã đặt lại mật khẩu không hợp lệ hoặc đã hết hiệu lực." (chữ giao diện, không có MSG riêng trong Phụ lục C; MSG04 chỉ dành cho OTP).
+- (K7-28, 16/12/2026) Màn "Tạo từ danh sách cũ" là màn đầy đủ (không phải BottomSheet); bàn phím mở thì che dòng mặt hàng và nút Tạo (phải ẩn bàn phím).
 - (K7-28, 15/12/2026) Khi bàn phím mở, sheet bị đẩy lên và tiêu đề sheet ("Tạo danh sách mới") bị cắt dưới thanh trạng thái; nút cuối sheet "Thêm" chỉ thấy sau khi cuộn. Chấp nhận được nhưng nên xem lại với hi-fi.
 - Header trống (tên không gian, chữ cái avatar) khi mở app lúc mất mạng.
 - Lỗi trong sheet tạo danh sách chỉ cập nhật khi bấm lại "Tạo" (còn hiện lỗi cũ khi đang sửa).
@@ -71,7 +71,6 @@ Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
 | K7-24 | UC23-C · lưu công thức mẫu khi mất mạng (còn lại) | Cần cách ngắt API thật sự: `adb reverse --remove` không đủ vì kết nối keep-alive cũ vẫn sống (lưu vẫn thành công); thử tắt backend hoặc dùng Wi-Fi/chế độ máy bay trên iPhone | MSG33 "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.", dữ liệu form giữ nguyên |
-| K7-28 | Hồi quy `BottomSheet` (còn lại; đã đạt 15/12: bộ chọn nguyên liệu công thức mẫu, bộ lọc và sắp xếp tủ lạnh, tạo danh sách mua, thêm món vào lịch, khóa tài khoản, bộ chọn đơn vị, Gộp thực phẩm, sheet cấu hình) | Chỉ còn: sheet sao chép danh sách (Mua sắm → Tạo danh sách → "Hoặc tạo từ danh sách cũ") và sheet "Thiếu" của công thức; thử cả khi bàn phím mở | Sheet ngắn giữ hình dạng; sheet dài ≤ 92% màn hình và cuộn được; không hai thanh cuộn chồng nhau; nút cuối sheet chạm được (cuộn nếu cần) khi có bàn phím |
 | K6-03 | UC20 · mất kết nối khi tìm (còn lại; rỗng, chạm lô/công thức/danh mục, tự cập nhật sau lưu đã đạt 15/12) | Ngắt API thật sự (gỡ `adb reverse 58080` không đủ vì kết nối keep-alive cũ vẫn sống), rồi gõ từ khóa khác | "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại." + "Thử lại" |
 
 ### Nhóm KH · Trang chủ, quyền Hộp thư, email, iPad (13–14/12/2026)
@@ -80,8 +79,6 @@ Phạm vi: các commit `e95a394`…`1fdf33f` (nhật ký quản trị D10, mở 
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| KH-01 | Trang chủ · số món còn mua (còn lại; số đếm, mặt hàng bỏ qua, chạm thẻ đã đạt 15/12) | Danh sách duy nhất đang mua mà mọi mặt hàng đã mua/bỏ qua (Home hiện chuyển sang danh sách khác còn hàng nên cần không còn danh sách nào khác); backend cũ không có `remainingItemCount` | Hết hàng: "Chưa có món cần mua"; thiếu trường: "Mở danh sách mua sắm" |
-| KH-03 | Trang chủ · rỗng và lỗi một phần (đang tải và mất API toàn phần đã đạt 15/12) | Tài khoản mới không có thực phẩm/công thức; làm một request thành phần lỗi trong khi `GET /spaces` vẫn thành công | Rỗng: "Chưa có món gợi ý. Bạn có thể thêm thực phẩm vào tủ rồi thử lại."; lỗi một phần: banner "Chưa tải được một số nội dung." + "Thử tải lại", phần đã tải vẫn hiện |
 | KH-06 | Gợi ý AI · mở từ Hộp thư | Chạy AI ở Gợi ý món ăn (staging có key), thoát màn trước khi xong; chờ thông báo "Gợi ý món ăn đã sẵn sàng" rồi mở Hộp thư và chạm; thử bằng tài khoản không thuộc nhóm; thử sau khi hết hạn | Mở màn "Gợi ý bằng AI" đúng job và đổi sang đúng nhóm; chạm công thức mở chi tiết; không quyền/hết hạn: "Gợi ý AI đã hết hạn hoặc bạn không còn quyền xem." (không lộ nội dung); thiếu spaceId/jobId: "Không tìm thấy gợi ý AI." |
 | KH-07 | Nhật ký quản trị (D10) · mất mạng | Admin mở Nhật ký quản trị rồi ngắt API thật sự và chạm Tải thêm (đã đạt 15/12: hai lối vào, mục mới đứng đầu, Tải thêm giữ trang trước) | MSG33 khi mất mạng |
 | KH-10 | Ô tìm kiếm Trang chủ · đọc màn hình và tương phản (cây trợ năng đã đạt 15/12: nút, nhãn "Tìm thực phẩm, món ăn…", mở màn tìm) | Bật TalkBack/VoiceOver, chạm và vuốt tới ô; đo tương phản chữ gợi ý | Đọc "Tìm thực phẩm, món ăn, nút"; có phản hồi khi chạm; chữ gợi ý đủ tương phản |

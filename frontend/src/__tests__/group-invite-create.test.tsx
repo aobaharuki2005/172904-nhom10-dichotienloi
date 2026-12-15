@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import GroupCreate from '@/app/group-create';
 import GroupInvite from '@/app/group-invite';
+import { ApiError } from '@/api/errors';
 import * as groups from '@/features/groups/groups';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() }, useLocalSearchParams: () => ({}) }));
@@ -49,6 +50,14 @@ describe('UC06 · A Mời thành viên', () => {
     expect(groups.createInvite).not.toHaveBeenCalled();
     await fireEvent.press(screen.getAllByRole('button', { name: 'Tạo mã mới' }).at(-1)!);
     await waitFor(() => expect(groups.createInvite).toHaveBeenCalledWith('g1'));
+  });
+
+  it('nhóm đầy: backend trả 422 thì hiện MSG09 thay vì câu mất kết nối', async () => {
+    const error = new ApiError({ kind: 'http', message: 'Nhóm đã đủ thành viên', status: 422, code: 4004 });
+    queries.useInviteState.mockReturnValue({ data: undefined, isLoading: false, isError: true, error });
+    await wrap(<GroupInvite />);
+    expect(screen.getByText('Nhóm đã đạt số thành viên tối đa.')).toBeTruthy();
+    expect(screen.queryByText(/Không thể kết nối/)).toBeNull();
   });
 
   it('không còn mã hiệu lực chỉ có nút Tạo mã mới', async () => {

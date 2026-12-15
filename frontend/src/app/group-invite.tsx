@@ -66,7 +66,7 @@ export default function GroupInvite() {
         {noPermission ? <Banner message={GROUP_MSG.noPermission} /> : null}
         {error ? <Banner message={error} /> : null}
         {invite.isLoading ? <ActivityIndicator color={colors.green.primary} /> : null}
-        {invite.isError ? <Banner message={GROUP_MSG.offline} /> : null}
+        {invite.isError ? <Banner message={groupErrorMessage(invite.error)} /> : null}
         {state ? (
           <View style={styles.card}>
             <Text style={styles.cardLabel}>Mã mời</Text>
