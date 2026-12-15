@@ -889,3 +889,7 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 
 - API danh sách trả `remainingItemCount` từ các mặt hàng cần mua hoặc đã phân công. OpenAPI khai báo trường tùy chọn để frontend tương thích khi chạy với backend cũ.
 - Kiểm qua Docker đối chiếu ba danh sách. Trang chủ Pixel không gọi chi tiết danh sách khi mở trang. `go test ./...`, `make openapi` và `make integration` đạt, 860 ca tích hợp.
+
+### F34 · Tên người thao tác trong nhật ký quản trị (15/12/2026)
+
+D10 bổ sung trường tùy chọn `actorName` từ hồ sơ hiện tại. Bản ghi và ID vẫn được trả khi hồ sơ đã xóa. Test tích hợp đối chiếu tên, ID, thứ tự cursor và dữ liệu công khai trong nhật ký; test quản trị danh mục kiểm tra phạm vi quyền hiện tại.

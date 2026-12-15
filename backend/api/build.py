@@ -131,7 +131,7 @@ put('AdminUserPatch',obj({'status':enum('active','disabled'),'systemRole':enum('
 config_fields={k:integer(minimum=a,maximum=b) for k,(a,b) in {'reminder.defaultDays':(1,7),'reminder.maxLotsPerNotice':(1,10),'group.maxMembers':(2,30),'invite.ttlHours':(1,168),'otp.ttlMinutes':(2,15),'suggest.maxResults':(3,30),'mealplan.horizonDays':(7,60)}.items()}
 config_fields.update({'reminder.runAt':st(pattern=r'^(?:0[5-9]|1[0-9]|20):[0-5][0-9]$|^21:00$'),'suggest.theta':number(minimum=.3,maximum=1),'suggest.weights':obj({'r':number(minimum=0,maximum=1),'e':number(minimum=0,maximum=1),'f':number(minimum=0,maximum=1)})})
 put('ConfigInput',obj({'values':obj(config_fields,[],minProperties=1)}));put('Config',obj({'key':enum(*config_fields),'value':{'anyOf':[integer(),number(),text,ref('ConfigInput') if False else config_fields['suggest.weights']]}}))
-put('Audit',obj({'id':uuid,'actorId':uuid,'action':text,'entityId':nullable(text),'oldValue':{},'newValue':{},'createdAt':timestamp}))
+put('Audit',obj({'id':uuid,'actorId':uuid,'actorName':nullable(text),'action':text,'entityId':nullable(text),'oldValue':{},'newValue':{},'createdAt':timestamp},['id','actorId','action','entityId','oldValue','newValue','createdAt']))
 for name in ['Profile','SpaceBrief','SpaceDetail','AdminUser']:
  S[name]['properties']['version']=version
  S[name]['required'].append('version')
