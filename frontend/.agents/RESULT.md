@@ -2,7 +2,7 @@
 
 Tóm tắt ngắn. Chi tiết (phát hiện backend, lệch hi-fi, lỗi đã sửa, dữ liệu thử còn sót) ở `LOGGING.md`; phần chưa kiểm ở `TESTER.md`. Cập nhật tệp này cuối mỗi pha.
 
-Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa push. Lần kiểm gần nhất: `npm run typecheck` đạt, Jest 83 suites / 705 tests đạt (13/12/2026). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
+Trạng thái chung: toàn bộ commit **local** trên nhánh `baocao` (từ 15/12/2026; trước đó nhánh `frontend`), chưa push. Lần kiểm gần nhất (15/12/2026): `npx tsc --noEmit` sạch, Jest 85 suites / 709 tests đạt (`--runInBand`, sau khi sửa `BottomSheet`). Lint chưa chạy (chưa có cấu hình ESLint). Thiết bị kiểm: Android thật Samsung SM-G610F (API 27); **iOS chưa build/chạy**.
 
 ## Bước kế tiếp (hiện tại)
 
@@ -11,7 +11,7 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 1. **K4–K5 đã kiểm trên máy (12/12/2026, Android):** gợi ý, xác nhận nấu, lịch ngày, hộp thư, thống kê và xuất báo cáo đạt các kịch bản chính và ngoại lệ dựng được (chi tiết ở `LOGGING.md` "Nhật kí kiểm tra K4–K5"). Còn lại ở `TESTER.md`: K4-02 (400 mã 2002 không tái hiện được, chỉ Jest) và K5-05 (E01 thất bại xuất, rời màn khi đang tạo, iOS). Phát hiện mức thấp: đổi món bằng liên kết sâu trên màn nấu đang mở làm sai đơn vị hiển thị; banner MSG33 còn sót ở chi tiết công thức sau khi có mạng lại. Chưa có thay đổi mã trong đợt này.
 2. Làm K6 → K7 theo `../../docs/FE-HANDOFF.md`; trang Quản trị riêng (UC23–UC25, BR23) **làm sau cùng**; UC20 (tìm kiếm) và các mục tầng 2–3 còn lại theo thứ tự đó.
 3. Sau khi dựng xong: xây kịch bản testing theo `TESTER.md`, chạy trên máy (Android, rồi iPhone khi cắm), thêm Jest cho phần logic thuần còn thiếu.
-4. Việc cần người thực hiện: báo Hiếu và Mạnh các thay đổi Figma/lệch hi-fi (UC15–UC19 ngày 01/12, lối vào Trang chủ và Sắp hết hạn cho UC18, một ô lượng mỗi nguyên liệu ở UC19, các lệch ở K5.1–K5.4); xác nhận khi nào push nhánh `frontend`; cung cấp Firebase/Apple/tên miền để bật FCM/APNs và App Links; cắm iPhone để kiểm iOS.
+4. Việc cần người thực hiện: báo Hiếu và Mạnh các thay đổi Figma/lệch hi-fi (UC15–UC19 ngày 01/12, lối vào Trang chủ và Sắp hết hạn cho UC18, một ô lượng mỗi nguyên liệu ở UC19, các lệch ở K5.1–K5.4); xác nhận khi nào push nhánh `baocao`; cung cấp Firebase/Apple/tên miền để bật FCM/APNs và App Links; cắm iPhone để kiểm iOS.
 5. Treo kỹ thuật: ESLint; hủy đăng ký thiết bị A15 và push A14 (đã viết, chưa gọi); cử chỉ vuốt trên lô (UC12 B2a).
 
 ## Kết quả theo pha
