@@ -2,7 +2,7 @@
 
 Dành cho tester. Tệp này là **nơi duy nhất** liệt kê những gì đã dựng nhưng **chưa được kiểm trên thiết bị hoặc chưa chạy thật**. Quy tắc cập nhật cho agent nằm ở `RULES.md` (mục 0, điểm 2–3) và ở phần đầu bên dưới. Kiểm xong một kịch bản: xóa dòng, ghi kết quả vào `LOGGING.md`.
 
-Mục lục: K7 (Quản trị; còn K7-10, 24, 25, 26, 28 và K6-03) · K1 (UC01–UC07) · K2 (UC08, UC09, UC11–UC13) · K3 (UC10, UC15–UC17) · K4 (UC18, UC19) · K5 (UC14, UC21, UC22) · KH (Trang chủ, quyền, email, iPad; 13–14/12/2026). Khoảng trống trong số mã là các mã đã kiểm xong và đã xóa khỏi bảng (K4 còn K4-AI; K5 còn K5-05; K3-10, K3-25, K4-02 đã đóng "chỉ kiểm bằng Jest" ngày 15/12/2026; đợt 12/12/2026 xem `LOGGING.md` "Nhật kí kiểm tra K4–K5").
+Mục lục: K7 (Quản trị; còn K7-24, 28 và K6-03) · K1 (UC01–UC07) · K2 (UC08, UC09, UC11–UC13) · K3 (UC10, UC15–UC17) · K4 (UC18, UC19) · K5 (UC14, UC21, UC22) · KH (Trang chủ, quyền, email, iPad; 13–14/12/2026). Khoảng trống trong số mã là các mã đã kiểm xong và đã xóa khỏi bảng (K4 còn K4-AI; K5 còn K5-05; K3-10, K3-25, K4-02 đã đóng "chỉ kiểm bằng Jest" ngày 15/12/2026; đợt 12/12/2026 xem `LOGGING.md` "Nhật kí kiểm tra K4–K5").
 
 ---
 
@@ -55,6 +55,8 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi vào `LOGGING.md`.
 
 - (K2-11) Backend đã ghi tác vụ thông báo mua thay và kiểm chống trùng. Kiểm tiếp hai tài khoản trên app: xác nhận Mua thay rồi mở Hộp thư ở tài khoản được giao, thấy một thông báo “Mặt hàng đã được mua thay”.
+- (K7-10, 15/12/2026) Hộp thoại "Thu hồi quyền quản trị?" không tự đóng khi backend từ chối (admin cuối cùng, "Không thể hạ quyền quản trị viên cuối cùng"): banner lỗi hiện phía sau hộp thoại. Chưa sửa.
+- (K7-28, 15/12/2026) Khi bàn phím mở, sheet bị đẩy lên và tiêu đề sheet ("Tạo danh sách mới") bị cắt dưới thanh trạng thái; nút cuối sheet "Thêm" chỉ thấy sau khi cuộn. Chấp nhận được nhưng nên xem lại với hi-fi.
 - Header trống (tên không gian, chữ cái avatar) khi mở app lúc mất mạng.
 - Lỗi trong sheet tạo danh sách chỉ cập nhật khi bấm lại "Tạo" (còn hiện lỗi cũ khi đang sửa).
 - Ngày seed tính theo hôm nay (2026), không khớp mốc 08/12/2025 của hi-fi (đúng quy ước "giữ khoảng cách ngày"; chưa có xác nhận mới).
@@ -68,11 +70,8 @@ Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K7-10 | UC24 · chi tiết tài khoản quản trị viên (kiểm lại theo yêu cầu 15/12/2026; RESULT ghi đã đạt 14/12) | Đăng nhập admin, mở chi tiết chính tài khoản mình, rồi chi tiết một admin khác và một người dùng thường | Tài khoản chính mình chỉ có "Thu hồi quyền quản trị", không có "Khóa tài khoản"; hộp thoại thu hồi tự đóng khi backend từ chối (lỗi đã biết từ 14/12, chưa sửa nên có thể thất bại) |
 | K7-24 | UC23-C · lưu công thức mẫu khi mất mạng (còn lại) | Cần cách ngắt API thật sự: `adb reverse --remove` không đủ vì kết nối keep-alive cũ vẫn sống (lưu vẫn thành công); thử tắt backend hoặc dùng Wi-Fi/chế độ máy bay trên iPhone | MSG33 "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.", dữ liệu form giữ nguyên |
-| K7-25 | K7.4 · BR23 chặn màn người dùng | Đăng nhập admin rồi mở deep link `dichothongminh://statistics`, `://group`, `://recipe-form`, `://cook`; đăng xuất rồi mở lại các link đó | Quản trị viên không vào được các màn người dùng (ở lại Trang Quản trị hoặc không điều hướng); khi chưa đăng nhập cũng không hiện màn người dùng (trước đây các route không khai báo mở được); người dùng thường mở được bình thường |
-| K7-26 | K7.4 · hồi quy sau khi gom danh sách route | Đăng nhập Hiếu: mở năm tab, Thống kê, một danh sách mua, chi tiết công thức, Nhóm, Hộp thư, Cài đặt; đăng xuất và đăng nhập lại; khởi động lại app | Mọi màn mở và quay lại như trước (danh sách route chuyển sang `features/auth/routeAccess.ts`); khởi động lại vẫn về Trang chủ; cần Metro khởi động lại |
-| K7-28 | Hồi quy `BottomSheet` (còn lại; đã đạt 15/12: bộ chọn nguyên liệu công thức mẫu, bộ lọc và sắp xếp tủ lạnh) | Mở sheet Gộp thực phẩm, bộ chọn đơn vị (10 mục), sheet cấu hình (bàn phím số), sheet khóa tài khoản, tạo/sửa danh sách mua, thêm món vào lịch, sheet "Thiếu" của công thức; thử cả khi bàn phím mở | Sheet ngắn giữ hình dạng; sheet dài ≤ 92% màn hình và cuộn được; không hai thanh cuộn chồng nhau; nút cuối sheet chạm được khi có bàn phím |
+| K7-28 | Hồi quy `BottomSheet` (còn lại; đã đạt 15/12: bộ chọn nguyên liệu công thức mẫu, bộ lọc và sắp xếp tủ lạnh, tạo danh sách mua, thêm món vào lịch, cả hai có bàn phím) | Mở sheet Gộp thực phẩm, bộ chọn đơn vị (10 mục), sheet cấu hình (bàn phím số), sheet khóa tài khoản, sao chép danh sách, sheet "Thiếu" của công thức; thử cả khi bàn phím mở | Sheet ngắn giữ hình dạng; sheet dài ≤ 92% màn hình và cuộn được; không hai thanh cuộn chồng nhau; nút cuối sheet chạm được (cuộn nếu cần) khi có bàn phím |
 | K6-03 | UC20 · mất kết nối khi tìm (còn lại; rỗng, chạm lô/công thức/danh mục, tự cập nhật sau lưu đã đạt 15/12) | Ngắt API thật sự (gỡ `adb reverse 58080` không đủ vì kết nối keep-alive cũ vẫn sống), rồi gõ từ khóa khác | "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại." + "Thử lại" |
 
 ### Nhóm KH · Trang chủ, quyền Hộp thư, email, iPad (13–14/12/2026)

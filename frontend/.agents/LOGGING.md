@@ -915,3 +915,14 @@ Thiết bị: iPhone 11 "Aoba Haruki" (iPhone12,1), iOS 26.7.3, Developer Mode b
 **K2-30 (quyết định 15/12/2026):** UC11 · B dùng **bộ chọn ngày** cho ô Hạn dùng; hi-fi chỉ mang tính minh họa. Việc dựng chưa làm: cần thư viện native (`npx expo install` module bộ chọn ngày theo SDK 58) nên phải build lại dev client Android và iOS; kiểm trên máy theo K2-30 ở `TESTER.md`.
 
 **Ghi nhận cuối ngày:** `npx tsc --noEmit` sạch; Jest `--runInBand` 85 suites / 709 tests đạt (cảnh báo "did not exit one second after the test run": còn tác vụ bất đồng bộ chưa dọn, chưa điều tra).
+
+## Nhật ký kiểm tra bước 1 trên máy · 15/12/2026 (Android SM-G610F API 27, backend local có `OPENAI_API_KEY_FILE`)
+
+Công cụ: `adb` + `uiautomator dump` để đọc chữ/vị trí, chụp màn hình khi cần bố cục. Backend khởi động bằng `OPENAI_API_KEY_FILE=backend/.openai.key` (đã `chmod 600`; tệp loại khỏi Git bằng `.git/info/exclude`).
+
+- **K7-25 (đạt):** người dùng thường (Hiếu) mở được `statistics`, `group`, `recipe-form`; quản trị viên mở bốn liên kết `statistics`, `group`, `recipe-form`, `cook?mealId=…` đều ở lại Trang Quản trị; khi chưa đăng nhập cả bốn về Màn chào.
+- **K7-26 (đạt):** năm tab, Thống kê, danh sách mua (Thu K2-05), chi tiết công thức, Nhóm, Hộp thư, Cài đặt, Hồ sơ, Tìm kiếm, Đổi mật khẩu mở và quay lại đúng; đăng xuất (hộp thoại xác nhận) → Màn chào; đăng nhập lại → Trang chủ; khởi động lại app giữ phiên và về Trang chủ.
+- **K7-10 (đạt một phần):** chi tiết chính admin chỉ có "Thu hồi quyền quản trị", không có "Khóa tài khoản". Thu hồi khi còn admin khác: backend chấp nhận, phiên bị thu hồi, app về Màn chào (đúng thiết kế). Thu hồi khi là admin cuối cùng: backend từ chối ("Không thể hạ quyền quản trị viên cuối cùng") nhưng **hộp thoại không tự đóng, banner lỗi nằm sau hộp thoại** (lỗi cũ, chưa sửa; ghi ở "Lỗi và việc còn mở" của `TESTER.md`).
+- **K7-28 (một phần):** sheet "Tạo danh sách mới" và "Thêm món · Sáng" (khi bàn phím chữ/số mở): nút Tạo thấy và chạm được; nút Thêm phải cuộn mới thấy; tiêu đề bị cắt dưới thanh trạng thái khi bàn phím mở. Chưa kiểm sheet admin (Gộp, đơn vị, cấu hình, khóa), sao chép danh sách, "Thiếu".
+- **Sự cố khi kiểm:** thu hồi quyền admin@example.com (còn admin khác) hạ tài khoản về `user`; khôi phục bằng `scripts/make-admin.sh admin@example.com admin`. Để thử nhánh bị từ chối đã tạm hạ `fe-it-1795927850607@example.com` về `user` rồi khôi phục `admin`. Hiện cả hai là admin.
+
