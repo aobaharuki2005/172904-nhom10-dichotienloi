@@ -109,3 +109,8 @@ Trạng thái chung: toàn bộ commit **local** trên nhánh `frontend`, chưa 
 
 - Trang chủ có trạng thái đang tải, rỗng và thử lại. Số món còn mua dùng trường tổng hợp. Lần focus tiếp theo dùng truy vấn của không gian đang chọn.
 - Typecheck và Jest 709 ca đạt. Pixel 7 kiểm số món và đổi giữa nhóm mẫu và không gian Cá nhân. Bản xem trước Brave đã cập nhật.
+
+## 15/12/2026 · Mua sắm và nhật ký quản trị
+
+- Mua sắm dùng cursor cho Danh sách và Lịch sử. Dữ liệu đã tải vẫn hiện khi trang sau lỗi.
+- Nhật ký quản trị hiển thị tên người thao tác, nhãn tiếng Việt và thay đổi vai trò, trạng thái, lý do khóa.

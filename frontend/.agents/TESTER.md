@@ -104,3 +104,8 @@ Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi
 | K6-03 | UC20 · rỗng, lỗi, chạm kết quả | Gõ "zzzz"; tắt API rồi gõ từ khóa khác; chạm một lô, một công thức, một mục danh mục | "Không tìm thấy kết quả phù hợp." (kèm "Xóa bộ lọc" khi đang lọc); mất kết nối hiện "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại." + "Thử lại"; lô → chi tiết thực phẩm (UC12 · A2), công thức → chi tiết công thức, mục danh mục → màn Thêm thực phẩm đã điền sẵn tên, đơn vị, vị trí và hạn gợi ý (UC11 · B3); lưu lô xong quay lại tìm kiếm thì kết quả tự cập nhật (lô mới hiện ở "Trong tủ lạnh") |
 
 - Trang chủ và màn lỗi liên kết mới còn cần kiểm bố cục, bàn phím và điều hướng trên iPhone và iPad.
+
+## 15/12/2026 · Kiểm tra tương tác còn lại
+
+- **UC08 – tải thêm trên thiết bị:** dùng không gian thử có trên 50 danh sách ở từng bộ lọc. Bấm “Tải thêm”, kiểm tra các mục mới xuất hiện và các mục cũ vẫn còn. Khi trang sau lỗi, kiểm tra “Không thể tải thêm danh sách.” và nút “Thử tải thêm”.
+- **UC24/UC25 – nhật ký trên thiết bị:** mở nhật ký bằng tài khoản quản trị, đối chiếu tên người thao tác và nội dung cập nhật với bản ghi API. Kiểm tra bố cục trên iPhone và iPad khi simulator sẵn sàng.
