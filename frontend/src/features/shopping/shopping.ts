@@ -4,7 +4,6 @@ import { formatQuantity, formatTime, formatVnd, parseQuantity } from '@/features
 export type ShoppingList = Schemas['ShoppingList'];
 export type ShoppingListSummary = Schemas['ShoppingListSummary'];
 export type ShoppingItem = Schemas['ShoppingItem'];
-export type ShoppingMonth = Schemas['ShoppingMonth'];
 
 export const SHOPPING_MSG = {
   required: 'Vui lòng nhập đầy đủ các trường bắt buộc.',
@@ -82,19 +81,12 @@ export function mergedMessage(item: Pick<ShoppingItem, 'name' | 'quantity'>, uni
 
 const base = (spaceId: string) => `/spaces/${spaceId}`;
 
-export async function fetchLists(spaceId: string): Promise<ShoppingListSummary[]> {
-  const r = await api.get<{ lists: ShoppingListSummary[] }>(`${base(spaceId)}/shopping-lists`, { status: ['draft', 'shopping'], limit: 50 });
-  return r.data.lists;
-}
-
-export interface History {
-  months: ShoppingMonth[];
-  lists: ShoppingListSummary[];
-}
-
-export async function fetchHistory(spaceId: string): Promise<History> {
-  const r = await api.get<{ lists: ShoppingListSummary[]; months?: ShoppingMonth[] }>(`${base(spaceId)}/shopping-lists`, { status: 'completed', groupBy: 'month', limit: 100 });
-  return { lists: r.data.lists, months: r.data.months ?? [] };
+export function fetchLists(spaceId: string, status: 'active' | 'completed', cursor?: string, signal?: AbortSignal) {
+  return api.request<{ lists: ShoppingListSummary[] }>({
+    path: `${base(spaceId)}/shopping-lists`,
+    query: { status: status === 'active' ? ['draft', 'shopping'] : 'completed', limit: 50, cursor },
+    signal,
+  });
 }
 
 export async function fetchList(spaceId: string, listId: string): Promise<{ list: ShoppingList; items: ShoppingItem[] }> {

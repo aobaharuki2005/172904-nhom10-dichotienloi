@@ -35,7 +35,7 @@ const done = [
 async function setup(opts: { lists?: any; history?: any; client?: QueryClient } = {}) {
   (useActiveSpace as jest.Mock).mockReturnValue({ spaceId: 'g1', space: undefined, spaces: [] });
   (useShoppingLists as jest.Mock).mockReturnValue(opts.lists ?? { data: lists, isLoading: false, isError: false, refetch: jest.fn() });
-  (useShoppingHistory as jest.Mock).mockReturnValue(opts.history ?? { data: { lists: done, months: [] }, isLoading: false, isError: false, refetch: jest.fn() });
+  (useShoppingHistory as jest.Mock).mockReturnValue(opts.history ?? { data: done, isLoading: false, isError: false, refetch: jest.fn() });
   return await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <QueryClientProvider client={opts.client ?? new QueryClient()}>
@@ -90,8 +90,21 @@ describe('UC08 · C1 Lịch sử', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/shopping-history-detail', params: { id: 'h1' } });
   });
 
+  it('giữ lịch sử đã tải khi lỗi trang tiếp theo và cho phép thử lại', async () => {
+    const fetchNextPage = jest.fn();
+    await setup({ history: {
+      data: done, isError: true, isFetchNextPageError: true, hasNextPage: true,
+      refetch: jest.fn(), fetchNextPage,
+    } });
+    await fireEvent.press(screen.getByRole('tab', { name: 'Lịch sử' }));
+    expect(screen.getByText('Mua cho tuần 01/12')).toBeTruthy();
+    expect(screen.getByText('Không thể tải thêm danh sách.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Thử tải thêm' }));
+    expect(fetchNextPage).toHaveBeenCalledWith({ cancelRefetch: false });
+  });
+
   it('lịch sử rỗng hiện E08 và nút Tạo danh sách mở tờ tạo', async () => {
-    await setup({ history: { data: { lists: [], months: [] }, isLoading: false, isError: false, refetch: jest.fn() } });
+    await setup({ history: { data: [], isLoading: false, isError: false, refetch: jest.fn() } });
     await fireEvent.press(screen.getByRole('tab', { name: 'Lịch sử' }));
     expect(screen.getByText('Chưa có danh sách nào hoàn tất')).toBeTruthy();
     expect(screen.queryByText('Tạo danh sách mới')).toBeNull();
@@ -153,7 +166,7 @@ describe('UC08 · E01 tạo danh sách', () => {
   });
 
   it('không có lịch sử thì ẩn liên kết tạo từ danh sách cũ', async () => {
-    await setup({ history: { data: { lists: [], months: [] }, isLoading: false, isError: false, refetch: jest.fn() } });
+    await setup({ history: { data: [], isLoading: false, isError: false, refetch: jest.fn() } });
     await openSheet();
     expect(screen.queryByText('Hoặc tạo từ danh sách cũ ›')).toBeNull();
   });

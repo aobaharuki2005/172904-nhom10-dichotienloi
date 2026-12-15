@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { Banner } from '@/components/Banner';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { StatusChip } from '@/components/StatusChip';
@@ -35,7 +36,9 @@ export function ShoppingTab() {
   const queryClient = useQueryClient();
   const retryAll = () => void queryClient.invalidateQueries();
   useRefetchOnFocus(lists.refetch, history.refetch);
-  const copySourceId = sortByPlannedDesc(history.data?.lists ?? [])[0]?.id ?? null;
+  const copySourceId = sortByPlannedDesc(history.data ?? [])[0]?.id ?? null;
+
+  const activeQuery = tab === 'list' ? lists : history;
 
   return (
     <View style={styles.root}>
@@ -45,7 +48,7 @@ export function ShoppingTab() {
         {tab === 'list' ? (
           lists.isLoading ? (
             <ActivityIndicator style={styles.loading} color={colors.green.primary} />
-          ) : lists.isError ? (
+          ) : lists.isError && !lists.data ? (
             <LoadError onRetry={retryAll} />
           ) : (
             <>
@@ -60,11 +63,26 @@ export function ShoppingTab() {
           )
         ) : history.isLoading ? (
           <ActivityIndicator style={styles.loading} color={colors.green.primary} />
-        ) : history.isError ? (
+        ) : history.isError && !history.data ? (
           <LoadError onRetry={retryAll} />
         ) : (
-          <HistoryList lists={history.data?.lists ?? []} onCreate={() => setCreating(true)} />
+          <HistoryList lists={history.data ?? []} onCreate={() => setCreating(true)} />
         )}
+        {activeQuery.isError && activeQuery.data ? (
+          <Banner message={activeQuery.isFetchNextPageError ? 'Không thể tải thêm danh sách.' : 'Không thể cập nhật danh sách.'} />
+        ) : null}
+        {activeQuery.isRefetchError ? (
+          <Button label="Thử cập nhật lại" variant="secondary" onPress={() => void activeQuery.refetch()} />
+        ) : null}
+        {activeQuery.hasNextPage ? (
+          <Button
+            label={activeQuery.isFetchNextPageError ? 'Thử tải thêm' : 'Tải thêm'}
+            variant="secondary"
+            disabled={activeQuery.isFetching}
+            loading={activeQuery.isFetchingNextPage}
+            onPress={() => void activeQuery.fetchNextPage({ cancelRefetch: false })}
+          />
+        ) : null}
       </ScrollView>
       <CreateListSheet visible={creating} onClose={() => setCreating(false)} copySourceId={copySourceId} />
     </View>
