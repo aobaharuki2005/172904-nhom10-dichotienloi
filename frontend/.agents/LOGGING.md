@@ -938,3 +938,8 @@ Công cụ phụ (scratchpad, không commit): script tạo tài khoản qua Mail
 - **K7-28 (đạt):** sheet "Thêm phần thiếu" của công thức (2 mục, chọn danh sách, nút Thêm) vừa màn hình, không cuộn. Sao chép danh sách là màn đầy đủ `shopping-copy`, không phải sheet: bình thường tốt, bàn phím mở thì che dòng mặt hàng và nút Tạo.
 - **Dữ liệu thử còn sót:** tài khoản kh01.a@example.com (3 danh sách "Thử KH-01*" completed + 1 `shopping` ép bằng DB), kh03.a@example.com (ảnh xanh); ảnh admin đổi thành màu đỏ; mật khẩu hieu không đổi (đặt lại bị từ chối); quyền ảnh/media đã cấp cho app trên máy.
 - Mốc: `tsc` sạch, Jest 85 suites / 710 tests đạt.
+
+### K7-10 (sửa và kiểm lại) · 16/12/2026
+- Quyết định: K1-16c chấp nhận thiếu số tối đa, chỉ hiện "Nhóm đã đạt số thành viên tối đa." (người thực hiện, 16/12).
+- Lỗi: hộp thoại "Thu hồi quyền quản trị?" không đóng khi backend từ chối, banner lỗi nằm sau. Sửa `src/app/admin/user.tsx` (`setRoleOpen(false)` trong nhánh lỗi của `apply`); test mới trong `admin-users.test.tsx` (thất bại khi bỏ bản sửa, đạt khi có).
+- Máy thật: hạ admin còn lại về user, `admin@example.com` là admin cuối: Thu hồi quyền → backend từ chối, hộp thoại đóng, banner "Không thể hạ quyền quản trị viên cuối cùng" thấy rõ. Đã khôi phục cả hai tài khoản về `admin`. tsc sạch; Jest chạy riêng `admin-users` 13/13 (toàn bộ 711 tests chưa chạy lại sau sửa này).

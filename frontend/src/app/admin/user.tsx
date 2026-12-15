@@ -46,6 +46,7 @@ export default function AdminUserDetail() {
       show(MSG10);
     } catch (e) {
       setError(adminActionError(e));
+      setRoleOpen(false);
       if (e && typeof e === 'object' && 'status' in e && (e as { status: number }).status === 409) {
         void qc.invalidateQueries({ queryKey: ['admin', 'users'] });
       }

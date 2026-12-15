@@ -156,6 +156,16 @@ describe('UC24 · 02/03 Chi tiết, khóa, mở khóa, vai trò', () => {
     await waitFor(() => expect(admin.patchAdminUser).toHaveBeenCalledWith('u-duc', { systemRole: 'admin' }, 2));
   });
 
+  it('cấp quyền bị backend từ chối: hộp thoại đóng và banner lỗi hiện', async () => {
+    const { ApiError } = jest.requireActual('@/api');
+    (admin.patchAdminUser as jest.Mock).mockRejectedValue(new ApiError({ kind: 'http', status: 422, code: 4004, message: 'Không thể hạ quyền quản trị viên cuối cùng' }));
+    await renderScreen(<AdminUserDetail />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Cấp quyền quản trị' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cấp quyền' }));
+    await waitFor(() => expect(screen.queryByText('Cấp quyền quản trị?')).toBeNull());
+    expect(screen.getByText('Không thể hạ quyền quản trị viên cuối cùng')).toBeTruthy();
+  });
+
   it('không tìm thấy tài khoản', async () => {
     const { useLocalSearchParams } = jest.requireMock('expo-router');
     useLocalSearchParams.mockReturnValue({ id: 'nope' });
