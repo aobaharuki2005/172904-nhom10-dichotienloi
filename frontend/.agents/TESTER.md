@@ -35,7 +35,6 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
 | K3-17 | UC17 · C2 kéo thả: nhánh còn lại | Nhấn giữ món Đã nấu (tuần chứa hôm nay); thả vào ô quá khứ; mất mạng khi thả (đã đạt 12/12/2026: kéo sang ô khác có bóng/tooltip, thả ngoài lưới, vuốt dọc chỉ cuộn) | Món Đã nấu không kéo được; ô quá khứ báo "Chỉ có thể lập kế hoạch từ hôm nay đến 28 ngày tới."; mất mạng MSG33 và món về chỗ cũ |
-| K3-23 | UC10 · mất mạng khi bấm Tạo/Gộp | Vào màn "Nguyên liệu cần mua", ngắt API rồi bấm "Tạo danh sách" (đã đạt MSG33 + "Thử lại" ở bước xem trước) | MSG33, dòng đã sửa giữ nguyên, thử lại được |
 
 ### Nhóm K4 · Gợi ý món và xác nhận nấu (UC18, UC19)
 
@@ -55,7 +54,7 @@ Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi
 - (K1-04, 16/12/2026) Token đặt lại sai hiện "Mã đặt lại mật khẩu không hợp lệ hoặc đã hết hiệu lực." (chữ giao diện, không có MSG riêng trong Phụ lục C; MSG04 chỉ dành cho OTP).
 - (K7-28, 16/12/2026) Màn "Tạo từ danh sách cũ" là màn đầy đủ (không phải BottomSheet); bàn phím mở thì che dòng mặt hàng và nút Tạo (phải ẩn bàn phím).
 - (K7-28, 15/12/2026) Khi bàn phím mở, sheet bị đẩy lên và tiêu đề sheet ("Tạo danh sách mới") bị cắt dưới thanh trạng thái; nút cuối sheet "Thêm" chỉ thấy sau khi cuộn. Chấp nhận được nhưng nên xem lại với hi-fi.
-- Header trống (tên không gian, chữ cái avatar) khi mở app lúc mất mạng.
+- Header trống (chip không gian chỉ có mũi tên, avatar không chữ) khi mở app lúc mất mạng; tái hiện 16/12/2026 (khởi động lại app khi ngắt API): có banner MSG33 + "Thử lại" và bấm Thử lại thì header hồi phục. Chưa quyết có cần hiện giá trị tạm (tên tài khoản/không gian lần trước) hay không.
 - Lỗi trong sheet tạo danh sách chỉ cập nhật khi bấm lại "Tạo" (còn hiện lỗi cũ khi đang sửa).
 - Ngày seed tính theo hôm nay (2026), không khớp mốc 08/12/2025 của hi-fi (đúng quy ước "giữ khoảng cách ngày"; chưa có xác nhận mới).
 - Dữ liệu thử còn lại trên DB dev: danh sách "Đi chợ cuối tuần" (04/12) có thêm "dau phu" và Thịt ba chỉ đã cất vào tủ (S14); "Chợ đầu tuần" đã khôi phục tên; danh sách thử "Mua lai t3" đã xóa.
@@ -68,8 +67,6 @@ Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K7-24 | UC23-C · lưu công thức mẫu khi mất mạng (còn lại) | Cần cách ngắt API thật sự: `adb reverse --remove` không đủ vì kết nối keep-alive cũ vẫn sống (lưu vẫn thành công); thử tắt backend hoặc dùng Wi-Fi/chế độ máy bay trên iPhone | MSG33 "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.", dữ liệu form giữ nguyên |
-| K6-03 | UC20 · mất kết nối khi tìm (còn lại; rỗng, chạm lô/công thức/danh mục, tự cập nhật sau lưu đã đạt 15/12) | Ngắt API thật sự (gỡ `adb reverse 58080` không đủ vì kết nối keep-alive cũ vẫn sống), rồi gõ từ khóa khác | "Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại." + "Thử lại" |
 
 ### Nhóm KH · Trang chủ, quyền Hộp thư, email, iPad (13–14/12/2026)
 
@@ -78,7 +75,6 @@ Phạm vi: các commit `e95a394`…`1fdf33f` (nhật ký quản trị D10, mở 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
 | KH-06 | Gợi ý AI · mở từ Hộp thư (còn nhánh thành công) | Cần job `ready` (xem K4-AI). Chạy AI, thoát màn trước khi xong, chờ thông báo "Gợi ý món ăn đã sẵn sàng", mở Hộp thư và chạm; thử sau khi hết hạn. | Mở đúng job và đổi sang đúng nhóm; chạm công thức mở chi tiết; hết hạn: "Gợi ý AI đã hết hạn hoặc bạn không còn quyền xem." (Đã đạt 16/12 bằng liên kết sâu với `ngoai@example.com`: job nhóm khác → câu trên; thiếu spaceId/jobId → "Không tìm thấy gợi ý AI.") |
-| KH-07 | Nhật ký quản trị (D10) · mất mạng | Admin mở Nhật ký quản trị rồi ngắt API thật sự và chạm Tải thêm (đã đạt 15/12: hai lối vào, mục mới đứng đầu, Tải thêm giữ trang trước) | MSG33 khi mất mạng |
 | KH-10 | Ô tìm kiếm Trang chủ · đọc màn hình và tương phản (cây trợ năng đã đạt 15/12: nút, nhãn "Tìm thực phẩm, món ăn…", mở màn tìm) | Bật TalkBack/VoiceOver, chạm và vuốt tới ô; đo tương phản chữ gợi ý | Đọc "Tìm thực phẩm, món ăn, nút"; có phản hồi khi chạm; chữ gợi ý đủ tương phản |
 | KH-11 | Email HTML tài khoản (Mailpit/SMTP thật) | Đăng ký tài khoản mới, "Quên mật khẩu", quản trị khóa một tài khoản thử với lý do chứa ký tự `<b>&` | Ba thư tiếng Việt: bố cục HTML đúng ở Gmail/iOS Mail (rộng điện thoại), có bản văn bản thuần, mã OTP đọc rõ, lý do khóa hiển thị nguyên ký tự (không bị chèn HTML), dấu tiếng Việt không vỡ; SMTP staging cần STARTTLS (đã lỗi khi trỏ Mailpit) |
 | KH-12 | iPad và iPhone · bố cục (`supportsTablet: true`) | Cần build lại iOS (thay đổi `app.json`); chạy trên iPad (hoặc simulator) và iPhone: Trang chủ, Hộp thư, form, BottomSheet, bàn phím, xoay màn hình, Split View | Không vỡ bố cục/cắt nút; nội dung không giãn quá rộng (màn lỗi giới hạn 400); sheet và bàn phím như iPhone; ứng dụng chạy lại sau nền (vòng đời) bình thường |

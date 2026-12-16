@@ -950,3 +950,13 @@ Công cụ phụ (scratchpad, không commit): script tạo tài khoản qua Mail
 - **K4-AI:** Hủy giữ màn (đạt). Có key nhưng **chưa gắn thanh toán**: Đồng ý và gửi → "Đang lấy gợi ý AI…" → "Không tạo được gợi ý AI. Bạn có thể thử lại."; DB `ai_jobs`: `failed`, `provider_unavailable` sau 3,6 giây (nguyên nhân: OpenAI từ chối do hết hạn mức; `mealai/openai.go` gom 429 vào `ErrUnavailable`, không phải lỗi app). Không key: "Gợi ý AI hiện chưa khả dụng." (503, không tạo job mới), danh sách gợi ý theo tồn kho vẫn dùng được (đạt). **Nhánh thành công chưa kiểm được.**
 - **KH-06:** đạt hai nhánh lỗi bằng liên kết sâu với tài khoản ngoài nhóm: job nhóm Gia đình → "Gợi ý AI đã hết hạn hoặc bạn không còn quyền xem."; thiếu tham số → "Không tìm thấy gợi ý AI.". Nhánh mở từ thông báo hoàn tất chưa kiểm (cần job `ready`).
 - Dữ liệu thử còn sót: danh sách "Thử K2-11 mua thay" (Hoàn tất, nhóm Gia đình); 1 job AI `failed`; tài khoản `ngoai@example.com`. Máy đang đăng nhập `ngoai@example.com`.
+
+### Kiểm tra bước 3: ngắt mạng thật · 16/12/2026
+- Cách ngắt: `adb kill-server` rồi `adb start-server` và chỉ `adb reverse` 8083, 59000 (khôi phục thêm 58080). Cách này cắt được cả kết nối keep-alive cũ (khác với chỉ gỡ reverse). Người thực hiện thao tác trên Android SM-G610F, agent đối chiếu backend.
+- **K3-23 đạt:** Cá nhân của Hiếu, 2 món (17/12, 18/12) dùng "Thử mẫu K3"; màn Nguyên liệu cần mua, sửa Cà chua 1.200 → 1500, "Tạo danh sách" khi mất mạng → MSG33 + "Thử lại", dòng đã sửa giữ 1500. Bật mạng, tạo lại thành công; backend có đúng một danh sách "Mua cho tuần 16/12 – 20/12" (Cà chua 1500 g, Trứng gà 12 quả), không tạo trùng.
+- **K6-03 đạt:** gõ "ca" có kết quả (Công thức 1, Danh mục thực phẩm 4); ngắt mạng, đổi từ khóa "trung" → MSG33 + "Thử lại".
+- **KH-07 đạt:** Nhật ký quản trị, cuộn tới "Tải thêm", ngắt mạng, chạm → MSG33, các dòng đã tải còn nguyên.
+- **K7-24 đạt:** sửa công thức mẫu "Thu canh K7" (25 → 40 phút), Lưu khi mất mạng → MSG33, form giữ nguyên dữ liệu và nguyên liệu; thoát không lưu.
+- **Header trống lúc mất mạng (tái hiện, chưa sửa):** force-stop rồi mở app khi API bị ngắt: chip không gian chỉ có mũi tên, avatar trống; có banner MSG33 + "Thử lại"; sau khi có mạng bấm "Thử lại" header hồi phục. Ghi ở "Lỗi và việc còn mở" của TESTER.
+- Lưu ý công cụ: chạm vào nút dev tools nổi bật nhầm "Inspect"; khởi động lại app để tắt.
+- Dữ liệu thử còn sót: danh sách "Mua cho tuần 16/12 – 20/12" và 2 món lịch (17/12, 18/12) ở Cá nhân của Hiếu. Máy đang đăng nhập admin.
