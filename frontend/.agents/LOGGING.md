@@ -975,3 +975,9 @@ Công cụ phụ (scratchpad, không commit): script tạo tài khoản qua Mail
 - Phát hiện: backend luôn đổi email về chữ thường, nên không thử được địa chỉ viết hoa/thường như hiển thị ở Outlook; thư gửi tới bản chữ thường.
 - Backend đã trả về cấu hình cục bộ (Mailpit, không key OpenAI) sau khi xong.
 - Dữ liệu thử còn sót: tài khoản `kh11@example.com` (bị khóa), `tranbaohnth@yahoo.com` (bị khóa), `aobaharuki0110@gmail.com` và `bao.tg235019@sis.hust.edu.vn` (chờ xác thực, chưa kích hoạt được).
+
+### Quyết định cuối phiên 16/12/2026
+- Bỏ qua xử lý SPF/DKIM của `hicas.vn` (người thực hiện không có quyền DNS): KH-11 chỉ còn nhánh Gmail/iOS Mail trong `TESTER.md`, làm khi có tên miền gửi đã xác thực.
+- Bước 6 (iPhone/iPad: K1-14, K2-30, K2-39, KH-12, K5-05 iOS, K7-24 iPhone) hoãn, chưa ưu tiên.
+- Bước 2 nhánh thành công của K4-AI/KH-06 tạm bỏ qua do chưa có hạn mức OpenAI (người thực hiện, 16/12).
+- Môi trường cuối phiên: backend chạy cấu hình cục bộ (Mailpit, không key OpenAI) do phiên này khởi động; Metro 8083 và Colima do phiên trước khởi động, để nguyên; máy Android đang đăng nhập admin.
