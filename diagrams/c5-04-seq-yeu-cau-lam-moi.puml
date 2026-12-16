@@ -1,0 +1,39 @@
+@startuml c5-04-seq-yeu-cau-lam-moi
+!include _style-c3.iuml
+autonumber "<b>0."
+hide footbox
+skinparam wrapWidth 380
+
+participant "Hook / màn hình" as UI
+participant "ApiClient" as C
+participant "TokenStore\n(SessionStore)" as T
+participant "Backend" as BE
+
+UI -> C : request({ method: POST, path, body,\nifMatch? })
+C -> C : thao tác ghi: gắn Idempotency-Key\n(nếu chưa có); đặt X-App-Version,\nIf-Match
+C -> T : getSession()
+T --> C : accessToken
+C -> BE : HTTPS + Authorization: Bearer
+alt 2xx
+  BE --> C : { data, meta.nextCursor }
+  C --> UI : ApiResult<T>\n(thông báo ghi đè nếu có overwrittenFields)
+else 401 (access token hết hạn)
+  C -> C : refreshOnce()\n(một lần cho mọi yêu cầu đang chờ)
+  C -> BE : POST /auth/refresh\n{ refreshToken, deviceId }
+  alt làm mới thành công
+    BE --> C : Session mới
+    C -> T : setSession(session)
+    C -> BE : gửi lại cùng Idempotency-Key
+    BE --> C : kết quả
+    C --> UI : ApiResult<T>
+  else 401/403 (phiên không còn hiệu lực)
+    C -> T : clearSession()
+    C --> UI : ApiError (401);\nonSessionExpired → về Màn chào
+  end
+else lỗi nghiệp vụ (4xx, 5xx)
+  BE --> C : { code, message, traceId }
+  C --> UI : ApiError(kind = http, status, code,\ntraceId, retryAfter)
+else mất kết nối hoặc quá 15 giây
+  C --> UI : ApiError(kind = network | timeout)\n→ isOffline: MSG33 + "Thử lại"
+end
+@enduml

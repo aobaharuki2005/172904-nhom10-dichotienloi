@@ -1,4 +1,4 @@
-% 32 slide (chương 1--3). Bản gốc 20 slide trình bày 10 phút. Dùng trực tiếp ảnh PNG của báo cáo.
+% 24 slide đang hiển thị: chương 3 (slide 20--31 của bản gốc), chương 5, chương 6, kết luận (chương 1--2 đang ẩn). Bản gốc 20 slide trình bày 10 phút. Dùng trực tiếp ảnh PNG của báo cáo.
 % Hỏi đáp AI là tính năng liên kết với danh sách mua sắm.
 \documentclass[t,aspectratio=169,10pt]{beamer}
 \usepackage{fontspec}
@@ -27,14 +27,14 @@
 \newcommand{\talk}[1]{\note{#1}}
 \title{Xây dựng ứng dụng di động đa nền tảng “Đi chợ tiện lợi”}
 \author{Nhóm 7 - IT4788}
-\hypersetup{pdftitle={Đi chợ tiện lợi - Chương 3},pdfauthor={Nhóm 7 - IT4788}}
+\hypersetup{pdftitle={Đi chợ tiện lợi - Chương 3, 5, 6},pdfauthor={Nhóm 7 - IT4788}}
 \begin{document}
 % 01
 {\setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{hust-blue-169-title.png}}
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
 \node[anchor=north west,text width=11.4cm,inner sep=0,align=left] at ([xshift=0.8cm,yshift=-1.95cm]current page.north west) {
-{\fontsize{10}{12}\selectfont\bfseries\color{hustprimary} BÁO CÁO CHƯƠNG 3 - Thiết kế Backend\quad NHÓM 7\par}
+{\fontsize{10}{12}\selectfont\bfseries\color{hustprimary} BÁO CÁO CHƯƠNG 3, 5, 6 VÀ KẾT LUẬN\quad NHÓM 7\par}
 \vspace{0.18cm}
 {\fontsize{25}{29}\selectfont\bfseries\color{hustprimary} ĐI CHỢ TIỆN LỢI\par}
 \vspace{0.10cm}
@@ -347,7 +347,7 @@ Dữ liệu PostgreSQL & Khoảng 1,6 GB/năm\\\bottomrule
 \fontsize{8}{9.5}\selectfont\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{@{}P{3.4cm}P{4.2cm}P{6.2cm}@{}}\toprule
 \textbf{Thành phần} & \textbf{Công nghệ} & \textbf{Vai trò}\\\midrule
-Ứng dụng di động & Flutter, SQLite (drift) & Một mã nguồn cho Android, iOS; ngoại tuyến là định hướng phát triển\\
+Ứng dụng di động & Flutter, SQLite (thiết kế) & Một mã nguồn cho hai nền tảng; thực tế dùng Expo, xem Chương 5\\
 API và worker & Go 1.23, chi, pgx, sqlc & Một tệp thực thi, hai chế độ chạy: API và tác vụ nền\\
 Cơ sở dữ liệu chính & PostgreSQL 16 & Giao dịch ACID, khóa dòng, nguồn sự thật\\
 Hàng đợi tác vụ & River & Tác vụ nền, định kỳ, duy nhất; chèn cùng giao dịch nghiệp vụ\\
@@ -482,7 +482,7 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \column{0.48\textwidth}\small
 \key{API}
 \begin{itemize}\setlength\itemsep{3pt}
-\item 89 mã API, 10 nhóm theo module, REST/JSON tại \texttt{/it4788/v1}.
+\item 88 mã API, 10 nhóm theo module, REST/JSON tại \texttt{/it4788/v1}.
 \item Dữ liệu nhóm nằm dưới \texttt{/spaces/\{sid\}}. Middleware xác nhận thành viên chặn truy cập đối tượng trái phép.
 \item Chuyển trạng thái có điều kiện là lệnh \texttt{POST}, như \texttt{.../purchase} và \texttt{.../cook}.
 \item Xóa mềm với bản ghi bia mộ cho đồng bộ.
@@ -514,23 +514,185 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \end{columns}
 \source{Chương 3, mục 3.11: triển khai, sẵn sàng và mở rộng.}
 \end{frame}
+\section{Chương 5. Xây dựng ứng dụng đa nền tảng}
 % 32
-% \begin{frame}{Yêu cầu chất lượng và kết luận}
+\begin{frame}{Kiến trúc ứng dụng: React Native (Expo), năm tầng}
+\begin{columns}[T,onlytextwidth]
+\column{0.38\textwidth}\centering\fig{c5-01-kien-truc-phan-tang}{5.85cm}
+\column{0.59\textwidth}\fontsize{8}{9.5}\selectfont
+\key{Công nghệ}\par Expo SDK 58, React Native 0.88, TypeScript 6. Expo Router định tuyến theo tệp; TanStack Query giữ dữ liệu máy chủ; Zustand giữ phiên, không gian đang chọn và thông báo nổi.
+\gap\key{Kiểu sinh từ hợp đồng}\par \texttt{openapi-typescript} sinh kiểu từ \texttt{openapi.json}; đổi API thì trình biên dịch báo lỗi ngay.
+\gap\key{Năm tầng, gọi xuống tầng dưới}\par Trình bày, tính năng, trạng thái, truy cập máy chủ, mô-đun nền tảng (camera, chọn ảnh, chia sẻ tệp, SecureStore).
+\gap\key{Luồng dữ liệu một chiều}\par Màn gọi hook, hook gọi hàm tính năng, hàm gọi \texttt{api}. Thao tác ghi làm mất hiệu lực khóa truy vấn để các màn khác tải lại.
+\gap\key{Chia theo tính năng}\par Một thay đổi nghiệp vụ chạm cả màn, hook và logic cùng một thư mục.
+\end{columns}
+\source{Chương 5, mục 5.1.}
+\end{frame}
+% 33
+\begin{frame}{Tổ chức gói và quy mô mã nguồn}
+\begin{columns}[T,onlytextwidth]
+\column{0.56\textwidth}\centering\fig{c5-02-phu-thuoc-goi}{3.5cm}
+\column{0.41\textwidth}\small
+\key{Quy mô}\par 56 tệp route, 27 thành phần dùng chung; khoảng 18\,900 dòng mã và 9\,400 dòng kiểm thử.
+\gap\key{Bao phủ 25 use case}\par Kể cả trang Quản trị riêng, không có thanh tab (BR23); \texttt{routeAccess} chặn màn theo vai trò.
+\end{columns}
+\gap\fontsize{8}{9.5}\selectfont\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}P{3.1cm}P{6.2cm}P{4.4cm}@{}}\toprule
+\textbf{Gói} & \textbf{Trách nhiệm} & \textbf{Use case}\\\midrule
+\texttt{features/fridge} & Tủ lạnh, lô, nhập tủ, hạn dùng & UC11--UC14\\
+\texttt{features/plan} & Lịch bữa ăn, gợi ý, xác nhận đã nấu & UC10, UC17--UC19\\
+\texttt{features/shopping} & Danh sách, phân công, đánh dấu đã mua & UC08, UC09\\
+\texttt{features/reports} & Thống kê, biểu đồ, xuất báo cáo & UC21, UC22\\\bottomrule
+\end{tabular}
+\source{Chương 5, mục 5.2 và 5.3. Hạn chế: \texttt{plan} và \texttt{recipes} phụ thuộc vòng, chưa có ESLint để chặn.}
+\end{frame}
+% 34
+\begin{frame}{Thiết kế lớp: tầng truy cập máy chủ}
+\begin{columns}[T,onlytextwidth]
+\column{0.58\textwidth}\centering\fig{c5-03-lop-api}{4.9cm}
+\column{0.39\textwidth}\fontsize{8}{9.5}\selectfont
+\key{Một ApiClient duy nhất}\par Gắn \texttt{Idempotency-Key} cho mọi thao tác ghi, hỗ trợ \texttt{If-Match}, hết thời gian chờ sau 15 giây.
+\gap\key{Lỗi chuẩn hóa}\par \texttt{ApiError} có ba loại: http, network, timeout. Mất mạng hiện MSG33; xung đột phiên bản hiện MSG35.
+\gap\key{Phiên}\par Token lưu ở SecureStore. Gặp 401 thì làm mới một lần; nhiều yêu cầu cùng lỗi chỉ gọi một lần làm mới (single-flight).
+\end{columns}
+\source{Chương 5, mục 5.4.}
+\end{frame}
+% 35
+\begin{frame}{Giải pháp kỹ thuật: làm mới token và xác nhận nấu}
+\begin{columns}[T,onlytextwidth]
+\column{0.30\textwidth}\centering\fig{c5-04-seq-yeu-cau-lam-moi}{4.6cm}
+\column{0.67\textwidth}\centering\fig{c5-05-seq-xac-nhan-nau}{4.6cm}
+\end{columns}
+\par\vspace{0.1cm}\fontsize{8}{9.5}\selectfont\raggedright
+\key{Hai hình:} trái là yêu cầu gặp 401 rồi làm mới token và gửi lại; phải là xác nhận đã nấu (UC19) từ màn hình đến backend. Mã lũy đẳng sinh một lần cho mỗi thao tác nên gửi lại sau mất mạng không trừ kho lần hai. Sau khi nấu, ứng dụng làm mất hiệu lực 12 nhóm khóa truy vấn để tủ lạnh và thẻ sắp hết hạn đổi ngay.
+\source{Chương 5, mục 5.4 và 5.5.}
+\end{frame}
+% 36
+\begin{frame}{Điểm khác giữa thiết kế và hiện thực}
+\fontsize{9.5}{11.5}\selectfont\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}P{3.4cm}P{4.4cm}P{5.9cm}@{}}\toprule
+\textbf{Nội dung} & \textbf{Thiết kế (Chương 3)} & \textbf{Hiện thực}\\\midrule
+Ngoại tuyến & SQLite, hàng đợi lệnh & Chưa làm. Mất mạng hiện MSG33, giữ dữ liệu để thử lại\\
+Thời gian thực & WebSocket, Pub/Sub & Chưa làm. Làm mới khi mở màn, chọn tab, về tiền cảnh\\
+Thông báo đẩy & FCM cho hai nền tảng & Mã đã viết, chưa bật; dùng hộp thư trong ứng dụng\\
+Đa ngữ, chế độ tối & Việt, Anh; sáng và tối & Chỉ tiếng Việt, giao diện sáng theo hi-fi\\
+Gợi ý bằng AI & Ngoài phạm vi & Có nút gợi ý AI; nhánh thành công chưa kiểm\\\bottomrule
+\end{tabular}
+\gap\noteinfo{Các điểm này được ghi thẳng trong báo cáo, không tính vào kết quả đạt.}
+\source{Chương 5, mục 5.5.}
+\end{frame}
+\section{Chương 6. Kiểm thử chương trình}
+% 37
+\begin{frame}{Chiến lược và số liệu kiểm thử}
+\fontsize{9}{11}\selectfont\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}P{3.6cm}P{7.9cm}P{2.3cm}@{}}\toprule
+\textbf{Hạng mục} & \textbf{Kết quả} & \textbf{Thời điểm}\\\midrule
+Kiểu ứng dụng (\texttt{tsc}) & Không lỗi & 16/12/2026\\
+Jest ứng dụng & 85 bộ, 711 ca, đều đạt & 16/12/2026\\
+Backend Go & 830 ca, 0 lỗi, 0 bỏ qua; 8 ca Python; bao phủ 86,40\% & 16/11/2026\\
+Đo tải backend & 1\,500 GET trong 30 giây, 0 lỗi; p95 4,3 / 12,2 / 35,6 / 7,6 ms & 14/11/2026\\
+Fuzz backend & Hơn 3,2 triệu lần chạy, không vi phạm bất biến & 13/11/2026\\
+Android thật (SM-G610F, API 27) & Các nhóm K1--K7 và KH đã chạy với backend thật; lỗi tìm được đều sửa và ghi nhật ký & 08--16/12/2026\\\bottomrule
+\end{tabular}
+\gap\key{Phương pháp hỏi--đáp hai tác nhân}\par Điện thoại do người thực hiện thao tác, “thiết bị B” là script gọi API để tạo xung đột (phiên bản, món đã nấu ở nơi khác) và ngắt mạng thật.
+\noteinfo{Số liệu backend lấy từ nhật ký tiến độ, chưa chạy lại khi viết chương. Đo tải chỉ gồm yêu cầu đọc, cục bộ.}
+\source{Chương 6, mục 6.1.}
+\end{frame}
+% 38
+\begin{frame}{Kết quả theo 25 use case}
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}\fontsize{10}{12.5}\selectfont
+\key{Backend: 25/25 đạt}\par Mỗi use case có một test PostgreSQL thật đại diện cho luồng chính.
+\gap\key{Android thật: 22 đạt, 3 một phần}
+\begin{itemize}\setlength\itemsep{2pt}
+\item \textbf{UC14}: hộp thư và thẻ sắp hết hạn đạt, thông báo đẩy chưa bật.
+\item \textbf{UC18}: gợi ý theo tồn kho đạt, nhánh AI thành công chưa kiểm.
+\item \textbf{UC22}: xuất PDF, CSV đạt, lỗi \texttt{failed} không tái hiện được.
+\end{itemize}
+\column{0.49\textwidth}\fontsize{10}{12.5}\selectfont
+\key{iOS chưa kiểm theo luồng}\par Ứng dụng đã dựng và mở được trên iPhone 11 nhưng mọi kết luận chạy trên thiết bị chỉ là Android.
+\gap\key{Chưa kiểm do thiếu dịch vụ ngoài}\par FCM và APNs, Universal Links và App Links, thư vào Gmail và iOS Mail (tên miền gửi chưa có SPF/DKIM), hạn mức dịch vụ AI.
+\gap\key{Chưa dựng}\par Bộ chọn ngày ở ô hạn, cử chỉ vuốt trên lô.
+\end{columns}
+\source{Chương 6, mục 6.2.1 và 6.4.}
+\end{frame}
+% 39
+\begin{frame}{Hai chức năng kiểm thử chi tiết: UC11 và UC19}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}\fontsize{9.5}{12}\selectfont
+\key{UC11: nhập thực phẩm vào tủ}
+\begin{itemize}\setlength\itemsep{2pt}
+\item Cất ba mặt hàng đã mua: ba lô mới đúng vị trí và hạn gợi ý (K2-23).
+\item Hai thiết bị cùng cất một mặt hàng: chỉ có một lô (K2-25).
+\item Mất mạng khi xác nhận: thử lại không tạo lô trùng.
+\item \textbf{Lỗi tìm được:} backend báo 400 nhưng ứng dụng chỉ hiện banner chung (K2-26), đã sửa để lỗi hiện đúng ô.
+\end{itemize}
+\column{0.49\textwidth}\fontsize{9.5}{12}\selectfont
+\key{UC19: xác nhận đã nấu}
+\begin{itemize}\setlength\itemsep{2pt}
+\item Trừ đúng FEFO theo hai lô cà chua, lô về 0 biến mất (K4-10).
+\item Tồn kho đổi khi màn đang mở: hộp thoại “Dữ liệu đã thay đổi”, kho không bị trừ sai (K4-03).
+\item Đã nấu ở thiết bị khác: không trừ kho lần hai (K4-15).
+\item Không ca nào làm kho âm hay trừ hai lần.
+\end{itemize}
+\end{columns}
+\gap\fontsize{9.5}{12}\selectfont\key{Cơ chế phối hợp:} \texttt{If-Match} theo phiên bản, \texttt{Idempotency-Key} giữ trong ứng dụng và khóa dòng FEFO ở backend.
+\source{Chương 6, mục 6.2.2 và 6.2.3.}
+\end{frame}
+% 40
+\begin{frame}{Yêu cầu phi chức năng: 23 yêu cầu}
+\fontsize{10}{12}\selectfont\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}P{2.6cm}cP{9.2cm}@{}}\toprule
+\textbf{Mức} & \textbf{Số NFR} & \textbf{Ví dụ}\\\midrule
+Đạt & 7 & Lỗi nhập dưới ô (NFR03), nhãn trạng thái có chữ (NFR04), toàn vẹn dữ liệu (NFR13), hợp đồng OpenAPI (NFR21)\\
+Một phần & 9 & Tải 50 yêu cầu/giây p95 4--36 ms (NFR09); Android 8.1 đạt, iOS chưa (NFR19)\\
+Chưa đạt & 2 & Chế độ tối và cỡ chữ (NFR02), tiếng Anh (NFR07)\\
+Chưa đo & 2 & Số lần chạm (NFR05), thời gian khởi động (NFR08)\\
+Ngoài phạm vi & 3 & Ngoại tuyến và thời gian thực (NFR10, NFR11, NFR23)\\\bottomrule
+\end{tabular}
+\gap\noteinfo{Báo cáo không ghi “đạt” cho mục chưa chạy: đạt chỉ khi có kết quả kiểm thử đi kèm.}
+\source{Chương 6, mục 6.3.}
+\end{frame}
+\section{Kết luận và hướng phát triển}
+% 41
+\begin{frame}{Kết quả đạt được}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}\fontsize{10}{12.5}\selectfont
+\key{Phân tích và đặc tả}\par 25 use case, 23 quy tắc nghiệp vụ, 23 yêu cầu phi chức năng và hệ thống thông điệp.
+\gap\key{Backend}\par Go nguyên khối chia module, PostgreSQL, River; 830 ca kiểm thử, bao phủ 86,40\%.
+\gap\key{Giao diện}\par Hi-fi trên Figma: 25 use case, 261 màn hình.
+\column{0.47\textwidth}\fontsize{10}{12.5}\selectfont
+\key{Ứng dụng}\par Một mã nguồn React Native cho Android và iOS, khoảng 18\,900 dòng, đủ 25 use case; 711 ca Jest đạt.
+\gap\key{Kiểm thử}\par Kịch bản chính và phần lớn ngoại lệ đã chạy trên Android thật với backend thật, gồm xung đột hai thiết bị và ngắt mạng thật.
+\end{columns}
+\source{Kết luận và hướng phát triển.}
+\end{frame}
+% 42
+\begin{frame}{Hạn chế và hướng phát triển}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}\fontsize{10}{12.5}\selectfont
+\key{Hạn chế}
+\begin{itemize}\setlength\itemsep{2pt}
+\item iOS chưa kiểm theo luồng.
+\item Thông báo đẩy và liên kết mời chưa bật (thiếu Firebase, Apple Developer, tên miền).
+\item Gợi ý AI: nhánh thành công chưa kiểm.
+\item Chưa có chế độ tối, tiếng Anh; chưa đo NFR05, NFR08.
+\item Nợ kỹ thuật: chưa có ESLint, phụ thuộc vòng \texttt{plan}--\texttt{recipes}.
+\end{itemize}
+\column{0.49\textwidth}\fontsize{10}{12.5}\selectfont
+\key{Hướng phát triển}
+\begin{enumerate}\setlength\itemsep{2pt}
+\item Kiểm chứng đa nền tảng trên iPhone, iPad; đo hiệu năng và khả năng tiếp cận.
+\item Bật Firebase, APNs, Universal/App Links, SPF/DKIM.
+\item Ngoại tuyến và đồng bộ thời gian thực.
+\item Quét mã vạch, đa ngôn ngữ, chế độ tối.
+\item ESLint, kiểm tra phụ thuộc, chạy kiểm thử trên CI.
+\end{enumerate}
+\end{columns}
+\source{Kết luận và hướng phát triển.}
+\end{frame}
+% 43
 \begin{frame}
-% \small\renewcommand{\arraystretch}{1.5}
-% \begin{tabular}{@{}P{3.15cm}P{10.8cm}@{}}\toprule
-% \textbf{Yêu cầu} & \textbf{Tiêu chí trong báo cáo}\\\midrule
-% Hiệu năng & Gợi ý món trong 2 giây (đồng bộ 3 giây là định hướng)\\
-% Tin cậy & Không nhập hoặc trừ kho trùng (ngoại tuyến là định hướng)\\
-% Phân quyền & Máy chủ kiểm tra vai trò và không gian ở mọi API\\
-% Đa nền tảng & Một mã nguồn Flutter; Android 8.0+, iOS 13+\\\bottomrule
-% \end{tabular}
-% \noteinfo{Các ngưỡng là mục tiêu kiểm thử cho chức năng hiện tại; chưa phải kết quả đo hay cam kết độ trễ cho AI.}
-% \gap\normalsize
-% \key{Chương 1:} Bài toán và 8 phân hệ nghiệp vụ.\par
-% \key{Chương 2:} 25 use case thuộc 9 gói chức năng, chia 3 tầng ưu tiên.\par
-% \key{Chương 3:} Backend Go nguyên khối chia module, PostgreSQL là nguồn sự thật, khóa lũy đẳng và hộp thư đi; ngoại tuyến và thời gian thực là định hướng.\par
-% \key{Tính năng AI:} Hỏi đáp để làm rõ nhu cầu, đối chiếu tồn kho và tạo danh sách nguyên liệu.
-\gap{\centering\fontsize{20}{24}\selectfont\key{Cảm ơn thầy và các bạn đã lắng nghe!}\par}
+\vspace{1.5cm}\gap{\centering\fontsize{20}{24}\selectfont\key{Cảm ơn thầy và các bạn đã lắng nghe!}\par}
 \end{frame}
 \end{document}

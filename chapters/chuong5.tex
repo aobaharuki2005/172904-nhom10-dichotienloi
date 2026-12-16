@@ -1,20 +1,263 @@
 % =====================================================================
-%  CHƯƠNG 5. XÂY DỰNG ỨNG DỤNG ĐA NỀN TẢNG  (khung — hoàn thiện ở giai đoạn sau)
+%  CHƯƠNG 5. XÂY DỰNG ỨNG DỤNG ĐA NỀN TẢNG
+%  Nguồn: mã trong frontend/ (Expo SDK 58) tính đến 16/12/2026.
 % =====================================================================
 \chapter{XÂY DỰNG ỨNG DỤNG ĐA NỀN TẢNG}\label{chap:xay-dung}
 
-\section{Kiến trúc ứng dụng}
-\pending
+Chương~\ref{chap:giao-dien} đã chốt giao diện hi-fi, còn Chương~\ref{chap:backend} đã chốt hợp đồng API. Chương này trình bày cách ứng dụng di động hiện thực hai thiết kế đó: kiến trúc, cách tổ chức mã, thiết kế chi tiết các gói và lớp, cùng các giải pháp kỹ thuật dùng chung. Ứng dụng viết bằng TypeScript trên React Native~\cite{reactnative} với bộ công cụ Expo~\cite{expo}, một mã nguồn cho cả Android lẫn iOS (\nfr{NFR19}), chạy dưới dạng bản dựng phát triển (development build) cài trực tiếp lên máy thật.
 
-\section{Tổ chức thư mục của dự án}
-\pending
+Phạm vi hiện thực bám theo phần phạm vi đã chốt ở Chương~\ref{chap:dac-ta}: đủ 25 use case, trong đó trang Quản trị riêng (\uc{UC23}--\uc{UC25}) dành cho quản trị viên. Hoạt động ngoại tuyến, đồng bộ thời gian thực, quét mã vạch và gợi ý món bằng AI nằm ngoài phạm vi hoặc là định hướng phát triển, nên ứng dụng không có hàng đợi lệnh ngoại tuyến, cơ sở dữ liệu cục bộ hay kết nối WebSocket như phần thiết kế ở mục~\ref{sec:tich-hop-di-dong} từng dự kiến; mục~\ref{sec:giai-phap-khac} đối chiếu chi tiết những chỗ hiện thực khác thiết kế.
 
-\section{Thiết kế chi tiết các gói}
-\pending
+\section{Kiến trúc ứng dụng}\label{sec:kien-truc-app}
 
-\section{Thiết kế chi tiết lớp}
-\pending
+\subsection{Lựa chọn công nghệ}\label{ssec:cong-nghe-app}
 
-\section{Các giải pháp khác đã xây dựng trong chương trình}
-% Giao tiếp backend, quản lý trạng thái, lưu trữ cục bộ, đa ngữ, dịch vụ nền tảng.
-\pending
+Bảng~\ref{tab:c5-cong-nghe} liệt kê các thư viện chính và lý do chọn. Phiên bản lấy từ \texttt{frontend/package.json}; Expo khóa phiên bản các mô-đun gốc theo SDK nên chỉ cài thư viện có native bằng \texttt{expo install}.
+
+{\small
+\begin{longtable}{|L{3.3cm}|L{3.4cm}|L{\dimexpr\textwidth-4\tabcolsep-5\arrayrulewidth-3.3cm-3.4cm\relax}|}
+\caption{Công nghệ và thư viện chính của ứng dụng}\label{tab:c5-cong-nghe}\\
+\hline
+\hd{Nhóm} & \hd{Lựa chọn} & \hd{Lý do}\\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Nhóm} & \hd{Lựa chọn} & \hd{Lý do}\\ \hline
+\endhead
+Nền tảng & Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 & Một mã nguồn cho hai hệ điều hành; cấu hình native qua \texttt{app.json} và config plugin, thư mục \texttt{android/}, \texttt{ios/} sinh tự động nên không sửa tay\\ \hline
+Điều hướng & Expo Router & Định tuyến theo tệp (mỗi tệp trong \texttt{src/app} là một màn), hỗ trợ liên kết sâu và \texttt{Stack.Protected} để chặn màn theo trạng thái đăng nhập\\ \hline
+Dữ liệu máy chủ & TanStack Query 5 & Bộ đệm, làm mới khi quay lại màn, hủy và làm mới theo khóa truy vấn; thay cho việc tự viết trạng thái tải/lỗi ở từng màn\\ \hline
+Trạng thái cục bộ & Zustand 5 & Ba kho nhỏ: phiên đăng nhập, không gian đang chọn, thông báo nổi; không cần bao bọc Provider\\ \hline
+Kiểu API & \texttt{openapi-typescript} & Kiểu TypeScript sinh từ \texttt{backend/api/openapi.json} (\texttt{npm run gen:api}), nên đổi hợp đồng thì trình biên dịch báo lỗi ngay\\ \hline
+Lưu trữ an toàn & \texttt{expo-secure-store} & Token và định danh thiết bị nằm trong Keychain (iOS) và Keystore (Android)~\cite{masvs}\\ \hline
+Thiết bị & \texttt{expo-camera}, \texttt{expo-image-picker}, \texttt{expo-file-system}, \texttt{expo-sharing} & Quét QR mời nhóm, chọn và chụp ảnh đại diện, ảnh công thức, lưu và chia sẻ tệp báo cáo\\ \hline
+Biểu đồ & \texttt{react-native-svg} & Biểu đồ cột, đường, cơ cấu tự vẽ vì chỉ cần ba kiểu; tránh thêm thư viện biểu đồ nặng\\ \hline
+Kiểm thử & Jest, React Native Testing Library & Kiểm thử đơn vị logic thuần và kiểm thử màn hình với client API giả (mục~\ref{sec:chien-luoc-kiem-thu})\\ \hline
+\end{longtable}
+}
+
+Nhóm không dùng thư viện quản lý trạng thái toàn cục lớn (Redux) vì phần lớn trạng thái là dữ liệu máy chủ đã có TanStack Query quản lý; trạng thái còn lại chỉ gồm vài giá trị nhỏ. Không dùng ORM hay SQLite phía máy khách vì ứng dụng chưa hỗ trợ ngoại tuyến.
+
+\subsection{Kiến trúc phân tầng}\label{ssec:kien-truc-phan-tang}
+
+Ứng dụng tổ chức thành năm tầng (Hình~\ref{fig:c5-kien-truc}), mỗi tầng chỉ gọi xuống tầng ngay dưới, riêng tầng trình bày được phép gọi thẳng mô-đun nền tảng (camera, chọn ảnh, chia sẻ tệp).
+
+\diagram[0.92\textwidth]{c5-01-kien-truc-phan-tang}{Kiến trúc phân tầng của ứng dụng di động}{fig:c5-kien-truc}
+
+\begin{itemize}
+  \item \textbf{Tầng trình bày} gồm màn hình trong \texttt{src/app}, thành phần dùng chung trong \texttt{src/components} và token giao diện trong \texttt{src/theme}. Màn hình chỉ ghép thành phần, đọc dữ liệu qua hook và điều hướng; không tự gọi \texttt{fetch}.
+  \item \textbf{Tầng tính năng} (\texttt{src/features}) chia theo miền nghiệp vụ. Mỗi tính năng thường có tệp \texttt{queries.ts} (hook \texttt{useQuery}), tệp cùng tên tính năng chứa hàm gọi API và logic thuần (tính lượng thiếu, suy trạng thái, dựng thân yêu cầu), cộng các thành phần giao diện riêng. Logic thuần tách khỏi React nên kiểm thử bằng Jest không cần dựng màn hình.
+  \item \textbf{Tầng trạng thái} gồm bộ đệm TanStack Query cho dữ liệu máy chủ và ba kho Zustand: \texttt{useSessionStore} (phiên, vai trò, mã thiết bị), \texttt{useSpaceStore} (không gian đang chọn, \texttt{spaceId}) và \texttt{useToastStore}. Mọi API dạng \texttt{/spaces/\{sid\}/\dots} đều đọc \texttt{spaceId} từ kho này, nên đổi không gian là đổi khóa truy vấn của cả ứng dụng.
+  \item \textbf{Tầng truy cập máy chủ} (\texttt{src/api}) là HTTP client duy nhất, xử lý tiêu đề, làm mới token, mã lũy đẳng và chuẩn hóa lỗi (mục~\ref{ssec:giao-tiep-backend}).
+  \item \textbf{Mô-đun nền tảng} là các mô-đun Expo gọi xuống Android và iOS.
+\end{itemize}
+
+Phía máy chủ đã chọn khối nguyên khối chia module (mục~\ref{ssec:lua-chon-kien-truc}); phía máy khách nhóm chọn cách chia theo tính năng (feature-based) thay vì chia theo loại tệp (tất cả màn hình một thư mục, tất cả hook một thư mục), vì một thay đổi nghiệp vụ như “thêm lọc theo loại ở tủ lạnh” thường chạm cả màn, hook và logic của cùng một tính năng. Cách chia này tương ứng với khuyến nghị tách tầng giao diện, tầng miền và tầng dữ liệu trong kiến trúc tham chiếu của Android~\cite{androidarch} ở mức tinh gọn: tầng tính năng đóng vai trò miền và kho dữ liệu, TanStack Query đóng vai trò nguồn dữ liệu duy nhất cho giao diện.
+
+\subsection{Luồng dữ liệu một chiều}\label{ssec:luong-du-lieu}
+
+Dữ liệu chảy một chiều: màn hình gọi hook; hook gọi hàm tính năng; hàm tính năng gọi \texttt{api}; kết quả vào bộ đệm TanStack Query và màn hình hiển thị lại. Thao tác ghi đi theo chiều ngược lại rồi \emph{làm mất hiệu lực} (invalidate) các khóa truy vấn bị ảnh hưởng để màn khác tải lại. Ví dụ sau khi xác nhận đã nấu (\uc{UC19}), màn nấu làm mất hiệu lực 12 nhóm khóa (\texttt{meals}, \texttt{pantry}, \texttt{report}, \texttt{suggestions}, \texttt{search}, \texttt{expiring}\dots), nên tủ lạnh, thẻ sắp hết hạn ở Trang chủ và báo cáo đều cập nhật mà không cần kéo để làm mới (Hình~\ref{fig:c5-seq-nau}). Khi ứng dụng trở lại tiền cảnh, \texttt{focusManager} của TanStack Query được báo để tải lại các truy vấn cũ hoặc lỗi; khi tab được chọn, hook \texttt{useRefetchOnFocus} tải lại truy vấn hiện tại, kể cả sau khi đổi không gian.
+
+\section{Tổ chức thư mục của dự án}\label{sec:to-chuc-thu-muc}
+
+Mã ứng dụng nằm trong thư mục \texttt{frontend/} của cùng kho Git với báo cáo và backend, nhờ vậy hợp đồng API (\texttt{backend/api/openapi.json}) và kiểu sinh ra cho ứng dụng luôn đi cùng một nhánh. Cấu trúc rút gọn:
+
+{\footnotesize
+\begin{Verbatim}[frame=single,framesep=2mm,rulecolor=\color{rulegray}]
+frontend/
+|-- app.json                  cấu hình Expo, quyền camera/ảnh, scheme dichothongminh
+|-- package.json              phụ thuộc và lệnh (start, test, typecheck, gen:api, seed)
+|-- jest.setup.js, jest.integration.config.js
+|-- dev/                      cấu hình chạy với iPhone qua Wi-Fi LAN (không sửa backend/)
+|-- scripts/                  seed.mjs (dữ liệu mẫu), make-admin.sh, interactive/ (kiểm thử máy thật)
+|-- assets/                   biểu tượng ứng dụng
+`-- src/
+    |-- app/                  route Expo Router: 56 tệp, mỗi tệp một màn hoặc bố cục
+    |   |-- (app)/            nhóm năm tab: home, shopping, fridge, recipes, plan
+    |   `-- admin/            trang Quản trị riêng (UC23-UC25), không có thanh tab
+    |-- api/                  ApiClient, ApiError, session, jwt, ids, schema.d.ts (sinh tự động)
+    |-- state/                space.ts, toast.ts (Zustand)
+    |-- theme/                colors.ts, typography.ts
+    |-- components/           27 thành phần giao diện dùng chung
+    |-- features/             account, admin, auth, catalog, fridge, groups, home,
+    |                         plan, recipes, reports, search, shared, shopping
+    `-- __tests__/            85 bộ kiểm thử Jest
+\end{Verbatim}
+}
+
+Quy ước đặt tên và ranh giới:
+\begin{itemize}
+  \item Mã trong \texttt{src/app} chỉ là màn hình và bố cục; mọi mã khác đặt ngoài thư mục này, vì Expo Router coi mọi tệp trong đó là một route.
+  \item Dùng bí danh \texttt{@/} cho đường dẫn tuyệt đối từ \texttt{src/}, tránh chuỗi \texttt{../../..}.
+  \item \texttt{schema.d.ts} (khoảng 8\,700 dòng) được sinh từ OpenAPI, không sửa tay; kiểu nghiệp vụ lấy bằng \texttt{Schemas['Tên']}.
+  \item Chữ thông báo lấy nguyên văn Phụ lục~\ref{pl:thong-diep}; câu không có mã MSG là chữ giao diện giữ như hi-fi.
+\end{itemize}
+Tổng quy mô tính đến ngày 16/12/2026: khoảng 18\,900 dòng mã ứng dụng (không kể kiểu sinh tự động) và 9\,400 dòng mã kiểm thử.
+
+\section{Thiết kế chi tiết các gói}\label{sec:thiet-ke-goi}
+
+Hình~\ref{fig:c5-goi} cho thấy quan hệ phụ thuộc giữa các gói. Bảng~\ref{tab:c5-goi} mô tả trách nhiệm từng gói và quy mô (số tệp, số dòng, không tính kiểm thử).
+
+\diagram[\textwidth]{c5-02-phu-thuoc-goi}{Quan hệ phụ thuộc giữa các gói của ứng dụng}{fig:c5-goi}
+
+{\small
+\begin{longtable}{|L{2.7cm}|L{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth-2.7cm-1.8cm-2.9cm\relax}|C{1.8cm}|L{2.9cm}|}
+\caption{Các gói của ứng dụng và trách nhiệm}\label{tab:c5-goi}\\
+\hline
+\hd{Gói} & \hd{Trách nhiệm} & \hd{Tệp / dòng} & \hd{Use case}\\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Gói} & \hd{Trách nhiệm} & \hd{Tệp / dòng} & \hd{Use case}\\ \hline
+\endhead
+\texttt{app} & Màn hình, bố cục, bảo vệ lối vào theo vai trò (\texttt{routeAccess}) & 56 / 8\,353 & Toàn bộ\\ \hline
+\texttt{api} & Client HTTP, lỗi, phiên, đọc vai trò từ token, sinh mã lũy đẳng & 6 / 377 & Toàn bộ\\ \hline
+\texttt{state} & Không gian đang chọn, toast & 2 / 35 & Toàn bộ\\ \hline
+\texttt{theme} & Màu và kiểu chữ theo Figma & 2 / 26 & Toàn bộ\\ \hline
+\texttt{components} & Button, Field, BottomSheet, Dialog, StatusChip, Banner, Stepper, TabBar, OtpInput, Icon\dots & 27 / 1\,157 & Toàn bộ\\ \hline
+\texttt{features/auth} & Đăng nhập, đăng ký, OTP, mật khẩu, đăng xuất, bảng quyền vào màn & 6 / 417 & \uc{UC01}--\uc{UC03}\\ \hline
+\texttt{features/account} & Hồ sơ, thiết lập nhắc nhở, hộp thư, ảnh, đăng ký thiết bị đẩy & 4 / 177 & \uc{UC04}, \uc{UC14}\\ \hline
+\texttt{features/groups} & Nhóm, thành viên, mã mời, chuyển quyền, rời nhóm & 2 / 188 & \uc{UC05}--\uc{UC07}\\ \hline
+\texttt{features/home} & Trang chủ, bộ chọn không gian, menu tài khoản, nhớ không gian gần nhất & 7 / 385 & \uc{UC02}, \uc{UC04}\\ \hline
+\texttt{features/catalog} & Danh mục thực phẩm, đơn vị, loại dùng chung (nạp một lần, dùng lại) & 2 / 79 & \uc{UC11}, \uc{UC23}\\ \hline
+\texttt{features/shopping} & Danh sách, mặt hàng, phân công, đánh dấu đã mua, lịch sử & 9 / 948 & \uc{UC08}, \uc{UC09}\\ \hline
+\texttt{features/fridge} & Tủ lạnh, lô, nhập vào tủ, điều chỉnh lô, trạng thái hạn dùng & 11 / 1\,662 & \uc{UC11}--\uc{UC14}\\ \hline
+\texttt{features/recipes} & Công thức, đối chiếu nguyên liệu, bổ sung phần thiếu & 5 / 692 & \uc{UC10}, \uc{UC15}, \uc{UC16}\\ \hline
+\texttt{features/plan} & Lịch bữa ăn, gợi ý món, xác nhận đã nấu, gợi ý AI & 15 / 2\,072 & \uc{UC10}, \uc{UC17}--\uc{UC19}\\ \hline
+\texttt{features/reports} & Thống kê, biểu đồ, xuất và chia sẻ báo cáo & 7 / 939 & \uc{UC21}, \uc{UC22}\\ \hline
+\texttt{features/search} & Tìm kiếm toàn cục, bộ lọc, gom nhóm kết quả & 4 / 281 & \uc{UC20}\\ \hline
+\texttt{features/admin} & Người dùng, cấu hình, danh mục dùng chung, công thức mẫu, nhật ký & 12 / 1\,026 & \uc{UC23}--\uc{UC25}\\ \hline
+\texttt{features/shared} & Định dạng ngày, số, tiền; chữ thông báo dùng chung; phân loại lỗi; làm mới khi focus & 3 / 135 & Toàn bộ\\ \hline
+\end{longtable}
+}
+
+Các quy tắc phụ thuộc thực tế như sau.
+\begin{itemize}
+  \item \texttt{theme}, \texttt{state}, \texttt{api} không phụ thuộc \texttt{features}; chỉ \texttt{api/index.ts} nối thêm hai kho Zustand để xử lý hết phiên và thông báo ghi đè. Riêng hai thành phần \texttt{MediaImage}, \texttt{Avatar} của \texttt{components} gọi \texttt{features/account} để lấy URL ảnh.
+  \item Giữa các tính năng có phụ thuộc chéo hợp lý về nghiệp vụ: lịch bữa ăn dùng công thức, danh sách mua và tủ lạnh; công thức dùng ngược lại lịch để thêm món. Vì vậy \texttt{plan} và \texttt{recipes} phụ thuộc lẫn nhau. Khác với backend (có kiểm tra phụ thuộc module tự động trong CI), phía ứng dụng chưa có luật lint ngăn vòng phụ thuộc; đây là nợ kỹ thuật được ghi nhận ở mục~\ref{sec:chien-luoc-kiem-thu} (ESLint chưa cấu hình).
+  \item Quản trị viên và người dùng tách hẳn ở tầng định tuyến: \texttt{routeAccess.ts} chia mọi route thành bốn nhóm (công khai, dùng chung, chỉ người dùng, chỉ quản trị viên) và có kiểm thử bảo đảm mọi tệp trong \texttt{src/app} xuất hiện đúng một lần, nên thêm màn mới mà quên phân nhóm sẽ làm bộ kiểm thử thất bại (\br{BR23}).
+\end{itemize}
+
+\section{Thiết kế chi tiết lớp}\label{sec:thiet-ke-lop}
+
+Ứng dụng viết theo phong cách hàm và hook nên số lớp (class) rất ít; đơn vị thiết kế là \emph{mô-đun} với giao diện TypeScript. Mục này mô tả lớp và kiểu của tầng truy cập máy chủ (nơi mọi tính năng phụ thuộc vào), sau đó là các thành phần giao diện dùng chung.
+
+\subsection{Tầng truy cập máy chủ}\label{ssec:lop-api}
+
+\diagram[\textwidth]{c5-03-lop-api}{Biểu đồ lớp của tầng truy cập máy chủ (\texttt{src/api})}{fig:c5-lop-api}
+
+Hình~\ref{fig:c5-lop-api} và Bảng~\ref{tab:c5-lop-api} trình bày các thành phần chính.
+
+{\small
+\begin{longtable}{|L{3.1cm}|L{\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth-3.1cm\relax}|}
+\caption{Các lớp và kiểu của tầng truy cập máy chủ}\label{tab:c5-lop-api}\\
+\hline
+\hd{Thành phần} & \hd{Trách nhiệm}\\ \hline
+\endfirsthead
+\multicolumn{2}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Thành phần} & \hd{Trách nhiệm}\\ \hline
+\endhead
+\texttt{createApiClient} (\texttt{ApiClient}) & Hàm dựng client nhận cấu hình (địa chỉ gốc, \texttt{TokenStore}, \texttt{fetch}, thời gian chờ). Cung cấp \texttt{request} và \texttt{get}; gắn \texttt{X-App-Version}, \texttt{Authorization}, \texttt{Idempotency-Key}, \texttt{If-Match}; đặt thời gian chờ 15 giây; làm mới token khi gặp 401 (chỉ một lần cho mọi yêu cầu đang chờ) rồi gửi lại đúng một lần với cùng mã lũy đẳng\\ \hline
+\texttt{RequestOptions}, \texttt{ApiResult} & Mô tả yêu cầu (đường dẫn sau \texttt{/it4788/v1}, truy vấn, thân, \texttt{ifMatch}, \texttt{idempotencyKey}, \texttt{signal}) và kết quả (dữ liệu, \texttt{nextCursor} của phân trang keyset, mã trạng thái)\\ \hline
+\texttt{ApiError} & Lỗi thống nhất cho mọi yêu cầu. \texttt{kind} phân biệt lỗi HTTP có mã nghiệp vụ, mất kết nối và quá thời gian; \texttt{isOffline} dẫn tới \msg{MSG33}, \texttt{isConflict} (409) dẫn tới \msg{MSG35}; giữ \texttt{traceId}, \texttt{retryAfter} (cho \msg{MSG30}) và \texttt{current} (tồn kho hiện tại khi nấu thiếu)\\ \hline
+\texttt{TokenStore} & Giao diện lưu phiên: \texttt{getSession}, \texttt{setSession}, \texttt{clearSession}, \texttt{getDeviceId}. Tách thành giao diện để kiểm thử thay bằng bản giả trong bộ nhớ\\ \hline
+\texttt{useSessionStore} và \texttt{secureTokenStore} & Kho Zustand giữ phiên, vai trò (\texttt{user}/\texttt{admin}, đọc từ claim \texttt{role} của access token vì \texttt{Session} không trả vai trò), \texttt{deviceId}, cờ \texttt{persist}. \texttt{hydrateSession} đọc SecureStore khi mở app; \texttt{startSession(session, remember)} chỉ ghi SecureStore khi người dùng bật “Ghi nhớ đăng nhập”\\ \hline
+\texttt{useSpaceStore} & Giữ \texttt{spaceId} đang chọn; \texttt{reset} khi hết phiên\\ \hline
+\texttt{useToastStore} & Một thông báo nổi tại một thời điểm, có thể kèm nút hành động (ví dụ “Thử lại”)\\ \hline
+\end{longtable}
+}
+
+Hai điểm thiết kế đáng chú ý. Thứ nhất, \texttt{ApiClient} không biết gì về giao diện: khi hết phiên nó chỉ gọi hàm \texttt{onSessionExpired} do \texttt{api/index.ts} truyền vào (xóa không gian đang chọn rồi chuyển về Màn chào), nên có thể kiểm thử client độc lập bằng \texttt{fetch} giả. Thứ hai, quyết định “thao tác ghi tự có mã lũy đẳng” nằm trong client chứ không để từng màn nhớ: mọi \texttt{POST/PUT/PATCH/DELETE} đã xác thực mà chưa có khóa đều được gắn \texttt{newIdempotencyKey()}; màn hình chỉ truyền khóa của mình khi muốn \emph{giữ nguyên khi người dùng bấm thử lại}. Cách làm này loại cả một lớp lỗi “quên gửi khóa” đã từng gặp ở giai đoạn đầu.
+
+\subsection{Thành phần giao diện dùng chung}\label{ssec:lop-giao-dien}
+
+Tầng trình bày dùng 27 thành phần trong \texttt{src/components}, dựng từ các thành phần dùng chung của Figma (trang \texttt{[Template] Exclusive components}) nên một chỉnh sửa ở thiết kế có đúng một điểm tương ứng trong mã. Bảng~\ref{tab:c5-thanh-phan} nêu các thành phần được dùng nhiều nhất.
+
+{\small
+\begin{longtable}{|L{3.0cm}|L{\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth-3.0cm\relax}|}
+\caption{Các thành phần giao diện dùng chung chính}\label{tab:c5-thanh-phan}\\
+\hline
+\hd{Thành phần} & \hd{Vai trò và ràng buộc thiết kế}\\ \hline
+\endfirsthead
+\multicolumn{2}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Thành phần} & \hd{Vai trò và ràng buộc thiết kế}\\ \hline
+\endhead
+\texttt{Button}, \texttt{TextButton} & Nút chính, phụ, nguy hiểm; có trạng thái đang tải và bị tắt\\ \hline
+\texttt{Field} & Ô nhập có nhãn và lỗi dưới ô (\nfr{NFR03}); viền đặt ở \texttt{View} bọc ngoài, ô nhập không viền\\ \hline
+\texttt{BottomSheet}, \texttt{Dialog} & Bảng trượt từ dưới lên (cao tối đa 92\% màn hình, nội dung cuộn) và hộp thoại xác nhận, kể cả kiểu nguy hiểm (\msg{MSG19})\\ \hline
+\texttt{StatusChip}, \texttt{Pill} & Nhãn trạng thái luôn có chữ cùng màu (\nfr{NFR04}); màu lấy từ \texttt{Tone} (xanh, vàng, đỏ, xám)\\ \hline
+\texttt{KeyboardAwareScrollView} & Cuộn để ô đang gõ nằm trên bàn phím; dùng cho năm biểu mẫu có ô ghi chú ở cuối\\ \hline
+\texttt{Banner}, \texttt{Toast} & Thông báo lỗi hoặc thông tin trong màn và thông báo nổi toàn ứng dụng\\ \hline
+\texttt{OtpInput} & Sáu ô mã xác thực, tự gửi khi đủ chữ số\\ \hline
+\texttt{TabBar}, \texttt{AppHeader}, \texttt{SubHeader} & Thanh tab năm mục, header có bộ chọn không gian, chuông hộp thư và avatar\\ \hline
+\texttt{Icon} & Biểu tượng SVG xuất từ Figma; luôn đặt cả rộng và cao\\ \hline
+\end{longtable}
+}
+
+\subsection{Lớp logic trong tầng tính năng}\label{ssec:lop-tinh-nang}
+
+Mỗi tính năng lặp lại một khuôn: (1) \emph{hàm lấy dữ liệu} có kiểu rõ ràng, ví dụ \texttt{fetchCookPreview(spaceId, mealId, servings)}; (2) \emph{hook truy vấn} bọc hàm đó bằng \texttt{useQuery}, khóa truy vấn gồm \texttt{spaceId} và tham số, \texttt{enabled} chỉ khi đã đăng nhập và đã chọn không gian; (3) \emph{logic thuần} cho phần tính toán, ví dụ \texttt{buildCookDraft} dựng bản nháp từ bản xem trước, \texttt{lineIssue} cho biết dòng nguyên liệu nào còn thiếu hoặc chỉ còn lô hết hạn, \texttt{canConfirm} quyết định nút Xác nhận có bật không. Phần logic thuần được kiểm thử bằng Jest không cần thiết bị. Hình~\ref{fig:c5-seq-nau} minh họa khuôn đó trên use case xác nhận đã nấu (\uc{UC19}), kèm hai nhánh lỗi \msg{MSG35} và \msg{MSG33}.
+
+\diagram[\textwidth]{c5-05-seq-xac-nhan-nau}{Luồng xử lý ở ứng dụng khi xác nhận đã nấu (\uc{UC19})}{fig:c5-seq-nau}
+
+\section{Các giải pháp khác đã xây dựng trong chương trình}\label{sec:giai-phap-khac}
+
+\subsection{Giao tiếp với backend}\label{ssec:giao-tiep-backend}
+
+\diagram[\textwidth]{c5-04-seq-yeu-cau-lam-moi}{Một yêu cầu qua \texttt{ApiClient}: gắn tiêu đề, làm mới token, phân loại lỗi}{fig:c5-seq-yeu-cau}
+
+Hình~\ref{fig:c5-seq-yeu-cau} tóm tắt quy ước chung, thống nhất với mục~\ref{sec:api}.
+\begin{itemize}
+  \item \textbf{Lũy đẳng}: mọi thao tác ghi mang \texttt{Idempotency-Key} (UUID do \texttt{expo-crypto} sinh). Màn hình giữ khóa trong \texttt{useRef} và chỉ bỏ khi người dùng sửa dữ liệu hoặc gặp xung đột, nên bấm “Thử lại” sau khi mất mạng không tạo bản ghi thứ hai. Điều này được kiểm chứng ở \uc{UC11}, \uc{UC10} (mục~\ref{sec:kiem-thu-chuc-nang}).
+  \item \textbf{Khóa lạc quan}: route có \texttt{version} truyền \texttt{ifMatch}; 409 hiện hộp thoại \msg{MSG35} “Dữ liệu đã thay đổi”, nút nêu hành động cụ thể (“Tải lại”, “Tải lại bảng xem trước”).
+  \item \textbf{Phân trang}: dùng con trỏ không trong suốt (\texttt{nextCursor}); danh sách dài như nhật ký quản trị có nút “Tải thêm”.
+  \item \textbf{Phân loại lỗi}: \texttt{failureKind} chuyển \texttt{ApiError} thành \emph{mất kết nối}, \emph{xung đột}, \emph{không có quyền}, \emph{không tìm thấy}, \emph{dữ liệu sai}; từ đó màn hình chọn chữ. Mất kết nối luôn là \msg{MSG33} kèm nút thử lại và không làm mất dữ liệu đã nhập.
+  \item \textbf{Giới hạn tần suất}: ở đăng ký và gửi lại mã, 429 hiện \msg{MSG30} với số giây lấy từ \texttt{Retry-After} (mặc định 60 giây).
+  \item \textbf{Địa chỉ máy chủ} lấy từ biến \texttt{EXPO\_PUBLIC\_API\_URL} lúc đóng gói; Android thật dùng \texttt{adb reverse}, iPhone thật dùng địa chỉ mạng LAN (tệp cấu hình riêng trong \texttt{frontend/dev/}, không đụng vào \texttt{backend/}).
+\end{itemize}
+
+\subsection{Quản lý trạng thái}\label{ssec:quan-ly-trang-thai}
+
+\begin{itemize}
+  \item \textbf{Dữ liệu máy chủ} nằm trong bộ đệm TanStack Query với khóa dạng \texttt{['pantry', spaceId, filter, sort]}; khóa chứa \texttt{spaceId} nên không bao giờ hiện nhầm dữ liệu của không gian khác. Khi đăng xuất, toàn bộ bộ đệm bị xóa (\texttt{queryClient.clear()}) để tài khoản kế tiếp không thấy dữ liệu cũ. Truy vấn tự thử lại tối đa hai lần chỉ với lỗi mất kết nối; thao tác ghi không bao giờ tự thử lại.
+  \item \textbf{Phiên và không gian} nằm trong Zustand. Backend chỉ ghi \texttt{lastSpaceId} lúc đăng ký và không có API đổi, nên ứng dụng tự nhớ không gian gần nhất theo từng tài khoản trong SecureStore (\texttt{dicho.space.<userId>}), rơi về \texttt{lastSpaceId} rồi nhóm đầu tiên.
+  \item \textbf{Trạng thái cục bộ của màn hình} (bản nháp biểu mẫu, mục đang chọn) dùng \texttt{useState}; biểu mẫu dùng kiểm tra phía máy khách trước khi gọi API (\br{BR01}) và hiện lỗi từng ô theo mẫu \msg{MSG02}, nên không tốn một lượt gọi mạng cho lỗi nhập hiển nhiên.
+\end{itemize}
+
+\subsection{Lưu trữ cục bộ và bảo mật phía thiết bị}\label{ssec:luu-tru-cuc-bo}
+
+Ứng dụng chỉ lưu ba loại dữ liệu trên máy, tất cả trong SecureStore: phiên (\texttt{dicho.session}), mã thiết bị sinh một lần khi cài (\texttt{dicho.deviceId}, giữ qua đăng xuất) và không gian gần nhất. Khi người dùng tắt “Ghi nhớ đăng nhập”, phiên chỉ giữ trong bộ nhớ và biến mất khi tắt ứng dụng. Không lưu mật khẩu; ảnh riêng tư chỉ tải qua URL ký sẵn có thời hạn. Các màn có dữ liệu bị chặn bằng \texttt{Stack.Protected} khi chưa đăng nhập, nên mở liên kết sâu tới màn nội bộ lúc chưa đăng nhập đưa về Màn chào. Khi thu hồi hay cấp quyền quản trị, token mới có claim \texttt{role} khác nên ứng dụng tự chuyển giữa giao diện người dùng và trang Quản trị mà không cần đăng nhập lại.
+
+\subsection{Đa ngữ và khả năng tiếp cận}\label{ssec:da-ngu}
+
+Hi-fi chỉ có tiếng Việt và chỉ có giao diện sáng nên ứng dụng giữ \texttt{userInterfaceStyle = light} và một ngôn ngữ; chữ dùng chung (\msg{MSG}, nhãn trạng thái) tập trung ở \texttt{features/shared/messages.ts} và các tệp \texttt{status.ts}, \texttt{format.ts} thay vì rải trong màn hình, để việc đưa thêm tiếng Anh sau này chỉ cần tách các tệp này thành bảng chuỗi. Vì vậy \nfr{NFR07} (tiếng Anh) và phần chế độ tối của \nfr{NFR02} chưa được đáp ứng; mục~\ref{sec:kiem-thu-pcn} ghi nhận rõ. Về tiếp cận, các nút biểu tượng có \texttt{accessibilityLabel}, tiêu đề màn có \texttt{accessibilityRole="header"}, trạng thái hạn dùng luôn có nhãn chữ (\nfr{NFR04}), ngày giờ theo múi giờ Việt Nam (\texttt{todayVn}).
+
+\subsection{Dịch vụ của nền tảng}\label{ssec:dich-vu-nen-tang}
+
+\begin{itemize}
+  \item \textbf{Camera}: \texttt{expo-camera} quét QR mời nhóm (\uc{UC06}, khác với quét mã vạch thực phẩm vốn ngoài phạm vi); \texttt{expo-image-picker} chọn hoặc chụp ảnh đại diện, ảnh công thức, rồi tải thẳng lên kho đối tượng bằng URL ký sẵn. Chữ xin quyền khai báo trong \texttt{app.json}.
+  \item \textbf{Tệp và chia sẻ}: xuất báo cáo (\uc{UC22}) là tác vụ bất đồng bộ (\texttt{pending}, \texttt{ready}, \texttt{failed}); khi \texttt{ready} ứng dụng tải tệp PDF hoặc CSV bằng \texttt{expo-file-system} và mở bảng chia sẻ của hệ điều hành bằng \texttt{expo-sharing}.
+  \item \textbf{Thông báo}: phần \emph{hộp thư trong ứng dụng} (chuông, danh sách, chạm thông báo mở đúng màn) đã hoạt động. Phần \emph{thông báo đẩy} FCM/APNs đã viết mã (\texttt{registerDevice}, \texttt{unregisterDevice}, \texttt{pushRoute}) nhưng \textbf{chưa bật} vì cần dự án Firebase, tài khoản Apple Developer và tên miền; theo đó \nfr{NFR19} về nhận đẩy khi ứng dụng ở nền chưa kiểm chứng.
+  \item \textbf{Liên kết sâu}: scheme \texttt{dichothongminh://} dùng cho điều hướng và kiểm thử; Universal Links và App Links cho liên kết mời \texttt{INVITE\_BASE\_URL/join/\{code\}} đã có phần xử lý nhưng cần tên miền để bật, nên hiện nhóm kiểm thử bằng cách nhập mã mời hoặc quét QR.
+  \item \textbf{Biểu đồ}: ba thành phần \texttt{react-native-svg} (cột, đường, cơ cấu) có nhãn chữ cho mọi mục và trạng thái rỗng, nhất quán với \nfr{NFR04}.
+\end{itemize}
+
+\subsection{Đối chiếu với thiết kế ở Chương~\ref{chap:backend}}\label{ssec:doi-chieu-thiet-ke}
+
+Bảng~\ref{tab:c5-doi-chieu} liệt kê những điểm hiện thực khác với thiết kế ở mục~\ref{sec:tich-hop-di-dong} và lý do.
+
+{\small
+\begin{longtable}{|L{3.4cm}|L{4.2cm}|L{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth-3.4cm-4.2cm\relax}|}
+\caption{Điểm khác nhau giữa thiết kế và hiện thực phía ứng dụng}\label{tab:c5-doi-chieu}\\
+\hline
+\hd{Nội dung} & \hd{Thiết kế (Chương~\ref{chap:backend})} & \hd{Hiện thực và lý do}\\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Nội dung} & \hd{Thiết kế (Chương~\ref{chap:backend})} & \hd{Hiện thực và lý do}\\ \hline
+\endhead
+Ngoại tuyến (\nfr{NFR11}, \nfr{NFR23}) & SQLite cục bộ, hàng đợi lệnh, đồng bộ khi có mạng & Chưa làm (định hướng phát triển). Mất mạng hiện \msg{MSG33} và giữ dữ liệu đang nhập để thử lại; mã lũy đẳng bảo đảm thử lại an toàn\\ \hline
+Thời gian thực (\nfr{NFR10}) & WebSocket và Redis Pub/Sub & Chưa làm. Dữ liệu làm mới khi mở lại màn, khi tab được chọn, khi ứng dụng trở lại tiền cảnh và sau thao tác ghi của chính người dùng\\ \hline
+Thông báo đẩy (\nfr{NFR19}) & FCM cho cả hai nền tảng & Mã đã viết, chưa bật; dùng hộp thư trong ứng dụng thay thế\\ \hline
+\texttt{X-Client-Time} & Gửi giờ thao tác để kiểm quy tắc theo ngày thao tác ngoại tuyến & Không gửi vì không có ngoại tuyến; ngày tính theo \texttt{todayVn}\\ \hline
+Đa ngữ, chế độ tối (\nfr{NFR02}, \nfr{NFR07}) & Việt, Anh; giao diện tối & Chỉ tiếng Việt và giao diện sáng, theo hi-fi\\ \hline
+Gợi ý món bằng AI & Ngoài phạm vi sản phẩm & Backend có AI01 và AI02 nên màn Gợi ý có nút “Gợi ý bằng AI” kèm đồng ý gửi dữ liệu; nhánh thành công chưa kiểm vì chưa có hạn mức dịch vụ (mục~\ref{sec:kiem-thu-chuc-nang})\\ \hline
+\end{longtable}
+}

@@ -1,0 +1,56 @@
+@startuml c5-02-phu-thuoc-goi
+!include _style-c3.iuml
+top to bottom direction
+skinparam nodesep 26
+skinparam ranksep 38
+skinparam packageStyle folder
+hide empty members
+
+package "src/app" as APP {
+  [Màn người dùng\n(tab và màn con)] as UAPP
+  [Màn quản trị\n(admin/)] as AAPP
+  [_layout gốc\n+ routeAccess] as ROOT
+}
+
+package "src/features" as FEAT {
+  [auth] as auth
+  [home] as home
+  [account] as account
+  [groups] as groups
+  [catalog] as catalog
+  [shopping] as shopping
+  [fridge] as fridge
+  [recipes] as recipes
+  [plan] as plan
+  [reports] as reports
+  [search] as search
+  [admin] as admin
+  [shared] as shared
+}
+
+package "src/components" as COMP {
+  [Thành phần giao diện\ndùng chung] as UI
+}
+package "src/state" as STATE {
+  [space, toast\n(Zustand)] as ST
+}
+package "src/api" as API {
+  [ApiClient, ApiError,\nsession, jwt, ids] as CL
+}
+package "src/theme" as THEME {
+  [colors, typography] as TH
+}
+
+ROOT --> auth
+UAPP --> FEAT
+AAPP --> admin
+UAPP --> UI
+AAPP --> UI
+FEAT --> UI
+FEAT --> CL
+FEAT --> ST
+FEAT --> shared
+UI --> TH
+UI --> account : MediaImage, Avatar
+CL --> ST : hết phiên,\nthông báo ghi đè
+@enduml

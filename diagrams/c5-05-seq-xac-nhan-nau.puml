@@ -1,0 +1,40 @@
+@startuml c5-05-seq-xac-nhan-nau
+!include _style-c3.iuml
+autonumber "<b>0."
+hide footbox
+skinparam wrapWidth 380
+
+actor "Người dùng" as U
+participant "CookScreen\n(app/cook.tsx)" as S
+participant "useCookPreview\n(TanStack Query)" as Q
+participant "features/plan/cook.ts" as L
+participant "ApiClient" as C
+participant "Backend" as BE
+
+U -> S : Chạm "Đã nấu" ở món Dự kiến
+S -> Q : useCookPreview(mealId, servings)
+Q -> L : fetchCookPreview()
+L -> C : GET /meals/{id}/cook-preview
+C -> BE : yêu cầu
+BE --> C : lượng trừ theo FEFO từng lô, phần thiếu, lô hết hạn
+C --> S : CookPreview
+S -> L : buildCookDraft(preview, đơn vị công thức, danh mục)
+S --> U : bảng nguyên liệu (lô sẽ trừ, thiếu, tùy chọn)
+U -> S : sửa khẩu phần / lượng, "Bỏ qua", tích lô hết hạn
+S -> L : lineIssue(), canConfirm()
+U -> S : Chạm "Xác nhận"
+S -> L : buildCookBody(lines); cookMeal(mealId, version, body,\nIdempotency-Key giữ trong ref)
+L -> C : POST /meals/{id}/cook\nIf-Match: version
+C -> BE : yêu cầu
+alt 200
+  BE --> C : { meal, deductions, alreadyCooked }
+  S -> S : invalidate 12 nhóm truy vấn\n(meals, pantry, report, suggestions…)
+  S --> U : toast MSG10; quay lại lịch
+else 409 (tồn kho hoặc phiên bản đã đổi)
+  BE --> C : 409 + current[]
+  S -> S : bỏ Idempotency-Key cũ
+  S --> U : hộp thoại "Dữ liệu đã thay đổi"\nnút "Tải lại bảng xem trước" → refetch
+else mất kết nối
+  S --> U : banner MSG33; bảng và lượng giữ nguyên;\nthử lại dùng cùng Idempotency-Key
+end
+@enduml

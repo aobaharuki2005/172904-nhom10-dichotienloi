@@ -1,7 +1,7 @@
 # Báo cáo LaTeX – Ứng dụng “Đi chợ tiện lợi” (IT4788)
 
 Báo cáo bài tập lớn môn Phát triển ứng dụng đa nền tảng của **Nhóm 7**, mục lục bám theo mẫu `dsds.docx`.
-Hiện đã hoàn thiện **Chương 1** (Khảo sát bài toán), **Chương 2** (Đặc tả yêu cầu bài toán), **Chương 3** (Thiết kế backend) và các phụ lục liên quan; Chương 4–6 và phần Kết luận vẫn đang ở dạng khung, được ẩn mặc định khỏi bản biên dịch.
+Hiện đã hoàn thiện **Chương 1** (Khảo sát bài toán), **Chương 2** (Đặc tả yêu cầu bài toán), **Chương 3** (Thiết kế backend) và các phụ lục liên quan; Chương 4–6 và phần Kết luận đã hoàn thiện (Chương 5–6 và Kết luận nằm sau cờ `\showpending` trong `main.tex`, đang bật).
 
 Lộ trình triển khai backend: [plan](docs/superpowers/plans/2026-11-09-backend.md).
 Kết quả kiểm thử, checklist chất lượng và commit theo tính năng được cập nhật tại
@@ -69,19 +69,18 @@ bởi `./run.sh`.
 gói của Windows. Hướng dẫn macOS đã được chạy kiểm tra trên máy của nhóm;
 các môi trường còn lại cần tự chuẩn bị bộ biên dịch và font tương ứng.
 
-## Slide báo cáo chương 1 và chương 2
+## Slide báo cáo
 
-Nội dung 20 slide đã điền trực tiếp vào mẫu HUST Beamer tại
-`HUST_THEME_BEAMER___LATEX_BY_FRC/Slide_HUST.tex`. Bộ slide có trang bìa đủ
-thành viên, sơ đồ phân rã, bảng 25 use case theo 9 gói, các use case tiêu biểu và hỏi đáp AI tạo danh sách nguyên liệu. Các sơ đồ dùng trực tiếp ảnh gốc trong báo cáo.
-Lời dẫn và lịch trình 10 phút nằm trong
-`HUST_THEME_BEAMER___LATEX_BY_FRC/THUYET_TRINH_10_PHUT.md`.
+Bộ slide điền trực tiếp vào mẫu HUST Beamer tại
+`HUST_THEME_BEAMER___LATEX_BY_FRC/Slide_HUST.tex`: 25 trang gồm thiết kế backend (Chương 3), xây dựng ứng dụng (Chương 5), kiểm thử (Chương 6) và kết luận; phần Chương 1, 2 đang ẩn trong tệp. Sơ đồ dùng trực tiếp ảnh trong báo cáo.
+Lời dẫn và lịch trình 15 phút nằm trong
+`HUST_THEME_BEAMER___LATEX_BY_FRC/THUYET_TRINH_15_PHUT.md`.
 
 ```bash
 bash build-slides.sh
 ```
 
-PDF đầu ra: `output/pdf/slide-chuong-1-2.pdf`. Cần Tectonic và font Arial;
+PDF đầu ra: `output/pdf/slide.pdf`. Cần Tectonic và font Arial;
 lần biên dịch đầu cần mạng để tải gói Beamer. Các tệp trung gian nằm trong
 `build/slides/` và không được đưa vào Git.
 

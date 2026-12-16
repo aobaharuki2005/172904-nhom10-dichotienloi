@@ -1,14 +1,206 @@
 % =====================================================================
-%  CHƯƠNG 6. KIỂM THỬ CHƯƠNG TRÌNH  (khung — hoàn thiện ở giai đoạn sau)
+%  CHƯƠNG 6. KIỂM THỬ CHƯƠNG TRÌNH
+%  Nguồn: docs/backend/PROGRESS.md, frontend/.agents/{LOGGING,TESTER,RESULT}.md; lần chạy Jest ngày 16/12/2026.
 % =====================================================================
 \chapter{KIỂM THỬ CHƯƠNG TRÌNH}\label{chap:kiem-thu}
 
-\section{Kiểm thử các chức năng đã thực hiện}
-\subsection{Kiểm thử cho chức năng 1}
-\pending
+Chương này báo cáo kết quả kiểm thử hệ thống đã xây dựng ở Chương~\ref{chap:backend} và Chương~\ref{chap:xay-dung}. Nguyên tắc ghi nhận xuyên suốt: chỉ ghi \emph{Đạt} cho phép kiểm đã thực sự chạy; phần chỉ được kiểm bằng dữ liệu giả, chưa chạy hoặc chưa có điều kiện chạy được ghi riêng là \emph{Chưa kiểm} cùng lý do. Mọi số liệu có ngày ghi kèm, vì mã nguồn tiếp tục thay đổi sau mỗi lần chạy.
 
-\subsection{Kiểm thử cho chức năng 2}
-\pending
+\section{Chiến lược, môi trường và công cụ kiểm thử}\label{sec:chien-luoc-kiem-thu}
 
-\subsection{Kiểm thử yêu cầu phi chức năng}
-\pending
+\subsection{Các mức kiểm thử}\label{ssec:cac-muc-kiem-thu}
+
+Hệ thống được kiểm thử ở bốn mức, từ rẻ đến đắt; mức sau bổ sung chứ không thay mức trước, vì mỗi mức bắt được một loại lỗi mà mức kia bỏ sót.
+
+\begin{enumerate}
+  \item \textbf{Kiểm thử đơn vị và tích hợp backend} (Go). Chạy trên PostgreSQL, Redis, kho S3 tương thích và SMTP (Mailpit) thật trong container, vì khóa dòng, ràng buộc duy nhất và giao dịch chỉ đúng trên cơ sở dữ liệu thật. Có thêm kiểm thử phát hiện đua dữ liệu (\texttt{-race}), kiểm thử hợp đồng so khớp phản hồi HTTP với OpenAPI, kiểm thử ngẫu nhiên (fuzz) cho số lượng, FEFO, tính phần thiếu và ngày, và đo tải.
+  \item \textbf{Kiểm thử đơn vị và màn hình ở ứng dụng} (Jest, React Native Testing Library). Logic thuần (tính phần thiếu, suy trạng thái hạn dùng, dựng thân yêu cầu, bảng quyền vào màn) được kiểm trực tiếp; màn hình được kiểm với client API giả. Mức này nhanh và chạy ở mỗi bước, nhưng \emph{không} tái hiện cử chỉ, bàn phím, bố cục thật hay lỗi tích hợp.
+  \item \textbf{Kiểm thử trên thiết bị thật với backend thật}. Một máy Android thật (Samsung SM-G610F, Android 8.1, API 27) chạy bản dựng phát triển, nối tới backend cục bộ qua \texttt{adb reverse}. Người thực hiện thao tác, tác nhân phần mềm đọc cây giao diện (\texttt{uiautomator}), chụp màn hình và \emph{đối chiếu trạng thái trong backend bằng script} thay vì chỉ tin hình ảnh.
+  \item \textbf{Kiểm thử hai tác nhân bằng phương pháp hỏi–đáp}. Các tình huống cần hai người dùng cùng lúc (xung đột phiên bản \msg{MSG35}, món đã nấu ở nơi khác, mặt hàng đã được mua thay) được tái hiện bằng một điện thoại và một “thiết bị B” là script gọi API thật bằng cùng tài khoản trong lúc màn hình trên điện thoại còn hiện dữ liệu cũ. Phương pháp này tìm ra những lỗi mà Jest với dữ liệu giả đã che, chẳng hạn hàm đọc số lượng hiểu “1.000” thành 1 hoặc “0.555” thành 555.
+\end{enumerate}
+
+\subsection{Môi trường}\label{ssec:moi-truong-kiem-thu}
+
+{\small
+\begin{longtable}{|L{3.6cm}|L{\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth-3.6cm\relax}|}
+\caption{Môi trường kiểm thử}\label{tab:c6-moi-truong}\\
+\hline
+\hd{Thành phần} & \hd{Cấu hình}\\ \hline
+\endfirsthead
+\multicolumn{2}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Thành phần} & \hd{Cấu hình}\\ \hline
+\endhead
+Máy phát triển & macOS; Node 24; Colima chạy container; không dùng giả lập, mô phỏng\\ \hline
+Backend & Go (API và worker) chạy cục bộ, PostgreSQL 16, Redis 7, kho S3 tương thích, Mailpit làm máy chủ thư; cổng API 58080\\ \hline
+Thiết bị Android & Samsung SM-G610F, Android 8.1 (API 27), 1080×1920; kết nối \texttt{adb}, \texttt{adb reverse} các cổng 8083, 58080, 59000\\ \hline
+Thiết bị iOS & iPhone 11: đã dựng, cài và mở được ứng dụng; \emph{chưa} chạy từng luồng (mục~\ref{sec:ton-dong-kiem-thu})\\ \hline
+Dữ liệu & Dữ liệu mẫu nạp bằng \texttt{npm run seed} qua API thật (nhóm Gia đình, lô tủ lạnh, danh sách mua, công thức, lịch); mỗi kịch bản ghi thao tác không hoàn tác được vào mục “dữ liệu thử còn sót”\\ \hline
+Công cụ & Jest 30, React Native Testing Library 14, \texttt{tsc}, \texttt{go test}, \texttt{adb}, \texttt{uiautomator}, Mailpit; SMTP thật qua Mailjet cho thư xác thực\\ \hline
+\end{longtable}
+}
+
+\subsection{Tổng hợp số liệu}\label{ssec:tong-hop-so-lieu}
+
+\begin{table}[H]
+\centering\small
+\caption{Số liệu kiểm thử đã ghi nhận}\label{tab:c6-so-lieu}
+\begin{tabular}{|L{4.6cm}|L{5.9cm}|L{3.2cm}|}
+\hline
+\hd{Hạng mục} & \hd{Kết quả} & \hd{Thời điểm}\\ \hline
+Biên dịch kiểu ứng dụng (\texttt{tsc}) & Không lỗi & 16/12/2026\\ \hline
+Jest ứng dụng & 85 bộ, 711 ca, đều đạt (chạy \texttt{--runInBand}, 106 giây) & 16/12/2026\\ \hline
+Backend Go & 830 ca, 0 lỗi, 0 bỏ qua; 8 ca Python; bao phủ gộp 86,40\% (từng module $\ge$ 85\%); \texttt{staticcheck}, \texttt{vet}, \texttt{race}, \texttt{govulncheck} đạt & 16/11/2026 (theo \texttt{PROGRESS.md}; chưa chạy lại ở lần soạn chương này)\\ \hline
+Đo tải backend & 1\,500 yêu cầu GET trong 30 giây (50 yêu cầu/giây), 0 lỗi; p95 từ lúc lên lịch tới hết thân phản hồi: tủ lạnh 4,3 ms, công thức 12,2 ms, gợi ý món 35,6 ms, gợi ý tên 7,6 ms (500 công thức, 200 lô mỗi không gian) & 14/11/2026\\ \hline
+Fuzz backend & 5 chiến dịch $\times$ 15 giây, tổng hơn 3,2 triệu lần chạy, không phát hiện vi phạm bất biến & 13/11/2026\\ \hline
+Kịch bản trên Android thật & Các nhóm K1 (tài khoản, nhóm), K2 (mua sắm, tủ lạnh), K3 (công thức, lịch, bù thiếu), K4 (gợi ý, nấu), K5 (thống kê, xuất báo cáo), K6 (tìm kiếm), K7 (quản trị) và KH (Trang chủ, quyền, thư) đã chạy; mỗi lần phát hiện lỗi đều được sửa và ghi nhật ký (nhiều lỗi bố cục, dữ liệu và xử lý lỗi) & 08--16/12/2026\\ \hline
+\end{tabular}
+\end{table}
+
+Các con số về tải là đo cục bộ qua vòng lặp TCP, chỉ gồm các yêu cầu đọc; không đo ghi, TLS, mạng 4G hay thiết bị, nên không dùng làm bằng chứng về thời gian đáp ứng trên môi trường thật. Bao phủ mã chỉ là chỉ báo, không thay thế rà soát các ca quan trọng.
+
+\section{Kiểm thử các chức năng đã thực hiện}\label{sec:kiem-thu-chuc-nang}
+
+\subsection{Tổng hợp theo use case}\label{ssec:tong-hop-uc}
+
+Bảng~\ref{tab:c6-tong-hop-uc} cho biết, với từng use case, mức kiểm thử đã đạt. Cột “Backend” lấy từ ma trận truy vết có test đại diện ở \texttt{docs/backend/PROGRESS.md} (một test PostgreSQL thật cho mỗi use case, đạt ở lần chạy đầy đủ 15/11/2026; ma trận này chứng minh luồng chính của backend, không phải mọi biến thể). Cột “Android” là kịch bản đã chạy trên máy thật; \textbf{iOS chưa được kiểm ở mọi use case} nên không có cột riêng.
+
+{\footnotesize
+\begin{longtable}{|C{1.2cm}|C{0.9cm}|C{1.5cm}|C{1.5cm}|L{\dimexpr\textwidth-10\tabcolsep-6\arrayrulewidth-1.2cm-0.9cm-1.5cm-1.5cm\relax}|}
+\caption{Mức kiểm thử đã đạt theo use case}\label{tab:c6-tong-hop-uc}\\
+\hline
+\hd{UC} & \hd{Tầng} & \hd{Backend} & \hd{Android} & \hd{Ghi chú, phần chưa kiểm}\\ \hline
+\endfirsthead
+\multicolumn{5}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{UC} & \hd{Tầng} & \hd{Backend} & \hd{Android} & \hd{Ghi chú, phần chưa kiểm}\\ \hline
+\endhead
+UC01 & 2 & Đạt & Đạt & Ngoại lệ email đã dùng (\msg{MSG03}), mã hết hạn hoặc sai 5 lần, gửi lại mã đã chạy; thư thật tới Yahoo (vào Spam), Gmail và iOS Mail chưa nhận do tên miền gửi lỗi SPF/DKIM\\ \hline
+UC02 & 2 & Đạt & Đạt & Đăng nhập, ghi nhớ đăng nhập, khóa tạm, đăng xuất, khởi động lại giữ phiên\\ \hline
+UC03 & 3 & Đạt & Đạt & Quên và đổi mật khẩu, mã đặt lại sai, OTP hết hạn\\ \hline
+UC04 & 1 & Đạt & Đạt & Hồ sơ, ảnh, ngưỡng nhắc, xóa tài khoản (\msg{MSG24}); biến thể quản trị viên\\ \hline
+UC05 & 2 & Đạt & Đạt & Tạo nhóm, ảnh nhóm; sao chép dữ liệu cá nhân\\ \hline
+UC06 & 1 & Đạt & Đạt & Mã mời hợp lệ, hết hạn, nhóm đầy, đã ở nhóm khác, quét QR bằng camera; Universal/App Links chưa bật\\ \hline
+UC07 & 2 & Đạt & Đạt & Xóa thành viên, chuyển quyền, rời và giải tán nhóm\\ \hline
+UC08 & 2 & Đạt & Đạt & Danh sách, mặt hàng, sao chép, phân công, lịch sử; thông báo phân công trong hộp thư\\ \hline
+UC09 & 2 & Đạt & Đạt & Đánh dấu và hoàn tác, mua thay (\msg{MSG12}); xung đột hai thiết bị\\ \hline
+UC10 & 1 & Đạt & Đạt & Bù thiếu từ công thức và từ lịch, gộp vào danh sách có sẵn, tạo mới; mất mạng khi tạo không sinh bản ghi trùng\\ \hline
+UC11 & 1 & Đạt & Đạt & Xem mục~\ref{ssec:kt-uc11}; bộ chọn ngày chưa dựng\\ \hline
+UC12 & 2 & Đạt & Đạt & Xem, sắp xếp, lọc theo vị trí và loại; không phân trang khi trên 100 thực phẩm (chấp nhận)\\ \hline
+UC13 & 2 & Đạt & Đạt & Sửa lô, dùng theo FEFO hoặc chọn lô, bỏ đi kèm lý do; xung đột \msg{MSG35}; cử chỉ vuốt trên lô chưa dựng\\ \hline
+UC14 & 2 & Đạt & Một phần & Hộp thư và thẻ sắp hết hạn đạt; \textbf{thông báo đẩy chưa bật}\\ \hline
+UC15 & 2 & Đạt & Đạt & Tạo, sửa, sao chép, yêu thích, ảnh, xóa\\ \hline
+UC16 & 2 & Đạt & Đạt & Đối chiếu nguyên liệu; chip “Không xác định” chỉ kiểm bằng Jest vì backend từ chối tạo dữ liệu tương ứng\\ \hline
+UC17 & 2 & Đạt & Đạt & Lịch tuần và ngày, thêm, sửa, xóa kèm hoàn tác, kéo thả, chặn ô quá khứ\\ \hline
+UC18 & 1 & Đạt & Một phần & Gợi ý theo tồn kho, bộ lọc, \msg{MSG31}; \textbf{gợi ý AI: nhánh thành công chưa kiểm} do chưa có hạn mức dịch vụ\\ \hline
+UC19 & 1 & Đạt & Đạt & Xem mục~\ref{ssec:kt-uc19}\\ \hline
+UC20 & 3 & Đạt & Đạt & Tìm không dấu, bộ lọc, \msg{MSG18}, chạm kết quả, mất mạng\\ \hline
+UC21 & 1 & Đạt & Đạt & Ba tab, khoảng quá 12 tháng (\msg{MSG25}), báo cáo rỗng\\ \hline
+UC22 & 1 & Đạt & Một phần & PDF và CSV mở bảng chia sẻ, rời màn khi đang tạo, mất mạng; thất bại xuất (\texttt{failed}) không tái hiện được bằng backend thật\\ \hline
+UC23 & 3 & Đạt & Đạt & Bốn danh mục, duyệt và gộp thực phẩm riêng với dữ liệu thật\\ \hline
+UC24 & 3 & Đạt & Đạt & Tìm, lọc, khóa và mở khóa, cấp và thu hồi quyền quản trị; hạ quản trị viên cuối cùng bị từ chối\\ \hline
+UC25 & 3 & Đạt & Đạt & Sửa 10 tham số, kiểm miền giá trị, lưu nguyên tử, nhật ký quản trị\\ \hline
+\end{longtable}
+}
+
+\subsection{Kiểm thử chức năng nhập thực phẩm vào tủ lạnh (UC11)}\label{ssec:kt-uc11}
+
+\uc{UC11} là use case tầng 1, gồm hai biến thể: cất các mặt hàng đã mua vào tủ (A) và thêm tay một thực phẩm (B). Chức năng này gom nhiều điểm rủi ro: gợi ý hạn dùng theo vị trí (\br{BR11}), kiểm tra ngày, thao tác nguyên tử trên nhiều lô, và hai thiết bị cùng cất một mặt hàng. Ở backend, test đại diện là \texttt{TestPurchaseStockIsAtomicAndIdempotentAcrossKeys}: nhập tủ từ danh sách mua là một giao dịch, phát lại cùng khóa không tạo lô thứ hai, tổng giá được bảo toàn. Ở ứng dụng, các ca trên máy thật như Bảng~\ref{tab:c6-uc11}; dữ liệu tạo bằng script gọi API thật và kết quả được đối chiếu lại trong backend.
+
+{\footnotesize
+\begin{longtable}{|L{1.35cm}|L{3.0cm}|L{4.0cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-1.35cm-3.0cm-4.0cm\relax}|}
+\caption{Ca kiểm thử chức năng nhập thực phẩm vào tủ (\uc{UC11})}\label{tab:c6-uc11}\\
+\hline
+\hd{Mã} & \hd{Tình huống} & \hd{Thao tác, dữ liệu} & \hd{Kết quả (Android thật, 09--12/12/2026)}\\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Mã} & \hd{Tình huống} & \hd{Thao tác, dữ liệu} & \hd{Kết quả}\\ \hline
+\endhead
+K2-23 & A: cất hàng đã mua vào tủ & Danh sách có ba mặt hàng đã mua, bỏ qua “Rau thơm”, chạm “Xác nhận” & \textbf{Đạt.} Ba lô mới đúng vị trí, hạn (ngày mua cộng hạn gợi ý, ghi “đề xuất theo vị trí”); backend: ba mặt hàng \texttt{stocked} kèm \texttt{lotId}, danh sách \texttt{completed}\\ \hline
+K2-24 & E01: tên tự do chưa thuộc danh mục; hạn trước ngày mua & Chọn thực phẩm bằng gõ không dấu “Hanh”; nhập hạn trước ngày mua & \textbf{Đạt.} Ra “Hành lá”; “Ngày hết hạn không được trước ngày mua.”, viền đỏ, không gửi yêu cầu nhập tủ\\ \hline
+K2-26 & Vị trí không có hạn gợi ý, để trống hạn & Đổi Cà chua sang Ngăn mát, để trống ô hạn, Xác nhận & \textbf{Không đạt lần đầu:} backend trả 400 mã 2002 nhưng ứng dụng chỉ hiện banner chung ở đầu màn. Đã sửa để lỗi hiện đúng ô (nhật ký L5)\\ \hline
+K2-25 & E04: hai thiết bị cất cùng một mặt hàng & Màn rà soát đang mở; thiết bị B cất cùng mặt hàng qua API; bấm Xác nhận & \textbf{Đạt.} Chip “Đã có trong tủ” và câu “Mặt hàng này đã được cất vào tủ trước đó – không tạo lô thứ hai.”; backend chỉ có một lô\\ \hline
+K2-27 & B: thêm tay, gợi ý tên không dấu & Gõ “sua t”, chọn “Sữa tươi”, số lượng 2, Lưu & \textbf{Đạt.} Điền sẵn hộp, Cánh tủ, hạn mua cộng 7 ngày; toast \msg{MSG10}; backend: lô 2 hộp, \texttt{fresh}\\ \hline
+K2-28 & B: kiểm tra nhập liệu & Để trống rồi Lưu; số lượng “0,555”; hạn trước ngày mua; ngày gõ dở; thực phẩm mới chưa có trong danh mục & \textbf{Đạt.} \msg{MSG01} dưới cả năm ô; \msg{MSG16}; \msg{MSG14}; “Ngày hết hạn không hợp lệ: nhập theo dd/MM/yyyy.”; luồng “Thực phẩm mới” nhắc chờ duyệt\\ \hline
+K2-29 & B: hạn đã qua & Ngày mua 01/12, hạn 05/12 & \textbf{Đạt.} Hộp thoại “Lưu thực phẩm đã hết hạn?”; “Sửa lại” không thêm lô; “Vẫn lưu” tạo lô \texttt{expired}\\ \hline
+K2-25, K2-29 (mất mạng) & Mất kết nối khi xác nhận hoặc lưu & Ngắt kết nối thật (\texttt{adb kill-server}), bấm Xác nhận/Lưu, bật lại, “Thử lại” & \textbf{Đạt} sau khi sửa lỗi L9 (màn rà soát từng mất dòng khi mất mạng): banner \msg{MSG33} + “Thử lại”, dữ liệu giữ nguyên; backend có đúng một lô, không trùng\\ \hline
+K2-30 & Bộ chọn ngày cho ô hạn & Chạm biểu tượng lịch & \textbf{Chưa kiểm:} chưa dựng (cần mô-đun native, phải dựng lại bản cài); nhập tay đạt\\ \hline
+K2-39 & Bàn phím che ô Ghi chú & Gõ vào ô cuối form & \textbf{Android đạt} sau khi thêm \texttt{KeyboardAwareScrollView} (lỗi L8); \textbf{iPhone chưa kiểm}\\ \hline
+\end{longtable}
+}
+
+Kiểm thử đã tìm được lỗi thật: hai lỗi hiển thị (L5, L9) và một lỗi bố cục (L8), cả ba đã sửa. Ca K2-26 là ví dụ cho thấy giá trị của việc đối chiếu bằng backend: giao diện không báo lỗi sai nhưng người dùng không biết ô nào cần sửa.
+
+\subsection{Kiểm thử chức năng xác nhận đã nấu (UC19)}\label{ssec:kt-uc19}
+
+\uc{UC19} là chức năng rủi ro cao nhất về dữ liệu: một thao tác trừ nhiều lô theo FEFO, không được trừ hai lần và không được làm âm kho (\nfr{NFR13}). Ở backend, \texttt{TestConcurrentCookConsumesOnlyOnceAndRejectsCookedEdits} chạy các lần nấu đồng thời và chỉ một lần được trừ kho; bộ kiểm thử còn có ca số lượng 0 (nguyên liệu lấy ngoài tủ), nhiều lô, phát lại, thiếu tồn (409 kèm \texttt{current}), hợp đồng migration và một lỗi chênh đơn vị (g so với ml) do rà soát độc lập phát hiện rồi sửa. Ở ứng dụng, kịch bản trên máy thật như Bảng~\ref{tab:c6-uc19}.
+
+{\footnotesize
+\begin{longtable}{|L{1.35cm}|L{3.1cm}|L{3.9cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-1.35cm-3.1cm-3.9cm\relax}|}
+\caption{Ca kiểm thử chức năng xác nhận đã nấu (\uc{UC19})}\label{tab:c6-uc19}\\
+\hline
+\hd{Mã} & \hd{Tình huống} & \hd{Thao tác, dữ liệu} & \hd{Kết quả (Android thật, 12/12/2026)}\\ \hline
+\endfirsthead
+\multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Mã} & \hd{Tình huống} & \hd{Thao tác, dữ liệu} & \hd{Kết quả}\\ \hline
+\endhead
+K4-10 & Luồng chính: nấu mặc định & Món Dự kiến có công thức, xem trước, Xác nhận & \textbf{Đạt.} Toast \msg{MSG10}; thẻ chuyển “Đã nấu”; tủ trừ đúng FEFO (cà chua 400~g và 100~g theo hai lô, cùng trứng); lô về 0 biến mất\\ \hline
+K4-12 & E01: thiếu tồn kho & Công thức cần hơn lượng có & \textbf{Đạt.} Khối màu hổ phách, bấm Xác nhận sớm thì banner “chưa xử lý”; “Bỏ qua” rồi “Hoàn tác” hoạt động\\ \hline
+K4-11 & Sửa khẩu phần và lượng thực dùng & Khẩu phần 2 sang 4; lượng “0,555”; sửa Cá lóc 3 sang 1,5 lạng & \textbf{Đạt.} Nhân đúng lượng và lô FEFO tính lại; \msg{MSG16}, không gọi API; backend: cá lóc 500 sang 350 g. Quan sát: bàn phím mở che nút Xác nhận\\ \hline
+K4-03 & E03: tồn kho đổi khi màn đang mở (hai thiết bị) & Điện thoại mở bản xem trước; thiết bị B tiêu thụ lô liên quan; bấm Xác nhận & \textbf{Đạt} (hỏi–đáp có người thực hiện). Hiện hộp thoại “Dữ liệu đã thay đổi” với nút “Tải lại bảng xem trước”; backend không bị trừ sai\\ \hline
+K4-15 & E04: đã nấu ở thiết bị khác & Thiết bị B xác nhận nấu trước; điện thoại bấm Xác nhận & \textbf{Đạt.} Toast “Món này đã được xác nhận nấu – không trừ kho lần nữa.” rồi đóng màn; tủ giữ nguyên (không trừ lần hai)\\ \hline
+K4-16 & Mất mạng; món tương lai & Mất mạng khi mở và khi Xác nhận; mở món ngày mai bằng liên kết sâu & \textbf{Đạt.} \msg{MSG33} + “Thử lại”, bảng và lượng giữ nguyên, có mạng lại xác nhận thành công (trứng 2 sang 1); món tương lai bị backend từ chối (422, mã 4004), ứng dụng hiện câu lỗi chung\\ \hline
+K4-17 & Quyền xuất hiện của nút “Đã nấu” & Món Đã nấu, món tự do, món ngày mai, món hôm nay & \textbf{Đạt.} Chỉ món Dự kiến có công thức, hôm nay hoặc đã qua có nút\\ \hline
+K4-19 & Làm mới dữ liệu liên quan & Nấu từ lịch ngày & \textbf{Đạt.} Tab Tủ lạnh (trứng 14 sang 12 quả, lô cà chua hết) và thẻ Sắp hết hạn (3 sang 2) đổi ngay, không cần kéo làm mới\\ \hline
+K4-AI & Gợi ý AI dẫn tới nấu & Cần dịch vụ có hạn mức & \textbf{Chưa kiểm} nhánh thành công; nhánh Hủy và thiếu khóa dịch vụ đạt\\ \hline
+\end{longtable}
+}
+
+Việc xác nhận E03 và E04 bằng hai tác nhân cho thấy ba cơ chế phối hợp: \texttt{If-Match} theo phiên bản món, \texttt{Idempotency-Key} giữ trong ứng dụng và khóa dòng FEFO ở backend. Không ca nào trong bảng làm kho âm hay trừ hai lần.
+
+\section{Kiểm thử yêu cầu phi chức năng}\label{sec:kiem-thu-pcn}
+
+Bảng~\ref{tab:c6-nfr} đối chiếu từng yêu cầu phi chức năng ở Bảng~\ref{tab:tong-hop-nfr} với bằng chứng đã có. Cột “Mức” dùng bốn giá trị: \emph{Đạt}, \emph{Một phần}, \emph{Chưa đạt} (đã biết là chưa làm), \emph{Chưa đo} (chưa có phép đo), kèm \emph{Ngoài phạm vi} theo quyết định ở Chương~\ref{chap:dac-ta}.
+
+{\footnotesize
+\begin{longtable}{|L{1.4cm}|C{1.9cm}|L{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth-1.4cm-1.9cm\relax}|}
+\caption{Kết quả kiểm thử yêu cầu phi chức năng}\label{tab:c6-nfr}\\
+\hline
+\hd{NFR} & \hd{Mức} & \hd{Bằng chứng và giới hạn}\\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{NFR} & \hd{Mức} & \hd{Bằng chứng và giới hạn}\\ \hline
+\endhead
+NFR01 & Một phần & Hàm định dạng ngày, số, tiền có kiểm thử Jest và được xem trên máy trong mọi kịch bản; chưa rà đối chiếu từng màn với Bảng~\ref{tab:dinh-dang-hien-thi}\\ \hline
+NFR02 & Chưa đạt & Chữ nội dung 15 sp. Ứng dụng chỉ có giao diện sáng; chưa kiểm hành vi theo cỡ chữ hệ thống\\ \hline
+NFR03 & Đạt & Lỗi nhập hiện dưới ô (K2-28, \msg{MSG01}, \msg{MSG14}, \msg{MSG16}); thao tác xóa và thu hồi qua hộp thoại \msg{MSG19} hoặc hoàn tác; kiểm trên máy và Jest\\ \hline
+NFR04 & Đạt & Nhãn trạng thái luôn có chữ cùng màu (Jest cho trạng thái lô và danh sách; xem trên máy ở UC12, UC09, UC18)\\ \hline
+NFR05 & Chưa đo & Chưa đo số lần chạm và thời gian tạo danh sách đầu tiên với người dùng mới; chưa có phiên thử với người dùng ngoài nhóm\\ \hline
+NFR06 & Một phần & Tương phản chữ phụ \texttt{\#666666} trên \texttt{\#F6F6F6} là 5,31 : 1 (đạt mức AA 4,5 : 1); TalkBack đọc tên ô và mở được màn tìm kiếm. Chưa đo vùng chạm 48 dp trên toàn bộ màn, chưa kiểm VoiceOver\\ \hline
+NFR07 & Chưa đạt & Chỉ tiếng Việt, theo hi-fi; chuỗi đã gom về vài tệp nhưng chưa có bảng dịch\\ \hline
+NFR08 & Chưa đo & Chưa đo thời gian khởi động, chuyển màn và cuộn 500 phần tử trên thiết bị; Android API 27 là máy cũ nên số đo sẽ xấu hơn thiết bị tầm trung hiện nay\\ \hline
+NFR09 & Một phần & Backend: 50 yêu cầu/giây, 0 lỗi, p95 4--36 ms (Bảng~\ref{tab:c6-so-lieu}); chưa đo ghi, 4G và thời gian phía giao diện\\ \hline
+NFR10 & Ngoài phạm vi & Định hướng phát triển\\ \hline
+NFR11, NFR23 & Ngoài phạm vi & Không có ngoại tuyến. Phần lũy đẳng và khóa lạc quan có kiểm thử ở backend, ứng dụng kiểm trên máy (K2-37 \msg{MSG35}, K3-23 thử lại không tạo trùng)\\ \hline
+NFR12 & Một phần & Backend gộp và khử trùng nhắc hạn (\texttt{TestReminderWindowAggregatesSpacesAndDedupes}) với đồng hồ giả; hộp thư trong ứng dụng đạt; \emph{gửi đẩy chưa chạy với FCM thật}\\ \hline
+NFR13 & Đạt & Giao dịch, nấu đồng thời chỉ trừ một lần (mục~\ref{ssec:kt-uc19}); khôi phục bản chụp PostgreSQL (39 quan hệ) và thử lại tác vụ nền đạt cục bộ; chưa diễn tập khôi phục trên hạ tầng thật\\ \hline
+NFR14, NFR15 & Một phần & Backend: băm mật khẩu, JWT, xoay vòng và phát hiện dùng lại mã làm mới có test tích hợp; \texttt{govulncheck} không có lỗ hổng; token lưu SecureStore. Chưa quét TLS, chưa kiểm thử xâm nhập\\ \hline
+NFR16 & Một phần & Test truy cập chéo không gian ở backend; ứng dụng chặn quản trị viên khỏi màn người dùng (K7-25 đạt); chưa chạy OWASP ZAP\\ \hline
+NFR17 & Đạt & Giới hạn tần suất và khóa tạm có test tích hợp; ứng dụng hiện \msg{MSG30} theo Jest\\ \hline
+NFR18 & Đạt & Ẩn danh, giải tán nhóm có test backend; xóa tài khoản trên máy (K1-08)\\ \hline
+NFR19 & Một phần & Chạy đủ trên Android 8.1 thật; iPhone 11 mở được ứng dụng nhưng chưa chạy từng luồng; đẩy chưa bật\\ \hline
+NFR20 & Đạt & Bao phủ gộp backend 86,40\% (cổng $\ge 85$\%); đổi tham số qua D09 có hiệu lực không cần triển khai lại (K7-15)\\ \hline
+NFR21 & Đạt & Kiểm thử hợp đồng so khớp phản hồi HTTP thật với OpenAPI; kiểu ứng dụng sinh từ cùng tệp\\ \hline
+NFR22 & Một phần & PostgreSQL, S3, SMTP thật đạt; thư thật qua Mailjet đạt với Yahoo; FCM chưa\\ \hline
+\end{longtable}
+}
+
+\section{Tồn đọng và hạn chế của kiểm thử}\label{sec:ton-dong-kiem-thu}
+
+Các mục sau \emph{chưa} được kiểm và không được tính vào kết quả đạt ở trên; chúng nằm ở \texttt{frontend/.agents/TESTER.md}.
+\begin{itemize}
+  \item \textbf{iOS}: người thực hiện chưa ưu tiên kiểm iPhone và iPad (K1-14, K2-30, K2-39, KH-12, K5-05 và K7-24 trên iOS). Ứng dụng đã dựng và mở được trên iPhone 11 nhưng chưa có kết quả theo luồng. Mọi kết luận ở chương này về chạy trên thiết bị đều chỉ là Android.
+  \item \textbf{Dịch vụ ngoài}: nhánh thành công của gợi ý AI (cần hạn mức dịch vụ); thông báo đẩy FCM/APNs (cần dự án Firebase và tài khoản Apple Developer); Universal Links và App Links (cần tên miền); thư vào Gmail và iOS Mail (cần tên miền gửi đã xác thực SPF/DKIM).
+  \item \textbf{Chưa đo}: NFR05 và NFR08 (thời gian, số lần chạm); chưa có phiên thử với người dùng ngoài nhóm.
+  \item \textbf{Chưa làm}: bộ chọn ngày cho ô hạn dùng, cử chỉ vuốt trên lô, tải thêm theo con trỏ ở danh sách mua sắm, cấu hình ESLint.
+  \item \textbf{Lỗi biết nhưng chưa sửa}: header Trang chủ trống nếu mở ứng dụng khi mất mạng (hồi phục sau “Thử lại”); màn “Tạo từ danh sách cũ” bị bàn phím che nút Tạo; bàn phím che nút Xác nhận ở màn nấu; cảnh báo Jest “did not exit one second after the test run”.
+  \item \textbf{Giới hạn phương pháp}: kiểm trên một máy Android cũ và một tài khoản dùng chung cho “thiết bị B” nên chưa kiểm được quyền khác nhau giữa hai người cùng lúc (phần này backend có test); kết quả hỏi–đáp phụ thuộc người thực hiện nên được đối chiếu lại bằng backend; chưa có kiểm thử giao diện tự động toàn luồng (Detox, Maestro).
+\end{itemize}

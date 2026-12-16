@@ -1,0 +1,32 @@
+@startuml c5-01-kien-truc-phan-tang
+!include _style-c3.iuml
+top to bottom direction
+skinparam nodesep 30
+skinparam ranksep 34
+skinparam wrapWidth 330
+skinparam rectangle {
+  RoundCorner 8
+}
+
+rectangle "Ứng dụng di động (Expo SDK 58, React Native 0.88, TypeScript) – Android và iOS" as APP {
+  rectangle "<b>Tầng trình bày</b>\nsrc/app: màn hình và bố cục Expo Router, bảo vệ lối vào theo vai trò\nsrc/components: thành phần dùng chung (Button, Field, BottomSheet, Dialog, StatusChip…)\nsrc/theme: màu và kiểu chữ lấy từ Figma" as UI #EAF1FB
+  rectangle "<b>Tầng tính năng</b>\nsrc/features/<tính năng>: hook truy vấn (queries.ts), hàm gọi API và logic thuần\n(<tên>.ts), thành phần giao diện riêng của tính năng" as FEAT #EAF1FB
+  rectangle "<b>Tầng trạng thái</b>\nTanStack Query: bộ đệm dữ liệu máy chủ\nZustand: phiên đăng nhập, không gian đang chọn, thông báo nổi (toast)" as STATE #EAF1FB
+  rectangle "<b>Tầng truy cập máy chủ</b>\nsrc/api: ApiClient (tiêu đề, làm mới token, mã lũy đẳng), ApiError, TokenStore,\nkiểu sinh từ openapi.json" as API #EAF1FB
+  rectangle "<b>Mô-đun nền tảng (Expo)</b>\nSecureStore · Camera · ImagePicker · FileSystem · Sharing · Crypto · Linking" as NATIVE #F2F5FA
+}
+
+rectangle "Backend REST\n/it4788/v1 (Chương 3)" as BE #FFFFFF
+rectangle "Kho đối tượng\n(ảnh qua URL ký sẵn)" as S3 #FFFFFF
+rectangle "FCM / APNs\n(đã viết mã, chưa bật)" as PUSH #FFFFFF
+
+UI --> FEAT : dùng hook, hàm nghiệp vụ
+FEAT --> STATE : đọc/ghi bộ đệm,\nkhông gian đang chọn
+FEAT --> API : api.request / api.get
+STATE ..> API : phiên (token)
+API --> NATIVE : lưu token an toàn
+UI --> NATIVE : camera, ảnh, chia sẻ tệp
+API --> BE : HTTPS, JSON
+UI --> S3 : tải ảnh bằng URL ký sẵn
+BE ..> PUSH : thông báo đẩy
+@enduml

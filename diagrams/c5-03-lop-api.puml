@@ -1,0 +1,77 @@
+@startuml c5-03-lop-api
+!include _style-c3.iuml
+top to bottom direction
+skinparam nodesep 32
+skinparam ranksep 40
+skinparam classAttributeIconSize 0
+skinparam wrapWidth 520
+skinparam ranksep 30
+hide empty members
+hide circle
+
+package "src/api" {
+  interface ApiClient <<interface>> {
+    + request<T>(opts: RequestOptions): Promise<ApiResult<T>>
+    + get<T>(path, query?): Promise<ApiResult<T>>
+  }
+  class RequestOptions <<type>> {
+    + method: GET | POST | PUT | PATCH | DELETE
+    + path: string
+    + query?: Record
+    + body?: unknown
+    + auth?: boolean
+    + idempotencyKey?: string
+    + ifMatch?: number
+    + signal?: AbortSignal
+  }
+  class ApiResult<T> <<type>> {
+    + data: T
+    + nextCursor?: string
+    + status: number
+  }
+  class ApiClientImpl <<createApiClient>> {
+    - refreshing: Promise<boolean> | null
+    - send(opts, accessToken?): Response
+    - refreshOnce(): boolean
+    - toResult<T>(res): ApiResult<T>
+  }
+  interface TokenStore <<interface>> {
+    + getSession(): Session | null
+    + setSession(s): void
+    + clearSession(): void
+    + getDeviceId(): string
+  }
+  class ApiError {
+    + kind: http | network | timeout
+    + status: number
+    + code: number
+    + traceId?: string
+    + retryAfter?: string
+    + current?: StockLevel[]
+    + isOffline: boolean
+    + isConflict: boolean
+  }
+  class SessionStore <<Zustand>> {
+    + ready: boolean
+    + session: Session | null
+    + role: user | admin | null
+    + deviceId: string
+    + persist: boolean
+    + hydrateSession()
+    + startSession(s, remember)
+    + endSession()
+  }
+  class SecureTokenStore <<secureTokenStore>>
+}
+
+ApiClient <|.. ApiClientImpl
+ApiClientImpl --> TokenStore : đọc/ghi phiên
+ApiClientImpl ..> RequestOptions
+ApiClientImpl ..> ApiResult
+ApiClientImpl ..> ApiError : ném khi lỗi
+SecureTokenStore ..|> TokenStore
+SecureTokenStore --> SessionStore : cập nhật
+ApiClient -[hidden]down-> RequestOptions
+ApiResult -[hidden]right-> ApiError
+ApiClientImpl -[hidden]down-> ApiClient
+@enduml
