@@ -41,7 +41,7 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K4-AI | UC18 · Gợi ý bằng AI | Mở Gợi ý món ăn khi có công thức, chọn Gợi ý bằng AI. Thử Hủy rồi thử Đồng ý và gửi trên staging có key. Lặp lại trên backend chưa có key. | Hủy giữ màn hiện tại. Đồng ý hiển thị trạng thái chờ rồi tên món và lý do, chạm mở công thức. Rời màn trước khi xử lý xong rồi mở thông báo hoàn tất trong Hộp thư để đọc lại đúng kết quả. Thiếu key báo “Gợi ý AI hiện chưa khả dụng.” và gợi ý theo tồn kho vẫn mở được. |
+| K4-AI | UC18 · Gợi ý bằng AI (còn nhánh thành công) | Cần key OpenAI **có hạn mức thanh toán** (key hiện tại chưa gắn payment nên OpenAI trả 429, job `failed`/`provider_unavailable`). Mở Gợi ý món ăn, Gợi ý bằng AI → Đồng ý và gửi; lần khác rời màn trước khi xong rồi mở thông báo hoàn tất ở Hộp thư. | Hiện trạng thái chờ rồi tên món và lý do, chạm mở công thức; thoát giữa chừng vẫn đọc lại đúng kết quả từ Hộp thư. (Đã đạt 16/12: Hủy giữ màn; thiếu key báo “Gợi ý AI hiện chưa khả dụng.” và danh sách theo tồn kho vẫn dùng được.) |
 | K5-05 | UC22 xuất báo cáo: các nhánh còn lại | (Đã kiểm: PDF/CSV mở bảng chia sẻ, báo cáo rỗng nút mờ MSG26, mất mạng hộp thoại MSG33 + Thử lại, 30/11 và 12/12/2026.) Còn: thất bại xuất E01 (`failed`, không tái hiện được bằng backend thật), rời màn khi đang tạo (xuất xong trong ~0,6 s nên khó chen), iOS | E01: màn lỗi + "Thử lại"; rời màn: tệp vẫn tạo xong và thông báo "Báo cáo đã sẵn sàng" đến hộp thư; iOS: bảng chia sẻ hệ điều hành mở được |
 
 
@@ -51,7 +51,6 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 Nguồn: nhật kí K2.0–K2.1 và K4.4. Khi sửa xong thì xóa dòng và ghi vào `LOGGING.md`.
 
-- (K2-11) Backend đã ghi tác vụ thông báo mua thay và kiểm chống trùng. Kiểm tiếp hai tài khoản trên app: xác nhận Mua thay rồi mở Hộp thư ở tài khoản được giao, thấy một thông báo “Mặt hàng đã được mua thay”.
 - (K1-16c, 16/12/2026; người thực hiện chấp nhận thiếu số, chốt 16/12) Nhóm đầy: backend trả 422 "Nhóm đã đủ thành viên" cho `GET /spaces/{id}/invites/current` nên trưởng nhóm không biết `maxMembers`: Gia đình hiện "3 thành viên" (không "3/3"), MSG09 không có "(n người)", và không xem/thu hồi được mã hiện có. Đã sửa app: màn Mời thành viên hiện "Nhóm đã đạt số thành viên tối đa." thay vì câu mất kết nối (Jest thêm 1). Cần quyết định: chấp nhận (thiếu số) hay nhờ backend trả `maxMembers`.
 - (K1-04, 16/12/2026) Token đặt lại sai hiện "Mã đặt lại mật khẩu không hợp lệ hoặc đã hết hiệu lực." (chữ giao diện, không có MSG riêng trong Phụ lục C; MSG04 chỉ dành cho OTP).
 - (K7-28, 16/12/2026) Màn "Tạo từ danh sách cũ" là màn đầy đủ (không phải BottomSheet); bàn phím mở thì che dòng mặt hàng và nút Tạo (phải ẩn bàn phím).
@@ -78,7 +77,7 @@ Phạm vi: các commit `e95a394`…`1fdf33f` (nhật ký quản trị D10, mở 
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| KH-06 | Gợi ý AI · mở từ Hộp thư | Chạy AI ở Gợi ý món ăn (staging có key), thoát màn trước khi xong; chờ thông báo "Gợi ý món ăn đã sẵn sàng" rồi mở Hộp thư và chạm; thử bằng tài khoản không thuộc nhóm; thử sau khi hết hạn | Mở màn "Gợi ý bằng AI" đúng job và đổi sang đúng nhóm; chạm công thức mở chi tiết; không quyền/hết hạn: "Gợi ý AI đã hết hạn hoặc bạn không còn quyền xem." (không lộ nội dung); thiếu spaceId/jobId: "Không tìm thấy gợi ý AI." |
+| KH-06 | Gợi ý AI · mở từ Hộp thư (còn nhánh thành công) | Cần job `ready` (xem K4-AI). Chạy AI, thoát màn trước khi xong, chờ thông báo "Gợi ý món ăn đã sẵn sàng", mở Hộp thư và chạm; thử sau khi hết hạn. | Mở đúng job và đổi sang đúng nhóm; chạm công thức mở chi tiết; hết hạn: "Gợi ý AI đã hết hạn hoặc bạn không còn quyền xem." (Đã đạt 16/12 bằng liên kết sâu với `ngoai@example.com`: job nhóm khác → câu trên; thiếu spaceId/jobId → "Không tìm thấy gợi ý AI.") |
 | KH-07 | Nhật ký quản trị (D10) · mất mạng | Admin mở Nhật ký quản trị rồi ngắt API thật sự và chạm Tải thêm (đã đạt 15/12: hai lối vào, mục mới đứng đầu, Tải thêm giữ trang trước) | MSG33 khi mất mạng |
 | KH-10 | Ô tìm kiếm Trang chủ · đọc màn hình và tương phản (cây trợ năng đã đạt 15/12: nút, nhãn "Tìm thực phẩm, món ăn…", mở màn tìm) | Bật TalkBack/VoiceOver, chạm và vuốt tới ô; đo tương phản chữ gợi ý | Đọc "Tìm thực phẩm, món ăn, nút"; có phản hồi khi chạm; chữ gợi ý đủ tương phản |
 | KH-11 | Email HTML tài khoản (Mailpit/SMTP thật) | Đăng ký tài khoản mới, "Quên mật khẩu", quản trị khóa một tài khoản thử với lý do chứa ký tự `<b>&` | Ba thư tiếng Việt: bố cục HTML đúng ở Gmail/iOS Mail (rộng điện thoại), có bản văn bản thuần, mã OTP đọc rõ, lý do khóa hiển thị nguyên ký tự (không bị chèn HTML), dấu tiếng Việt không vỡ; SMTP staging cần STARTTLS (đã lỗi khi trỏ Mailpit) |
