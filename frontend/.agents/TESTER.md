@@ -34,14 +34,13 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K3-17 | UC17 · C2 kéo thả: nhánh còn lại | Nhấn giữ món Đã nấu (tuần chứa hôm nay); thả vào ô quá khứ; mất mạng khi thả (đã đạt 12/12/2026: kéo sang ô khác có bóng/tooltip, thả ngoài lưới, vuốt dọc chỉ cuộn) | Món Đã nấu không kéo được; ô quá khứ báo "Chỉ có thể lập kế hoạch từ hôm nay đến 28 ngày tới."; mất mạng MSG33 và món về chỗ cũ |
 
 ### Nhóm K4 · Gợi ý món và xác nhận nấu (UC18, UC19)
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
 | K4-AI | UC18 · Gợi ý bằng AI (còn nhánh thành công) | Cần key OpenAI **có hạn mức thanh toán** (key hiện tại chưa gắn payment nên OpenAI trả 429, job `failed`/`provider_unavailable`). Mở Gợi ý món ăn, Gợi ý bằng AI → Đồng ý và gửi; lần khác rời màn trước khi xong rồi mở thông báo hoàn tất ở Hộp thư. | Hiện trạng thái chờ rồi tên món và lý do, chạm mở công thức; thoát giữa chừng vẫn đọc lại đúng kết quả từ Hộp thư. (Đã đạt 16/12: Hủy giữ màn; thiếu key báo “Gợi ý AI hiện chưa khả dụng.” và danh sách theo tồn kho vẫn dùng được.) |
-| K5-05 | UC22 xuất báo cáo: các nhánh còn lại | (Đã kiểm: PDF/CSV mở bảng chia sẻ, báo cáo rỗng nút mờ MSG26, mất mạng hộp thoại MSG33 + Thử lại, 30/11 và 12/12/2026.) Còn: thất bại xuất E01 (`failed`, không tái hiện được bằng backend thật), rời màn khi đang tạo (xuất xong trong ~0,6 s nên khó chen), iOS | E01: màn lỗi + "Thử lại"; rời màn: tệp vẫn tạo xong và thông báo "Báo cáo đã sẵn sàng" đến hộp thư; iOS: bảng chia sẻ hệ điều hành mở được |
+| K5-05 | UC22 xuất báo cáo: các nhánh còn lại | (Đã kiểm: PDF/CSV mở bảng chia sẻ, báo cáo rỗng MSG26, mất mạng MSG33 + Thử lại; **rời màn khi đang tạo đạt 16/12/2026**.) Còn: thất bại xuất E01 (`failed`, không tái hiện được bằng backend thật), iOS | E01: màn lỗi + "Thử lại"; rời màn: tệp vẫn tạo xong và thông báo "Báo cáo đã sẵn sàng" đến hộp thư; iOS: bảng chia sẻ hệ điều hành mở được |
 
 
 ---
@@ -75,7 +74,6 @@ Phạm vi: các commit `e95a394`…`1fdf33f` (nhật ký quản trị D10, mở 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
 | KH-06 | Gợi ý AI · mở từ Hộp thư (còn nhánh thành công) | Cần job `ready` (xem K4-AI). Chạy AI, thoát màn trước khi xong, chờ thông báo "Gợi ý món ăn đã sẵn sàng", mở Hộp thư và chạm; thử sau khi hết hạn. | Mở đúng job và đổi sang đúng nhóm; chạm công thức mở chi tiết; hết hạn: "Gợi ý AI đã hết hạn hoặc bạn không còn quyền xem." (Đã đạt 16/12 bằng liên kết sâu với `ngoai@example.com`: job nhóm khác → câu trên; thiếu spaceId/jobId → "Không tìm thấy gợi ý AI.") |
-| KH-10 | Ô tìm kiếm Trang chủ · đọc màn hình và tương phản (cây trợ năng đã đạt 15/12: nút, nhãn "Tìm thực phẩm, món ăn…", mở màn tìm) | Bật TalkBack/VoiceOver, chạm và vuốt tới ô; đo tương phản chữ gợi ý | Đọc "Tìm thực phẩm, món ăn, nút"; có phản hồi khi chạm; chữ gợi ý đủ tương phản |
 | KH-11 | Email HTML tài khoản (Mailpit/SMTP thật) | Đăng ký tài khoản mới, "Quên mật khẩu", quản trị khóa một tài khoản thử với lý do chứa ký tự `<b>&` | Ba thư tiếng Việt: bố cục HTML đúng ở Gmail/iOS Mail (rộng điện thoại), có bản văn bản thuần, mã OTP đọc rõ, lý do khóa hiển thị nguyên ký tự (không bị chèn HTML), dấu tiếng Việt không vỡ; SMTP staging cần STARTTLS (đã lỗi khi trỏ Mailpit) |
 | KH-12 | iPad và iPhone · bố cục (`supportsTablet: true`) | Cần build lại iOS (thay đổi `app.json`); chạy trên iPad (hoặc simulator) và iPhone: Trang chủ, Hộp thư, form, BottomSheet, bàn phím, xoay màn hình, Split View | Không vỡ bố cục/cắt nút; nội dung không giãn quá rộng (màn lỗi giới hạn 400); sheet và bàn phím như iPhone; ứng dụng chạy lại sau nền (vòng đời) bình thường |
 
