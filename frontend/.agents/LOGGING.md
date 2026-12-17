@@ -986,3 +986,12 @@ Công cụ phụ (scratchpad, không commit): script tạo tài khoản qua Mail
 
 - Backend Docker local, không gian Cá nhân. Màn Danh sách hiện trang đầu đến mục 50. Bấm “Tải thêm” và cây giao diện hiện mục 51. Đã xóa 104 danh sách dữ liệu thử.
 - Test Jest toàn bộ đạt 713. Chưa kiểm Lịch sử và tình huống lỗi trang sau trên thiết bị.
+
+## 17/12/2026 · Staging HTTPS trên Lima VM (Consul + Nomad + Traefik)
+
+- Dựng `dicho-stage`: rootless Docker Compose giữ PostgreSQL/Redis/SeaweedFS/Mailpit (volume dữ liệu mẫu còn nguyên); container compose `app` bỏ để tránh trùng cổng. Consul/Nomad 2.1.1 chạy systemd native, ACL bật, secret runtime + TLS + token Traefik seed vào Consul KV; Traefik 3.6.25 chạy Nomad job, router API lấy từ Consul Catalog. `dicho-migrate` batch job hoàn tất, API/worker/Traefik running.
+- Sửa trong lúc dựng: Nomad template destination phải là `local/...`; Traefik dùng `--configfile`; bỏ tag prefix `dicho` cho Consul Catalog; service API/worker đăng ký `address="127.0.0.1"` để tránh IP node không health check được.
+- Kiểm host: `curl --cacert ... https://api.dicho.localhost/readyz` → 200; HTTP 80 → 301 HTTPS; dashboard/Consul/Mailpit 401 khi thiếu auth; `files.dicho.localhost` 403; `openssl s_client` Verify return code 0.
+- Kiểm API HTTPS: đăng nhập, spaces, recipe suggestions; tạo gợi ý AI `POST /spaces/{sid}/ai-recommendations` (`servings=3, limit=3`) → 202 → poll `ready`, Gemini trả `Trứng xào cà chua`, `Canh chua cá lóc`. `servings=2/4` trả 400 do không biểu diễn chính xác lượng nguyên liệu (ghi nhận, chưa sửa).
+- Simulator: thêm CA vào keychain iPhone 18 Pro và iPad mini A20 Pro; Metro mới trên 8086 với `EXPO_PUBLIC_API_URL=https://api.dicho.localhost`. iPhone: đăng xuất/đăng nhập lại qua HTTPS (`hieu@example.com` / `MatKhau123`), chọn `Nhóm Gia đình` thấy dữ liệu, tab Mua sắm tải danh sách, Gợi ý món ăn → `Gợi ý bằng AI` → đồng ý → hiện hai kết quả AI. iPad: đăng nhập `admin@example.com`, trang Quản trị và Nhật ký quản trị hiển thị đúng bản ghi `quan@example.com`.
+- Quirk Maestro/iOS: nút `done` của bàn phím để submit form; dialog `Save Password?` của iOS không có trong accessibility tree — chạm theo tọa độ (`40%,61%` trên iPad) để chọn `Not Now`.
