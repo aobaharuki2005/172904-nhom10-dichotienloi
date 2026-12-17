@@ -1,0 +1,45 @@
+# Consul server for the single-node staging VM.
+# Rendered by scripts/provision.sh to /etc/dicho/consul.hcl (0640 root:dicho).
+datacenter = "dc1"
+node_name  = "dicho-stage-1"
+data_dir   = "/var/lib/dicho/consul"
+
+server           = true
+bootstrap_expect = 1
+
+bind_addr      = "127.0.0.1"
+client_addr    = "127.0.0.1"
+advertise_addr = "127.0.0.1"
+
+ports {
+  dns      = 8600
+  http     = 8500
+  grpc     = 8502
+  grpc_tls = 8503
+  serf_lan = 8301
+  serf_wan = 8302
+  server   = 8300
+}
+
+ui_config {
+  enabled = true
+}
+
+connect {
+  enabled = false
+}
+
+acl {
+  enabled                  = true
+  default_policy           = "deny"
+  enable_token_persistence = true
+
+  tokens {
+    initial_management = "__CONSUL_MASTER_TOKEN__"
+  }
+}
+
+telemetry {
+  prometheus_retention_time = "12h"
+  disable_hostname          = true
+}
