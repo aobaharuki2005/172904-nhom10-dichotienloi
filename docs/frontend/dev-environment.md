@@ -126,3 +126,12 @@ rm -rf frontend/node_modules frontend/android frontend/ios ~/.npm/_npx
 
 # 8. Trên thiết bị: gỡ app "Đi chợ thông minh"; tắt USB debugging (Android); iPhone: Cài đặt > Cài đặt chung > VPN & Quản lý thiết bị > xóa hồ sơ nhà phát triển
 ```
+
+## Mac Apple Silicon · VM và Simulator (17/12/2026)
+
+Phiên demo dùng Xcode 27.3, runtime iOS/iPadOS 27.3, iPhone 18 Pro và iPad mini. Backend được dựng trên Lima `dicho-stage` với Ubuntu ARM64. Cấu hình VM và cách vận hành staging HTTPS hiện tại nằm trong [runbook staging](../../backend/deploy/staging/README.md). Nhật ký kiểm trên hai Simulator lưu trong [LOGGING.md](../../frontend/.agents/LOGGING.md).
+
+- Cài Xcode bằng `sudo mas get 497799835` sau khi cài `mas` qua Homebrew. Chọn Xcode bằng `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`, đọc và xác nhận license trong Terminal, chạy `sudo xcodebuild -runFirstLaunch` và `xcodebuild -downloadPlatform iOS`.
+- Mở giao diện thiết bị qua `open -a /Applications/Xcode.app/Contents/Applications/DeviceHub.app`. Liệt kê thiết bị bằng `xcrun simctl list devices available`.
+- Với bản debug dùng Metro, giữ cấu hình ký mặc định của Xcode cho Simulator. Tắt code signing làm SecureStore thiếu entitlement và có thể khiến app kẹt ở lúc đọc phiên. Khi mở từ terminal có thể truyền `--initialUrl http://127.0.0.1:8086/` cho `xcrun simctl launch` sau bundle ID để nạp Metro trực tiếp.
+- Bản Docker demo ban đầu dùng API `127.0.0.1:58180` và Mailpit `127.0.0.1:58125`. Đã nạp dữ liệu mẫu, thử đăng nhập, đọc danh sách mua sắm và API nhật ký admin. Sau đó dự án chuyển sang địa chỉ HTTPS theo runbook staging.
