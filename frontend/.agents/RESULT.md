@@ -151,3 +151,11 @@ Nguyên tắc: xếp theo mức khó và mức phụ thuộc thao tác trực ti
 
 - Mua sắm dùng cursor cho Danh sách và Lịch sử. Dữ liệu đã tải vẫn hiện khi trang sau lỗi.
 - Nhật ký quản trị hiển thị tên người thao tác, nhãn tiếng Việt và thay đổi vai trò, trạng thái, lý do khóa.
+
+## 17/12/2026 · Kiểm chứng staging HTTPS (Lima VM, Consul + Nomad + Traefik)
+
+- Dựng stack staging trên VM Lima `dicho-stage`: PostgreSQL/Redis/SeaweedFS/Mailpit giữ nguyên volume dữ liệu mẫu; thêm Consul 2.1.1 (ACL, KV secret/TLS), Nomad 2.1.1 (ACL, `raw_exec` cho `dicho-migrate`, `dicho-api`, `dicho-worker`, `dicho-traefik`) và Traefik 3.6.25 HTTPS nội bộ. Migration chạy bằng batch job riêng; API/worker `AUTO_MIGRATE=false`. Gemini bật qua Consul KV (`gemini-3.1-flash-lite`), key chỉ nằm trong file 0600 trong VM, không đưa vào repo/log.
+- Wrapper host `backend/deploy/staging/deploy.sh` + runbook `backend/deploy/staging/README.md`; chạy lại idempotent OK, `/readyz` qua `https://api.dicho.localhost` trả 200.
+- App simulator iOS (iPhone 18 Pro + iPad mini A20 Pro, iOS 27.3) nhận CA nội bộ qua `simctl keychain add-root-cert`; Metro 8086 chạy `EXPO_PUBLIC_API_URL=https://api.dicho.localhost`.
+- Kiểm trên máy: iPhone — đăng xuất/đăng nhập lại `hieu@example.com`, chọn `Nhóm Gia đình`, Trang chủ hiện dữ liệu, Mua sắm tải danh sách, Gợi ý món ăn và Gợi ý AI (Gemini trả `Trứng xào cà chua`, `Canh chua cá lóc`, mở lại được); iPad — đăng nhập `admin@example.com`, trang Quản trị đủ mục, Nhật ký quản trị hiển thị bản ghi. Chi tiết ở `LOGGING.md`/`TESTER.md`.
+- Lưu ý: `servings=2/4` cho AI recommendations trả 400 do ràng buộc biểu diễn lượng nguyên liệu; `servings=3` chạy đúng. Yêu cầu xoay key Gemini đã từng bị dán vào chat.
