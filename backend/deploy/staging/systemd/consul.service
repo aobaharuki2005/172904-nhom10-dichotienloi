@@ -1,0 +1,21 @@
+[Unit]
+Description=HashiCorp Consul server (Dicho staging)
+Documentation=https://developer.hashicorp.com/consul
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=dicho
+Group=dicho
+ExecStart=/opt/dicho/bin/consul agent -config-file=/etc/dicho/consul.hcl
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=process
+KillSignal=SIGTERM
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
