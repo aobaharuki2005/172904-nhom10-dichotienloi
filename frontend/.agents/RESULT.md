@@ -159,3 +159,7 @@ Nguyên tắc: xếp theo mức khó và mức phụ thuộc thao tác trực ti
 - App simulator iOS (iPhone 18 Pro + iPad mini A20 Pro, iOS 27.3) nhận CA nội bộ qua `simctl keychain add-root-cert`; Metro 8086 chạy `EXPO_PUBLIC_API_URL=https://api.dicho.localhost`.
 - Kiểm trên máy: iPhone — đăng xuất/đăng nhập lại `hieu@example.com`, chọn `Nhóm Gia đình`, Trang chủ hiện dữ liệu, Mua sắm tải danh sách, Gợi ý món ăn và Gợi ý AI (Gemini trả `Trứng xào cà chua`, `Canh chua cá lóc`, mở lại được); iPad — đăng nhập `admin@example.com`, trang Quản trị đủ mục, Nhật ký quản trị hiển thị bản ghi. Chi tiết ở `LOGGING.md`/`TESTER.md`.
 - Lưu ý: `servings=2/4` cho AI recommendations trả 400 do ràng buộc biểu diễn lượng nguyên liệu; `servings=3` chạy đúng. Yêu cầu xoay key Gemini đã từng bị dán vào chat.
+
+## 18/12/2026 · Hướng dẫn nấu bằng hình
+
+Chi tiết công thức và gợi ý AI mở được trình minh họa pixel theo bước. Thư viện có 100 thao tác, thay nguyên liệu và xem từng khung hình.

@@ -995,3 +995,7 @@ Công cụ phụ (scratchpad, không commit): script tạo tài khoản qua Mail
 - Kiểm API HTTPS: đăng nhập, spaces, recipe suggestions; tạo gợi ý AI `POST /spaces/{sid}/ai-recommendations` (`servings=3, limit=3`) → 202 → poll `ready`, Gemini trả `Trứng xào cà chua`, `Canh chua cá lóc`. `servings=2/4` trả 400 do không biểu diễn chính xác lượng nguyên liệu (ghi nhận, chưa sửa).
 - Simulator: thêm CA vào keychain iPhone 18 Pro và iPad mini A20 Pro; Metro mới trên 8086 với `EXPO_PUBLIC_API_URL=https://api.dicho.localhost`. iPhone: đăng xuất/đăng nhập lại qua HTTPS (`hieu@example.com` / `MatKhau123`), chọn `Nhóm Gia đình` thấy dữ liệu, tab Mua sắm tải danh sách, Gợi ý món ăn → `Gợi ý bằng AI` → đồng ý → hiện hai kết quả AI. iPad: đăng nhập `admin@example.com`, trang Quản trị và Nhật ký quản trị hiển thị đúng bản ghi `quan@example.com`.
 - Quirk Maestro/iOS: nút `done` của bàn phím để submit form; dialog `Save Password?` của iOS không có trong accessibility tree — chạm theo tọa độ (`40%,61%` trên iPad) để chọn `Not Now`.
+
+## 18/12/2026 · Hướng dẫn nấu bằng hình
+
+Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel” trong không gian Cá nhân. Đã bấm Bước tiếp từ rửa rau sang thái hạt lựu cà rốt, bấm Khung tiếp và thấy khung 2/8. Công thức này được giữ trên backend dev cổng 58080 để mở lại khi demo.
