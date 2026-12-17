@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, TextInput } from 'react-native';
 
+import { AccountPolicyLinks } from '@/components/AccountPolicyLinks';
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
 import { Button } from '@/components/Button';
@@ -147,6 +148,7 @@ export default function Register() {
           label="Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư."
           disabled={loading}
         />
+        <AccountPolicyLinks />
       </ScrollView>
       <BottomCtaBar>
         <Button label="Tạo tài khoản" loading={loading} disabled={!canSubmit} onPress={() => void submit()} />

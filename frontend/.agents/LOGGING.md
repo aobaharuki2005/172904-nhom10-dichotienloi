@@ -981,3 +981,8 @@ Công cụ phụ (scratchpad, không commit): script tạo tài khoản qua Mail
 - Bước 6 (iPhone/iPad: K1-14, K2-30, K2-39, KH-12, K5-05 iOS, K7-24 iPhone) hoãn, chưa ưu tiên.
 - Bước 2 nhánh thành công của K4-AI/KH-06 tạm bỏ qua do chưa có hạn mức OpenAI (người thực hiện, 16/12).
 - Môi trường cuối phiên: backend chạy cấu hình cục bộ (Mailpit, không key OpenAI) do phiên này khởi động; Metro 8083 và Colima do phiên trước khởi động, để nguyên; máy Android đang đăng nhập admin.
+
+## 17/12/2026 · Kiểm tra Mua sắm trên Pixel 7 giả lập
+
+- Backend Docker local, không gian Cá nhân. Màn Danh sách hiện trang đầu đến mục 50. Bấm “Tải thêm” và cây giao diện hiện mục 51. Đã xóa 104 danh sách dữ liệu thử.
+- Test Jest toàn bộ đạt 713. Chưa kiểm Lịch sử và tình huống lỗi trang sau trên thiết bị.

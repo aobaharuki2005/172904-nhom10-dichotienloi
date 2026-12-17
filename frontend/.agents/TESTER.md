@@ -39,7 +39,7 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
-| K4-AI | UC18 · Gợi ý bằng AI (còn nhánh thành công) | Cần key OpenAI **có hạn mức thanh toán** (key hiện tại chưa gắn payment nên OpenAI trả 429, job `failed`/`provider_unavailable`). Mở Gợi ý món ăn, Gợi ý bằng AI → Đồng ý và gửi; lần khác rời màn trước khi xong rồi mở thông báo hoàn tất ở Hộp thư. | Hiện trạng thái chờ rồi tên món và lý do, chạm mở công thức; thoát giữa chừng vẫn đọc lại đúng kết quả từ Hộp thư. (Đã đạt 16/12: Hủy giữ màn; thiếu key báo “Gợi ý AI hiện chưa khả dụng.” và danh sách theo tồn kho vẫn dùng được.) |
+| K4-AI | UC18 · Gợi ý bằng AI (còn nhánh thành công) | Cần khóa và hạn mức của nhà cung cấp AI đang cấu hình. Docker local chọn Gemini và còn thiếu khóa thử thật. Mở Gợi ý món ăn, Gợi ý bằng AI → Đồng ý và gửi; lần khác rời màn trước khi xong rồi mở thông báo hoàn tất ở Hộp thư. | Hiện trạng thái chờ rồi tên món và lý do, chạm mở công thức; thoát giữa chừng vẫn đọc lại đúng kết quả từ Hộp thư. (Đã đạt 16/12: Hủy giữ màn; thiếu key báo “Gợi ý AI hiện chưa khả dụng.” và danh sách theo tồn kho vẫn dùng được.) |
 | K5-05 | UC22 xuất báo cáo: các nhánh còn lại | (Đã kiểm: PDF/CSV mở bảng chia sẻ, báo cáo rỗng MSG26, mất mạng MSG33 + Thử lại; **rời màn khi đang tạo đạt 16/12/2026**.) Còn: thất bại xuất E01 (`failed`, không tái hiện được bằng backend thật), iOS | E01: màn lỗi + "Thử lại"; rời màn: tệp vẫn tạo xong và thông báo "Báo cáo đã sẵn sàng" đến hộp thư; iOS: bảng chia sẻ hệ điều hành mở được |
 
 
@@ -78,11 +78,10 @@ Phạm vi: các commit `e95a394`…`1fdf33f` (nhật ký quản trị D10, mở 
 | KH-12 | iPad và iPhone · bố cục (`supportsTablet: true`) | Cần build lại iOS (thay đổi `app.json`); chạy trên iPad (hoặc simulator) và iPhone: Trang chủ, Hộp thư, form, BottomSheet, bàn phím, xoay màn hình, Split View | Không vỡ bố cục/cắt nút; nội dung không giãn quá rộng (màn lỗi giới hạn 400); sheet và bàn phím như iPhone; ứng dụng chạy lại sau nền (vòng đời) bình thường |
 
 - Trang chủ và màn lỗi liên kết mới còn cần kiểm bố cục, bàn phím và điều hướng trên iPhone và iPad (KH-12).
-- Hạng mục kế tiếp ghi ở `docs/superpowers/plans/2026-12-14-mobile-readiness.md`: Mua sắm chỉ tải tối đa 50 danh sách đang hoạt động/100 lịch sử (chưa có tải thêm theo cursor), Nhật ký quản trị còn mã hành động kỹ thuật và UUID; hai việc này chưa dựng nên chưa có kịch bản.
 
 - Trang chủ và màn lỗi liên kết mới còn cần kiểm bố cục, bàn phím và điều hướng trên iPhone và iPad.
 
 ## 15/12/2026 · Kiểm tra tương tác còn lại
 
-- **UC08 – tải thêm trên thiết bị:** dùng không gian thử có trên 50 danh sách ở từng bộ lọc. Bấm “Tải thêm”, kiểm tra các mục mới xuất hiện và các mục cũ vẫn còn. Khi trang sau lỗi, kiểm tra “Không thể tải thêm danh sách.” và nút “Thử tải thêm”.
+- **UC08 – tải thêm trên thiết bị:** còn kiểm Lịch sử trên 50 mục và lỗi trang sau. Khi lỗi, giữ trang đã tải và hiện “Không thể tải thêm danh sách.” cùng nút “Thử tải thêm”.
 - **UC24/UC25 – nhật ký trên thiết bị:** mở nhật ký bằng tài khoản quản trị, đối chiếu tên người thao tác và nội dung cập nhật với bản ghi API. Kiểm tra bố cục trên iPhone và iPad khi simulator sẵn sàng.
