@@ -82,6 +82,17 @@ npm run test:integration   # cần backend đang chạy; tạo tài khoản th�
 - Metro: chạy `npm start < /dev/null` (hoặc nohup) và **không đặt `CI=1`**: CI mode tắt reload nên thiết bị chạy bản cũ dù đã sửa tệp. Sau khi thêm/đổi route, khởi động lại Metro để sinh `.expo/types/router.d.ts`.
 - adb nhập chữ: `adb shell input text` chỉ nhận ASCII; Enter = `keyevent 66`.
 
+## Môi trường staging trên Lima VM (17/12/2026)
+
+Stack staging nội bộ chạy trên VM Lima `dicho-stage` để kiểm chứng app với API HTTPS thật (không còn gọi loopback HTTP từ simulator):
+
+- Hạ tầng: Consul 2.1.1 (ACL, service discovery + KV secret/TLS), Nomad 2.1.1 (ACL, chạy `dicho-api`, `dicho-worker`, batch `dicho-migrate`, `dicho-traefik` bằng `raw_exec` tài khoản `dicho`), Traefik 3.6.25 (`127.0.0.1:80/443`). PostgreSQL/Redis/SeaweedFS/Mailpit vẫn là container rootless Docker Compose, giữ nguyên volume dữ liệu mẫu; container compose `app` đã bỏ.
+- Endpoint nội bộ (Lima forward 80/443 về host, `*.dicho.localhost` → `127.0.0.1`): `https://api.dicho.localhost`, `https://files.dicho.localhost`, `https://traefik.dicho.localhost`, `https://consul.dicho.localhost`, `https://mail.dicho.localhost` (dashboard/UI dùng basic auth). CA công khai ở `~/.local/share/dicho-dev/vm-stage/dicho-ca.crt`, đã thêm vào keychain hai simulator qua `xcrun simctl keychain <udid> add-root-cert`.
+- Gemini: `AI_PROVIDER=gemini`, `GEMINI_MODEL=gemini-3.1-flash-lite`, key file lấy từ Consul KV `dicho/runtime/gemini_api_key` (không lưu trong repo/log).
+- Triển khai/kiểm chứng lại từ host: `cd backend/deploy/staging && ./deploy.sh`; runbook chi tiết và lệnh gỡ ở [backend/deploy/staging/README.md](../../backend/deploy/staging/README.md).
+- Đã kiểm chứng trên simulator iOS 27.3 (iPhone 18 Pro, iPad mini A20 Pro) với dev build chỉ Metro 8086 (`EXPO_PUBLIC_API_URL=https://api.dicho.localhost`): đăng nhập/đăng xuất, chọn không gian, Trang chủ, Mua sắm, Gợi ý món ăn, Gợi ý AI (Gemini trả `Trứng xào cà chua`, `Canh chua cá lóc`), trang Quản trị và Nhật ký quản trị trên iPad. Chi tiết ở `frontend/.agents/LOGGING.md` và `TESTER.md`.
+- Gỡ khi kết thúc: `limactl stop dicho-stage && limactl delete dicho-stage` (xoá cả volume Docker dữ liệu mẫu của VM staging), xoá CA khỏi keychain simulator nếu cần, và `rm -rf ~/.local/share/dicho-dev/vm-stage`.
+
 ## Gỡ bỏ khi kết thúc dự án
 
 Chạy theo thứ tự; mỗi lệnh chỉ xóa phần đã liệt kê ở trên.

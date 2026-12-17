@@ -22,6 +22,8 @@ Cảnh báo placeholder trỏ vào ví dụ trong schema API sinh tự động. 
 2. Cài biến theo `backend/.env.example`. Dùng `APP_ENV=production` theo cấu hình runtime, `AUTO_MIGRATE=false`, và chạy binary `dicho-migrate` với quyền migration trước khi khởi động API/worker. Giới hạn Postgres, Redis và cổng ops trong mạng nội bộ. Cấu hình `S3_PUBLIC_ENDPOINT` để thiết bị ngoài LAN tải được ảnh và báo cáo qua URL ký. Cấu hình SMTP và thử OTP, reset mật khẩu. Xem [tích hợp mail, AI và push](../backend/runbooks/integrations.md) · [quyền database](../backend/runbooks/database-roles.md).
 3. Kiểm tra readiness từ mạng ngoài, đăng nhập với tài khoản demo và xác nhận worker hoàn tất một lượt xuất báo cáo. Giữ môi trường và tài khoản demo hoạt động trong suốt App Review. Cấp thông tin đăng nhập demo trong mục App Review Information, dùng bộ dữ liệu giả.
 
+Môi trường staging nội bộ trên Lima VM (Consul + Nomad + Traefik HTTPS, CA riêng cho simulator, Gemini qua Consul KV) dùng để kiểm chứng trước khi có domain production: xem [runbook `backend/deploy/staging/README.md`](../backend/deploy/staging/README.md) và mục staging trong [môi trường phát triển frontend](dev-environment.md).
+
 ## Build, TestFlight và gửi review
 
 1. Trong `frontend/`, đăng nhập Expo bằng `npx eas-cli login` và liên kết project bằng `npx eas-cli init`. Tạo các biến public trên environment `production` của EAS. `EXPO_PUBLIC_API_URL` là origin HTTPS của API, `EXPO_PUBLIC_PRIVACY_POLICY_URL` là URL chính sách và `EXPO_PUBLIC_TERMS_URL` là URL điều khoản. Mỗi biến được nhúng vào build. API key Gemini, SMTP và FCM chỉ ở backend.

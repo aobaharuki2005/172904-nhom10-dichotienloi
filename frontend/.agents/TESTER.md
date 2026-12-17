@@ -85,3 +85,10 @@ Phạm vi: các commit `e95a394`…`1fdf33f` (nhật ký quản trị D10, mở 
 
 - **UC08 – tải thêm trên thiết bị:** còn kiểm Lịch sử trên 50 mục và lỗi trang sau. Khi lỗi, giữ trang đã tải và hiện “Không thể tải thêm danh sách.” cùng nút “Thử tải thêm”.
 - **UC24/UC25 – nhật ký trên thiết bị:** mở nhật ký bằng tài khoản quản trị, đối chiếu tên người thao tác và nội dung cập nhật với bản ghi API. Kiểm tra bố cục trên iPhone và iPad khi simulator sẵn sàng.
+
+### 17/12/2026 · Staging HTTPS với iOS/iPadOS Simulator
+
+- **KH-12 (một phần, simulator):** iPhone 18 Pro và iPad mini A20 Pro (iOS 27.3) chạy dev build trỏ `https://api.dicho.localhost` (CA nội bộ đã trust qua keychain). iPhone: Trang chủ, tab Mua sắm, luồng Gợi ý món ăn + Gợi ý AI hoạt động qua HTTPS. iPad: bố cục Quản trị và Nhật ký quản trị dùng hết chiều ngang, không cắt nút. Chưa kiểm xoay màn hình, Split View và vòng đời đưa app ra nền.
+- **K4-AI / KH-06 (nhánh thành công):** lần đầu kiểm được kết quả Gemini thật trên staging — `Gợi ý AI: Trứng xào cà chua`, `Gợi ý AI: Canh chua cá lóc`, 3 khẩu phần, mở lại công thức được. Còn kiểm lại từ Hộp thư sau khi job chạy nền xong.
+- **UC08 / UC23–25:** Nhật ký quản trị trên iPad hiển thị bản ghi cập nhật tài khoản `quan@example.com`. Chưa kiểm tải thêm lịch sử >50 mục trên simulator.
+- Ghi chú: `servings=2/4` ở API AI trả 400 (ràng buộc lượng nguyên liệu); `servings=3` đạt.
