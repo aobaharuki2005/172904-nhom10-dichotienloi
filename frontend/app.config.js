@@ -4,8 +4,7 @@ function publicHttps(name) {
   const url = new URL(value);
   const host = url.hostname.toLowerCase();
   if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash ||
-      !host.includes('.') || host.endsWith('.local') || host.endsWith('.localhost') ||
-      host.endsWith('.test') || host.endsWith('.invalid') || /^[\d.]+$/.test(host)) {
+      !host.includes('.') || /\.(?:local|localhost|test|invalid|example)$/.test(host) || /^[\d.]+$/.test(host)) {
     throw new Error(`${name} must be a public HTTPS URL without credentials, query or fragment.`);
   }
   return url;

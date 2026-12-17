@@ -7,7 +7,16 @@ import { useToastStore } from '@/state/toast';
 
 export const OVERWRITTEN_MESSAGE = 'Đã lưu thay đổi. Một số trường đã được cập nhật từ người khác.';
 
-export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://127.0.0.1:58080';
+function getApiBaseUrl(): string {
+  const configured = process.env.EXPO_PUBLIC_API_URL;
+  if (configured) return configured;
+  if (__DEV__) {
+    return 'http://127.0.0.1:58080';
+  }
+  throw new Error('EXPO_PUBLIC_API_URL is required for release builds.');
+}
+
+export const API_BASE_URL = getApiBaseUrl();
 
 export const api = createApiClient({
   baseUrl: API_BASE_URL,
