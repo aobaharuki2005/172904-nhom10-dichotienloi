@@ -4,6 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { AccountPolicyLinks } from '@/components/AccountPolicyLinks';
 import { Avatar } from '@/components/Avatar';
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
@@ -151,6 +152,7 @@ export default function ProfileScreen() {
             ))}
           </View>
         </View>
+        <AccountPolicyLinks />
         <Button label="Xóa tài khoản" variant="danger" onPress={() => setDeleteSheet(true)} />
         </> : null}
       </ScrollView>
