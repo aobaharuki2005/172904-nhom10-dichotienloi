@@ -1,0 +1,22 @@
+[Unit]
+Description=HashiCorp Nomad server and client (Dicho staging)
+Documentation=https://developer.hashicorp.com/nomad
+Wants=network-online.target
+After=network-online.target consul.service
+Requires=consul.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+ExecStart=/opt/dicho/bin/nomad agent -config=/etc/dicho/nomad.hcl
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=process
+KillSignal=SIGINT
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
