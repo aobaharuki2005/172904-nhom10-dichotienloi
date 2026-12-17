@@ -92,3 +92,7 @@ Phạm vi: các commit `e95a394`…`1fdf33f` (nhật ký quản trị D10, mở 
 - **K4-AI / KH-06 (nhánh thành công):** lần đầu kiểm được kết quả Gemini thật trên staging — `Gợi ý AI: Trứng xào cà chua`, `Gợi ý AI: Canh chua cá lóc`, 3 khẩu phần, mở lại công thức được. Còn kiểm lại từ Hộp thư sau khi job chạy nền xong.
 - **UC08 / UC23–25:** Nhật ký quản trị trên iPad hiển thị bản ghi cập nhật tài khoản `quan@example.com`. Chưa kiểm tải thêm lịch sử >50 mục trên simulator.
 - Ghi chú: `servings=2/4` ở API AI trả 400 (ràng buộc lượng nguyên liệu); `servings=3` đạt.
+
+## Hướng dẫn nấu bằng hình
+
+- Mở **Xem cách nấu** từ kết quả Gemini đã sẵn sàng trên iPhone và iPad. Xác nhận hiện bước gốc, hoạt cảnh không cắt khung khi cuộn, có thể đổi bước và đổi nguyên liệu. Với Reduce Motion, kiểm tra nút Khung tiếp vẫn dùng được.
