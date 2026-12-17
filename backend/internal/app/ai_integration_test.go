@@ -52,6 +52,44 @@ func TestSystemAIWorkerCompletesWithHTTPProviderAndInbox(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	assertAIWorkerCompletes(t, provider, &calls)
+}
+
+func TestSystemAIWorkerCompletesWithGemini(t *testing.T) {
+	var calls atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		var body struct {
+			Contents []struct {
+				Parts []struct{ Text string }
+			}
+			GenerationConfig struct {
+				ResponseMimeType   string
+				ResponseJSONSchema map[string]any
+			}
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Error(err)
+		}
+		if r.Method != http.MethodPost || r.URL.Path != "/v1beta/models/gemini-3.1-flash-lite:generateContent" ||
+			r.URL.RawQuery != "" || r.Header.Get("x-goog-api-key") != "local-test-provider-token" ||
+			body.GenerationConfig.ResponseMimeType != "application/json" || len(body.GenerationConfig.ResponseJSONSchema) == 0 ||
+			len(body.Contents) != 1 || len(body.Contents[0].Parts) != 1 || !strings.Contains(body.Contents[0].Parts[0].Text, `"key":"r01"`) {
+			t.Error("worker sent an unconstrained Gemini request")
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":"{\"choices\":[{\"key\":\"r01\",\"reason\":\"Món rau phù hợp cho bữa tối.\"}]}"}]}}]}`))
+	}))
+	defer server.Close()
+	provider, err := mealai.NewGemini("local-test-provider-token", "gemini-3.1-flash-lite", server.Client(), server.URL+"/v1beta/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertAIWorkerCompletes(t, provider, &calls)
+}
+
+func assertAIWorkerCompletes(t *testing.T, provider mealai.Provider, calls *atomic.Int32) {
+	t.Helper()
 	sys, mail := systemFixture(t, provider)
 	contract, err := apicontract.New(api.Document)
 	if err != nil {

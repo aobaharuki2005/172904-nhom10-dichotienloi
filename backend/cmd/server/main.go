@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"dicho/internal/app"
-	"dicho/internal/modules/mealai"
 	"dicho/internal/modules/media"
 	"dicho/internal/modules/notification"
 	"dicho/internal/observability"
@@ -78,16 +77,9 @@ func run() error {
 		return errors.New("redis unavailable at startup")
 	}
 	httpClient := &http.Client{Timeout: 20 * time.Second}
-	apiKey, err := app.ReadOpenAIKey(cfg.OpenAIKeyFile)
+	aiProvider, err := cfg.MealAIProvider(httpClient)
 	if err != nil {
 		return err
-	}
-	var aiProvider mealai.Provider
-	if apiKey != "" {
-		aiProvider, err = mealai.NewOpenAI(apiKey, cfg.OpenAIModel, httpClient, "")
-		if err != nil {
-			return err
-		}
 	}
 	s3client := s3.NewFromConfig(aws.Config{Region: cfg.S3Region, Credentials: credentials.NewStaticCredentialsProvider(cfg.S3AccessKey, cfg.S3SecretKey, ""), HTTPClient: httpClient}, func(o *s3.Options) { o.BaseEndpoint = aws.String(cfg.S3Endpoint); o.UsePathStyle = true })
 	publicClient := s3.NewFromConfig(aws.Config{Region: cfg.S3Region, Credentials: credentials.NewStaticCredentialsProvider(cfg.S3AccessKey, cfg.S3SecretKey, ""), HTTPClient: httpClient}, func(o *s3.Options) { o.BaseEndpoint = aws.String(cfg.S3PublicEndpoint); o.UsePathStyle = true })

@@ -94,3 +94,23 @@ func TestAIConfigurationKeepsExplicitModelAndOptionalKeyPath(t *testing.T) {
 		t.Fatal("explicit provider config lost")
 	}
 }
+
+func TestRuntimeGeminiProviderUsesOnlyItsOwnKey(t *testing.T) {
+	env := developmentEnv()
+	env["AI_PROVIDER"] = "gemini"
+	env["OPENAI_API_KEY_FILE"] = filepath.Join(t.TempDir(), "missing-openai.key")
+	cfg, err := LoadRuntimeConfig(func(k string) string { return env[k] })
+	if err != nil || cfg.GeminiModel != "gemini-3.1-flash-lite" {
+		t.Fatalf("unexpected Gemini configuration: %v", err)
+	}
+	if provider, err := cfg.MealAIProvider(nil); err != nil || provider != nil {
+		t.Fatalf("missing Gemini key should leave AI disabled: %v", err)
+	}
+	cfg.GeminiKeyFile = filepath.Join(t.TempDir(), "gemini.key")
+	if err := os.WriteFile(cfg.GeminiKeyFile, []byte("local-fixture-provider-token"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if provider, err := cfg.MealAIProvider(nil); err != nil || provider == nil {
+		t.Fatalf("configured Gemini provider unavailable: %v", err)
+	}
+}

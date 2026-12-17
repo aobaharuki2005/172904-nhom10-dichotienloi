@@ -3,16 +3,35 @@ package app
 import (
 	"errors"
 	"io"
+	"net/http"
 	"os"
 	"strings"
 	"syscall"
+
+	"dicho/internal/modules/mealai"
 )
 
 func ReadOpenAIKey(path string) (string, error) {
+	return readAIKey(path, "OpenAI")
+}
+
+func (c RuntimeConfig) MealAIProvider(client *http.Client) (mealai.Provider, error) {
+	keyFile, model, name, constructor := c.OpenAIKeyFile, c.OpenAIModel, "OpenAI", mealai.NewOpenAI
+	if c.AIProvider == "gemini" {
+		keyFile, model, name, constructor = c.GeminiKeyFile, c.GeminiModel, "Gemini", mealai.NewGemini
+	}
+	key, err := readAIKey(keyFile, name)
+	if err != nil || key == "" {
+		return nil, err
+	}
+	return constructor(key, model, client, "")
+}
+
+func readAIKey(path, provider string) (string, error) {
 	if path == "" {
 		return "", nil
 	}
-	invalid := errors.New("invalid private OpenAI API key file")
+	invalid := errors.New("invalid private " + provider + " API key file")
 	file, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return "", invalid

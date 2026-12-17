@@ -42,7 +42,7 @@ Hợp đồng tại `/openapi.json`, nguồn [api/build.py](api/build.py) và ar
 
 `FCM_CREDENTIALS_FILE` chỉ nhận file service_account private (0400/0600), tối đa64KiB, RSA PKCS8≥2048bits, Google public-cloud universe/token endpoint. Không dùng custom token proxy qua file này. Bỏ trống để dùng ADC của môi trường triển khai. Loader không gọi Google lúc đọc file; kiểm chứng FCM thật vẫn cần credential và thiết bị staging.
 
-AI hỗ trợ UC18 qua job chạy nền, dùng OpenAI Responses và key từ `OPENAI_API_KEY_FILE` (file0400/0600, tối đa4KiB); không có key thì trả503. `OPENAI_MODEL` mặc định `gpt-5.6-terra`. Xem [cấu hình mail/AI/push](../docs/backend/runbooks/integrations.md) về endpoints, quota, dữ liệu gửi provider và các credential/đích staging cần cung cấp.
+AI hỗ trợ UC18 qua job chạy nền. Đặt `AI_PROVIDER=gemini` để gọi Gemini API hoặc giữ mặc định `openai` để gọi OpenAI Responses. Gemini dùng `GEMINI_API_KEY_FILE` và `GEMINI_MODEL` (mặc định `gemini-3.1-flash-lite`). OpenAI dùng `OPENAI_API_KEY_FILE` và `OPENAI_MODEL` (mặc định `gpt-5.6-terra`). File khóa cần quyền 0400 hoặc 0600, tối đa 4 KiB. Provider được chọn cần có khóa để dùng UC18. Xem [cấu hình tích hợp](../docs/backend/runbooks/integrations.md).
 
 M06 hỗ trợ nguyên liệu lấy ngoài tủ (lượng0), chọn nhiều lô, actor/thời điểm đã nấu và replay không trừ kho lần nữa. Xem [hợp đồng xác nhận nấu](../docs/backend/runbooks/cooking.md) về lượng cơ sở trong deductions, lỗi409/current và tương thích client cũ.
 
