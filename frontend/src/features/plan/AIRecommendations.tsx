@@ -26,7 +26,7 @@ export function AIRecommendations({ spaceId, input, jobId, onOpen }: {
   spaceId: string;
   input?: Input;
   jobId?: string;
-  onOpen: (recipeId: string) => void;
+  onOpen: (recipeId: string, guide?: true) => void;
 }) {
   const userId = useSessionStore((state) => state.session?.userId);
   const [confirm, setConfirm] = useState(false);
@@ -91,10 +91,13 @@ export function AIRecommendations({ spaceId, input, jobId, onOpen }: {
           <Text accessibilityRole="header" style={styles.name}>Gợi ý từ AI</Text>
           {job.items.length === 0 ? <Text style={styles.detail}>Chưa có công thức phù hợp để gợi ý.</Text> : null}
           {job.items.map(({ recipe, reason }) => (
-            <Pressable key={recipe.id} accessibilityRole="button" accessibilityLabel={`Gợi ý AI: ${recipe.name}`} accessibilityHint={reason} style={styles.result} onPress={() => onOpen(recipe.id)}>
-              <Text style={styles.name}>{recipe.name}</Text>
-              <Text style={styles.detail}>{reason}</Text>
-            </Pressable>
+            <View key={recipe.id} style={styles.result}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Gợi ý AI: ${recipe.name}`} accessibilityHint={reason} onPress={() => onOpen(recipe.id)}>
+                <Text style={styles.name}>{recipe.name}</Text>
+                <Text style={styles.detail}>{reason}</Text>
+              </Pressable>
+              <TextButton label="Xem cách nấu" accessibilityLabel={`Xem cách nấu: ${recipe.name}`} onPress={() => onOpen(recipe.id, true)} />
+            </View>
           ))}
         </>
       ) : null}

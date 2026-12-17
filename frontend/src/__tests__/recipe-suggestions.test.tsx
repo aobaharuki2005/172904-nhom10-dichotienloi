@@ -156,6 +156,8 @@ it('chỉ gửi yêu cầu AI sau khi đồng ý và mở công thức được 
     await screen.findByText('Có đủ nguyên liệu.');
     await fireEvent.press(screen.getByRole('button', { name: 'Gợi ý AI: Trứng xào cà chua' }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/recipe-detail', params: { id: 'r2' } });
+    await fireEvent.press(screen.getByRole('button', { name: 'Xem cách nấu: Trứng xào cà chua' }));
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: '/recipe-detail', params: { id: 'r2', guide: '1' } });
   } finally {
     request.mockRestore();
   }

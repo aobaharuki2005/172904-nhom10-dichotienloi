@@ -226,18 +226,37 @@ async function seedFamily(hieu, sid, food, unit) {
   await mkList(`Mua cho tuần ${day(0)} – ${day(6)}`, null, [['Cá basa', 500, 'g'], ['Cá lóc', 500, 'g'], ['Me', 30, 'g'], ['Cà rốt', 300, 'g']]);
 
   console.log('  Công thức và lịch bữa ăn');
-  const recipe = async (name, servings, mealSlot, cookMinutes, ing) =>
+  const recipe = async (name, servings, mealSlot, cookMinutes, ing, steps) =>
     (await post('/recipes', {
-      name, servings, mealSlot, cookMinutes,
+      name, servings, mealSlot, cookMinutes, steps,
       ingredients: ing.map(([f, quantity, u, optional]) => ({ foodId: food[f], unitId: unit[u], quantity, ...(optional && { optional: true }) })),
     })).data;
   const canh = await recipe('Canh chua cá lóc', 2, 'lunch', 30, [
     ['Cá lóc', 250, 'g'], ['Dứa', 100, 'g'], ['Cà chua', 150, 'g'], ['Me', 15, 'g'], ['Giá đỗ', 50, 'g', true],
+  ], [
+    'Rửa sạch cà chua rồi bổ múi cà chua.',
+    'Cắt miếng dứa và chuẩn bị cá lóc đã sơ chế.',
+    'Bật bếp và đun sôi nước.',
+    'Hòa tan me với nước nóng, lọc bỏ bã.',
+    'Cho cá lóc, dứa và cà chua vào nồi; nấu chín cá lóc.',
+    'Nêm nếm, thêm giá đỗ nếu dùng rồi tắt bếp.',
+    'Múc canh ra tô.',
   ]);
-  const trung = await recipe('Trứng xào cà chua', 3, 'lunch', 15, [['Trứng gà', 3, 'quả'], ['Cà chua', 200, 'g']]);
-  const thit = await recipe('Thịt kho', 4, 'dinner', 60, [['Thịt ba chỉ', 500, 'g'], ['Nước mắm', 30, 'ml']]);
+  const trung = await recipe('Trứng xào cà chua', 3, 'lunch', 15, [['Trứng gà', 3, 'quả'], ['Cà chua', 200, 'g']], [
+    'Rửa sạch cà chua rồi thái hạt lựu cà chua.',
+    'Đập trứng gà vào bát rồi đánh trứng gà.',
+    'Làm nóng chảo và thêm dầu.',
+    'Xào cà chua trên lửa vừa, sau đó cho trứng gà vào đảo đều đến khi trứng chín.',
+    'Tắt bếp rồi bày ra đĩa.',
+  ]);
+  const thit = await recipe('Thịt kho', 4, 'dinner', 60, [['Thịt ba chỉ', 500, 'g'], ['Nước mắm', 30, 'ml']], [
+    'Cắt khúc thịt ba chỉ rồi ướp gia vị với nước mắm.',
+    'Áp chảo thịt ba chỉ rồi thêm nước.',
+    'Hạ lửa nhỏ và kho thịt ba chỉ đến khi chín mềm.',
+    'Tắt bếp rồi bày ra đĩa.',
+  ]);
   void canh;
-  const bm = await recipe('Bánh mì', 1, 'breakfast', 5, [['Bánh mì', 1, 'cái']]);
+  const bm = await recipe('Bánh mì', 1, 'breakfast', 5, [['Bánh mì', 1, 'cái']], ['Cắt đôi bánh mì.', 'Bày ra đĩa.']);
   const banhMi = (await post('/meals', { recipeId: bm.id, date: day(0), mealSlot: 'breakfast', servings: 1 })).data;
   await post('/meals', { recipeId: trung.id, date: day(0), mealSlot: 'lunch', servings: 3 });
   await post('/meals', { recipeId: thit.id, date: day(0), mealSlot: 'dinner', servings: 4 });
