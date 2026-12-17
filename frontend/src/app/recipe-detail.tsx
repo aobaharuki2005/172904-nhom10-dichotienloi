@@ -14,6 +14,7 @@ import { MediaImage } from '@/components/MediaImage';
 import { Stepper } from '@/components/Stepper';
 import { StatusChip } from '@/components/StatusChip';
 import { TextButton } from '@/components/TextButton';
+import { CookingCoach } from '@/features/cooking/CookingCoach';
 import { useFoodDirectory } from '@/features/catalog/queries';
 import { useCatalog } from '@/features/catalog/queries';
 import { daysLeft, expiryPhrase } from '@/features/fridge/fridge';
@@ -41,7 +42,7 @@ const CHIP: Record<IngredientView['state'], { label: string; tone: Tone }> = {
 /** UC16 · 01 Chi tiết công thức: khẩu phần, đối chiếu nguyên liệu với tủ, các bước nấu, thêm vào lịch; menu Sửa/Xóa (UC15) hoặc Sao chép công thức mẫu. */
 export default function RecipeDetailScreen() {
   const { top } = useSafeAreaInsets();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, guide } = useLocalSearchParams<{ id: string; guide?: string }>();
   const { spaceId } = useActiveSpace();
   const catalog = useCatalog().data;
   const directory = useFoodDirectory(spaceId).data;
@@ -202,6 +203,15 @@ export default function RecipeDetailScreen() {
                   ))}
                 </View>
               ) : null}
+              <CookingCoach key={`${r.id}:${guide ?? ''}`} initiallyOpen={guide === '1'} recipe={{
+                name: r.name,
+                steps: r.steps,
+                ingredients: (r.ingredients ?? []).map((ingredient, index) => ({
+                  foodId: ingredient.foodId,
+                  name: directory?.[ingredient.foodId]?.name ?? '',
+                  amount: views[index]?.required,
+                })),
+              }} />
               {r.notes ? <Text style={styles.notes}>{r.notes}</Text> : null}
             </View>
           </ScrollView>

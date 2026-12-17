@@ -22,10 +22,10 @@ export default function AIRecommendationScreen() {
           <AIRecommendations
             spaceId={spaceId}
             jobId={jobId}
-            onOpen={(id) => {
+            onOpen={(id, guide) => {
               setSpace(spaceId);
               if (userId) void rememberSpace(userId, spaceId);
-              router.push({ pathname: '/recipe-detail', params: { id } });
+              router.push({ pathname: '/recipe-detail', params: { id, ...(guide ? { guide: '1' } : {}) } });
             }}
           />
         ) : <Banner tone="warning" message="Không tìm thấy gợi ý AI." />}
