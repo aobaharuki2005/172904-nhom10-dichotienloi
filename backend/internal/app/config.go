@@ -29,6 +29,7 @@ type RuntimeConfig struct {
 	SMTPAddr, SMTPFrom, SMTPUser, SMTPPassword                                string
 	FCMProject, FCMCredentialFile, MinimumAppVersion                          string
 	OpenAIKeyFile, OpenAIModel                                                string
+	AIProvider, GeminiKeyFile, GeminiModel                                    string
 	TrustedProxies                                                            []net.IPNet
 }
 
@@ -141,9 +142,19 @@ func LoadRuntimeConfig(get func(string) string) (RuntimeConfig, error) {
 	c.SMTPPassword = get("SMTP_PASSWORD")
 	c.FCMProject = get("FCM_PROJECT_ID")
 	c.FCMCredentialFile = get("FCM_CREDENTIALS_FILE")
+	c.AIProvider = value("AI_PROVIDER", "openai")
+	if c.AIProvider != "openai" && c.AIProvider != "gemini" {
+		return c, errors.New("invalid AI_PROVIDER")
+	}
+	c.GeminiKeyFile = get("GEMINI_API_KEY_FILE")
+	c.GeminiModel = value("GEMINI_MODEL", "gemini-3.1-flash-lite")
 	c.OpenAIKeyFile = get("OPENAI_API_KEY_FILE")
 	c.OpenAIModel = value("OPENAI_MODEL", "gpt-5.6-terra")
-	if !regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`).MatchString(c.OpenAIModel) {
+	modelPattern := regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
+	if !modelPattern.MatchString(c.GeminiModel) {
+		return c, errors.New("invalid GEMINI_MODEL")
+	}
+	if !modelPattern.MatchString(c.OpenAIModel) {
 		return c, errors.New("invalid OPENAI_MODEL")
 	}
 	c.MinimumAppVersion = value("MIN_APP_VERSION", "1.0.0")

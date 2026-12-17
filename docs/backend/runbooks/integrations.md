@@ -1,6 +1,6 @@
 # Cấu hình mail, AI và thông báo đẩy
 
-Backend dùng SMTP STARTTLS, Firebase Cloud Messaging HTTP v1 và OpenAI Responses. Không cần đổi Go, PostgreSQL, Redis, River hoặc S3. Model mặc định `gpt-5.6-terra`, có thể đổi bằng `OPENAI_MODEL`; cần kiểm quyền truy cập của project bằng key thực tế. [Tài liệu model](https://developers.openai.com/api/docs/models/gpt-5.6-terra) xác nhận Responses và Structured Outputs được hỗ trợ.
+Backend dùng SMTP STARTTLS, Firebase Cloud Messaging HTTP v1 và Gemini API hoặc OpenAI Responses. Không cần đổi Go, PostgreSQL, Redis, River hoặc S3. Model OpenAI mặc định `gpt-5.6-terra`, có thể đổi bằng `OPENAI_MODEL`; cần kiểm quyền truy cập của project bằng key thực tế. [Tài liệu model](https://developers.openai.com/api/docs/models/gpt-5.6-terra) xác nhận Responses và Structured Outputs được hỗ trợ.
 
 ## Cấu hình cần cung cấp
 
@@ -10,9 +10,13 @@ Không dán key vào chat hoặc commit vào Git. Đặt file trong `backend/.lo
 |---|---|---|
 | SMTP | `SMTP_ADDR=host:587`, `SMTP_FROM`, `SMTP_USER`, `SMTP_PASSWORD` trong `.env` local | Địa chỉ email staging do người dùng cung cấp |
 | FCM | `FCM_PROJECT_ID`, `FCM_CREDENTIALS_FILE` trỏ file service account Firebase; hoặc ADC | FCM registration token của thiết bị staging thuộc project |
+| Gemini | `AI_PROVIDER=gemini`, `GEMINI_API_KEY_FILE`, `GEMINI_MODEL` (mặc định `gemini-3.1-flash-lite`) | API key từ Google AI Studio có quyền gọi model |
 | OpenAI | `OPENAI_API_KEY_FILE` trỏ file chứa một API key, `OPENAI_MODEL` | Project có quyền gọi model và ngân sách API |
 
 Native runtime dùng đường dẫn local, ví dụ `.local/openai.key`. Compose đã bind cả `.local` read-only vào `/run/secrets`; đặt `OPENAI_API_KEY_FILE=/run/secrets/openai.key` và `FCM_CREDENTIALS_FILE=/run/secrets/fcm.json` trong `.env` khi chạy container. Không đưa key vào `compose.yaml`, URL, log hoặc tham số dòng lệnh.
+
+Với Gemini trong Docker, lưu khóa vào `backend/.local/gemini.key` với quyền 0400 hoặc 0600. Đặt `AI_PROVIDER=gemini` và `GEMINI_API_KEY_FILE=/run/secrets/gemini.key` trong `backend/.env`, rồi tạo lại container app. Gemini dùng `generateContent` và header `x-goog-api-key`. Worker kiểm tra kết quả JSON theo danh sách công thức được phép trước khi trả về app. [Tài liệu Gemini API](https://ai.google.dev/api/generate-content)
+
 
 Production yêu cầu SMTP STARTTLS, FCM và HTTPS S3; SMTP cổng465 dùng TLS ngay từ đầu không phải giao thức của adapter hiện tại. Mailpit chỉ dùng ở local, không chuyển tiếp thư ra internet. Đăng ký/xác thực và đặt lại mật khẩu tạo email trong encrypted River queue; thông báo phân công, sắp hết hạn và hoàn tất AI đi qua inbox/FCM và thiết lập nhắc của người nhận.
 
@@ -37,6 +41,6 @@ go run ./cmd/integration-smoke --mail --push --ai
 
 Lệnh đầu không gọi provider, trả JSON `NOT_RUN/not_requested`. Lệnh thứ hai chỉ gọi dịch vụ có đủ cấu hình: thêm `SMOKE_EMAIL_TO` cho SMTP, `SMOKE_FCM_TOKEN` cho FCM. Thiếu biến trả `NOT_RUN/missing_configuration` kèm tên biến thiếu; không in giá trị. Provider bị lỗi trả `FAIL`, mã thoát1 và thông báo đã chuẩn hóa. JSON `PASS` chỉ xác nhận provider chấp nhận lời gọi; cần kiểm inbox email/thiết bị để xác nhận thư hoặc push đã đến người nhận. Không đưa secret trực tiếp vào tham số shell.
 
-Unit test dùng HTTP server có kiểm soát; integration dùng PostgreSQL/Redis/River, S3 và SMTP Mailpit thật ở local. Các phép thử này không chứng minh OpenAI/FCM hoặc email internet đã hoạt động. Smoke staging phải có credential và đích kiểm thử trong bảng trên; thiếu cấu hình ghi `NOT_RUN`, không ghi `PASS`. Không dùng email/token tổng hợp của fixture để gửi qua internet.
+Unit test dùng HTTP server có kiểm soát; integration dùng PostgreSQL/Redis/River, S3 và SMTP Mailpit thật ở local. Các phép thử này không chứng minh Gemini/OpenAI/FCM hoặc email internet đã hoạt động. Smoke staging phải có credential và đích kiểm thử trong bảng trên; thiếu cấu hình ghi `NOT_RUN`, không ghi `PASS`. Không dùng email/token tổng hợp của fixture để gửi qua internet.
 
 Kết quả thực thi, checklist và commit được cập nhật trong [báo cáo chung](../PROGRESS.md). CI GitLab cần runner online đủ điều kiện; credential provider không khắc phục job chưa được runner nhận.
