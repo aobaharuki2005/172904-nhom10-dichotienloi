@@ -1043,3 +1043,8 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 
 - Đồng bộ OpenAPI và kiểu request frontend với trường `preferences`. Job cũ hoặc request bỏ trống tiếp tục được xử lý. Retry giữ khóa khi payload không đổi, tạo khóa mới nếu sửa prompt.
 - Giữ bước xin đồng ý trước khi chuyển yêu cầu cho nhà cung cấp. Kiểm trên VM staging với prompt mẫu và yêu cầu 301 ký tự. Gemini trả job ready, API từ chối văn bản quá dài với HTTP 400.
+
+### 19/12/2026 · Bản nháp yêu cầu cho AI
+
+- Chuyển bản nháp lên màn Gợi ý món ăn để component tạo job có thể nhận bộ lọc mới mà ô nhập giữ nội dung trong cùng không gian. Kết quả chỉ hiện nội dung của request đã gửi, kể cả khi người dùng đang sửa bản nháp tiếp theo.
+- Bổ sung kiểm tra hồi quy trong các test bộ lọc và tạo job. Metro 8086 trả bundle iOS HTTP 200.

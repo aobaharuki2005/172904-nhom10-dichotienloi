@@ -13,7 +13,15 @@ import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
 type Job = Schemas['AIRecommendationJob'];
-type Input = Omit<Schemas['AIRecommendationInput'], 'limit'>;
+type Input = Omit<Schemas['AIRecommendationInput'], 'limit' | 'preferences'>;
+
+type Props = {
+  spaceId: string;
+  onOpen: (recipeId: string, guide?: true) => void;
+} & (
+  | { input: Input; draft: { text: string; onChange: (text: string) => void }; jobId?: never }
+  | { jobId: string; input?: never; draft?: never }
+);
 
 function requestMessage(error: Error) {
   if (error instanceof ApiError) {
@@ -23,15 +31,9 @@ function requestMessage(error: Error) {
   return failureMessage(error);
 }
 
-export function AIRecommendations({ spaceId, input, jobId, onOpen }: {
-  spaceId: string;
-  input?: Input;
-  jobId?: string;
-  onOpen: (recipeId: string, guide?: true) => void;
-}) {
+export function AIRecommendations({ spaceId, input, jobId, draft, onOpen }: Props) {
   const userId = useSessionStore((state) => state.session?.userId);
   const [confirm, setConfirm] = useState(false);
-  const [preferences, setPreferences] = useState('');
   const pendingRequest = useRef<{ payload: string; key: string } | null>(null);
   const sending = useRef(false);
   const path = `/spaces/${spaceId}/ai-recommendations`;
@@ -52,10 +54,10 @@ export function AIRecommendations({ spaceId, input, jobId, onOpen }: {
   });
 
   async function submit() {
-    if (!input || sending.current) return;
+    if (!input || !draft || sending.current) return;
     sending.current = true;
     setConfirm(false);
-    const text = preferences.trim();
+    const text = draft.text.trim();
     const body = { ...input, limit: 5, ...(text ? { preferences: text } : {}) };
     const payload = JSON.stringify({ path, body });
     if (pendingRequest.current?.payload !== payload) {
@@ -73,20 +75,21 @@ export function AIRecommendations({ spaceId, input, jobId, onOpen }: {
 
   const job = check.data ?? initial;
   const waiting = create.isPending || check.isLoading || (job?.status === 'pending' && !check.isError);
+  const submittedPreferences = create.variables?.body.preferences;
   const missing = check.error instanceof ApiError && check.error.status === 404;
 
   return (
     <View style={styles.section}>
-      {input ? (
+      {draft ? (
         <Field
           label="Bạn muốn ăn món gì?"
           placeholder="Ví dụ: Món ít cay, ưu tiên rau sắp hết hạn"
-          value={preferences}
-          onChangeText={setPreferences}
+          value={draft.text}
+          onChangeText={draft.onChange}
           maxLength={300}
           multiline
           editable={!waiting}
-          hint="Tùy chọn · AI sẽ ưu tiên yêu cầu khi chọn món."
+          hint={draft.text ? `${draft.text.length}/300 ký tự` : 'Tùy chọn · AI sẽ ưu tiên yêu cầu khi chọn món.'}
         />
       ) : null}
       {input ? <Dialog
@@ -110,6 +113,7 @@ export function AIRecommendations({ spaceId, input, jobId, onOpen }: {
       {!check.isError && job?.status === 'ready' ? (
         <>
           <Text accessibilityRole="header" style={styles.name}>Gợi ý từ AI</Text>
+          {submittedPreferences ? <Text style={styles.detail}>Theo yêu cầu đã gửi · {submittedPreferences}</Text> : null}
           {job.items.length === 0 ? <Text style={styles.detail}>Chưa có công thức phù hợp để gợi ý.</Text> : null}
           {job.items.map(({ recipe, reason }) => (
             <View key={recipe.id} style={styles.result}>

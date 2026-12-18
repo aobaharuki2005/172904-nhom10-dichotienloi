@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/Banner';
@@ -38,6 +38,7 @@ export default function RecipeSuggestionsScreen() {
   const { spaceId, space } = useActiveSpace();
   const members = useSpaceDetail(space?.kind === 'family' ? space.id : undefined).data?.members.length;
   const directory = useFoodDirectory(spaceId).data;
+  const [aiDraft, setAiDraft] = useState<{ spaceId: string; text: string }>();
   const [filter, setFilter] = useState<SuggestionFilter | null>(null);
   const [filtering, setFiltering] = useState(false);
   const [planRecipe, setPlanRecipe] = useState<Recipe | null>(null);
@@ -67,7 +68,7 @@ export default function RecipeSuggestionsScreen() {
   const names = Object.fromEntries(Object.entries(directory ?? {}).map(([k, v]) => [k, v.name]));
 
   return (
-    <View style={styles.screen}>
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[styles.header, { paddingTop: top + 8 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.iconButton} onPress={() => backOrReplace('/(app)/home')}>
           <Icon name="chevronLeft" />
@@ -116,6 +117,10 @@ export default function RecipeSuggestionsScreen() {
                 key={JSON.stringify([spaceId, params.date, active.mealSlot, active.servings])}
                 spaceId={spaceId}
                 input={{ servings: active.servings, ...(active.mealSlot ? { mealSlot: active.mealSlot } : {}), ...(params.date ? { date: params.date } : {}) }}
+                draft={{
+                  text: aiDraft?.spaceId === spaceId ? aiDraft.text : '',
+                  onChange: (text) => setAiDraft({ spaceId, text }),
+                }}
                 onOpen={open}
               />
             ) : null}
@@ -136,7 +141,7 @@ export default function RecipeSuggestionsScreen() {
       <SuggestionFilterSheet visible={filtering} value={active} onClose={() => setFiltering(false)} onApply={(v) => { setFilter(v); setFiltering(false); }} />
       <AddToPlanSheet visible={!!planRecipe} recipe={planRecipe ? { id: planRecipe.id, name: planRecipe.name, mealSlot: planRecipe.mealSlot || undefined } : null} onClose={() => setPlanRecipe(null)} />
       {missing ? <MissingSheet visible recipe={missing.recipe} servings={missing.servings} names={names} onClose={() => setMissing(null)} /> : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

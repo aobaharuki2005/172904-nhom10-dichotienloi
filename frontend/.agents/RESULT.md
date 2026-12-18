@@ -187,3 +187,8 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 
 - Thêm ô “Bạn muốn ăn món gì?” ngay trên nút Gợi ý bằng AI, giới hạn 300 ký tự. Nội dung tùy chọn được chuyển đến job và dùng để xếp hạng công thức.
 - TypeScript, 730 test Jest và tích hợp worker Gemini/OpenAI đạt. API staging tiếp nhận prompt và trả kết quả có rau muống đứng đầu trong ca kiểm thử.
+
+### Gợi ý AI trên màn hình nhỏ
+
+- Giữ nội dung đang nhập khi người dùng đổi bữa hoặc khẩu phần. Hiển thị bộ đếm và yêu cầu đã gửi cạnh kết quả.
+- Màn gợi ý tránh bàn phím trên iOS. TypeScript và 730 test đạt.
