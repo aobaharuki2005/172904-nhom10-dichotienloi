@@ -995,3 +995,22 @@ Công cụ phụ (scratchpad, không commit): script tạo tài khoản qua Mail
 - Kiểm API HTTPS: đăng nhập, spaces, recipe suggestions; tạo gợi ý AI `POST /spaces/{sid}/ai-recommendations` (`servings=3, limit=3`) → 202 → poll `ready`, Gemini trả `Trứng xào cà chua`, `Canh chua cá lóc`. `servings=2/4` trả 400 do không biểu diễn chính xác lượng nguyên liệu (ghi nhận, chưa sửa).
 - Simulator: thêm CA vào keychain iPhone 18 Pro và iPad mini A20 Pro; Metro mới trên 8086 với `EXPO_PUBLIC_API_URL=https://api.dicho.localhost`. iPhone: đăng xuất/đăng nhập lại qua HTTPS (`hieu@example.com` / `MatKhau123`), chọn `Nhóm Gia đình` thấy dữ liệu, tab Mua sắm tải danh sách, Gợi ý món ăn → `Gợi ý bằng AI` → đồng ý → hiện hai kết quả AI. iPad: đăng nhập `admin@example.com`, trang Quản trị và Nhật ký quản trị hiển thị đúng bản ghi `quan@example.com`.
 - Quirk Maestro/iOS: nút `done` của bàn phím để submit form; dialog `Save Password?` của iOS không có trong accessibility tree — chạm theo tọa độ (`40%,61%` trên iPad) để chọn `Not Now`.
+
+## 18/12/2026 · Hướng dẫn nấu bằng hình
+
+Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel” trong không gian Cá nhân. Đã bấm Bước tiếp từ rửa rau sang thái hạt lựu cà rốt, bấm Khung tiếp và thấy khung 2/8. Công thức này được giữ trên backend dev cổng 58080 để mở lại khi demo.
+
+### Staging HTTPS · Clip tự phát
+
+Gemini trả hai công thức demo trong không gian Cá nhân của Hiếu. Maestro xác nhận iPhone 18 Pro mở từ nút Xem cách nấu, chuyển sang cắt rau cải, tự phát một lượt, xem lại và chuyển khung. iPad mini mở rau muống từ cùng kết quả, chuyển bước và xác nhận nút Xem lại clip sau lượt tự phát. Metro staging dùng cổng 8087.
+
+### 18/12/2026 · Xuất bộ dữ liệu pixel
+
+- Thêm lệnh xuất bộ dữ liệu offline, giữ ID và từ đồng nghĩa từ bộ nhận diện hiện tại. Kiểm tra 103 GIF động khác nhau, đường dẫn manifest và việc ghép lại PNG từ sprite của hai clip cắt rau.
+- Mẩu rau chỉ xuất hiện sau khi dao hạ. Cắt khúc tạo ít mẩu hơn với kích thước lớn hơn cắt nhỏ. Đã đối chiếu ảnh tĩnh của bốn clip mẫu.
+- Bộ test Jest chạy với `--forceExit` sau khi suite dùng chung báo còn handle mở. ZIP đã kiểm tra đọc được.
+
+### 18/12/2026 · Clip cận cảnh gia vị và chỉnh bếp
+
+- Tách lớp bếp và đầu bếp để dùng chung cho cắt rau, rắc gia vị và chỉnh bếp. Rắc muối và tiêu khác lớp hạt, giữ chuyển động thìa. Chỉnh bếp đổi mức lửa cùng thời điểm với dấu trên núm.
+- Đã xuất lại 100 thao tác thành 104 GIF động khác nhau và kiểm tra ZIP. Bundle iOS trả HTTP 200. Đã nạp Metro trên hai simulator và chụp màn Trang chủ sau khi app mở.

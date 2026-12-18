@@ -50,7 +50,7 @@ export default function RecipeSuggestionsScreen() {
   const templates = useRecipes('template');
   const spaceLabel = space?.kind === 'personal' ? 'Cá nhân' : (space?.name ?? '');
 
-  const open = (id: string) => router.push({ pathname: '/recipe-detail', params: { id } });
+  const open = (id: string, guide?: true) => router.push({ pathname: '/recipe-detail', params: { id, ...(guide ? { guide: '1' } : {}) } });
 
   async function openMissing(item: Recipe) {
     if (!spaceId) return;

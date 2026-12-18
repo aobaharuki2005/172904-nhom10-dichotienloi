@@ -92,3 +92,9 @@ Phạm vi: các commit `e95a394`…`1fdf33f` (nhật ký quản trị D10, mở 
 - **K4-AI / KH-06 (nhánh thành công):** lần đầu kiểm được kết quả Gemini thật trên staging — `Gợi ý AI: Trứng xào cà chua`, `Gợi ý AI: Canh chua cá lóc`, 3 khẩu phần, mở lại công thức được. Còn kiểm lại từ Hộp thư sau khi job chạy nền xong.
 - **UC08 / UC23–25:** Nhật ký quản trị trên iPad hiển thị bản ghi cập nhật tài khoản `quan@example.com`. Chưa kiểm tải thêm lịch sử >50 mục trên simulator.
 - Ghi chú: `servings=2/4` ở API AI trả 400 (ràng buộc lượng nguyên liệu); `servings=3` đạt.
+
+## Hướng dẫn nấu bằng hình
+
+- Còn kiểm trên thiết bị với Reduce Motion, xoay màn hình và tăng cỡ chữ. Với Reduce Motion, clip cần ở khung tĩnh và nút Khung tiếp vẫn dùng được.
+- **PIXEL-DATASET:** từ công thức rau muống, mở bước “Cắt khúc rau muống” và so với “Cắt rau muống”. Mong đợi clip tự phát, mẩu rau chỉ xuất hiện sau nhịp dao đầu và cắt khúc cho mẩu lớn hơn. Kiểm thử bộ xuất và Jest đã đạt, chưa thử thay đổi này trên simulator.
+- **PIXEL-STOVE:** mở hướng dẫn của công thức có các bước “Rắc 1 thìa muối”, “Rắc tiêu”, “Bật bếp ở mức lửa nhỏ” và “Tắt bếp”. Đối chiếu màu hạt, chuyển động thìa, mức lửa và việc tự phát trên từng bước. Đã kiểm renderer bằng Jest, còn kiểm luồng này trên simulator.
