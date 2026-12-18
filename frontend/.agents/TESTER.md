@@ -96,3 +96,15 @@ Phạm vi: các commit `e95a394`…`1fdf33f` (nhật ký quản trị D10, mở 
 ## Hướng dẫn nấu bằng hình
 
 - Mở **Xem cách nấu** từ kết quả Gemini đã sẵn sàng trên iPhone và iPad. Xác nhận hiện bước gốc, hoạt cảnh không cắt khung khi cuộn, có thể đổi bước và đổi nguyên liệu. Với Reduce Motion, kiểm tra nút Khung tiếp vẫn dùng được.
+
+### 18/12/2026 · Thư viện nấu ăn pixel 126 thao tác và tri thức RAG
+
+Phạm vi: commit `e402016` (126 hoạt cảnh pixel, `CookingCoach`, kiểm thử), `938fb4f` (ổn định header/bottom sheet/luồng sao chép mua sắm). Đã kiểm bằng `tsc` và Jest (87 suites / 727 tests), chưa kiểm mắt thường/thiết bị các mục dưới đây.
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| PC-01 | Thư viện 126 hoạt cảnh trên thiết bị | Mở Hướng dẫn nấu từ công thức/gợi ý AI, mở danh sách thao tác, tìm “cắt hạt lựu”, “tắt bếp”, “nấu cháo”, “chiên không dầu”; cuộn hết danh sách; đổi khung và nguyên liệu. | Tìm đúng thao tác, không tràn/cắt nút trên iPhone/Android; hoạt cảnh rõ nét, không giật; đổi nguyên liệu chỉ đổi đồ vật, thao tác giữ nguyên. |
+| PC-02 | An toàn thịt sống và gia vị | Mở bước có thịt gà sống cần rửa; thử công thức có “cà rốt” và “ớt”. | Bước rửa thịt sống hiện cảnh báo an toàn thay vì hoạt cảnh; “cà rốt” không bị nhận nhầm là ớt khi chọn gia vị. |
+| PC-03 | Hướng dẫn trùng khung/tốc độ | Với Reduce Motion bật, kiểm nút “Khung tiếp”, “Bước tiếp”, đóng/mở lại modal giữa chừng. | Vẫn chuyển khung/bước được, bố cục không nhảy, không tràn màn nhỏ/iPad. |
+| KB-01 | Tìm kiếm tri thức (AI03) trên giao diện | Hiện mới có API, app chưa có màn tìm kiếm; khi bổ sung giao diện cần kiểm tra bằng tài khoản thành viên/n người khác nhóm. | Thành viên nhận kết quả có tiêu đề/nguồn/nội dung; người ngoài nhóm nhận 404; không hiển thị dữ liệu nhóm khác. (Đã kiểm API HTTPS trên staging 18/12.) |
+| KB-02 | Gợi ý AI có hướng dẫn RAG | Tạo gợi ý AI với 2 và 4 khẩu phần trên staging; mở công thức và Hướng dẫn nấu. | Tạo job 202, chờ `ready`, món/lý do hợp lệ; hướng dẫn được chèn vào prompt (kiểm qua log/unit test), không rò rỉ prompt hoặc khóa. |

@@ -999,3 +999,26 @@ Công cụ phụ (scratchpad, không commit): script tạo tài khoản qua Mail
 ## 18/12/2026 · Hướng dẫn nấu bằng hình
 
 Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel” trong không gian Cá nhân. Đã bấm Bước tiếp từ rửa rau sang thái hạt lựu cà rốt, bấm Khung tiếp và thấy khung 2/8. Công thức này được giữ trên backend dev cổng 58080 để mở lại khi demo.
+
+## 18/12/2026 · Hướng dẫn nấu 126 thao tác và staging RAG
+
+### Frontend
+- Viết lại kiểm thử `src/__tests__/pixel-cooking.test.tsx` cho 126 mã thao tác: phủ danh sách, khung đầu khác nhau, 126 clip không trùng, hướng dẫn theo nguyên liệu, an toàn thịt sống, nhãn giai đoạn và tìm kiếm thư viện; xoá `src/features/cooking/variants.ts`. Các tệp đã commit `e402016` (và bản sửa giao diện `938fb4f`).
+- Chạy lại tại `frontend/`: `npx tsc --noEmit` sạch; `npx jest --runInBand` đạt 87 suites / 727 tests (có cảnh báo open handle vô hại). Không coi Jest là kiểm chứng thiết bị.
+- Công cụ xem trước cục bộ `/tmp/cookprev2/preview.js` + `rsvg-convert` đã dùng để soát 126 hoạt cảnh; không đưa vào repo.
+
+### Backend RAG
+- Thêm `internal/modules/knowledge`: `corpus.go` (nhúng `data/corpus.json` 10 tài liệu và `data/finetune.jsonl` 42 ví dụ), `embed.go` (băm đặc trưng cục bộ 768 chiều, batch Gemini ≤64), `qdrant.go` (REST collection/upsert/search, tuỳ chọn), `service.go` (đồng bộ checksum, chunk ≤420 rune, tìm kiếm cosine + trùng từ vựng, `Guidance` ≤3 mục ≤600 ký tự), `http.go` (`GET .../knowledge/search` mã `AI03`, kiểm tra thành viên, `limit` 1–20).
+- Nối `cmd/server/main.go` + `internal/app`: tự ingest khi khởi động (tuỳ chọn `KNOWLEDGE_INGEST`, `KNOWLEDGE_EMBED_PROVIDER`, `QDRANT_*`). `mealai.Prompt` có `Guidance []string` giới hạn 5 mục / 600 rune; `worker.go` chèn tối đa 3 đoạn từ corpus khi có ứng viên.
+- Cập nhật `api/build.py` sinh `api/openapi.json` (79 paths, 107 operations, 221 schemas).
+- Kiểm cục bộ: `go build ./...`, `go vet ./...` sạch; `go test ./internal/modules/knowledge ./internal/modules/mealai ./internal/app ./api -count=1` và `go test ./... -count=1` đạt (unit; test build tag integration không chạy cục bộ).
+
+### Triển khai staging Lima VM
+- Đồng bộ mã nguồn backend vào `~/dicho-stage/backend` (loại trừ `.env`, `.local`, `compose.override.yaml`), build image `dicho-backend:local` trong VM với rootless Docker.
+- Lần đầu chạy `deploy.sh`: migration 052 đã vào `schema_migrations` nhưng bảng `knowledge` rỗng, API log vẫn là tiến trình cũ vì `nomad job run` không đổi spec nên không thay allocation. Đã sửa `backend/deploy/staging/scripts/deploy_jobs.sh` gọi `nomad job restart -on-error=fail` cho `dicho-api`/`dicho-worker` sau khi cài binary mới và chạy lại `deploy.sh --no-trust-simulators`: cả hai job restart, `/readyz` 200.
+- Log sau restart: `knowledge corpus ready updatedDocuments=10 model=local-hash-v1 qdrantCollection=""` ở API; worker báo `updatedDocuments=0`. Truy vấn PostgreSQL staging: `knowledge.documents=10`, `knowledge.chunks=40`, `knowledge.chunk_embeddings=40` (768 chiều).
+- Thử HTTPS từ host (`curl --cacert ~/.local/share/dicho-dev/vm-stage/dicho-ca.crt --resolve api.dicho.localhost:443:127.0.0.1`, tài khoản `hieu@example.com`, không in token):
+  - `GET /it4788/v1/spaces/{sid}/knowledge/search` với `q=bảo quản thực phẩm trong tủ lạnh` trả 200, 3 mục (`an-toan-thuc-pham` 0,583; `bao-quan-thuc-pham` 0,514…), `q=dị ứng hải sản thay thế` trả `di-ung-va-an-toan-mon-an` 0,468; `limit=1` → 1 mục, `limit=20` → 10 mục.
+  - Đầu vào sai: thiếu `q` → 400, `limit=21` → 400, `sid` không phải UUID → 404, không Bearer → 401.
+  - `POST .../ai-recommendations` với `servings=2` và `servings=4` (ngày 2026-12-19, bữa tối, `limit=3`) đều nhận 202, polling `AI02` đạt `ready` với 1 món và lý do tiếng Việt liên quan thịt ba chỉ sắp hết hạn (xác nhận bản sửa `813d169`; đã dùng 2/10 quota ngày của tài khoản thử).
+- Chưa đặt `QDRANT_URL`/`KNOWLEDGE_EMBED_PROVIDER=gemini` trên staging; tìm kiếm dùng PostgreSQL JSONB với embedder cục bộ.
