@@ -1022,3 +1022,9 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
   - Đầu vào sai: thiếu `q` → 400, `limit=21` → 400, `sid` không phải UUID → 404, không Bearer → 401.
   - `POST .../ai-recommendations` với `servings=2` và `servings=4` (ngày 2026-12-19, bữa tối, `limit=3`) đều nhận 202, polling `AI02` đạt `ready` với 1 món và lý do tiếng Việt liên quan thịt ba chỉ sắp hết hạn (xác nhận bản sửa `813d169`; đã dùng 2/10 quota ngày của tài khoản thử).
 - Chưa đặt `QDRANT_URL`/`KNOWLEDGE_EMBED_PROVIDER=gemini` trên staging; tìm kiếm dùng PostgreSQL JSONB với embedder cục bộ.
+
+### Kiểm tra tích hợp điều hướng
+
+- Bao phủ hai trường hợp Quay lại từ chi tiết công thức bằng Jest. Trên iPhone, mở Gợi ý bằng AI qua link, bấm Quay lại, thấy Trang chủ và không thấy cảnh báo GO_BACK.
+- Đã kiểm luồng mở hướng dẫn Thịt kho và sang bước tiếp theo. Lần thử đóng hướng dẫn chạm nút nổi Expo Dev Client che vùng nút Đóng. Đây là lớp phủ của bản debug.
+- Smoke K1–K5 chạy trên API kiểm thử riêng và PostgreSQL dùng một lần, dùng Mailpit, không đổi cấu hình Gmail của app đang chạy. 39 kiểm tra HTTP đạt, gồm OTP, nhóm, mua sắm, nhập kho, lên lịch, nấu, báo cáo, S3, CSV và PDF. Test client tích hợp cũng đạt sau khi trỏ về cùng API thử và chỉ định đúng DB để cấp quyền admin.

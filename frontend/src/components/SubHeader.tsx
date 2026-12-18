@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { backOrReplace } from '@/features/shared/navigation';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -12,7 +12,7 @@ export function SubHeader({ title, subtitle, onBack }: { title: string; subtitle
   const { top } = useSafeAreaInsets();
   return (
     <View style={[styles.bar, { paddingTop: top + 8 }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.back} onPress={onBack ?? (() => router.back())}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.back} onPress={onBack ?? (() => backOrReplace())}>
         <Icon name="chevronLeft" />
       </Pressable>
       <View style={styles.texts}>

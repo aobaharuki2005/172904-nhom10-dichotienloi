@@ -171,3 +171,8 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 - **Tri thức RAG (backend)**: migration `052_knowledge_base.sql` (schema `knowledge`), corpus 10 tài liệu tiếng Việt + 40 đoạn, embedder cục bộ 768 chiều hoặc Gemini tuỳ chọn, Qdrant tuỳ chọn, endpoint `AI03` tìm kiếm có xác thực và chèn hướng dẫn vào prompt gợi ý AI (tối đa 3 đoạn ≤600 ký tự). Kèm bộ dữ liệu fine-tune JSONL 42 ví dụ; chưa huấn luyện.
 - **Sửa lỗi staging phát hiện khi triển khai**: `deploy_jobs.sh` restart `dicho-api`/`dicho-worker` sau khi cài binary mới để tiến trình cũ không giữ binary cũ khi job spec không đổi; `servings=2/4` đã trả `202 → ready` sau bản sửa làm tròn lượng nguyên liệu (`813d169`).
 - **Kiểm chứng**: FE `npx tsc --noEmit` sạch, Jest 87 suites / 727 tests đạt; BE `go build ./...`, `go vet ./...` sạch và `go test ./...` đạt; trên staging HTTPS: migration 052 áp dụng, 10 tài liệu / 40 đoạn / 40 embedding `local-hash-v1` được đồng bộ, `AI03` trả kết quả đúng và chặn 400/401/404 ở đầu vào sai, gợi ý AI `servings=2` và `4` chạy xong với lý do tiếng Việt. **Chưa chạy trên thiết bị**: giao diện thư viện 126 thao tác mới, cảnh an toàn thịt sống và màn hình chưa có tìm kiếm tri thức (hiện chỉ có API). Qdrant và embedder Gemini chưa bật trên staging. Chi tiết ở `LOGGING.md` và `TESTER.md`.
+
+### Quay lại khi mở trực tiếp
+
+- Khi mở công thức hoặc màn dùng SubHeader từ link, kiểm tra lịch sử trước khi quay lại. Dùng tab Công thức hoặc Trang chủ làm điểm về khi không có lịch sử.
+- TypeScript và 729 test frontend đạt. Đã kiểm thao tác Quay lại từ Gợi ý bằng AI trên iPhone tại Metro 8086.

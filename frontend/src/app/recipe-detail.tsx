@@ -27,6 +27,7 @@ import { cookableMeals, dayLabel, MEAL_SLOT_LABEL } from '@/features/plan/plan';
 import { useFavoriteIds, useInvalidateRecipes, useRecipe } from '@/features/recipes/queries';
 import { copyRecipe, deleteRecipe, ingredientViews, RECIPE_MSG, recipeSubtitle, setFavorite, type IngredientView } from '@/features/recipes/recipes';
 import { addDays, todayVn } from '@/features/shared/format';
+import { backOrReplace } from '@/features/shared/navigation';
 import { failureMessage, MSG33 } from '@/features/shared/messages';
 import { useToastStore } from '@/state/toast';
 import { colors, type Tone } from '@/theme/colors';
@@ -108,7 +109,7 @@ export default function RecipeDetailScreen() {
       await invalidate();
       setConfirmDelete(false);
       useToastStore.getState().show(RECIPE_MSG.saved);
-      router.back();
+      backOrReplace('/(app)/recipes');
     } catch (e) {
       setConfirmDelete(false);
       useToastStore.getState().show(failureMessage(e));
@@ -136,7 +137,7 @@ export default function RecipeDetailScreen() {
     <View style={styles.screen}>
       {recipe.isError && !r ? (
         <View style={[styles.errorBox, { paddingTop: top + 16 }]}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.roundBack} onPress={() => router.back()}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.roundBack} onPress={() => backOrReplace('/(app)/recipes')}>
             <Icon name="chevronLeft" size={20} />
           </Pressable>
           <Banner message={MSG33} />
@@ -149,7 +150,7 @@ export default function RecipeDetailScreen() {
           <ScrollView contentContainerStyle={styles.scroll}>
             <View>
               <MediaImage objectId={r.imageObjectId} iconSize={48} style={{ height: 200 + top }} />
-              <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={[styles.round, { top: top + 12, left: 16 }]} onPress={() => router.back()}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={[styles.round, { top: top + 12, left: 16 }]} onPress={() => backOrReplace('/(app)/recipes')}>
                 <Icon name="chevronLeft" size={20} />
               </Pressable>
               {!isTemplate ? (

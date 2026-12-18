@@ -22,6 +22,7 @@ import { isServingsUnsupported, SUGGEST_MSG, suggestionMode } from '@/features/p
 import { MissingSheet } from '@/features/recipes/MissingSheet';
 import { useRecipes } from '@/features/recipes/queries';
 import { fetchRecipe, type Recipe } from '@/features/recipes/recipes';
+import { backOrReplace } from '@/features/shared/navigation';
 import { failureMessage } from '@/features/shared/messages';
 import { useRefetchOnFocus } from '@/features/shared/useRefetchOnFocus';
 import { useToastStore } from '@/state/toast';
@@ -68,7 +69,7 @@ export default function RecipeSuggestionsScreen() {
   return (
     <View style={styles.screen}>
       <View style={[styles.header, { paddingTop: top + 8 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.iconButton} onPress={() => router.back()}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.iconButton} onPress={() => backOrReplace('/(app)/home')}>
           <Icon name="chevronLeft" />
         </Pressable>
         <View style={styles.titles}>
