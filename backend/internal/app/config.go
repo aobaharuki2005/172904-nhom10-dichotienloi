@@ -30,6 +30,9 @@ type RuntimeConfig struct {
 	FCMProject, FCMCredentialFile, MinimumAppVersion                          string
 	OpenAIKeyFile, OpenAIModel                                                string
 	AIProvider, GeminiKeyFile, GeminiModel                                    string
+	KnowledgeIngest                                                           bool
+	KnowledgeEmbedProvider, KnowledgeEmbedModel                               string
+	QdrantURL, QdrantCollection, QdrantAPIKey                                 string
 	TrustedProxies                                                            []net.IPNet
 }
 
@@ -156,6 +159,34 @@ func LoadRuntimeConfig(get func(string) string) (RuntimeConfig, error) {
 	}
 	if !modelPattern.MatchString(c.OpenAIModel) {
 		return c, errors.New("invalid OPENAI_MODEL")
+	}
+	c.KnowledgeIngest = true
+	if raw := get("KNOWLEDGE_INGEST"); raw != "" {
+		var err error
+		c.KnowledgeIngest, err = strconv.ParseBool(raw)
+		if err != nil {
+			return c, errors.New("invalid KNOWLEDGE_INGEST")
+		}
+	}
+	c.KnowledgeEmbedProvider = value("KNOWLEDGE_EMBED_PROVIDER", "local")
+	if c.KnowledgeEmbedProvider != "local" && c.KnowledgeEmbedProvider != "gemini" {
+		return c, errors.New("KNOWLEDGE_EMBED_PROVIDER must be local or gemini")
+	}
+	c.KnowledgeEmbedModel = value("KNOWLEDGE_EMBED_MODEL", "gemini-embedding-001")
+	if !modelPattern.MatchString(c.KnowledgeEmbedModel) {
+		return c, errors.New("invalid KNOWLEDGE_EMBED_MODEL")
+	}
+	c.QdrantURL = get("QDRANT_URL")
+	c.QdrantCollection = value("QDRANT_COLLECTION", "dicho_knowledge")
+	c.QdrantAPIKey = get("QDRANT_API_KEY")
+	if c.QdrantURL != "" {
+		u, err := url.Parse(c.QdrantURL)
+		if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "http" && u.Scheme != "https") {
+			return c, errors.New("invalid QDRANT_URL")
+		}
+		if len(c.QdrantCollection) > 64 || strings.ContainsAny(c.QdrantCollection, "/?# ") {
+			return c, errors.New("invalid QDRANT_COLLECTION")
+		}
 	}
 	c.MinimumAppVersion = value("MIN_APP_VERSION", "1.0.0")
 	if _, err := compareVersion(c.MinimumAppVersion, c.MinimumAppVersion); err != nil {

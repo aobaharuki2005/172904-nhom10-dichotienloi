@@ -17,14 +17,26 @@ type Planner interface {
 	Suggest(context.Context, string, string, planning.SuggestionInput) (planning.SuggestionResult, error)
 	GetRecipe(context.Context, string, string, string, int) (planning.Recipe, error)
 }
+
+// GuidanceProvider supplies bounded reference passages for meal prompts.
+type GuidanceProvider interface {
+	Guidance(context.Context, string, int) []string
+}
+
 type Service struct {
 	db       *platform.DB
 	planner  Planner
 	provider Provider
+	guidance GuidanceProvider
 }
 
 func New(db *platform.DB, planner Planner, provider Provider) *Service {
-	return &Service{db, planner, provider}
+	return &Service{db: db, planner: planner, provider: provider}
+}
+
+// SetGuidance attaches the optional knowledge base used to enrich prompts.
+func (s *Service) SetGuidance(source GuidanceProvider) {
+	s.guidance = source
 }
 
 type Input struct {

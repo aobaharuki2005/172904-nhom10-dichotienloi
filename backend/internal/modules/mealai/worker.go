@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"dicho/internal/platform"
@@ -136,6 +137,9 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	}
 	saved := []storedChoice{}
 	if len(prompt.Candidates) > 0 {
+		if s.guidance != nil {
+			prompt.Guidance = s.guidance.Guidance(ctx, guidanceQuery(w.in, prompt.Candidates), 3)
+		}
 		callCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
 		if !s.db.Clock.Now().Before(w.expires) {
 			cancel()
@@ -190,6 +194,29 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	}
 	return nil
 }
+func guidanceQuery(in Input, candidates []Candidate) string {
+	parts := []string{}
+	switch in.MealSlot {
+	case "breakfast":
+		parts = append(parts, "bữa sáng")
+	case "lunch":
+		parts = append(parts, "bữa trưa")
+	case "dinner":
+		parts = append(parts, "bữa tối")
+	}
+	for _, candidate := range candidates {
+		parts = append(parts, candidate.Name)
+		parts = append(parts, candidate.Missing...)
+		parts = append(parts, candidate.Expiring...)
+	}
+	text := strings.Join(parts, " ")
+	runes := []rune(text)
+	if len(runes) > 200 {
+		text = string(runes[:200])
+	}
+	return text
+}
+
 func authorizationFailure(err error) bool {
 	var e *platform.Error
 	return errors.Is(err, pgx.ErrNoRows) || (errors.As(err, &e) && (e.Status == 401 || e.Status == 403 || e.Status == 404))
