@@ -95,4 +95,4 @@ Phạm vi: các commit `e95a394`…`1fdf33f` (nhật ký quản trị D10, mở 
 
 ## Hướng dẫn nấu bằng hình
 
-- Mở **Xem cách nấu** từ kết quả Gemini đã sẵn sàng trên iPhone và iPad. Xác nhận hiện bước gốc, hoạt cảnh không cắt khung khi cuộn, có thể đổi bước và đổi nguyên liệu. Với Reduce Motion, kiểm tra nút Khung tiếp vẫn dùng được.
+- Còn kiểm trên thiết bị với Reduce Motion, xoay màn hình và tăng cỡ chữ. Với Reduce Motion, clip cần ở khung tĩnh và nút Khung tiếp vẫn dùng được.
