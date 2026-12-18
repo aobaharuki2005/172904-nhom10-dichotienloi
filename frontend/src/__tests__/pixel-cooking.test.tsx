@@ -59,9 +59,13 @@ it('detects specific Vietnamese actions and keeps original text and source quant
   expect(steps[0].ingredients).toEqual([expect.objectContaining({ name: 'Cà rốt', amount: '150 g' })]);
   expect(steps[1].original).toBe('xào trên lửa vừa.');
   expect(steps[1].ingredients).toEqual([expect.objectContaining({ name: 'Cà rốt', amount: '150 g' })]);
-  expect(actionInstruction(COOKING_ACTIONS.dice, steps[0].ingredients)).toContain('Cà rốt');
+  expect(actionInstruction(COOKING_ACTIONS.dice, steps[0].ingredients)).toContain('cà rốt');
   expect(actionInstruction(COOKING_ACTIONS.dice, steps[0].ingredients)).toContain('150 g');
   expect(actionInstruction(COOKING_ACTIONS.dice, [])).not.toContain('{');
+  expect(actionInstruction(COOKING_ACTIONS.dice, [])).not.toContain('()');
+  expect(detectCookingAction('Cắt rau cải.')).toBe('chop');
+  expect(detectCookingAction('Thái hạt lựu cà rốt')).toBe('dice');
+  expect(steps[0].title).toBe('Thái hạt lựu · Cà rốt');
 });
 
 it('synthesizes three steps when a recipe has none and blocks raw meat washing', () => {

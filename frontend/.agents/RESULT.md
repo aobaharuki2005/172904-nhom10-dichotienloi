@@ -176,3 +176,9 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 
 - Khi mở công thức hoặc màn dùng SubHeader từ link, kiểm tra lịch sử trước khi quay lại. Dùng tab Công thức hoặc Trang chủ làm điểm về khi không có lịch sử.
 - TypeScript và 729 test frontend đạt. Đã kiểm thao tác Quay lại từ Gợi ý bằng AI trên iPhone tại Metro 8086.
+
+### Kiểm chứng trên thiết bị ảo và tinh chỉnh nhận diện
+
+- Nhận diện câu tiếng Việt: từ khoá thao tác được chuẩn hoá bớt dấu khi lập chỉ mục, thêm `cat`/`thai` cho “Thái nhỏ” để câu “Cắt rau cải.” không rơi về “Chuẩn bị”; tên nguyên liệu viết thường giữa câu; tiêu đề bước dạng `Nhãn · Nguyên liệu`.
+- Kiểm trên iPhone 18 Pro và iPad mini (iOS 27.3, staging HTTPS, Metro 8086): thư viện 126 thao tác tìm đúng bằng từ khoá không dấu (`tat bep`, `nau chao`, `chien khong dau`, `cat hat luu`), cuộn tới cuối, phát/dừng hoạt cảnh, đổi khung, đổi nguyên liệu chỉ đổi đồ vật; cảnh báo an toàn khi rửa thịt gà sống và “Ướp · Cà rốt” không nhận nhầm ớt; công thức “Thịt kho” từ gợi ý AI mở được 3 bước gợi ý theo món; bố cục iPhone/iPad không cắt nút.
+- Đã xoá công thức kiểm thử tạm; còn kiểm Reduce Motion trực tiếp (simulator không có tuỳ chọn qua `simctl`) và Android cho thư viện 126 thao tác (ghi ở `TESTER.md`).

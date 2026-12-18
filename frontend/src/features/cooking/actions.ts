@@ -422,7 +422,7 @@ const SPECS: ActionSpec[] = [
     id: 'chop', label: 'Thái nhỏ', verb: 'thái nhỏ nguyên liệu', scene: 'chop', station: 'board', tool: 'dao, thớt',
     instruction: 'Thái {dish} ({amount}) thành miếng nhỏ đều tay trên thớt. Một tay giữ cuộn tròn đầu ngón tay, tay kia cầm dao thái đều.',
     tip: 'Không đặt đầu ngón tay thẳng dưới lưỡi dao; thái miếng đều nhau để nguyên liệu chín cùng lúc.',
-    keywords: ['thai nho', 'bam tho', 'cat nho', 'thai hat', 'cat vun'],
+    keywords: ['thai nho', 'bam tho', 'cat nho', 'thai hat', 'cat vun', 'cat', 'thai'],
     phases: ['Giữ chắc nguyên liệu', 'Thái đều tay', 'Gom phần đã thái'],
   },
   {
@@ -1225,7 +1225,9 @@ export const COOKING_ACTION_COUNT = COOKING_ACTION_LIST.length;
 
 /** Từ điển nhận diện: từ khóa càng dài/càng nhiều từ thì điểm càng cao. */
 const DETECT_INDEX: { id: CookingActionId; keyword: string; score: number }[] = COOKING_ACTION_LIST.flatMap((def) =>
-  def.keywords.map((keyword) => ({ id: def.id, keyword, score: keyword.split(' ').length * 100 + keyword.length })),
+  def.keywords.map((raw) => normalizeVi(raw))
+    .filter((keyword) => keyword.length > 0)
+    .map((keyword) => ({ id: def.id, keyword, score: keyword.split(' ').length * 100 + keyword.length })),
 ).sort((a, b) => b.score - a.score);
 
 function hasPhrase(text: string, phrase: string): boolean {
@@ -1246,12 +1248,18 @@ export function detectCookingAction(step: string): CookingActionId {
   return detectStrict(step) ?? 'prep';
 }
 
+/** Tên nguyên liệu viết thường khi đứng giữa câu hướng dẫn. */
+function inlineName(name: string): string {
+  const trimmed = name.trim();
+  return trimmed ? trimmed.charAt(0).toLowerCase() + trimmed.slice(1) : trimmed;
+}
+
 /** Câu hướng dẫn động cho một thao tác với danh sách nguyên liệu đã chọn. */
 export function actionInstruction(def: CookingActionDef, ingredients: IngredientCue[]): string {
-  const names = ingredients.map((ingredient) => ingredient.name).join(', ');
+  const names = ingredients.map((ingredient) => inlineName(ingredient.name)).join(', ');
   const amount = ingredients[0]?.amount?.trim();
   return def.instruction
-    .replaceAll('{dish}', ingredients[0]?.name ?? 'nguyên liệu')
+    .replaceAll('{dish}', inlineName(ingredients[0]?.name ?? 'nguyên liệu'))
     .replaceAll('{all}', names || 'các nguyên liệu của bước này')
     .replaceAll('{amount}', amount || 'lượng theo công thức')
     .replace(/\s+\(\)/g, '')
@@ -1340,8 +1348,8 @@ function isSeasoningIngredient(item: CoachIngredientInput): boolean {
 
 function buildInstruction(def: CookingActionDef, selected: CoachIngredientInput[], all: CoachIngredientInput[]): string {
   const primary = selected[0];
-  const allNames = uniqueIngredients(all, 4).map((i) => i.name).join(', ') || 'các nguyên liệu';
-  const dish = primary?.name ?? (all.length === 1 ? all[0].name : 'nguyên liệu');
+  const allNames = uniqueIngredients(all, 4).map((i) => inlineName(i.name)).join(', ') || 'các nguyên liệu';
+  const dish = inlineName(primary?.name ?? (all.length === 1 ? all[0].name : 'nguyên liệu'));
   const amount = primary?.amount?.trim() || (all.length === 1 ? all[0].amount?.trim() ?? '' : '');
   return def.instruction
     .replaceAll('{dish}', dish)
@@ -1399,7 +1407,7 @@ export function buildCookingScript(input: CookingScriptInput): CookingStep[] {
     const unsafe = unsafeRawWash(detected, original);
     const title = unsafe
       ? `Không rửa thực phẩm sống`
-      : primary ? `${def.label} ${primary.name}` : def.label;
+      : primary ? `${def.label} · ${primary.name}` : def.label;
     const safety = unsafe
       ? 'Không rửa thịt, gia cầm hoặc hải sản sống trực tiếp dưới vòi nước: vi khuẩn có thể bắn ra xung quanh. Hãy nấu chín kỹ đến nhiệt độ an toàn; rửa tay và dụng cụ sau khi tiếp xúc.'
       : undefined;
