@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/Banner';
@@ -10,6 +10,7 @@ import { Button } from '@/components/Button';
 import { Checkbox } from '@/components/Checkbox';
 import { Field } from '@/components/Field';
 import { Icon } from '@/components/Icon';
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { TextButton } from '@/components/TextButton';
 import { isApiError } from '@/api';
 import { unitName, useCatalog } from '@/features/catalog/queries';
@@ -43,22 +44,6 @@ export default function ShoppingCopy() {
   const [offline, setOffline] = useState(false);
   const [failed, setFailed] = useState(false);
   const prefilled = useRef(false);
-  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  const rowY = useRef<Record<string, number>>({});
-  const focusedRow = useRef<string | null>(null);
-  const [kbHeight, setKbHeight] = useState(0);
-  useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', (e) => {
-      setKbHeight(e.endCoordinates.height);
-      if (focusedRow.current) revealRow(focusedRow.current, 500);
-    });
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKbHeight(0));
-    return () => { show.remove(); hide.remove(); };
-  }, []);
-  // Bàn phím số che ô đang nhập: chừa chỗ ở cuối và cuộn dòng lên phía trên bàn phím.
-  function revealRow(id: string, delay = 300) {
-    setTimeout(() => scroller.current?.scrollTo({ y: Math.max(0, (rowY.current[id] ?? 0) - 120), animated: true }), delay);
-  }
 
   useEffect(() => {
     if (!list || prefilled.current) return;
@@ -72,8 +57,14 @@ export default function ShoppingCopy() {
   const selected = items.filter((i) => edits[i.id]?.keep);
   const allOn = items.length > 0 && selected.length === items.length;
 
+  function clearFailure() {
+    setOffline(false);
+    setFailed(false);
+  }
+
   function toggle(id: string, keep: boolean) {
     setEdits((e) => ({ ...e, [id]: { ...e[id], keep } }));
+    clearFailure();
   }
 
   function setQuantity(id: string, quantity: string) {
@@ -82,10 +73,12 @@ export default function ShoppingCopy() {
       const { [id]: _cleared, ...rest } = r;
       return rest;
     });
+    clearFailure();
   }
 
   function toggleAll() {
     setEdits((e) => Object.fromEntries(items.map((i) => [i.id, { ...e[i.id], keep: !allOn }])));
+    clearFailure();
   }
 
   function failure(err: unknown) {
@@ -121,7 +114,7 @@ export default function ShoppingCopy() {
   }
 
   return (
-    <View style={styles.screen}>
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={[styles.header, { paddingTop: top + 8 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.back} onPress={() => router.back()}>
           <Icon name="chevronLeft" />
@@ -132,7 +125,7 @@ export default function ShoppingCopy() {
         </View>
       </View>
 
-      <ScrollView ref={scroller} contentContainerStyle={[styles.content, kbHeight ? { paddingBottom: kbHeight + 24 } : null]} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView testID="copy-scroller" contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {offline ? (
           <View style={styles.offline}>
             <Banner message={OFFLINE_MSG} />
@@ -143,11 +136,24 @@ export default function ShoppingCopy() {
 
         {list ? (
           <>
-            <Field label="Tên danh sách" value={name} onChangeText={(v) => { setName(v); setErrors((e) => ({ ...e, name: undefined })); }} error={errors.name} />
+            <Field
+              label="Tên danh sách"
+              value={name}
+              onChangeText={(v) => {
+                setName(v);
+                setErrors((e) => ({ ...e, name: undefined }));
+                clearFailure();
+              }}
+              error={errors.name}
+            />
             <Field
               label="Dự kiến mua *"
               value={dateText}
-              onChangeText={(v) => { setDateText(v); setErrors((e) => ({ ...e, date: undefined })); }}
+              onChangeText={(v) => {
+                setDateText(v);
+                setErrors((e) => ({ ...e, date: undefined }));
+                clearFailure();
+              }}
               keyboardType="numbers-and-punctuation"
               placeholder="dd/MM/yyyy"
               error={errors.date}
@@ -162,7 +168,7 @@ export default function ShoppingCopy() {
               const edit = edits[item.id];
               const on = !!edit?.keep;
               return (
-                <View key={item.id} style={styles.rowWrap} onLayout={(e) => { rowY.current[item.id] = e.nativeEvent.layout.y; }}>
+                <View key={item.id} style={styles.rowWrap}>
                   <View style={styles.row}>
                     <View style={styles.check}>
                       <Checkbox label={item.name} checked={on} onChange={(v) => toggle(item.id, v)} />
@@ -175,8 +181,6 @@ export default function ShoppingCopy() {
                         keyboardType="decimal-pad"
                         value={edit?.quantity ?? ''}
                         onChangeText={(v) => setQuantity(item.id, v)}
-                        onFocus={() => { focusedRow.current = item.id; revealRow(item.id, 500); }}
-                        onBlur={() => { focusedRow.current = null; }}
                         style={styles.qtyInput}
                       />
                     </View>
@@ -188,14 +192,14 @@ export default function ShoppingCopy() {
             })}
           </>
         ) : null}
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       {list ? (
         <BottomCtaBar>
           <Button label={`Tạo (${selected.length} mặt hàng)`} disabled={selected.length === 0} loading={saving} onPress={() => void create()} />
         </BottomCtaBar>
       ) : null}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

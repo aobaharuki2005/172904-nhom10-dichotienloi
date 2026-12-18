@@ -1,10 +1,10 @@
-import { render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 
 import { BottomSheet } from '@/components/BottomSheet';
 import { StatusChip } from '@/components/StatusChip';
 import { Button } from '@/components/Button';
 import { expiryChip, itemStatusLabel, listStatusChip, LOCATION_LABEL } from '@/features/fridge/status';
-import { Text } from 'react-native';
+import { Dimensions, Keyboard, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const metrics = { frame: { x: 0, y: 0, width: 375, height: 812 }, insets: { top: 44, left: 0, right: 0, bottom: 34 } };
@@ -47,5 +47,36 @@ describe('component dùng chung', () => {
   it('Button có icon vẫn truy cập được theo nhãn', async () => {
     await render(<Button label="Chia sẻ" icon="share" onPress={() => {}} />);
     expect(screen.getByRole('button', { name: 'Chia sẻ' })).toBeTruthy();
+  });
+
+  it('BottomSheet thu nhỏ theo bàn phím để không cắt tiêu đề dưới thanh trạng thái và chừa chỗ cho nút cuối', async () => {
+    type Handler = (e: { endCoordinates: { height: number } }) => void;
+    const handlers: Record<string, Handler[]> = {};
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((name: string, cb: Handler) => {
+      (handlers[name] ??= []).push(cb);
+      return { remove: jest.fn() };
+    }) as never);
+    const style = () =>
+      [screen.getByTestId('bottom-sheet').props.style]
+        .flat(3)
+        .reduce((acc: Record<string, unknown>, s) => ({ ...acc, ...(s && typeof s === 'object' ? s : {}) }), {});
+    try {
+      await render(
+        <SafeAreaProvider initialMetrics={metrics}><BottomSheet visible title="Tạo danh sách mới" onClose={() => {}}><Text>Nội dung</Text></BottomSheet></SafeAreaProvider>,
+      );
+      const windowHeight = Dimensions.get('window').height;
+      expect(style().maxHeight).toBeCloseTo(Math.min(windowHeight * 0.92, windowHeight - 44));
+      expect(style().paddingBottom).toBe(50);
+
+      await act(async () => handlers.keyboardDidShow.forEach((cb) => cb({ endCoordinates: { height: 300 } })));
+      expect(style().maxHeight).toBeCloseTo(Math.min(windowHeight * 0.92, windowHeight - 300 - 44));
+      expect(style().paddingBottom).toBe(16);
+
+      await act(async () => handlers.keyboardDidHide.forEach((cb) => cb({ endCoordinates: { height: 0 } })));
+      expect(style().paddingBottom).toBe(50);
+      expect(style().maxHeight).toBeCloseTo(Math.min(windowHeight * 0.92, windowHeight - 44));
+    } finally {
+      jest.restoreAllMocks();
+    }
   });
 });

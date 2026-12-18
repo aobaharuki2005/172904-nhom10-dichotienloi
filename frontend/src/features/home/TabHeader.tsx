@@ -1,15 +1,18 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useSessionStore } from '@/api';
 import { AppHeader } from '@/components/AppHeader';
 import { Banner } from '@/components/Banner';
 import { Dialog } from '@/components/Dialog';
 import { AccountSheet } from '@/features/home/AccountSheet';
 import { LOGOUT_MSG, logout } from '@/features/auth/logout';
 import { SpaceSheet } from '@/features/home/SpaceSheet';
+import { getHeaderCache, rememberHeader, type HeaderCache } from '@/features/home/headerCache';
 import { useActiveSpace, useProfile, useSpaces, useUnreadCount } from '@/features/home/queries';
 import { loadErrorMessage } from '@/features/home/loadError';
+import { useRefetchOnFocus } from '@/features/shared/useRefetchOnFocus';
 
 const ROLE_LABEL = { leader: 'Trưởng nhóm', member: 'Thành viên' } as const;
 
@@ -19,12 +22,39 @@ export function TabHeader({ title }: { title?: string }) {
   const profile = useProfile();
   const spaces = useSpaces();
   const unread = useUnreadCount();
+  const userId = useSessionStore((s) => s.session?.userId);
+  const [cached, setCached] = useState<HeaderCache | null>(null);
   const [spaceSheet, setSpaceSheet] = useState(false);
   const [account, setAccount] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  const spaceName = space ? (space.kind === 'personal' ? 'Cá nhân' : space.name) : undefined;
+  const liveSpaceName = space ? (space.kind === 'personal' ? 'Cá nhân' : space.name) : undefined;
+  const liveName = profile.data?.fullName;
+
+  useEffect(() => {
+    if (!userId) {
+      setCached(null);
+      return;
+    }
+    let cancelled = false;
+    getHeaderCache(userId).then((value) => {
+      if (!cancelled) setCached(value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId || (!liveName && !liveSpaceName)) return;
+    void rememberHeader(userId, { fullName: liveName, spaceName: liveSpaceName });
+  }, [userId, liveName, liveSpaceName]);
+
+  useRefetchOnFocus(unread.refetch);
+
+  const spaceName = liveSpaceName ?? cached?.spaceName;
+  const avatarName = liveName ?? cached?.fullName;
   const subtitle = space
     ? space.kind === 'personal'
       ? 'Cá nhân'
@@ -38,7 +68,7 @@ export function TabHeader({ title }: { title?: string }) {
       <AppHeader
         title={title}
         spaceName={spaceName ?? (loadError ? '—' : undefined)}
-        avatarName={profile.data?.fullName}
+        avatarName={avatarName}
         avatarObjectId={profile.data?.avatarObjectId}
         hasUnread={(unread.data ?? 0) > 0}
         onPressSpace={() => setSpaceSheet(true)}
@@ -62,7 +92,7 @@ export function TabHeader({ title }: { title?: string }) {
       <AccountSheet
         visible={account}
         onClose={() => setAccount(false)}
-        name={profile.data?.fullName ?? ''}
+        name={avatarName ?? ''}
         subtitle={subtitle}
         onProfile={() => {
           setAccount(false);
