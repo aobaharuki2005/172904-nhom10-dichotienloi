@@ -1,7 +1,7 @@
 # Bộ dữ liệu hoạt cảnh nấu ăn
 
 Xuất từ cùng renderer mà app dùng ở từng bước công thức. Gói gồm 100 mã thao tác,
-103 cặp GIF và PNG xem trước, 11 sprite nguyên liệu nguồn và các lớp trong suốt
+104 cặp GIF và PNG xem trước, 12 sprite nguyên liệu nguồn và các lớp trong suốt
 của clip cắt rau. GIF phát một lượt. Lượng, thời gian và mức lửa thật vẫn nằm
 trong câu hướng dẫn gốc.
 
@@ -30,6 +30,6 @@ output/pixel-dataset-env/bin/python frontend/scripts/pixel-dataset/export.py out
 
 App dựng trực tiếp bằng `buildCookingScript` và `buildCookingScene`. Gói xuất
 dùng để duyệt hoạt cảnh và làm đầu vào cho công cụ đồ họa. Bản vẽ chi tiết có
-ở cắt, thái lát và cắt khúc cho hai loại rau. Các thao tác còn lại dùng phong
+ở cắt, thái lát và cắt khúc cho hai loại rau, rắc gia vị và chỉnh bốn trạng thái bếp. Các thao tác còn lại dùng phong
 cách 64×44 sẵn có. Sprite tách lớp và điểm neo dụng cụ hiện chỉ có ở mẫu cắt
 rau, mỗi dụng cụ khác xuất hiện trong các khung hình hoàn chỉnh.

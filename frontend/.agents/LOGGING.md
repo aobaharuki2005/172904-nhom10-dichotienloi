@@ -1009,3 +1009,8 @@ Gemini trả hai công thức demo trong không gian Cá nhân của Hiếu. Mae
 - Thêm lệnh xuất bộ dữ liệu offline, giữ ID và từ đồng nghĩa từ bộ nhận diện hiện tại. Kiểm tra 103 GIF động khác nhau, đường dẫn manifest và việc ghép lại PNG từ sprite của hai clip cắt rau.
 - Mẩu rau chỉ xuất hiện sau khi dao hạ. Cắt khúc tạo ít mẩu hơn với kích thước lớn hơn cắt nhỏ. Đã đối chiếu ảnh tĩnh của bốn clip mẫu.
 - Bộ test Jest chạy với `--forceExit` sau khi suite dùng chung báo còn handle mở. ZIP đã kiểm tra đọc được.
+
+### 18/12/2026 · Clip cận cảnh gia vị và chỉnh bếp
+
+- Tách lớp bếp và đầu bếp để dùng chung cho cắt rau, rắc gia vị và chỉnh bếp. Rắc muối và tiêu khác lớp hạt, giữ chuyển động thìa. Chỉnh bếp đổi mức lửa cùng thời điểm với dấu trên núm.
+- Đã xuất lại 100 thao tác thành 104 GIF động khác nhau và kiểm tra ZIP. Bundle iOS trả HTTP 200. Đã nạp Metro trên hai simulator và chụp màn Trang chủ sau khi app mở.

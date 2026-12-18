@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { actionInstruction, buildCookingScript, COOKING_ACTIONS, detectCookingAction } from '@/features/cooking/actions';
 import { CookingCoach } from '@/features/cooking/CookingCoach';
 import { ingredientKind, ingredientPalette } from '@/features/cooking/ingredients';
-import { buildCookingScene, SCENE_HEIGHT, SCENE_WIDTH } from '@/features/cooking/scene';
+import { buildCookingScene } from '@/features/cooking/scene';
 
 const recipe = {
   name: 'Rau củ xào',
@@ -21,9 +21,9 @@ it('has 100 valid clips with bounded geometry and moving frames', () => {
     const frames = Array.from({ length: action.frameCount }, (_, frame) => buildCookingScene(action.id, frame));
     clips.add(JSON.stringify(frames));
     expect(new Set(frames.map((frame) => JSON.stringify(frame.runs))).size).toBeGreaterThan(1);
-    for (const { runs } of frames) {
+    for (const { width, height, runs } of frames) {
       expect(runs.length).toBeGreaterThan(50);
-      expect(runs.every(({ x, y, w, h }) => x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= SCENE_WIDTH && y + h <= SCENE_HEIGHT)).toBe(true);
+      expect(runs.every(({ x, y, w, h }) => x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width && y + h <= height)).toBe(true);
     }
   }
   expect(clips.size).toBe(100);
@@ -55,7 +55,19 @@ it('detects specific Vietnamese actions and keeps original text and source quant
 it('reuses the cutting motion with another ingredient and differentiates heat levels', () => {
   const frame = (name: string) => buildCookingScene('dice', 3, ingredientPalette(name), ingredientKind(name)).runs;
   expect(frame('Cà rốt')).not.toEqual(frame('Cà chua'));
-  expect(buildCookingScene('turn-off', 5).runs).not.toEqual(buildCookingScene('high-heat', 5).runs);
+  const stoveLevels = (frame: number) => (['turn-off', 'low-heat', 'medium-heat', 'high-heat'] as const)
+    .map((action) => buildCookingScene(action, frame).runs.filter(({ color }) => color === '#75D7E8')
+      .reduce((area, { w, h }) => area + w * h, 0));
+  expect(stoveLevels(0)).toEqual([28, 0, 0, 0]);
+  expect(stoveLevels(5)).toEqual([0, 12, 28, 44]);
+  const salt = buildCookingScene('sprinkle', 4, ingredientPalette('Muối'));
+  const pepper = buildCookingScene('sprinkle', 4, ingredientPalette('Tiêu'));
+  const withoutGrains = (scene: typeof salt, name: string) => {
+    const { main, light } = ingredientPalette(name);
+    return scene.runs.filter(({ color }) => color !== main && color !== light);
+  };
+  expect(salt.runs).not.toEqual(pepper.runs);
+  expect(withoutGrains(salt, 'Muối')).toEqual(withoutGrains(pepper, 'Tiêu'));
 });
 
 it('opens the matching clip directly and advances frames and recipe steps', async () => {

@@ -168,3 +168,8 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 
 - Xuất được 100 thao tác và 103 GIF/PNG từ renderer của app. Hai mẫu cắt rau có lớp nguồn riêng để thay nguyên liệu, còn các lớp tay và dao dùng chung.
 - TypeScript đạt. Jest đạt 87 suite, 718 test. Kịch bản kiểm lại trên simulator có trong TESTER.md.
+
+### Clip cận cảnh gia vị và chỉnh bếp
+
+- Bộ xuất tăng lên 104 GIF và 12 sprite nguyên liệu. App dùng cảnh cận 96×60 cho rắc muối, rắc tiêu và bốn trạng thái bếp.
+- iPhone và iPad staging đã mở được màn Trang chủ từ Metro 8087. Backend trả sẵn sàng qua HTTPS.

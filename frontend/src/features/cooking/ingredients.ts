@@ -74,6 +74,9 @@ export function ingredientKind(name: string): IngredientKind {
 }
 
 export function ingredientPalette(name: string): PaletteColor {
+  const normalized = normalizeVi(name);
+  if (has(normalized, 'muoi')) return { main: '#DCE6DF', dark: '#8CA49E', light: '#FFFDF0' };
+  if (hasAny(normalized, ['tieu', 'pepper'])) return { main: '#4A3630', dark: '#281F21', light: '#946451' };
   return INGREDIENT_PALETTE[ingredientKind(name)];
 }
 

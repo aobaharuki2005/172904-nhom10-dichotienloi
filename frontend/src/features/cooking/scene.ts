@@ -1,3 +1,4 @@
+import { buildSprinkleScene, buildStoveScene } from './stoveScene';
 import { buildLeafyCutScene } from './cutScene';
 import { COOKING_ACTIONS, type CookingActionId, type CookingEffect } from './actions';
 import { INGREDIENT_PALETTE, type IngredientKind, type PaletteColor } from './ingredients';
@@ -338,9 +339,9 @@ function drawIngredient(c: PixelCanvas, kind: IngredientKind, x: number, y: numb
   c.sprite(x, y, glyphs[kind], map, scale);
 }
 
-export function buildIngredientSprite(kind: IngredientKind): CookingScene {
+export function buildIngredientSprite(kind: IngredientKind, palette: PaletteColor): CookingScene {
   const canvas = new PixelCanvas();
-  drawIngredient(canvas, kind, 0, 0, INGREDIENT_PALETTE[kind]);
+  drawIngredient(canvas, kind, 0, 0, palette);
   return { width: 8, height: 5, runs: canvas.toRuns() };
 }
 
@@ -1033,6 +1034,13 @@ export function buildCookingScene(
   if ((action === 'chop' || action === 'slice' || action === 'chunks') &&
       (kind === 'mustard-greens' || kind === 'water-spinach')) {
     return buildLeafyCutScene(f, kind, action === 'slice', action === 'chunks');
+  }
+  switch (action) {
+    case 'sprinkle': return buildSprinkleScene(f, palette);
+    case 'turn-off': return buildStoveScene(f, 0);
+    case 'low-heat': return buildStoveScene(f, 1);
+    case 'medium-heat': return buildStoveScene(f, 2);
+    case 'high-heat': return buildStoveScene(f, 3);
   }
   const c = new PixelCanvas();
   drawKitchen(c);

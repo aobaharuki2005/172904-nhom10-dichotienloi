@@ -2,7 +2,7 @@ const path = require('node:path');
 
 const compiled = process.argv[2];
 const { COOKING_ACTIONS, COOKING_ACTION_ALIASES, buildCookingScript } = require(path.join(compiled, 'actions.js'));
-const { INGREDIENT_PALETTE, ingredientKind, normalizeVi } = require(path.join(compiled, 'ingredients.js'));
+const { ingredientKind, ingredientPalette, normalizeVi } = require(path.join(compiled, 'ingredients.js'));
 const { buildLeafyCutLayers } = require(path.join(compiled, 'cutScene.js'));
 const { buildCookingScene, buildIngredientSprite } = require(path.join(compiled, 'scene.js'));
 
@@ -17,10 +17,11 @@ const ingredients = [
   ['dau-phu', 'Đậu phụ', ['Đậu hũ']],
   ['banh-mi', 'Bánh mì', []],
   ['muoi', 'Muối', []],
+  ['tieu', 'Tiêu', ['Hạt tiêu']],
   ['nuoc', 'Nước', []],
 ].map(([id, name, aliases]) => {
   const kind = ingredientKind(name);
-  return { id, name, aliases, kind, palette: INGREDIENT_PALETTE[kind], sprite: buildIngredientSprite(kind) };
+  return { id, name, aliases, kind, palette: ingredientPalette(name), sprite: buildIngredientSprite(kind, ingredientPalette(name)) };
 });
 
 const defaultSubjects = {
@@ -37,7 +38,9 @@ const specificSubjects = {
 const aliasesById = new Map(COOKING_ACTION_ALIASES.map(({ id, aliases }) => [id, aliases]));
 const actions = Object.values(COOKING_ACTIONS).map(action => {
   const sample = specificSubjects[action.id] ?? defaultSubjects[action.motion ?? action.id];
-  const ids = ['chop', 'slice', 'chunks'].includes(action.id) ? ['rau-cai', 'rau-muong'] : [sample];
+  let ids = [sample];
+  if (['chop', 'slice', 'chunks'].includes(action.id)) ids = ['rau-cai', 'rau-muong'];
+  if (action.id === 'sprinkle') ids = ['muoi', 'tieu'];
   return {
     ...action,
     aliases: aliasesById.get(action.id),
