@@ -1,5 +1,7 @@
 # Prompt dựng bộ dữ liệu hoạt cảnh nấu ăn pixel
 
+Sao chép từ đoạn “Bạn là họa sĩ…” đến cuối tệp và gửi kèm [ảnh tham chiếu nét vẽ](assets/pixel-cooking-art-reference.png) cùng [GIF của bản đang chạy](assets/pixel-cut-rau-cai-rau-muong.gif).
+
 Bạn là họa sĩ pixel art kiêm kỹ sư dữ liệu hoạt cảnh cho app **Đi chợ tiện lợi**. Hãy tạo một bộ dữ liệu dùng trực tiếp trong app, gồm **100 thao tác đã dựng trước, một bộ đạo cụ và bộ vật thể nguyên liệu độc lập**. Khi AI gợi ý một công thức, app đọc từng bước và phát đúng clip ngay bên dưới lời hướng dẫn. Người dùng chỉ chọn công thức và qua bước kế tiếp. Bộ 100 thao tác là dữ liệu nội bộ.
 
 Tôi sẽ gửi kèm ảnh tham chiếu đầu bếp và ảnh so sánh cắt rau cải với cắt rau muống. Nếu có mã nguồn, đọc `frontend/src/features/cooking/actions.ts`, `variants.ts`, `ingredients.ts`, `scene.ts` và `cutScene.ts` trước. Giữ mã thao tác hiện có để app tiếp tục dùng được. Hãy báo cụ thể các đầu vào còn thiếu, rồi vẫn dựng thử hai clip mẫu với cùng quy ước bên dưới.

@@ -21,3 +21,8 @@
 - Kiểm ánh xạ bước gốc, phủ định, điều chỉnh nhiệt, sprite rau cải và rau muống, tiến độ phát và chế độ giảm chuyển động.
 - Thử mở theo đường **Gợi ý AI → Xem cách nấu** và **Chi tiết công thức → Xem hướng dẫn nấu bằng hình** trên điện thoại và máy tính bảng.
 - Deploy phần frontend từ worktree đã commit lên Metro staging dùng API HTTPS hiện có. Kiểm app nạp gói mới trên các simulator trước khi báo kết quả.
+
+## Tham chiếu và staging
+
+- [Ảnh tham chiếu nét vẽ](../../frontend/assets/pixel-cooking-art-reference.png) và [GIF từ renderer](../../frontend/assets/pixel-cut-rau-cai-rau-muong.gif). [Prompt dựng bộ dữ liệu](../../frontend/pixel-cooking-dataset-prompt.md).
+- Metro staging cổng 8087 chạy mã đã commit và dùng API HTTPS trên VM. Gemini trên staging đã trả về “Canh rau cải · Demo clip” và “Rau muống xào · Demo clip” của tài khoản demo. iPhone 18 Pro đã mở từ kết quả AI, tự phát clip, xem lại và chuyển khung. TypeScript và 718 test frontend đạt.
