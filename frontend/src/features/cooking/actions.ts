@@ -210,10 +210,14 @@ const BASE_TERMS = {
   plate: 'bày ra đĩa|bày ra|múc ra|trình bày|cho ra đĩa',
 } satisfies Record<BaseCookingAction, string>;
 
-const ACTION_TERMS = [
+export const COOKING_ACTION_ALIASES = [
   ...ACTION_VARIANTS.map(([id, , , terms]) => [id, terms] as const),
   ...Object.entries(BASE_TERMS) as [BaseCookingAction, string][],
-].flatMap(([id, terms]) => terms.split('|').map((term) => ({ id, term: normalizeVi(term) })));
+].map(([id, terms]) => ({ id, aliases: terms.split('|') }));
+
+const ACTION_TERMS = COOKING_ACTION_ALIASES.flatMap(({ id, aliases }) =>
+  aliases.map((term) => ({ id, term: normalizeVi(term) })),
+);
 
 
 export interface IngredientCue {

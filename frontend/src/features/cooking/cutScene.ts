@@ -12,7 +12,9 @@ const skinShadow = '#BA785F';
 const apron = '#E8D9AA';
 const jacket = '#4C7960';
 
-export function buildLeafyCutScene(frame: number, kind: Leaf, thin: boolean): CookingScene {
+export function buildLeafyCutLayers(frame: number, kind: Leaf, thin: boolean, chunks = false) {
+  const width = 96;
+  const height = 60;
   const runs: SceneRun[] = [];
   const rect = (x: number, y: number, w: number, h: number, color: string) => runs.push({ x, y, w, h, color });
   function shape(points: readonly Point[], color: string) {
@@ -41,6 +43,7 @@ export function buildLeafyCutScene(frame: number, kind: Leaf, thin: boolean): Co
   rect(7, 56, 21, 1, '#AC724B');
   rect(69, 53, 21, 1, '#AC724B');
 
+  const chefStart = runs.length;
   // Silhouette, sleeve and apron.
   shape([[7, 13], [14, 7], [33, 7], [40, 13], [40, 25], [33, 30], [34, 34],
     [45, 38], [46, 56], [4, 56], [5, 38], [13, 32], [13, 27], [7, 23]], outline);
@@ -64,6 +67,7 @@ export function buildLeafyCutScene(frame: number, kind: Leaf, thin: boolean): Co
   shape([[40, 38], [86, 38], [92, 48], [90, 50], [38, 50], [35, 47]], '#E2BA7C');
   rect(43, 47, 41, 1, '#C79959');
 
+  const ingredientStart = runs.length;
   const palette = INGREDIENT_PALETTE[kind];
   const press = frame === 4 || frame === 5 ? 1 : 0;
   if (kind === 'mustard-greens') {
@@ -86,19 +90,23 @@ export function buildLeafyCutScene(frame: number, kind: Leaf, thin: boolean): Co
     rect(54, 43, 1, 1, '#EBE6B3');
   }
 
+  const piecesStart = runs.length;
   // The cut end separates on impact, with a cross-section for water spinach.
-  for (let i = 0; i < (frame >= 5 ? 3 : 1); i++) {
-    const x = 43 + i * (thin ? 3 : 4) - press;
+  const pieceWidth = chunks ? 5 : thin ? 2 : 3;
+  const pieceCount = frame < 4 ? 0 : frame === 4 ? 1 : chunks ? 2 : 3;
+  for (let i = 0; i < pieceCount; i++) {
+    const x = 43 + i * (pieceWidth + 1) - press;
     if (kind === 'water-spinach') {
-      rect(x, 44 + i % 2, 3, 2, palette.dark);
+      rect(x, 44 + i % 2, chunks ? 5 : 3, 2, palette.dark);
       rect(x + 1, 44 + i % 2, 1, 1, '#E6E6AA');
     } else {
-      rect(x, 44 + i % 2, thin ? 2 : 3, 3, palette.main);
-      rect(x, 45 + i % 2, thin ? 2 : 3, 1, palette.light);
+      rect(x, 44 + i % 2, pieceWidth, 3, palette.main);
+      rect(x, 45 + i % 2, pieceWidth, 1, palette.light);
     }
   }
 
-  const height = LEAF_CUT_HEIGHTS[frame % LEAF_CUT_HEIGHTS.length];
+  const holdingHandStart = runs.length;
+  const knifeHeight = LEAF_CUT_HEIGHTS[frame % LEAF_CUT_HEIGHTS.length];
   const knifeX = 46 + (thin ? 1 : 0);
   // Holding hand stays on the uncut part, with curled fingers.
   shape([[34, 33], [40, 35], [56, 34], [64, 36], [66, 39], [64, 42],
@@ -108,17 +116,36 @@ export function buildLeafyCutScene(frame: number, kind: Leaf, thin: boolean): Co
   rect(60, 38, 2, 1, skinShadow);
   rect(63, 38, 1, 2, skinShadow);
 
-  shape([[23, 32], [26, 29], [knifeX - 7, height + 2], [knifeX - 2, height + 2],
-    [knifeX, height + 5], [knifeX - 5, height + 7], [27, 38]], skinShadow);
-  shape([[24, 32], [26, 31], [knifeX - 5, height + 3], [knifeX - 1, height + 3],
-    [knifeX - 3, height + 5], [27, 36]], skin);
-  rect(knifeX - 5, height + 3, 7, 3, '#5F4031');
-  rect(knifeX - 3, height + 4, 1, 1, '#D7A574');
-  shape([[knifeX + 2, height + 1], [knifeX + 15, height + 2], [knifeX + 12, height + 8],
-    [knifeX + 2, height + 8]], '#51635F');
-  shape([[knifeX + 3, height + 2], [knifeX + 14, height + 3], [knifeX + 11, height + 7],
-    [knifeX + 3, height + 7]], '#C2D9CF');
-  rect(knifeX + 3, height + 7, 9, 1, '#F3F9DD');
+  const cuttingHandStart = runs.length;
+  shape([[23, 32], [26, 29], [knifeX - 7, knifeHeight + 2], [knifeX - 2, knifeHeight + 2],
+    [knifeX, knifeHeight + 5], [knifeX - 5, knifeHeight + 7], [27, 38]], skinShadow);
+  shape([[24, 32], [26, 31], [knifeX - 5, knifeHeight + 3], [knifeX - 1, knifeHeight + 3],
+    [knifeX - 3, knifeHeight + 5], [27, 36]], skin);
+  const knifeStart = runs.length;
+  rect(knifeX - 5, knifeHeight + 3, 7, 3, '#5F4031');
+  rect(knifeX - 3, knifeHeight + 4, 1, 1, '#D7A574');
+  shape([[knifeX + 2, knifeHeight + 1], [knifeX + 15, knifeHeight + 2], [knifeX + 12, knifeHeight + 8],
+    [knifeX + 2, knifeHeight + 8]], '#51635F');
+  shape([[knifeX + 3, knifeHeight + 2], [knifeX + 14, knifeHeight + 3], [knifeX + 11, knifeHeight + 7],
+    [knifeX + 3, knifeHeight + 7]], '#C2D9CF');
+  rect(knifeX + 3, knifeHeight + 7, 9, 1, '#F3F9DD');
 
-  return { width: 96, height: 60, runs };
+  return {
+    width, height,
+    layers: {
+      kitchen: runs.slice(0, chefStart),
+      chefAndBoard: runs.slice(chefStart, ingredientStart),
+      ingredient: runs.slice(ingredientStart, piecesStart),
+      cutPieces: runs.slice(piecesStart, holdingHandStart),
+      holdingHand: runs.slice(holdingHandStart, cuttingHandStart),
+      cuttingHand: runs.slice(cuttingHandStart, knifeStart),
+      knife: runs.slice(knifeStart),
+    },
+    anchors: { ingredient: [53, 43], knife: [knifeX, knifeHeight + 4] },
+  };
+}
+
+export function buildLeafyCutScene(frame: number, kind: Leaf, thin: boolean, chunks = false): CookingScene {
+  const { width, height, layers } = buildLeafyCutLayers(frame, kind, thin, chunks);
+  return { width, height, runs: Object.values(layers).flat() };
 }

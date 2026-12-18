@@ -96,3 +96,4 @@ Phạm vi: các commit `e95a394`…`1fdf33f` (nhật ký quản trị D10, mở 
 ## Hướng dẫn nấu bằng hình
 
 - Còn kiểm trên thiết bị với Reduce Motion, xoay màn hình và tăng cỡ chữ. Với Reduce Motion, clip cần ở khung tĩnh và nút Khung tiếp vẫn dùng được.
+- **PIXEL-DATASET:** từ công thức rau muống, mở bước “Cắt khúc rau muống” và so với “Cắt rau muống”. Mong đợi clip tự phát, mẩu rau chỉ xuất hiện sau nhịp dao đầu và cắt khúc cho mẩu lớn hơn. Kiểm thử bộ xuất và Jest đã đạt, chưa thử thay đổi này trên simulator.

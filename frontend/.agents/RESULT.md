@@ -163,3 +163,8 @@ Nguyên tắc: xếp theo mức khó và mức phụ thuộc thao tác trực ti
 ## 18/12/2026 · Hướng dẫn nấu bằng hình
 
 Chi tiết công thức và gợi ý AI mở được trình minh họa pixel theo bước. Thư viện có 100 thao tác, thay nguyên liệu và xem từng khung hình.
+
+### Bộ dữ liệu pixel nấu ăn
+
+- Xuất được 100 thao tác và 103 GIF/PNG từ renderer của app. Hai mẫu cắt rau có lớp nguồn riêng để thay nguyên liệu, còn các lớp tay và dao dùng chung.
+- TypeScript đạt. Jest đạt 87 suite, 718 test. Kịch bản kiểm lại trên simulator có trong TESTER.md.

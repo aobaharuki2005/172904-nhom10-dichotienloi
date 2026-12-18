@@ -1003,3 +1003,9 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 ### Staging HTTPS · Clip tự phát
 
 Gemini trả hai công thức demo trong không gian Cá nhân của Hiếu. Maestro xác nhận iPhone 18 Pro mở từ nút Xem cách nấu, chuyển sang cắt rau cải, tự phát một lượt, xem lại và chuyển khung. iPad mini mở rau muống từ cùng kết quả, chuyển bước và xác nhận nút Xem lại clip sau lượt tự phát. Metro staging dùng cổng 8087.
+
+### 18/12/2026 · Xuất bộ dữ liệu pixel
+
+- Thêm lệnh xuất bộ dữ liệu offline, giữ ID và từ đồng nghĩa từ bộ nhận diện hiện tại. Kiểm tra 103 GIF động khác nhau, đường dẫn manifest và việc ghép lại PNG từ sprite của hai clip cắt rau.
+- Mẩu rau chỉ xuất hiện sau khi dao hạ. Cắt khúc tạo ít mẩu hơn với kích thước lớn hơn cắt nhỏ. Đã đối chiếu ảnh tĩnh của bốn clip mẫu.
+- Bộ test Jest chạy với `--forceExit` sau khi suite dùng chung báo còn handle mở. ZIP đã kiểm tra đọc được.

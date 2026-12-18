@@ -338,6 +338,12 @@ function drawIngredient(c: PixelCanvas, kind: IngredientKind, x: number, y: numb
   c.sprite(x, y, glyphs[kind], map, scale);
 }
 
+export function buildIngredientSprite(kind: IngredientKind): CookingScene {
+  const canvas = new PixelCanvas();
+  drawIngredient(canvas, kind, 0, 0, INGREDIENT_PALETTE[kind]);
+  return { width: 8, height: 5, runs: canvas.toRuns() };
+}
+
 /** Mẩu nguyên liệu đã cắt: các cụm 2×2/3×2 nhỏ rải trên thớt/chảo/bát. */
 function drawBits(c: PixelCanvas, x: number, y: number, count: number, palette: PaletteColor, phase = 0, spread = 9): void {
   for (let i = 0; i < count; i++) {
@@ -1026,7 +1032,7 @@ export function buildCookingScene(
   const f = ((Math.floor(frame) % def.frameCount) + def.frameCount) % def.frameCount;
   if ((action === 'chop' || action === 'slice' || action === 'chunks') &&
       (kind === 'mustard-greens' || kind === 'water-spinach')) {
-    return buildLeafyCutScene(f, kind, action === 'slice');
+    return buildLeafyCutScene(f, kind, action === 'slice', action === 'chunks');
   }
   const c = new PixelCanvas();
   drawKitchen(c);
