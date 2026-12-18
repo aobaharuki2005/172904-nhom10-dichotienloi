@@ -45,6 +45,7 @@ type Input struct {
 	Servings     int    `json:"servings"`
 	Limit        int    `json:"limit"`
 	ExpiringOnly bool   `json:"expiringOnly,omitempty"`
+	Preferences  string `json:"preferences,omitempty"`
 }
 type Item struct {
 	Recipe planning.Recipe `json:"recipe"`
@@ -73,6 +74,10 @@ func (in Input) plannerInput() planning.SuggestionInput {
 	return planning.SuggestionInput{Date: in.Date, MealSlot: in.MealSlot, Servings: in.Servings, Limit: in.Limit, ExpiringOnly: in.ExpiringOnly}
 }
 func (s *Service) normalize(in *Input) error {
+	in.Preferences = strings.TrimSpace(in.Preferences)
+	if in.Preferences != "" && !boundedText(in.Preferences, maxPreferencesRunes) {
+		return platform.Invalid("Yêu cầu về món ăn tối đa 300 ký tự")
+	}
 	if in.Servings < 1 || in.Servings > 20 || in.Limit < 1 || in.Limit > 10 {
 		return platform.Invalid("Khẩu phần từ 1–20 và số gợi ý từ 1–10")
 	}

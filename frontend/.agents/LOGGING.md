@@ -1038,3 +1038,8 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 - **PC-03 (đạt một phần)**: “Khung tiếp”, “Bước tiếp” hoạt động, giữ vị trí bước khi đổi tab, đóng modal trở lại chi tiết công thức; iPad mini hiển thị đủ bước 6/6, ảnh, chữ, nút, không cắt. Chưa kiểm nhánh Reduce Motion trực tiếp vì `simctl ui` không có tuỳ chọn này.
 - **KB-02 (đạt trên iPhone)**: tạo job AI staging `servings=2, limit=1, dinner 2026-12-20` → `ready` với “Thịt kho” và lý do “Thịt ba chỉ đang hết hạn…” (quota ngày đã dùng 3/10). Mở deep link `ai-recommendation` thấy thẻ “Gợi ý từ AI / Thịt kho / Xem cách nấu”; mở công thức không có bước thì hướng dẫn sinh 3 bước “gợi ý theo món”: “Chuẩn bị · Thịt ba chỉ”, “Luộc, nấu · Thịt ba chỉ”, “Bày ra đĩa · Thịt ba chỉ” kèm chip nguyên liệu Thịt ba chỉ/Nước mắm và hoạt cảnh tương ứng. Phần chèn guidance RAG nằm ở prompt worker (kiểm bằng unit test/log, không hiển thị trên UI).
 - **Lưu ý dev client**: nút nổi “Tools” của Expo (chỉ bản debug) nằm đè vùng nút “Đóng” của modal hướng dẫn; chạm trúng sẽ mở Dev Menu. Không phải lỗi giao diện app.
+
+### 19/12/2026 · Yêu cầu món bằng AI
+
+- Đồng bộ OpenAPI và kiểu request frontend với trường `preferences`. Job cũ hoặc request bỏ trống tiếp tục được xử lý. Retry giữ khóa khi payload không đổi, tạo khóa mới nếu sửa prompt.
+- Giữ bước xin đồng ý trước khi chuyển yêu cầu cho nhà cung cấp. Kiểm trên VM staging với prompt mẫu và yêu cầu 301 ký tự. Gemini trả job ready, API từ chối văn bản quá dài với HTTP 400.

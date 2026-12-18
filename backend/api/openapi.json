@@ -7680,7 +7680,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Opt-in gửi tên món và nguyên liệu tối thiểu tới OpenAI. Tối đa10 job/người/ngày UTC; replay không tăng quota. Job hết hạn24 giờ, provider chưa cấu hình trả503 sau kiểm quyền.",
+        "description": "Opt-in gửi tùy chọn của người dùng, tên món và nguyên liệu tối thiểu tới nhà cung cấp AI được cấu hình. Tối đa10 job/người/ngày UTC; replay không tăng quota. Job hết hạn24 giờ, provider chưa cấu hình trả503 sau kiểm quyền.",
         "requestBody": {
           "required": true,
           "content": {
@@ -15432,6 +15432,11 @@
           },
           "expiringOnly": {
             "type": "boolean"
+          },
+          "preferences": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Yêu cầu tùy chọn để xếp hạng các công thức có sẵn."
           }
         },
         "additionalProperties": false,

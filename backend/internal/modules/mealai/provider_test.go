@@ -50,6 +50,7 @@ func TestPromptBoundsRejectUnsafeProviderInput(t *testing.T) {
 		name   string
 		change func(*Prompt)
 	}{
+		{"long preferences", func(p *Prompt) { p.Preferences = strings.Repeat("đ", maxPreferencesRunes+1) }},
 		{"date", func(p *Prompt) { p.Date = "2026-02-30" }},
 		{"date absent", func(p *Prompt) { p.Date = "" }},
 		{"slot", func(p *Prompt) { p.MealSlot = "midnight" }},

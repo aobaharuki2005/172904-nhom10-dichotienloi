@@ -848,7 +848,7 @@ export interface paths {
         put?: never;
         /**
          * Yêu cầu AI xếp hạng công thức hợp lệ
-         * @description Opt-in gửi tên món và nguyên liệu tối thiểu tới OpenAI. Tối đa10 job/người/ngày UTC; replay không tăng quota. Job hết hạn24 giờ, provider chưa cấu hình trả503 sau kiểm quyền.
+         * @description Opt-in gửi tùy chọn của người dùng, tên món và nguyên liệu tối thiểu tới nhà cung cấp AI được cấu hình. Tối đa10 job/người/ngày UTC; replay không tăng quota. Job hết hạn24 giờ, provider chưa cấu hình trả503 sau kiểm quyền.
          */
         post: operations["AI01_post"];
         delete?: never;
@@ -2182,6 +2182,8 @@ export interface components {
             servings: number;
             limit: number;
             expiringOnly?: boolean;
+            /** @description Yêu cầu tùy chọn để xếp hạng các công thức có sẵn. */
+            preferences?: string;
         };
         AIRecommendationItem: {
             recipe: components["schemas"]["Recipe"];

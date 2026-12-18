@@ -146,18 +146,41 @@ it('chỉ gửi yêu cầu AI sau khi đồng ý và mở công thức được 
   try {
     await setup();
     expect(request).not.toHaveBeenCalled();
+    await fireEvent.changeText(screen.getByLabelText('Bạn muốn ăn món gì?'), '  Món ít cay, ưu tiên cà chua.  ');
     await fireEvent.press(screen.getByRole('button', { name: 'Gợi ý bằng AI' }));
     expect(request).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Đồng ý và gửi' }));
     expect(request).toHaveBeenCalledWith({
       method: 'POST', path: '/spaces/s1/ai-recommendations',
-      body: { servings: 3, limit: 5 }, idempotencyKey: expect.any(String),
+      body: { servings: 3, limit: 5, preferences: 'Món ít cay, ưu tiên cà chua.' }, idempotencyKey: expect.any(String),
     });
     await screen.findByText('Có đủ nguyên liệu.');
     await fireEvent.press(screen.getByRole('button', { name: 'Gợi ý AI: Trứng xào cà chua' }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/recipe-detail', params: { id: 'r2' } });
     await fireEvent.press(screen.getByRole('button', { name: 'Xem cách nấu: Trứng xào cà chua' }));
     expect(router.push).toHaveBeenLastCalledWith({ pathname: '/recipe-detail', params: { id: 'r2', guide: '1' } });
+  } finally {
+    request.mockRestore();
+  }
+});
+
+it('tạo khóa mới khi sửa yêu cầu món sau lỗi mạng', async () => {
+  const { api } = jest.requireActual('@/api');
+  const request = jest.spyOn(api, 'request')
+    .mockRejectedValueOnce(new ApiError({ kind: 'network', message: 'offline' }))
+    .mockResolvedValueOnce({ data: { jobId: 'j2', status: 'ready', items: [] } });
+  try {
+    await setup();
+    for (const text of ['Món ít cay', 'Món chay']) {
+      await fireEvent.changeText(screen.getByLabelText('Bạn muốn ăn món gì?'), text);
+      await fireEvent.press(screen.getByRole('button', { name: 'Gợi ý bằng AI' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Đồng ý và gửi' }));
+      if (text === 'Món ít cay') await screen.findByText(/Không thể kết nối tới máy chủ/);
+    }
+    await screen.findByText('Chưa có công thức phù hợp để gợi ý.');
+    const [first, second] = request.mock.calls.map(([options]) => options as { idempotencyKey: string });
+    expect(second).toMatchObject({ body: { preferences: 'Món chay' } });
+    expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
   } finally {
     request.mockRestore();
   }

@@ -81,7 +81,7 @@ export default function RecipeSuggestionsScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         {mode !== 'emptyPantry' ? <Pill label={filterLabel(active)} selected style={styles.filterPill} /> : null}
         {query.isLoading ? (
           <ActivityIndicator style={styles.loading} color={colors.green.primary} />

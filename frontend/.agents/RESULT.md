@@ -182,3 +182,8 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 - Nhận diện câu tiếng Việt: từ khoá thao tác được chuẩn hoá bớt dấu khi lập chỉ mục, thêm `cat`/`thai` cho “Thái nhỏ” để câu “Cắt rau cải.” không rơi về “Chuẩn bị”; tên nguyên liệu viết thường giữa câu; tiêu đề bước dạng `Nhãn · Nguyên liệu`.
 - Kiểm trên iPhone 18 Pro và iPad mini (iOS 27.3, staging HTTPS, Metro 8086): thư viện 126 thao tác tìm đúng bằng từ khoá không dấu (`tat bep`, `nau chao`, `chien khong dau`, `cat hat luu`), cuộn tới cuối, phát/dừng hoạt cảnh, đổi khung, đổi nguyên liệu chỉ đổi đồ vật; cảnh báo an toàn khi rửa thịt gà sống và “Ướp · Cà rốt” không nhận nhầm ớt; công thức “Thịt kho” từ gợi ý AI mở được 3 bước gợi ý theo món; bố cục iPhone/iPad không cắt nút.
 - Đã xoá công thức kiểm thử tạm; còn kiểm Reduce Motion trực tiếp (simulator không có tuỳ chọn qua `simctl`) và Android cho thư viện 126 thao tác (ghi ở `TESTER.md`).
+
+### 19/12/2026 · Yêu cầu món bằng AI
+
+- Thêm ô “Bạn muốn ăn món gì?” ngay trên nút Gợi ý bằng AI, giới hạn 300 ký tự. Nội dung tùy chọn được chuyển đến job và dùng để xếp hạng công thức.
+- TypeScript, 730 test Jest và tích hợp worker Gemini/OpenAI đạt. API staging tiếp nhận prompt và trả kết quả có rau muống đứng đầu trong ca kiểm thử.
