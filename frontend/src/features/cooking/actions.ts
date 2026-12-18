@@ -123,14 +123,14 @@ const BASE_ACTIONS: Record<BaseCookingAction, CookingActionDef> = {
   stir: {
     id: 'stir', label: 'Xào / đảo đều', verb: 'xào đảo nguyên liệu', station: 'pan', tool: 'chảo, xẻng đảo',
     frameCount: 8, loopSec: 2.0,
-    phases: [{ at: 0, label: 'Làm nóng chảo, cho chút dầu' }, { at: 0.25, label: 'Đảo nhanh trên lửa vừa' }, { at: 0.78, label: 'Nêm nếm, tắt lửa khi vừa chín' }],
+    phases: [{ at: 0, label: 'Làm nóng chảo, cho chút dầu' }, { at: 0.25, label: 'Đảo theo mức lửa của công thức' }, { at: 0.78, label: 'Kiểm tra theo bước gốc' }],
     instruction: 'Làm nóng chảo với một chút dầu, cho {dish} ({amount}) vào đảo đều tay với mức lửa và thời gian ghi trong công thức.',
     tip: 'Lửa lớn và đảo nhanh giúp rau xào giữ màu xanh, không ra nhiều nước; không đổ dồn nguyên liệu ướt vào dầu nóng.',
   },
   boil: {
     id: 'boil', label: 'Nấu / luộc', verb: 'nấu nguyên liệu trong nồi', station: 'pot', tool: 'nồi, đũa khuấy',
     frameCount: 8, loopSec: 2.8,
-    phases: [{ at: 0, label: 'Cho nước và nguyên liệu vào nồi' }, { at: 0.25, label: 'Đun sôi' }, { at: 0.55, label: 'Hạ lửa vừa nấu chín' }, { at: 0.82, label: 'Khuấy nhẹ, kiểm tra độ chín' }],
+    phases: [{ at: 0, label: 'Cho nước và nguyên liệu vào nồi' }, { at: 0.25, label: 'Đun sôi' }, { at: 0.55, label: 'Chỉnh mức lửa theo công thức' }, { at: 0.82, label: 'Khuấy nhẹ, kiểm tra độ chín' }],
     instruction: 'Cho {dish} ({amount}) vào nồi với lượng nước ghi trong công thức. Thực hiện theo thời gian và mức nhiệt của bước gốc.',
     tip: 'Không đậy kín khi nấu canh rau xanh để giữ màu; khuấy nhẹ để nguyên liệu không dính đáy nồi.',
   },
@@ -158,8 +158,8 @@ const BASE_ACTIONS: Record<BaseCookingAction, CookingActionDef> = {
   heat: {
     id: 'heat', label: 'Bật bếp', verb: 'bật bếp và làm nóng dụng cụ', station: 'pot', tool: 'bếp, nồi/chảo',
     frameCount: 6, loopSec: 2.4,
-    phases: [{ at: 0, label: 'Vặn núm bật bếp' }, { at: 0.3, label: 'Đặt dụng cụ lên vùng nấu' }, { at: 0.65, label: 'Điều chỉnh lửa vừa' }],
-    instruction: 'Bật bếp, đặt dụng cụ nấu lên vùng nấu và điều chỉnh lửa vừa. Đợi dụng cụ nóng đều rồi mới cho {all} vào.',
+    phases: [{ at: 0, label: 'Vặn núm bật bếp' }, { at: 0.3, label: 'Đặt dụng cụ lên vùng nấu' }, { at: 0.65, label: 'Kiểm tra mức lửa' }],
+    instruction: 'Bật bếp, đặt dụng cụ nấu lên vùng nấu và chỉnh mức lửa ghi trong công thức. Cho nguyên liệu vào theo đúng thứ tự công thức.',
     tip: 'Không để tay gần lửa; lau khô đáy nồi/chảo trước khi đặt lên bếp để tránh dầu nước bắn.',
   },
   drain: {
@@ -225,6 +225,7 @@ export interface IngredientCue {
 
 export interface CookingStep {
   index: number;
+  sourceIndex: number;
   original: string;
   action: CookingActionId | null;
   ingredients: IngredientCue[];
@@ -242,14 +243,6 @@ export interface CookingScriptInput {
   ingredients: CoachIngredientInput[];
 }
 
-function cuesFor(names: string[], all: CoachIngredientInput[]): IngredientCue[] {
-  return names.map((name) => {
-    const found = all.find((item) => item.name === name) ?? all.find((item) => normalizeVi(item.name) === normalizeVi(name));
-    const display = found?.name ?? name;
-    return { name: display, amount: found?.amount?.trim() ?? '', foodId: found?.foodId, palette: ingredientPalette(display) };
-  });
-}
-
 function uniqueIngredients(list: CoachIngredientInput[], limit = 3): CoachIngredientInput[] {
   const seen = new Set<string>();
   const out: CoachIngredientInput[] = [];
@@ -263,22 +256,39 @@ function uniqueIngredients(list: CoachIngredientInput[], limit = 3): CoachIngred
   return out;
 }
 
-/** Chọn thao tác xuất hiện trước, ưu tiên cụm dài hơn khi cùng mở đầu. */
+/** Chỉ minh họa cụm chỉ dẫn đầu câu, tránh nhận nhầm danh từ hoặc thao tác bị phủ định. */
 export function detectCookingAction(step: string): CookingActionId | null {
-  const text = ` ${normalizeVi(step)} `;
-  let match: { id: CookingActionId; start: number; length: number } | undefined;
-  for (const { id, term } of ACTION_TERMS) {
-    const start = text.indexOf(` ${term} `);
-    if (start >= 0 && (!match || start < match.start || start === match.start && term.length > match.length)) {
-      match = { id, start, length: term.length };
+  const text = normalizeVi(step).replace(/^(?:(?:buoc )?\d+ |roi |sau do |tiep theo |tiep den )+/, '');
+  let match: { id: CookingActionId; term: string } | undefined;
+  for (const candidate of ACTION_TERMS) {
+    if ((text === candidate.term || text.startsWith(candidate.term + ' ')) &&
+        (!match || candidate.term.length > match.term.length)) {
+      match = candidate;
     }
+  }
+  if (match?.id === 'heat') {
+    const level = text.match(/^(?:bat bep|bat lua|bat cong tac) (?:o |muc |o muc |voi )?lua (nho|vua|trung binh|lon|to)(?: |$)/)?.[1];
+    if (level === 'nho') return 'low-heat';
+    if (level === 'vua' || level === 'trung binh') return 'medium-heat';
+    if (level === 'lon' || level === 'to') return 'high-heat';
   }
   return match?.id ?? null;
 }
 
 function findMentioned(step: string, ingredients: CoachIngredientInput[]): CoachIngredientInput[] {
   const text = ` ${normalizeVi(step)} `;
-  return uniqueIngredients(ingredients.filter((item) => text.includes(` ${normalizeVi(item.name)} `)), 4);
+  const matches = ingredients.flatMap((item) => {
+    const name = normalizeVi(item.name);
+    const index = text.indexOf(` ${name} `);
+    return name && index >= 0 ? [{ item, index, end: index + name.length }] : [];
+  }).sort((a, b) => a.index - b.index || b.end - a.end);
+  let previousEnd = -1;
+  const distinct = matches.filter(({ index, end }) => {
+    if (index < previousEnd) return false;
+    previousEnd = end;
+    return true;
+  });
+  return uniqueIngredients(distinct.map(({ item }) => item), 4);
 }
 
 function isSeasoningIngredient(item: CoachIngredientInput): boolean {
@@ -288,32 +298,51 @@ function isSeasoningIngredient(item: CoachIngredientInput): boolean {
 
 export function actionInstruction(def: CookingActionDef, ingredients: IngredientCue[]): string {
   const names = ingredients.map((ingredient) => ingredient.name).join(', ');
-  return def.instruction
-    .replaceAll('{dish}', ingredients[0]?.name ?? 'nguyên liệu')
-    .replaceAll('{all}', names || 'các nguyên liệu của bước này')
-    .replaceAll('{amount}', 'lượng ghi ở bước này');
+  const values = {
+    dish: ingredients[0]?.name ?? 'nguyên liệu',
+    all: names || 'các nguyên liệu của bước này',
+    amount: 'lượng ghi ở bước này',
+  };
+  return def.instruction.replace(/\{(dish|all|amount)\}/g, (_, key: keyof typeof values) => values[key]);
 }
 
 /** Sinh kịch bản từng bước: ánh xạ câu công thức → hành động + nguyên liệu + hướng dẫn chi tiết. */
 export function buildCookingScript(input: CookingScriptInput): CookingStep[] {
   const ingredients = input.ingredients.filter((item) => item.name.trim());
-  return (input.steps ?? []).flatMap((step) => {
+  return (input.steps ?? []).flatMap((step, sourceIndex) => {
     const text = step.trim();
     if (!text) return [];
-    const clauses = text.split(/;\s*|,?\s+(?:rồi|sau đó)\s+/iu).map((clause) => clause.trim()).filter(Boolean);
-    return clauses.every(detectCookingAction) ? clauses : [text];
-  }).map((original, index) => {
+    const boundaries = /;\s*(?:(?:rồi|sau đó)\s+)?|,?\s+(?:rồi|sau đó)\s+/giu;
+    const chunks: string[] = [];
+    let start = 0;
+    for (const boundary of text.matchAll(boundaries)) {
+      const end = boundary.index + boundary[0].length;
+      if (!detectCookingAction(text.slice(end))) continue;
+      const previous = text.slice(start, boundary.index).trim();
+      if (!previous) continue;
+      chunks.push(previous);
+      start = end;
+    }
+    chunks.push(text.slice(start).trim());
+    return chunks.map((original) => ({ original, sourceIndex }));
+  }).map(({ original, sourceIndex }, index) => {
     const detected = detectCookingAction(original);
     const washMeat = (detected === 'wash' || detected === 'rinse' || detected === 'soak') &&
       /(?:^| )(?:thit|ga song|vit song)(?: |$)/.test(normalizeVi(original));
     const action = washMeat ? null : detected;
     const mentioned = findMentioned(original, ingredients);
+    const namedLeafy = findMentioned(original, [{ name: 'Rau cải' }, { name: 'Rau muống' }]);
     const selected = mentioned.length
       ? mentioned
+      : namedLeafy.length
+        ? namedLeafy
       : action === 'season'
         ? uniqueIngredients(ingredients.filter(isSeasoningIngredient), 3)
         : [];
-    return { index, original, action, ingredients: cuesFor(selected.map((item) => item.name), ingredients) };
+    return {
+      index, sourceIndex, original, action,
+      ingredients: selected.map(({ name, amount, foodId }) => ({ name, amount: amount?.trim() ?? '', foodId, palette: ingredientPalette(name) })),
+    };
   });
 }
 

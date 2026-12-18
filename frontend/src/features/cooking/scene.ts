@@ -1,3 +1,4 @@
+import { buildLeafyCutScene } from './cutScene';
 import { COOKING_ACTIONS, type CookingActionId, type CookingEffect } from './actions';
 import { INGREDIENT_PALETTE, type IngredientKind, type PaletteColor } from './ingredients';
 
@@ -324,6 +325,8 @@ function drawIngredient(c: PixelCanvas, kind: IngredientKind, x: number, y: numb
     egg: ['.www.', 'wwwww', 'wyyyw', '.www.'],
     fish: ['...aaaa.', 'aacaaaaa', 'baaaaak.', '...aaaa.'],
     meat: ['.aaaa.', 'aacaaa', 'aaaaab', '.bbbb.'],
+    'mustard-greens': ['..bb..', '.baab.', 'baccab', '.bccb.', '..cc..'],
+    'water-spinach': ['ba....', '.ba...', '..aaa.', '..caaa', '.c...a'],
     greens: ['..g.g.', '.gagag', 'gagaag', '.gagg.', '..gg..'],
     carrot: ['.....gg', 'aaaaaag', 'caaaaab', '.aaaa..'],
     tofu: ['.cccc.', 'caaaab', 'caaaab', '.bbbb.'],
@@ -1021,6 +1024,10 @@ export function buildCookingScene(
 ): CookingScene {
   const def = COOKING_ACTIONS[action] ?? COOKING_ACTIONS.prep;
   const f = ((Math.floor(frame) % def.frameCount) + def.frameCount) % def.frameCount;
+  if ((action === 'chop' || action === 'slice' || action === 'chunks') &&
+      (kind === 'mustard-greens' || kind === 'water-spinach')) {
+    return buildLeafyCutScene(f, kind, action === 'slice');
+  }
   const c = new PixelCanvas();
   drawKitchen(c);
   drawCharacter(c, f);

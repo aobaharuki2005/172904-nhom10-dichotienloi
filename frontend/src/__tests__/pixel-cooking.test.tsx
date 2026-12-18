@@ -31,12 +31,20 @@ it('has 100 valid clips with bounded geometry and moving frames', () => {
 
 it('detects specific Vietnamese actions and keeps original text and source quantities', () => {
   expect(detectCookingAction('Tắt bếp')).toBe('turn-off');
-  expect(detectCookingAction('Bật bếp lửa vừa')).toBe('heat');
+  expect(detectCookingAction('Bật bếp lửa vừa')).toBe('medium-heat');
+  expect(detectCookingAction('Bật bếp ở mức lửa nhỏ rồi xào.')).toBe('low-heat');
+  expect(detectCookingAction('Không mở nắp.')).toBeNull();
+  expect(detectCookingAction('Cá đã rửa sạch.')).toBeNull();
+  expect(detectCookingAction('Tiếp theo, đun sôi nước.')).toBe('boil');
   expect(detectCookingAction('Thái hạt lựu cà rốt')).toBe('dice');
   expect(detectCookingAction('Rắc tiêu vào chảo')).toBe('sprinkle');
   const steps = buildCookingScript({ ...recipe, steps: ['Thái hạt lựu cà rốt; xào trên lửa vừa.', recipe.steps[1]] });
   expect(steps.map((step) => step.action)).toEqual(['dice', 'stir', null]);
   expect(steps[0].ingredients).toEqual([expect.objectContaining({ name: 'Cà rốt', amount: '150 g' })]);
+  expect(steps.map((step) => step.sourceIndex)).toEqual([0, 0, 1]);
+  const compound = buildCookingScript({ ...recipe, steps: ['Xào cà chua, cà rốt trong 2,5 phút; tắt bếp.'] });
+  expect(compound[0].original).toBe('Xào cà chua, cà rốt trong 2,5 phút');
+  expect(compound[0].ingredients.map(({ name }) => name)).toEqual(['Cà chua', 'Cà rốt']);
   expect(steps[1].original).toBe('xào trên lửa vừa.');
   expect(steps[1].ingredients).toEqual([]);
   expect(actionInstruction(COOKING_ACTIONS.dice, steps[0].ingredients)).toContain('Cà rốt');
@@ -50,7 +58,7 @@ it('reuses the cutting motion with another ingredient and differentiates heat le
   expect(buildCookingScene('turn-off', 5).runs).not.toEqual(buildCookingScene('high-heat', 5).runs);
 });
 
-it('opens a recipe walkthrough, advances a frame and searches the art library', async () => {
+it('opens the matching clip directly and advances frames and recipe steps', async () => {
   await render(
     <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, right: 0, bottom: 0, left: 0 } }}>
       <CookingCoach recipe={{ ...recipe, steps: ['Thái hạt lựu cà rốt.', 'Thưởng thức.'] }} />
@@ -63,10 +71,21 @@ it('opens a recipe walkthrough, advances a frame and searches the art library', 
   await fireEvent.press(screen.getByText('Bước tiếp'));
   expect(screen.getByText('Thưởng thức.')).toBeTruthy();
   expect(screen.queryByText('Khung tiếp')).toBeNull();
-  await fireEvent.press(screen.getByText('Thư viện 100 thao tác'));
-  await fireEvent.changeText(screen.getByLabelText('Tìm thao tác'), 'tat bep');
-  await fireEvent.press(screen.getByText('Tắt bếp'));
-  expect(screen.getByText('Về danh sách thao tác')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Đậu phụ'));
-  expect(screen.getByText('Nguyên liệu · Đậu phụ')).toBeTruthy();
+  expect(screen.queryByText(/Thư viện/)).toBeNull();
+});
+
+it('uses the same cut timeline and different layered vegetables for the two recipes', () => {
+  const inputs = ['Rau cải', 'Rau muống'];
+  const clips = inputs.map((name) => {
+    const [step] = buildCookingScript({ name, steps: [`Cắt ${name}.`], ingredients: [{ name }] });
+    expect(step.action).toBe('chop');
+    return Array.from({ length: 8 }, (_, frame) => buildCookingScene('chop', frame, ingredientPalette(name), ingredientKind(name)));
+  });
+  const [withoutCatalog] = buildCookingScript({ name: 'Canh', steps: ['Cắt rau muống.'], ingredients: [] });
+  expect(withoutCatalog.ingredients).toEqual([expect.objectContaining({ name: 'Rau muống', amount: '' })]);
+  expect(clips[0][0]).toMatchObject({ width: 96, height: 60 });
+  expect(clips[0][0].runs).not.toEqual(clips[1][0].runs);
+  const blade = (scene: ReturnType<typeof buildCookingScene>) => scene.runs.filter(({ color }) => color === '#F3F9DD');
+  expect(clips[0].map(blade)).toEqual(clips[1].map(blade));
+  expect(new Set(clips[0].map((scene) => JSON.stringify(blade(scene)))).size).toBeGreaterThan(4);
 });
