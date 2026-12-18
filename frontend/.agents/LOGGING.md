@@ -1048,3 +1048,8 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 
 - Chuyển bản nháp lên màn Gợi ý món ăn để component tạo job có thể nhận bộ lọc mới mà ô nhập giữ nội dung trong cùng không gian. Kết quả chỉ hiện nội dung của request đã gửi, kể cả khi người dùng đang sửa bản nháp tiếp theo.
 - Bổ sung kiểm tra hồi quy trong các test bộ lọc và tạo job. Metro 8086 trả bundle iOS HTTP 200.
+
+### 19/12/2026 · Bỏ thư viện khỏi giao diện người dùng
+
+- Luồng nấu mở trực tiếp theo từng bước. Giữ các clip, nút Bước trước/Bước tiếp và lưu ý an toàn, đồng thời bỏ nhánh hiển thị thư viện.
+- Bổ sung xác nhận giao diện không hiện nút thư viện và ô tìm thao tác trong test hướng dẫn nấu.

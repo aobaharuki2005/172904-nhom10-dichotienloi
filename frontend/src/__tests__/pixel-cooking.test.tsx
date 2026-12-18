@@ -101,7 +101,7 @@ it('reuses the cutting motion with another ingredient and differentiates similar
   expect(first('flip')).not.toEqual(first('toss_pan'));
 });
 
-it('opens a recipe walkthrough, advances a frame and searches the art library', async () => {
+it('opens the matching recipe clip without exposing the action catalogue', async () => {
   await render(
     <SafeAreaProvider initialMetrics={metrics}>
       <CookingCoach recipe={{ ...recipe, steps: ['Thái hạt lựu cà rốt.', 'Thưởng thức.'] }} />
@@ -113,12 +113,8 @@ it('opens a recipe walkthrough, advances a frame and searches the art library', 
   expect(screen.getByText(/2\/8/)).toBeTruthy();
   await fireEvent.press(screen.getByText('Bước tiếp'));
   expect(screen.getByText('Thưởng thức.')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Thư viện 126 thao tác'));
-  await fireEvent.changeText(screen.getByLabelText('Tìm thao tác'), 'tat bep');
-  await fireEvent.press(screen.getByText('Tắt bếp'));
-  expect(screen.getByText('Về danh sách thao tác')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Đậu phụ'));
-  expect(screen.getByText('Nguyên liệu · Đậu phụ')).toBeTruthy();
+  expect(screen.queryByText(/Thư viện/)).toBeNull();
+  expect(screen.queryByLabelText('Tìm thao tác')).toBeNull();
 });
 
 it('shows a safety note instead of a scene for unsafe raw meat washing', async () => {

@@ -192,3 +192,8 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 
 - Giữ nội dung đang nhập khi người dùng đổi bữa hoặc khẩu phần. Hiển thị bộ đếm và yêu cầu đã gửi cạnh kết quả.
 - Màn gợi ý tránh bàn phím trên iOS. TypeScript và 730 test đạt.
+
+### Hướng dẫn nấu chỉ còn từng bước
+
+- Bỏ tab thư viện, bộ tìm thao tác và các mẫu nguyên liệu dùng để duyệt clip. Danh mục thao tác vẫn dùng để nhận diện từng câu công thức.
+- Clip phù hợp tự phát một lần, có thể tạm dừng, xem lại hoặc chuyển từng khung.
