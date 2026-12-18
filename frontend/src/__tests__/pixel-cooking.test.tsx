@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { actionInstruction, buildCookingScript, COOKING_ACTIONS, detectCookingAction } from '@/features/cooking/actions';
+import {
+  actionInstruction, buildCookingScript, COOKING_ACTION_COUNT, COOKING_ACTIONS, COOKING_ACTION_LIST,
+  currentPhaseLabel, detectCookingAction,
+} from '@/features/cooking/actions';
 import { CookingCoach } from '@/features/cooking/CookingCoach';
 import { ingredientKind, ingredientPalette } from '@/features/cooking/ingredients';
 import { buildCookingScene, SCENE_HEIGHT, SCENE_WIDTH } from '@/features/cooking/scene';
@@ -12,10 +15,14 @@ const recipe = {
   ingredients: [{ name: 'Cà rốt', amount: '150 g' }, { name: 'Cà chua', amount: '100 g' }],
 };
 
-it('has 100 valid clips with bounded geometry and moving frames', () => {
+const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, right: 0, bottom: 0, left: 0 } };
+
+it('has 126 valid clips with bounded geometry and moving frames', () => {
   const actions = Object.values(COOKING_ACTIONS);
-  expect(actions).toHaveLength(100);
-  expect(new Set(actions.map((action) => action.id)).size).toBe(100);
+  expect(COOKING_ACTION_COUNT).toBe(126);
+  expect(COOKING_ACTION_LIST).toHaveLength(126);
+  expect(actions).toHaveLength(126);
+  expect(new Set(actions.map((action) => action.id)).size).toBe(126);
   const clips = new Set<string>();
   for (const action of actions) {
     const frames = Array.from({ length: action.frameCount }, (_, frame) => buildCookingScene(action.id, frame));
@@ -26,33 +33,73 @@ it('has 100 valid clips with bounded geometry and moving frames', () => {
       expect(runs.every(({ x, y, w, h }) => x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= SCENE_WIDTH && y + h <= SCENE_HEIGHT)).toBe(true);
     }
   }
-  expect(clips.size).toBe(100);
+  expect(clips.size).toBe(126);
 });
 
 it('detects specific Vietnamese actions and keeps original text and source quantities', () => {
-  expect(detectCookingAction('Tắt bếp')).toBe('turn-off');
+  expect(detectCookingAction('Tắt bếp')).toBe('turn_off');
   expect(detectCookingAction('Bật bếp lửa vừa')).toBe('heat');
   expect(detectCookingAction('Thái hạt lựu cà rốt')).toBe('dice');
   expect(detectCookingAction('Rắc tiêu vào chảo')).toBe('sprinkle');
+  expect(detectCookingAction('Vo gạo 2 lần.')).toBe('wash_rice');
+  expect(detectCookingAction('Bào vỏ chanh.')).toBe('zest');
+  expect(detectCookingAction('Nấu áp suất thịt heo.')).toBe('pressure_cook');
+  expect(detectCookingAction('Đun cách thủy sô cô la.')).toBe('double_boil');
+  expect(detectCookingAction('Hâm lại cơm bằng lò vi sóng.')).toBe('microwave');
+  expect(detectCookingAction('Để thịt nghỉ 5 phút.')).toBe('rest');
+  expect(detectCookingAction('Khuấy đều tay đến khi cháo mềm nhuyễn.')).toBe('porridge');
+  expect(detectCookingAction('Nướng thịt ba chỉ.')).toBe('roast');
+  expect(detectCookingAction('Nướng bánh mì cho giòn.')).toBe('toast');
+  expect(detectCookingAction('Vắt nước cốt chanh.')).toBe('juice');
+  expect(detectCookingAction('Rửa bát')).toBe('clean');
+  expect(detectCookingAction('Thao tác lạ không có trong từ điển')).toBe('prep');
+
   const steps = buildCookingScript({ ...recipe, steps: ['Thái hạt lựu cà rốt; xào trên lửa vừa.', recipe.steps[1]] });
-  expect(steps.map((step) => step.action)).toEqual(['dice', 'stir', null]);
+  expect(steps.map((step) => step.action)).toEqual(['dice', 'stir', 'taste']);
   expect(steps[0].ingredients).toEqual([expect.objectContaining({ name: 'Cà rốt', amount: '150 g' })]);
   expect(steps[1].original).toBe('xào trên lửa vừa.');
-  expect(steps[1].ingredients).toEqual([]);
+  expect(steps[1].ingredients).toEqual([expect.objectContaining({ name: 'Cà rốt', amount: '150 g' })]);
   expect(actionInstruction(COOKING_ACTIONS.dice, steps[0].ingredients)).toContain('Cà rốt');
-  expect(buildCookingScript({ ...recipe, steps: [] })).toEqual([]);
-  expect(buildCookingScript({ ...recipe, steps: ['Rửa sạch thịt gà sống.'] })[0].action).toBeNull();
+  expect(actionInstruction(COOKING_ACTIONS.dice, steps[0].ingredients)).toContain('150 g');
+  expect(actionInstruction(COOKING_ACTIONS.dice, [])).not.toContain('{');
 });
 
-it('reuses the cutting motion with another ingredient and differentiates heat levels', () => {
+it('synthesizes three steps when a recipe has none and blocks raw meat washing', () => {
+  const synthesized = buildCookingScript({ ...recipe, steps: [] });
+  expect(synthesized.map((step) => step.action)).toEqual(['prep', 'boil', 'plate']);
+  expect(synthesized.every((step) => step.synthesized)).toBe(true);
+  expect(synthesized[0].original).toContain('Cà rốt và Cà chua');
+
+  const rawWash = buildCookingScript({ ...recipe, steps: ['Rửa sạch thịt gà sống.'] });
+  expect(rawWash[0].action).toBeNull();
+  expect(rawWash[0].title).toBe('Không rửa thực phẩm sống');
+  expect(rawWash[0].safety).toContain('Không rửa thịt');
+  expect(rawWash[0].instruction).toBe(rawWash[0].safety);
+  expect(buildCookingScript({ ...recipe, steps: ['Rửa sạch cà chua.'] })[0].action).toBe('wash');
+});
+
+it('computes a phase label per frame and clamps the loop', () => {
+  const def = COOKING_ACTIONS.dice;
+  expect(currentPhaseLabel({ def }, 0)).toBe(def.phases[0].label);
+  expect(currentPhaseLabel({ def }, def.frameCount - 1)).toBe(def.phases[def.phases.length - 1].label);
+  expect(currentPhaseLabel({ def }, def.frameCount)).toBe(currentPhaseLabel({ def }, 0));
+});
+
+it('reuses the cutting motion with another ingredient and differentiates similar scenes', () => {
   const frame = (name: string) => buildCookingScene('dice', 3, ingredientPalette(name), ingredientKind(name)).runs;
   expect(frame('Cà rốt')).not.toEqual(frame('Cà chua'));
-  expect(buildCookingScene('turn-off', 5).runs).not.toEqual(buildCookingScene('high-heat', 5).runs);
+  expect(buildCookingScene('turn_off', 5).runs).not.toEqual(buildCookingScene('heat', 5).runs);
+  const first = (id: Parameters<typeof buildCookingScene>[0]) => buildCookingScene(id, 0).runs;
+  expect(first('blanch')).not.toEqual(first('boil'));
+  expect(first('season')).not.toEqual(first('adjust_seasoning'));
+  expect(first('braise')).not.toEqual(first('stew'));
+  expect(first('stir')).not.toEqual(first('fry'));
+  expect(first('flip')).not.toEqual(first('toss_pan'));
 });
 
 it('opens a recipe walkthrough, advances a frame and searches the art library', async () => {
   await render(
-    <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, right: 0, bottom: 0, left: 0 } }}>
+    <SafeAreaProvider initialMetrics={metrics}>
       <CookingCoach recipe={{ ...recipe, steps: ['Thái hạt lựu cà rốt.', 'Thưởng thức.'] }} />
     </SafeAreaProvider>,
   );
@@ -62,11 +109,20 @@ it('opens a recipe walkthrough, advances a frame and searches the art library', 
   expect(screen.getByText(/2\/8/)).toBeTruthy();
   await fireEvent.press(screen.getByText('Bước tiếp'));
   expect(screen.getByText('Thưởng thức.')).toBeTruthy();
-  expect(screen.queryByText('Khung tiếp')).toBeNull();
-  await fireEvent.press(screen.getByText('Thư viện 100 thao tác'));
+  await fireEvent.press(screen.getByText('Thư viện 126 thao tác'));
   await fireEvent.changeText(screen.getByLabelText('Tìm thao tác'), 'tat bep');
   await fireEvent.press(screen.getByText('Tắt bếp'));
   expect(screen.getByText('Về danh sách thao tác')).toBeTruthy();
   await fireEvent.press(screen.getByText('Đậu phụ'));
   expect(screen.getByText('Nguyên liệu · Đậu phụ')).toBeTruthy();
+});
+
+it('shows a safety note instead of a scene for unsafe raw meat washing', async () => {
+  await render(
+    <SafeAreaProvider initialMetrics={metrics}>
+      <CookingCoach recipe={{ ...recipe, steps: ['Rửa sạch thịt gà sống.'] }} initiallyOpen />
+    </SafeAreaProvider>,
+  );
+  expect(screen.getByText('Lưu ý an toàn')).toBeTruthy();
+  expect(screen.queryByText('Khung tiếp')).toBeNull();
 });

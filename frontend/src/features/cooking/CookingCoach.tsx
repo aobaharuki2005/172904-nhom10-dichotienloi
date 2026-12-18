@@ -10,20 +10,57 @@ import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
 import {
-  actionInstruction, buildCookingScript, COOKING_ACTIONS, currentPhaseLabel,
+  actionInstruction, buildCookingScript, COOKING_ACTION_LIST, currentPhaseLabel,
   type CookingActionDef, type CookingScriptInput, type IngredientCue,
 } from './actions';
 import { ingredientKind, ingredientPalette, normalizeVi } from './ingredients';
 import { buildCookingScene, SCENE_HEIGHT, SCENE_WIDTH } from './scene';
 
-const actions = Object.values(COOKING_ACTIONS);
-const examples = ['Cà chua', 'Cà rốt', 'Rau cải', 'Đậu phụ', 'Trứng', 'Cá', 'Thịt', 'Nước dùng'];
+const examples = ['Cà chua', 'Cà rốt', 'Rau cải', 'Đậu phụ', 'Trứng', 'Cá', 'Thịt', 'Nước dùng', 'Chanh'];
 
 function defaultExample(action: CookingActionDef): string {
-  if (action.effect === 'egg' || action.id === 'whisk') return 'Trứng';
-  if (action.id === 'debone' || action.id === 'descale' || action.id === 'cleave') return 'Cá';
-  if (action.motion === 'measure' || action.id === 'ladle') return 'Nước dùng';
-  return action.id === 'dice' ? 'Cà rốt' : examples[0];
+  switch (action.scene) {
+    case 'egg_split':
+    case 'beat':
+    case 'whisk':
+    case 'scramble':
+      return 'Trứng';
+    case 'scale':
+    case 'gut':
+    case 'debone':
+    case 'devein':
+    case 'remove_shell':
+    case 'score':
+    case 'sear':
+    case 'grill':
+    case 'roast':
+      return 'Cá';
+    case 'measure':
+    case 'ladle':
+    case 'soup':
+    case 'double_boil':
+    case 'bloom':
+    case 'skim':
+    case 'reduce':
+      return 'Nước dùng';
+    case 'zest':
+    case 'juice':
+      return 'Chanh';
+    case 'grate':
+    case 'julienne':
+    case 'baton':
+    case 'cut_chunks':
+    case 'pick':
+      return 'Cà rốt';
+    case 'garnish':
+    case 'sprinkle':
+      return 'Rau cải';
+    case 'crumbs':
+    case 'toast':
+      return 'Bánh mì';
+    default:
+      return action.station === 'pan' || action.station === 'board' || action.station === 'bowl' || action.station === 'pot' ? 'Cà chua' : 'Thịt';
+  }
 }
 
 export function CookingCoach({ recipe, initiallyOpen = false }: { recipe: CookingScriptInput; initiallyOpen?: boolean }) {
@@ -43,9 +80,14 @@ function CoachModal({ recipe, onClose }: { recipe: CookingScriptInput; onClose: 
   const [sample, setSample] = useState(examples[0]);
   const [picked, setPicked] = useState<CookingActionDef | null>(null);
   const steps = useMemo(() => buildCookingScript(recipe), [recipe]);
-  const step = steps[Math.min(stepIndex, steps.length - 1)];
+  const step = steps.length ? steps[Math.min(stepIndex, steps.length - 1)] : undefined;
   const filter = normalizeVi(query);
-  const filtered = actions.filter((action) => normalizeVi(`${action.label} ${action.tool}`).includes(filter));
+  const filtered = useMemo(() => {
+    if (!filter) return COOKING_ACTION_LIST;
+    return COOKING_ACTION_LIST.filter((action) =>
+      normalizeVi(`${action.label} ${action.verb} ${action.tool} ${action.keywords.join(' ')}`).includes(filter),
+    );
+  }, [filter]);
 
   return (
     <Modal visible animationType="none" onRequestClose={onClose} presentationStyle="fullScreen">
@@ -56,19 +98,26 @@ function CoachModal({ recipe, onClose }: { recipe: CookingScriptInput; onClose: 
         </View>
         <View style={styles.tabs}>
           <Tab label="Theo công thức" selected={mode === 'recipe'} onPress={() => setMode('recipe')} />
-          <Tab label={`Thư viện ${actions.length} thao tác`} selected={mode === 'library'} onPress={() => setMode('library')} />
+          <Tab label={`Thư viện ${COOKING_ACTION_LIST.length} thao tác`} selected={mode === 'library'} onPress={() => setMode('library')} />
         </View>
         {mode === 'recipe' ? (
           <>
-            <ScrollView key={step?.index} contentContainerStyle={styles.body}>
+            <ScrollView key={step?.index ?? 'empty'} contentContainerStyle={styles.body}>
               <Text style={styles.heading}>{recipe.name}</Text>
               {step ? (
                 <>
-                  <Text style={styles.meta}>Bước {step.index + 1} / {steps.length}</Text>
+                  <Text style={styles.meta}>Bước {step.index + 1} / {steps.length}{step.synthesized ? ' · gợi ý theo món' : ''}</Text>
+                  <Text style={styles.action}>{step.title}</Text>
                   <Text style={styles.text}>{step.original}</Text>
                   {step.action ? (
-                    <Demo key={`step-${step.index}-${step.action}`} action={COOKING_ACTIONS[step.action]} ingredients={step.ingredients} />
-                  ) : <Text style={styles.meta}>Bước này chưa có hình minh họa. Bạn vẫn có thể làm theo công thức ở trên.</Text>}
+                    <Demo key={`step-${step.index}-${step.action}`} action={step.def} ingredients={step.ingredients} />
+                  ) : (
+                    <View style={styles.warning}>
+                      <Text style={styles.action}>Lưu ý an toàn</Text>
+                      <Text style={styles.text}>{step.instruction}</Text>
+                      <Text style={styles.meta}>{step.tip}</Text>
+                    </View>
+                  )}
                 </>
               ) : <Text style={styles.text}>Công thức chưa có bước nấu. Bạn có thể xem kỹ thuật trong thư viện.</Text>}
             </ScrollView>
@@ -82,6 +131,7 @@ function CoachModal({ recipe, onClose }: { recipe: CookingScriptInput; onClose: 
         ) : picked ? (
           <ScrollView contentContainerStyle={styles.body}>
             <TextButton label="Về danh sách thao tác" onPress={() => setPicked(null)} />
+            <Text style={styles.heading}>{picked.label}</Text>
             <Text style={styles.meta}>Nguyên liệu minh họa</Text>
             <View style={styles.samples}>
               {examples.map((name) => (
@@ -96,11 +146,20 @@ function CoachModal({ recipe, onClose }: { recipe: CookingScriptInput; onClose: 
             keyExtractor={(action) => action.id}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.body}
-            ListHeaderComponent={<TextInput accessibilityLabel="Tìm thao tác" placeholder="Tìm thao tác hoặc dụng cụ" value={query} onChangeText={setQuery} style={styles.search} />}
+            ListHeaderComponent={(
+              <TextInput
+                accessibilityLabel="Tìm thao tác"
+                placeholder="Tìm thao tác, dụng cụ hoặc từ khóa"
+                value={query}
+                onChangeText={setQuery}
+                style={styles.search}
+              />
+            )}
             ListEmptyComponent={<Text style={styles.text}>Không tìm thấy thao tác.</Text>}
             renderItem={({ item }) => (
               <Pressable accessibilityRole="button" onPress={() => { setPicked(item); setSample(defaultExample(item)); }} style={styles.actionRow}>
-                <Text style={styles.action}>{item.label}</Text><Text style={styles.meta}>{item.tool}</Text>
+                <Text style={styles.action}>{item.label}</Text>
+                <Text style={styles.meta}>{item.verb} · {item.tool}</Text>
               </Pressable>
             )}
           />
@@ -155,15 +214,15 @@ function Demo({ action, ingredients }: { action: CookingActionDef; ingredients: 
         </View>
       ) : null}
       <View style={styles.art} accessible accessibilityLabel={`Minh họa ${action.verb}`} accessibilityRole="image">
-        {scene.runs.map(({ x, y, w, h, color }) => (
-          <View key={`${x}:${y}`} style={{
+        {scene.runs.map(({ x, y, w, h, color }, index) => (
+          <View key={`${x}:${y}:${index}`} style={{
             position: 'absolute', backgroundColor: color,
             left: `${x / SCENE_WIDTH * 100}%`, top: `${y / SCENE_HEIGHT * 100}%`,
             width: `${w / SCENE_WIDTH * 100}%`, height: `${h / SCENE_HEIGHT * 100}%`,
           }} />
         ))}
       </View>
-      <Text style={styles.meta}>{currentPhaseLabel(action, frame)} · {frame + 1}/{action.frameCount}</Text>
+      <Text style={styles.meta}>{currentPhaseLabel({ def: action }, frame)} · {frame + 1}/{action.frameCount}</Text>
       <View style={styles.controls}>
         {!reduced ? <TextButton label={playing ? 'Tạm dừng' : 'Phát minh họa'} onPress={() => setPlaying(!playing)} /> : null}
         <TextButton label="Khung tiếp" onPress={() => { setPlaying(false); advance(); }} />
@@ -199,6 +258,7 @@ const styles = StyleSheet.create({
   body: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 12, padding: 16, paddingBottom: 36 },
   art: { width: '100%', maxWidth: 448, aspectRatio: SCENE_WIDTH / SCENE_HEIGHT, overflow: 'hidden', borderRadius: 12, alignSelf: 'center', backgroundColor: '#FFF5DF' },
   demo: { padding: 12, gap: 8, borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 16 },
+  warning: { padding: 12, gap: 6, borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 16, backgroundColor: colors.gray.g01 },
   footer: { flexDirection: 'row', justifyContent: 'space-evenly', borderTopWidth: 1, borderColor: colors.gray.g02 },
   controls: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   text: { fontFamily: font.regular, fontSize: 16, lineHeight: 23, color: colors.black },
