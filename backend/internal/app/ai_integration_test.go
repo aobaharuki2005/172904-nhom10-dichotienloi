@@ -41,7 +41,8 @@ func TestSystemAIWorkerCompletesWithHTTPProviderAndInbox(t *testing.T) {
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			t.Error(err)
 		}
-		if r.URL.Path != "/v1/responses" || body["store"] != false || r.Header.Get("Authorization") != "Bearer local-test-provider-token" || !strings.Contains(body["input"].(string), `"key":"r01"`) {
+		if r.URL.Path != "/v1/responses" || body["store"] != false || r.Header.Get("Authorization") != "Bearer local-test-provider-token" || !strings.Contains(body["input"].(string), `"key":"r01"`) ||
+			!strings.Contains(body["input"].(string), `"preferences":"Ưu tiên món rau ít cay"`) {
 			t.Error("worker sent an unconstrained provider request")
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -74,7 +75,8 @@ func TestSystemAIWorkerCompletesWithGemini(t *testing.T) {
 		if r.Method != http.MethodPost || r.URL.Path != "/v1beta/models/gemini-3.1-flash-lite:generateContent" ||
 			r.URL.RawQuery != "" || r.Header.Get("x-goog-api-key") != "local-test-provider-token" ||
 			body.GenerationConfig.ResponseMimeType != "application/json" || len(body.GenerationConfig.ResponseJSONSchema) == 0 ||
-			len(body.Contents) != 1 || len(body.Contents[0].Parts) != 1 || !strings.Contains(body.Contents[0].Parts[0].Text, `"key":"r01"`) {
+			len(body.Contents) != 1 || len(body.Contents[0].Parts) != 1 || !strings.Contains(body.Contents[0].Parts[0].Text, `"key":"r01"`) ||
+			!strings.Contains(body.Contents[0].Parts[0].Text, `"preferences":"Ưu tiên món rau ít cay"`) {
 			t.Error("worker sent an unconstrained Gemini request")
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -107,7 +109,7 @@ func assertAIWorkerCompletes(t *testing.T, provider mealai.Provider, calls *atom
 		t.Fatalf("stock setup HTTP%d %v", status, out)
 	}
 	path := "/it4788/v1/spaces/" + sid + "/ai-recommendations"
-	body := map[string]any{"date": sys.DB.Today().Format("2006-01-02"), "mealSlot": "dinner", "servings": 2, "limit": 1}
+	body := map[string]any{"date": sys.DB.Today().Format("2006-01-02"), "mealSlot": "dinner", "servings": 2, "limit": 1, "preferences": "  Ưu tiên món rau ít cay  "}
 	out = h.call(t, "POST", path, body, token, "", 202)
 	jobID := out["data"].(map[string]any)["jobId"].(string)
 	deadline := time.Now().Add(8 * time.Second)

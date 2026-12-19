@@ -1,5 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { randomUUID } from 'expo-crypto';
+import { Platform } from 'react-native';
 import { create } from 'zustand';
 
 import type { Session, TokenStore } from './client';
@@ -7,6 +8,7 @@ import { systemRoleFromToken, type SystemRole } from './jwt';
 
 const SESSION_KEY = 'dicho.session';
 const DEVICE_KEY = 'dicho.deviceId';
+const supportsPersistentSession = Platform.OS !== 'web';
 
 interface SessionState {
   ready: boolean;
@@ -22,7 +24,7 @@ export const useSessionStore = create<SessionState>(() => ({
   session: null,
   role: null,
   deviceId: '',
-  persist: true,
+  persist: supportsPersistentSession,
 }));
 
 function apply(session: Session | null) {
@@ -38,6 +40,12 @@ async function write(session: Session) {
 
 /** Đọc phiên và deviceId đã lưu khi mở app. */
 export async function hydrateSession(): Promise<void> {
+  if (!supportsPersistentSession) {
+    if (!useSessionStore.getState().ready) {
+      useSessionStore.setState({ deviceId: randomUUID(), ready: true });
+    }
+    return;
+  }
   let deviceId = await SecureStore.getItemAsync(DEVICE_KEY);
   if (!deviceId) {
     deviceId = randomUUID();
@@ -58,8 +66,9 @@ export async function hydrateSession(): Promise<void> {
 
 /** Bắt đầu phiên sau đăng nhập; `remember` quyết định có lưu qua lần mở app sau hay không. */
 export async function startSession(session: Session, remember: boolean): Promise<void> {
-  useSessionStore.setState({ persist: remember });
+  useSessionStore.setState({ persist: remember && supportsPersistentSession });
   apply(session);
+  if (!supportsPersistentSession) return;
   if (remember) await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));
   else await SecureStore.deleteItemAsync(SESSION_KEY);
 }
@@ -73,7 +82,7 @@ export const secureTokenStore: TokenStore = {
   },
   async clearSession() {
     apply(null);
-    await SecureStore.deleteItemAsync(SESSION_KEY);
+    if (supportsPersistentSession) await SecureStore.deleteItemAsync(SESSION_KEY);
   },
 };
 

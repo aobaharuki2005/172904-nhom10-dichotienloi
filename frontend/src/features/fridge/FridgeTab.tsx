@@ -176,6 +176,7 @@ export function FridgeTab() {
                   <FoodRow
                     key={`${g.foodId}:${g.dimension}`}
                     name={g.name}
+                    imageObjectId={g.imageObjectId}
                     subtitle={groupSubtitle(g, today)}
                     quantity={formatGroupQuantity(g, hints, catalog.data)}
                     state={g.expiryState}

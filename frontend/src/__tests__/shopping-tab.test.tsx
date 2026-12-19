@@ -158,6 +158,23 @@ describe('UC08 · E01 tạo danh sách', () => {
     expect(router.push).not.toHaveBeenCalled();
   });
 
+  it('sửa tên hoặc ngày thì lỗi cũ trong tờ tạo mất đi', async () => {
+    (shopping.createList as jest.Mock).mockRejectedValue(new ApiError({ kind: 'network', message: 'offline' }));
+    await setup();
+    await openSheet();
+    await fireEvent.changeText(screen.getByLabelText('Tên danh sách *'), 'Đi chợ Tết');
+    await fireEvent.press(screen.getByRole('button', { name: 'Tạo' }));
+    expect(await screen.findByText('Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Tên danh sách *'), 'Đi chợ Tết 2');
+    expect(screen.queryByText('Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.')).toBeNull();
+
+    await fireEvent.changeText(screen.getByLabelText('Tên danh sách *'), '');
+    await fireEvent.press(screen.getByRole('button', { name: 'Tạo' }));
+    expect(screen.getByText('Vui lòng nhập đầy đủ các trường bắt buộc.')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Tên danh sách *'), 'Đi chợ Tết 3');
+    expect(screen.queryByText('Vui lòng nhập đầy đủ các trường bắt buộc.')).toBeNull();
+  });
+
   it('"Hoặc tạo từ danh sách cũ" mở sao chép với danh sách hoàn tất gần nhất', async () => {
     await setup();
     await openSheet();

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"dicho/internal/app"
+	"dicho/internal/modules/knowledge"
 	"dicho/internal/modules/media"
 	"dicho/internal/modules/notification"
 	"dicho/internal/observability"
@@ -108,6 +109,25 @@ func run() error {
 		client.Timeout = 20 * time.Second
 		push = notification.FCM{Project: cfg.FCMProject, Client: client}
 	}
+	var knowledgeEmbedder knowledge.Embedder = knowledge.NewLocalEmbedder()
+	if cfg.KnowledgeEmbedProvider == "gemini" {
+		key, err := app.ReadGeminiKey(cfg.GeminiKeyFile)
+		if err != nil {
+			return err
+		}
+		if key == "" {
+			return errors.New("KNOWLEDGE_EMBED_PROVIDER=gemini requires GEMINI_API_KEY_FILE")
+		}
+		embedder, err := knowledge.NewGeminiEmbedder(key, cfg.KnowledgeEmbedModel, httpClient, "")
+		if err != nil {
+			return errors.New("invalid knowledge embedding configuration")
+		}
+		knowledgeEmbedder = embedder
+	}
+	qdrant, err := knowledge.NewQdrantClient(cfg.QdrantURL, cfg.QdrantCollection, cfg.QdrantAPIKey, httpClient)
+	if err != nil {
+		return err
+	}
 	db := platform.NewDB(pool)
 	otel.SetErrorHandler(otel.ErrorHandlerFunc(func(error) { slog.Warn("telemetry export failed") }))
 	provider, err := observability.NewTraceProvider(initCtx, cfg.TraceEndpoint)
@@ -126,9 +146,18 @@ func run() error {
 		return int64(stats.TotalConns()), int64(stats.AcquiredConns()), int64(stats.MaxConns())
 	}})
 	limiter := platform.NewRateLimiter(redisClient, db.Clock)
-	system, err := app.NewSystem(initCtx, db, app.Options{SigningKey: key, QueueKey: queueKey, MediaStore: media.NewS3(s3client, cfg.MediaBucket).WithPublicClient(publicClient), ExportStore: media.NewS3(s3client, cfg.ExportBucket).WithPublicClient(publicClient), Email: notification.SMTP{Addr: cfg.SMTPAddr, From: cfg.SMTPFrom, User: cfg.SMTPUser, Password: cfg.SMTPPassword, RequireTLS: !cfg.Development}, Push: push, AIProvider: aiProvider, InviteBaseURL: cfg.InviteBaseURL, HTTP: app.Config{MinimumAppVersion: cfg.MinimumAppVersion, Limiter: limiter, TrustedProxies: cfg.TrustedProxies, Observer: observer}})
+	system, err := app.NewSystem(initCtx, db, app.Options{SigningKey: key, QueueKey: queueKey, MediaStore: media.NewS3(s3client, cfg.MediaBucket).WithPublicClient(publicClient), ExportStore: media.NewS3(s3client, cfg.ExportBucket).WithPublicClient(publicClient), Email: notification.SMTP{Addr: cfg.SMTPAddr, From: cfg.SMTPFrom, User: cfg.SMTPUser, Password: cfg.SMTPPassword, RequireTLS: !cfg.Development}, Push: push, AIProvider: aiProvider, KnowledgeEmbedder: knowledgeEmbedder, Qdrant: qdrant, InviteBaseURL: cfg.InviteBaseURL, HTTP: app.Config{MinimumAppVersion: cfg.MinimumAppVersion, Limiter: limiter, TrustedProxies: cfg.TrustedProxies, Observer: observer}})
 	if err != nil {
 		return err
+	}
+	if cfg.KnowledgeIngest {
+		ingestCtx, ingestCancel := context.WithTimeout(ctx, knowledge.IngestTimeout())
+		if updated, ingestErr := system.Knowledge.Ingest(ingestCtx); ingestErr != nil {
+			slog.Warn("knowledge corpus ingestion failed", "error", ingestErr)
+		} else {
+			slog.Info("knowledge corpus ready", "updatedDocuments", updated, "model", system.Knowledge.Model(), "qdrantCollection", system.Knowledge.QdrantCollection())
+		}
+		ingestCancel()
 	}
 	if cfg.Mode != "api" {
 		if err = system.Worker.Start(ctx); err != nil {

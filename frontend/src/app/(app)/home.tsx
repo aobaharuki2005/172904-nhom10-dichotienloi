@@ -11,13 +11,15 @@ import { TabHeader } from '@/features/home/TabHeader';
 import { useActiveSpace, useExpirySummary } from '@/features/home/queries';
 import { AddMealSheet } from '@/features/plan/AddMealSheet';
 import { useMeals, useSuggestions } from '@/features/plan/queries';
-import { suggestionLabel } from '@/features/plan/suggestions';
+import { distinctSuggestedRecipes, suggestionLabel } from '@/features/plan/suggestions';
 import { todayVn } from '@/features/shared/format';
 import { useShoppingLists } from '@/features/shopping/queries';
 import { colors } from '@/theme/colors';
+import { contentLayout, useContentLayout } from '@/theme/contentLayout';
 import { font } from '@/theme/typography';
 
 export default function Home() {
+  const { expanded } = useContentLayout();
   const { spaceId } = useActiveSpace();
   const lastFocusedSpace = useRef<string | null>(null);
   const [planning, setPlanning] = useState(false);
@@ -43,7 +45,7 @@ export default function Home() {
   }, [spaceId, refreshExpiry, refreshLists, refreshSuggestions]));
 
   const lots = expiry.data?.previewLots ?? [];
-  const suggested = suggestions.data?.items.slice(0, 2) ?? [];
+  const suggested = distinctSuggestedRecipes(suggestions.data?.items ?? []).slice(0, 2);
   const remaining = current?.remainingItemCount;
   const queries = [lists, expiry, suggestions];
   const failed = queries.filter((query) => query.isError && !query.data);
@@ -56,7 +58,7 @@ export default function Home() {
   return (
     <View style={styles.root}>
       <TabHeader />
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, expanded && styles.expandedBody]}>
         <SearchBar onPress={() => router.push('/search')} />
         <View style={styles.shortcuts}>
           <Shortcut label="Thêm món cần mua" icon="cart" onPress={() => {
@@ -92,7 +94,7 @@ export default function Home() {
                 <View style={styles.row}>
                   <Icon name="alert" color={colors.amber.dark} />
                   <Text style={[styles.title, styles.grow]}>Hạn dùng trong tủ</Text>
-                  <Pressable accessibilityRole="button" onPress={() => router.push('/expiring')} hitSlop={8}>
+                  <Pressable accessibilityRole="button" onPress={() => router.push('/expiring')} style={styles.headerAction}>
                     <Text style={styles.link}>Xem tủ</Text>
                   </Pressable>
                 </View>
@@ -119,32 +121,40 @@ export default function Home() {
         <View style={styles.section}>
           <View style={styles.row}>
             <Text accessibilityRole="header" style={[styles.heading, styles.grow]}>Gợi ý món ăn</Text>
-            <Pressable accessibilityRole="button" onPress={openSuggestions} hitSlop={8}>
+            <Pressable accessibilityRole="button" onPress={openSuggestions} style={styles.headerAction}>
               <Text style={styles.link}>Xem gợi ý</Text>
             </Pressable>
           </View>
           {allLoaded && suggested.length === 0 ? (
             <Text style={styles.detail}>Chưa có món gợi ý. Bạn có thể thêm thực phẩm vào tủ rồi thử lại.</Text>
           ) : null}
-          {suggested.map((item) => (
-            <Pressable
-              key={item.recipe.id}
-              accessibilityRole="button"
-              accessibilityLabel={item.recipe.name}
-              accessibilityHint={suggestionLabel(item)}
-              style={[styles.panel, styles.row]}
-              onPress={() => router.push({ pathname: '/recipe-detail', params: { id: item.recipe.id } })}
-            >
-              {item.recipe.imageObjectId ? <MediaImage objectId={item.recipe.imageObjectId} style={styles.recipeImage} /> : (
-                <View style={styles.icon}><Icon name="recipe" size={22} color={colors.green.dark} /></View>
-              )}
-              <View style={styles.grow}>
-                <Text style={styles.title} numberOfLines={2}>{item.recipe.name}</Text>
-                <Text style={styles.detail}>{[item.recipe.cookMinutes > 0 ? `${item.recipe.cookMinutes} phút` : '', suggestionLabel(item)].filter(Boolean).join(' · ')}</Text>
-              </View>
-              <Icon name="chevronRight" color={colors.green.dark} />
-            </Pressable>
-          ))}
+          <View style={[styles.recipeList, expanded && styles.recipeGrid]}>
+            {suggested.map((item) => (
+              <Pressable
+                key={item.recipe.id}
+                accessibilityRole="button"
+                accessibilityLabel={item.recipe.name}
+                accessibilityHint={suggestionLabel(item)}
+                style={({ pressed }) => [styles.panel, expanded ? styles.recipeTile : styles.recipeRow, pressed && styles.pressed]}
+                onPress={() => router.push({ pathname: '/recipe-detail', params: { id: item.recipe.id } })}
+              >
+                {item.recipe.imageObjectId ? (
+                  <MediaImage objectId={item.recipe.imageObjectId} style={expanded ? styles.recipeCover : styles.recipeImage} />
+                ) : (
+                  <View style={[styles.recipePlaceholder, expanded ? styles.recipeCover : styles.recipeImage]}>
+                    <Icon name="recipe" size={24} color={colors.green.dark} />
+                  </View>
+                )}
+                <View style={[styles.row, styles.grow]}>
+                  <View style={styles.grow}>
+                    <Text style={styles.title} numberOfLines={2}>{item.recipe.name}</Text>
+                    <Text style={styles.detail}>{[item.recipe.cookMinutes > 0 ? `${item.recipe.cookMinutes} phút` : '', suggestionLabel(item)].filter(Boolean).join(' · ')}</Text>
+                  </View>
+                  <Icon name="chevronRight" color={colors.green.dark} />
+                </View>
+              </Pressable>
+            ))}
+          </View>
         </View>
       </ScrollView>
       {planning ? (
@@ -165,7 +175,8 @@ function Shortcut({ label, icon, onPress }: { label: string; icon: IconName; onP
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.white },
-  body: { alignSelf: 'center', width: '100%', maxWidth: 640, gap: 20, paddingHorizontal: 16, paddingTop: 6, paddingBottom: 28 },
+  body: { alignSelf: 'center', width: '100%', maxWidth: contentLayout.compactWidth, gap: contentLayout.sectionGap, paddingHorizontal: contentLayout.compactGutter, paddingTop: 6, paddingBottom: 28 },
+  expandedBody: { maxWidth: contentLayout.expandedWidth, paddingHorizontal: contentLayout.expandedGutter },
   shortcuts: { flexDirection: 'row', gap: 8 },
   shortcut: { flex: 1, minHeight: 88, alignItems: 'center', justifyContent: 'flex-start', gap: 6, borderRadius: 14, backgroundColor: '#F3F7F3', padding: 8 },
   shortcutText: { textAlign: 'center', fontFamily: font.semibold, fontSize: 12, lineHeight: 17, color: colors.green.dark },
@@ -175,11 +186,18 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   subrow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 30, borderTopWidth: 1, borderColor: colors.gray.g02 },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.green.light },
-  recipeImage: { width: 48, height: 48, borderRadius: 10 },
+  recipeList: { gap: 10 },
+  recipeGrid: { flexDirection: 'row', gap: 16, alignItems: 'stretch' },
+  recipeRow: { flexDirection: 'row', alignItems: 'center' },
+  recipeTile: { flex: 1, maxWidth: 440, padding: 12, gap: 12 },
+  recipePlaceholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.green.light },
+  recipeImage: { width: 76, height: 66, borderRadius: contentLayout.photoRadius },
+  recipeCover: { width: '100%', aspectRatio: 2, borderRadius: contentLayout.photoRadius },
   pressed: { opacity: 0.7 },
   grow: { flex: 1 },
   title: { fontFamily: font.semibold, fontSize: 15, lineHeight: 21, color: colors.black },
   detail: { fontFamily: font.regular, fontSize: 13, lineHeight: 19, color: colors.gray.g04 },
   link: { fontFamily: font.semibold, fontSize: 13, lineHeight: 20, color: colors.green.dark },
-  inlineAction: { minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' },
+  headerAction: { minHeight: contentLayout.touchTarget, justifyContent: 'center' },
+  inlineAction: { minHeight: contentLayout.touchTarget, justifyContent: 'center', alignSelf: 'flex-start' },
 });

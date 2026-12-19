@@ -96,6 +96,13 @@ PY
 for job in api worker traefik; do
   submit "$job"
 done
+# Binaries are installed from the freshly built image into /opt/dicho/bin.
+# Nomad does not replace allocations when the job spec is unchanged, so
+# restart API and worker tasks in place to run the new binary.
+for job in dicho-api dicho-worker; do
+  "$NOMAD_BIN" job restart -no-color -on-error=fail "$job" >/dev/null
+  log "$job restarted onto installed binary"
+done
 for job in dicho-api dicho-worker dicho-traefik; do
   wait_job_running "$job"
 done

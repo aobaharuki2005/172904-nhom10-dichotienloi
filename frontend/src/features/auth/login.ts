@@ -37,7 +37,10 @@ export async function login(email: string, password: string, remember: boolean):
       method: 'POST',
       path: '/auth/login',
       auth: false,
-      body: { email: email.trim().toLowerCase(), password, deviceId, platform: Platform.OS === 'ios' ? 'ios' : 'android' },
+      body: {
+        email: email.trim().toLowerCase(), password, deviceId,
+        ...(Platform.OS === 'web' ? {} : { platform: Platform.OS === 'ios' ? 'ios' : 'android' }),
+      },
     });
     await startSession(r.data, remember);
   } catch (e) {

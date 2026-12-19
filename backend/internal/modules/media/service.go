@@ -89,18 +89,22 @@ func (s *Service) authorize(ctx context.Context, tx pgx.Tx, user, purpose, targe
 		}
 		return nil
 	case "food":
-		if systemRole != "user" {
-			return platform.NotFound()
-		}
-		var sid string
-		err := tx.QueryRow(ctx, "SELECT owner_space_id::text FROM catalog.foods WHERE id=$1 AND scope='space' AND status!='inactive' FOR SHARE", target).Scan(&sid)
+		var scope string
+		var sid *string
+		err := tx.QueryRow(ctx, "SELECT scope,owner_space_id::text FROM catalog.foods WHERE id=$1 AND status!='inactive' FOR SHARE", target).Scan(&scope, &sid)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return platform.NotFound()
 		}
 		if err != nil {
 			return err
 		}
-		_, err = s.db.LockMember(ctx, tx, sid, user)
+		if scope == "global" && systemRole == "admin" {
+			return nil
+		}
+		if systemRole != "user" || sid == nil {
+			return platform.NotFound()
+		}
+		_, err = s.db.LockMember(ctx, tx, *sid, user)
 		return err
 	default:
 		return platform.Invalid("Mục đích ảnh không hợp lệ")

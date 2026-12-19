@@ -14,6 +14,7 @@ import { MediaImage } from '@/components/MediaImage';
 import { Stepper } from '@/components/Stepper';
 import { StatusChip } from '@/components/StatusChip';
 import { TextButton } from '@/components/TextButton';
+import { CookingCoach } from '@/features/cooking/CookingCoach';
 import { useFoodDirectory } from '@/features/catalog/queries';
 import { useCatalog } from '@/features/catalog/queries';
 import { daysLeft, expiryPhrase } from '@/features/fridge/fridge';
@@ -26,6 +27,7 @@ import { cookableMeals, dayLabel, MEAL_SLOT_LABEL } from '@/features/plan/plan';
 import { useFavoriteIds, useInvalidateRecipes, useRecipe } from '@/features/recipes/queries';
 import { copyRecipe, deleteRecipe, ingredientViews, RECIPE_MSG, recipeSubtitle, setFavorite, type IngredientView } from '@/features/recipes/recipes';
 import { addDays, todayVn } from '@/features/shared/format';
+import { backOrReplace } from '@/features/shared/navigation';
 import { failureMessage, MSG33 } from '@/features/shared/messages';
 import { useToastStore } from '@/state/toast';
 import { colors, type Tone } from '@/theme/colors';
@@ -41,7 +43,7 @@ const CHIP: Record<IngredientView['state'], { label: string; tone: Tone }> = {
 /** UC16 · 01 Chi tiết công thức: khẩu phần, đối chiếu nguyên liệu với tủ, các bước nấu, thêm vào lịch; menu Sửa/Xóa (UC15) hoặc Sao chép công thức mẫu. */
 export default function RecipeDetailScreen() {
   const { top } = useSafeAreaInsets();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, guide } = useLocalSearchParams<{ id: string; guide?: string }>();
   const { spaceId } = useActiveSpace();
   const catalog = useCatalog().data;
   const directory = useFoodDirectory(spaceId).data;
@@ -107,7 +109,7 @@ export default function RecipeDetailScreen() {
       await invalidate();
       setConfirmDelete(false);
       useToastStore.getState().show(RECIPE_MSG.saved);
-      router.back();
+      backOrReplace('/(app)/recipes');
     } catch (e) {
       setConfirmDelete(false);
       useToastStore.getState().show(failureMessage(e));
@@ -135,7 +137,7 @@ export default function RecipeDetailScreen() {
     <View style={styles.screen}>
       {recipe.isError && !r ? (
         <View style={[styles.errorBox, { paddingTop: top + 16 }]}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.roundBack} onPress={() => router.back()}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.roundBack} onPress={() => backOrReplace('/(app)/recipes')}>
             <Icon name="chevronLeft" size={20} />
           </Pressable>
           <Banner message={MSG33} />
@@ -148,7 +150,7 @@ export default function RecipeDetailScreen() {
           <ScrollView contentContainerStyle={styles.scroll}>
             <View>
               <MediaImage objectId={r.imageObjectId} iconSize={48} style={{ height: 200 + top }} />
-              <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={[styles.round, { top: top + 12, left: 16 }]} onPress={() => router.back()}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={[styles.round, { top: top + 12, left: 16 }]} onPress={() => backOrReplace('/(app)/recipes')}>
                 <Icon name="chevronLeft" size={20} />
               </Pressable>
               {!isTemplate ? (
@@ -202,6 +204,15 @@ export default function RecipeDetailScreen() {
                   ))}
                 </View>
               ) : null}
+              <CookingCoach key={`${r.id}:${guide ?? ''}`} initiallyOpen={guide === '1'} recipe={{
+                name: r.name,
+                steps: r.steps,
+                ingredients: (r.ingredients ?? []).map((ingredient, index) => ({
+                  foodId: ingredient.foodId,
+                  name: directory?.[ingredient.foodId]?.name ?? '',
+                  amount: views[index]?.required,
+                })),
+              }} />
               {r.notes ? <Text style={styles.notes}>{r.notes}</Text> : null}
             </View>
           </ScrollView>

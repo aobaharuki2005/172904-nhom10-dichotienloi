@@ -15,6 +15,11 @@ func ReadOpenAIKey(path string) (string, error) {
 	return readAIKey(path, "OpenAI")
 }
 
+// ReadGeminiKey reads the private Gemini API key file for embeddings.
+func ReadGeminiKey(path string) (string, error) {
+	return readAIKey(path, "Gemini")
+}
+
 func (c RuntimeConfig) MealAIProvider(client *http.Client) (mealai.Provider, error) {
 	keyFile, model, name, constructor := c.OpenAIKeyFile, c.OpenAIModel, "OpenAI", mealai.NewOpenAI
 	if c.AIProvider == "gemini" {

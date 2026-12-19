@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"dicho/internal/platform"
@@ -106,7 +107,12 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	if s.provider == nil || s.planner == nil {
 		return s.providerFailure(ctx, id, w, ErrUnavailable)
 	}
-	local, err := s.planner.Suggest(ctx, w.user, w.sid, w.in.plannerInput())
+	input := w.in.plannerInput()
+	if w.in.Preferences != "" {
+		input.Limit = 0
+		input.IncludeNearMatches = true
+	}
+	local, err := s.planner.Suggest(ctx, w.user, w.sid, input)
 	if err != nil {
 		if authorizationFailure(err) {
 			return s.fail(ctx, id, w.token, "access_revoked")
@@ -117,14 +123,20 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 		}
 		return s.providerFailure(ctx, id, w, ErrUnavailable)
 	}
-	prompt := Prompt{Date: w.in.Date, MealSlot: w.in.MealSlot, Servings: w.in.Servings, Limit: w.in.Limit, Candidates: []Candidate{}}
+	prompt := Prompt{Preferences: w.in.Preferences, Date: w.in.Date, MealSlot: w.in.MealSlot, Servings: w.in.Servings, Limit: w.in.Limit, Candidates: []Candidate{}}
 	candidates := make(map[string]string)
-	for i, item := range local.Items {
-		if i >= 10 {
+	seenNames := make(map[string]bool)
+	for _, item := range local.Items {
+		if len(prompt.Candidates) >= 10 {
 			break
 		}
-		key := fmt.Sprintf("r%02d", i+1)
-		c := Candidate{Key: key, Name: item.Recipe.Name, Coverage: item.R, Missing: []string{}, Expiring: []string{}}
+		name := strings.ToLower(strings.TrimSpace(item.Recipe.Name))
+		if seenNames[name] {
+			continue
+		}
+		seenNames[name] = true
+		key := fmt.Sprintf("r%02d", len(prompt.Candidates)+1)
+		c := Candidate{Key: key, Name: item.Recipe.Name, Ingredients: item.IngredientNames, CookMinutes: item.Recipe.CookMinutes, Coverage: item.R, Missing: []string{}, Expiring: []string{}}
 		for _, food := range item.Missing {
 			c.Missing = append(c.Missing, food.Name)
 		}
@@ -136,6 +148,9 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	}
 	saved := []storedChoice{}
 	if len(prompt.Candidates) > 0 {
+		if s.guidance != nil {
+			prompt.Guidance = s.guidance.Guidance(ctx, guidanceQuery(w.in, prompt.Candidates), 3)
+		}
 		callCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
 		if !s.db.Clock.Now().Before(w.expires) {
 			cancel()
@@ -190,6 +205,29 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	}
 	return nil
 }
+func guidanceQuery(in Input, candidates []Candidate) string {
+	parts := []string{}
+	switch in.MealSlot {
+	case "breakfast":
+		parts = append(parts, "bữa sáng")
+	case "lunch":
+		parts = append(parts, "bữa trưa")
+	case "dinner":
+		parts = append(parts, "bữa tối")
+	}
+	for _, candidate := range candidates {
+		parts = append(parts, candidate.Name)
+		parts = append(parts, candidate.Missing...)
+		parts = append(parts, candidate.Expiring...)
+	}
+	text := strings.Join(parts, " ")
+	runes := []rune(text)
+	if len(runes) > 200 {
+		text = string(runes[:200])
+	}
+	return text
+}
+
 func authorizationFailure(err error) bool {
 	var e *platform.Error
 	return errors.Is(err, pgx.ErrNoRows) || (errors.As(err, &e) && (e.Status == 401 || e.Status == 403 || e.Status == 404))

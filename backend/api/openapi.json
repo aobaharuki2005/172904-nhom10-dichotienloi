@@ -7680,7 +7680,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Opt-in gửi tên món và nguyên liệu tối thiểu tới OpenAI. Tối đa10 job/người/ngày UTC; replay không tăng quota. Job hết hạn24 giờ, provider chưa cấu hình trả503 sau kiểm quyền.",
+        "description": "Opt-in gửi tùy chọn của người dùng, tên món và nguyên liệu tối thiểu tới nhà cung cấp AI được cấu hình. Tối đa10 job/người/ngày UTC; replay không tăng quota. Job hết hạn24 giờ, provider chưa cấu hình trả503 sau kiểm quyền.",
         "requestBody": {
           "required": true,
           "content": {
@@ -7794,6 +7794,123 @@
           }
         },
         "description": "Chỉ chủ job đang là thành viên được đọc. Công thức không còn hiển thị được loại khỏi items. Không thay đổi tồn kho hoặc lịch bữa ăn."
+      }
+    },
+    "/it4788/v1/spaces/{sid}/knowledge/search": {
+      "get": {
+        "operationId": "AI03_get",
+        "summary": "Tra cứu tri thức nấu ăn và dinh dưỡng",
+        "tags": [
+          "AI"
+        ],
+        "x-api-code": "AI03",
+        "x-use-case": [
+          "UC18"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AppVersion"
+          },
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "description": ""
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 5
+            },
+            "description": ""
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AI03_getResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-Trace-ID": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "description": "Mã trace OpenTelemetry để đối chiếu log; runtime trả trong X-Trace-ID."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "423": {
+            "$ref": "#/components/responses/Error"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Tìm các đoạn tri thức nấu ăn, dinh dưỡng và an toàn thực phẩm đã biên soạn trong không gian. Chỉ thành viên không gian; trả tối đa 20 kết quả, mặc định 5."
       }
     },
     "/it4788/v1/spaces/{sid}/meals/{mealId}/cook-preview": {
@@ -15315,6 +15432,11 @@
           },
           "expiringOnly": {
             "type": "boolean"
+          },
+          "preferences": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Yêu cầu tùy chọn để xếp hạng các công thức có sẵn."
           }
         },
         "additionalProperties": false,
@@ -17842,6 +17964,10 @@
           "name": {
             "type": "string"
           },
+          "imageObjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "dimension": {
             "type": "string",
             "enum": [
@@ -18967,6 +19093,82 @@
           "data"
         ]
       },
+      "KnowledgeHit": {
+        "type": "object",
+        "properties": {
+          "chunkId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "chunkId",
+          "slug",
+          "title",
+          "category",
+          "source",
+          "content",
+          "score"
+        ]
+      },
+      "AI03_getResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "const": 1000
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/KnowledgeHit"
+                }
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "query",
+              "model",
+              "items"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "data"
+        ]
+      },
       "M06_getResponse": {
         "type": "object",
         "properties": {
@@ -20021,7 +20223,8 @@
     ],
     "extensionCodes": [
       "AI01",
-      "AI02"
+      "AI02",
+      "AI03"
     ],
     "source": "chapters/c3/api.tex; backmatter/pl/f-dac-ta-api.tex; current Go registrations"
   },

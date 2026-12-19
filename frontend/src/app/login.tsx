@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
@@ -39,7 +39,7 @@ export default function Login() {
   const [email, setEmail] = useState(prefillEmail ?? '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
+  const [remember, setRemember] = useState(Platform.OS !== 'web');
   const [loading, setLoading] = useState(false);
   const [failure, setFailure] = useState<LoginFailure | null>(null);
 
@@ -107,7 +107,7 @@ export default function Login() {
             </Pressable>
           }
         />
-        <Checkbox checked={remember} onChange={setRemember} label="Ghi nhớ đăng nhập" disabled={loading} />
+        {Platform.OS !== 'web' ? <Checkbox checked={remember} onChange={setRemember} label="Ghi nhớ đăng nhập" disabled={loading} /> : null}
         <TextButton label="Quên mật khẩu?" onPress={() => router.push('/forgot-password')} />
         <View style={styles.signup}>
           <Text style={styles.signupText}>Chưa có tài khoản?</Text>

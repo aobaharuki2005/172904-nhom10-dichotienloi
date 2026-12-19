@@ -55,12 +55,29 @@ func scaled(q kernel.Quantity, numerator, denominator int) (kernel.Quantity, err
 		return 0, platform.Invalid("Khẩu phần không hợp lệ")
 	}
 	n := new(big.Int).Mul(big.NewInt(int64(q)), big.NewInt(int64(numerator)))
-	rem := new(big.Int)
-	n.QuoRem(n, big.NewInt(int64(denominator)), rem)
-	if !n.IsInt64() || rem.Sign() != 0 {
-		return 0, platform.Invalid("Không biểu diễn chính xác lượng nguyên liệu")
+	den := big.NewInt(int64(denominator))
+	quo, rem := new(big.Int), new(big.Int)
+	quo.QuoRem(n, den, rem)
+	if rem.Sign() != 0 {
+		// Fixed-point quantities have six decimal places. Scale to the nearest
+		// representable unit (half away from zero) instead of rejecting common
+		// servings such as 2 portions of a 3-portion recipe.
+		abs := new(big.Int).Abs(rem)
+		if new(big.Int).Lsh(abs, 1).Cmp(den) >= 0 {
+			if n.Sign() < 0 {
+				quo.Sub(quo, big.NewInt(1))
+			} else {
+				quo.Add(quo, big.NewInt(1))
+			}
+		}
 	}
-	return kernel.Quantity(n.Int64()), nil
+	if !quo.IsInt64() {
+		return 0, platform.Invalid("Lượng nguyên liệu vượt giới hạn")
+	}
+	if q > 0 && quo.Sign() <= 0 {
+		return 0, platform.Invalid("Lượng nguyên liệu quá nhỏ")
+	}
+	return kernel.Quantity(quo.Int64()), nil
 }
 
 func (s *Service) writeIngredients(ctx context.Context, tx pgx.Tx, sid, rid string, lines []IngredientInput) error {

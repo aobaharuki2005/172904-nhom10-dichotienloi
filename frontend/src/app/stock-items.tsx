@@ -11,6 +11,7 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { TextButton } from '@/components/TextButton';
 import { unitName, useCatalog } from '@/features/catalog/queries';
+import { FoodIcon } from '@/features/food-icons/FoodIcon';
 import { chipFor, daysLeft, expiryPhrase } from '@/features/fridge/fridge';
 import { ChoiceSheet, FoodPickerSheet } from '@/features/fridge/pickers';
 import {
@@ -274,7 +275,7 @@ function ResultView({ top, drafts, results, spaceLabel, unitLabel }: { top: numb
           return (
             <View key={r.itemId} style={[styles.resultCard, expiring && styles.resultCardWarn]}>
               <View style={[styles.tile, { backgroundColor: p.bg }]}>
-                <Text style={[styles.initial, { color: p.fg }]}>{d.name.trim().charAt(0).toUpperCase()}</Text>
+                <FoodIcon name={d.name} size={44} testID={`stock-icon-${d.itemId}`} />
               </View>
               <View style={styles.flex}>
                 <Text style={styles.resultName}>{d.name}</Text>
@@ -339,8 +340,7 @@ const styles = StyleSheet.create({
   error: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.red.dark },
   resultCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.gray.g02 },
   resultCardWarn: { borderColor: colors.amber.primary, borderWidth: 1.5 },
-  tile: { width: 48, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  initial: { fontFamily: font.semibold, fontSize: 18 },
+  tile: { width: 48, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   resultName: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },
   resultSub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
   resultQty: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },

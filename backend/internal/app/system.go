@@ -6,6 +6,7 @@ import (
 	"dicho/internal/modules/accounts"
 	"dicho/internal/modules/exports"
 	"dicho/internal/modules/inventory"
+	"dicho/internal/modules/knowledge"
 	"dicho/internal/modules/mealai"
 	"dicho/internal/modules/media"
 	"dicho/internal/modules/notification"
@@ -19,15 +20,17 @@ import (
 )
 
 type Options struct {
-	SigningKey    ed25519.PrivateKey
-	QueueKey      []byte
-	MediaStore    *media.S3Store
-	ExportStore   exports.Store
-	Email         notification.EmailSender
-	Push          notification.PushSender
-	AIProvider    mealai.Provider
-	InviteBaseURL string
-	HTTP          Config
+	SigningKey        ed25519.PrivateKey
+	QueueKey          []byte
+	MediaStore        *media.S3Store
+	ExportStore       exports.Store
+	Email             notification.EmailSender
+	Push              notification.PushSender
+	AIProvider        mealai.Provider
+	KnowledgeEmbedder knowledge.Embedder
+	Qdrant            *knowledge.QdrantClient
+	InviteBaseURL     string
+	HTTP              Config
 }
 type System struct {
 	DB            *platform.DB
@@ -40,6 +43,7 @@ type System struct {
 	Exports       *exports.Service
 	Notifications *notification.Service
 	AI            *mealai.Service
+	Knowledge     *knowledge.Service
 }
 
 func NewSystem(ctx context.Context, db *platform.DB, opts Options) (*System, error) {
@@ -54,6 +58,8 @@ func NewSystem(ctx context.Context, db *platform.DB, opts Options) (*System, err
 	e := exports.New(db, p, opts.ExportStore)
 	n := notification.New(db, opts.Email, opts.Push)
 	ai := mealai.New(db, p, opts.AIProvider)
+	k := knowledge.New(db, opts.KnowledgeEmbedder, opts.Qdrant)
+	ai.SetGuidance(k)
 	db.MemberLeave = i.OnMemberLeave
 	db.RecipeDelete = p.OnRecipeDelete
 	a.ValidateMedia = m.Validate
@@ -64,9 +70,9 @@ func NewSystem(ctx context.Context, db *platform.DB, opts Options) (*System, err
 	if err != nil {
 		return nil, err
 	}
-	s := &System{DB: db, Accounts: a, Worker: queue, Dispatcher: dispatch, Media: m, Exports: e, Notifications: n, AI: ai, Mux: http.NewServeMux()}
+	s := &System{DB: db, Accounts: a, Worker: queue, Dispatcher: dispatch, Media: m, Exports: e, Notifications: n, AI: ai, Knowledge: k, Mux: http.NewServeMux()}
 	opts.HTTP.Mux = s.Mux
-	s.Handler = NewHandler(db, a.Authenticate, opts.HTTP, a.Register, a.RegisterCatalog, a.RegisterAdmin, a.RegisterProfile, a.RegisterGroups, a.RegisterPrivacy, i.Register, p.Register, m.Register, e.Register, n.Register, ai.Register)
+	s.Handler = NewHandler(db, a.Authenticate, opts.HTTP, a.Register, a.RegisterCatalog, a.RegisterAdmin, a.RegisterProfile, a.RegisterGroups, a.RegisterPrivacy, i.Register, p.Register, m.Register, e.Register, n.Register, ai.Register, k.Register)
 	return s, nil
 }
 func (s *System) Tick(ctx context.Context) error {
