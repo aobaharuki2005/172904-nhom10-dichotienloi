@@ -1,5 +1,6 @@
 import { COOKING_ACTIONS, type CookingActionId, type SceneKind } from './actions';
-import { INGREDIENT_PALETTE, type IngredientKind, type PaletteColor } from './ingredients';
+import { buildLeafyCutScene, LEAF_CUT_FRAME_COUNT, type Leaf } from './cutScene';
+import { INGREDIENT_PALETTE, normalizeVi, type IngredientKind, type PaletteColor } from './ingredients';
 
 /**
  * Hoạt cảnh pixel 64×44 cho người mẫu nấu ăn.
@@ -3020,13 +3021,25 @@ function renderAction(c: PixelCanvas, scene: SceneKind, f: number, frameCount: n
   }
 }
 
+export function detailedLeafyCut(action: CookingActionId, ingredient: string): Leaf | undefined {
+  if (action !== 'chop' && action !== 'slice' && action !== 'cut_chunks') return undefined;
+  const normalized = ` ${normalizeVi(ingredient)} `;
+  if (normalized.includes(' rau muong ')) return 'water-spinach';
+  if ([' rau cai ', ' cai xanh ', ' cai ngot '].some(name => normalized.includes(name))) return 'mustard-greens';
+  return undefined;
+}
+
 /** Dựng một khung hình hoàn chỉnh (đã nén thành các hình chữ nhật màu). */
 export function buildCookingScene(
   action: CookingActionId,
   frame: number,
   palette: PaletteColor = INGREDIENT_PALETTE.neutral,
   kind: IngredientKind = 'neutral',
+  leafyCut?: Leaf,
 ): CookingScene {
+  if (leafyCut) {
+    return buildLeafyCutScene(frame % LEAF_CUT_FRAME_COUNT, leafyCut, action === 'slice', action === 'cut_chunks');
+  }
   const def = COOKING_ACTIONS[action] ?? COOKING_ACTIONS.prep;
   const f = ((Math.floor(frame) % def.frameCount) + def.frameCount) % def.frameCount;
   const c = new PixelCanvas();

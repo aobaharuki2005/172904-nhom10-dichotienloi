@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AccessibilityInfo, Modal, Pressable, ScrollView, StyleSheet, Text, View,
+  AccessibilityInfo, FlatList, Modal, PixelRatio, StyleSheet, Text, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,10 +11,11 @@ import { font } from '@/theme/typography';
 
 import {
   actionInstruction, buildCookingScript, currentPhaseLabel,
-  type CookingActionDef, type CookingScriptInput, type IngredientCue,
+  type CookingActionDef, type CookingScriptInput, type CookingStep, type IngredientCue,
 } from './actions';
+import { LEAF_CUT_FRAME_COUNT } from './cutScene';
 import { ingredientKind } from './ingredients';
-import { buildCookingScene, SCENE_HEIGHT, SCENE_WIDTH } from './scene';
+import { buildCookingScene, detailedLeafyCut } from './scene';
 
 export function CookingCoach({ recipe, initiallyOpen = false }: { recipe: CookingScriptInput; initiallyOpen?: boolean }) {
   const [visible, setVisible] = useState(initiallyOpen);
@@ -27,57 +28,13 @@ export function CookingCoach({ recipe, initiallyOpen = false }: { recipe: Cookin
 }
 
 function CoachModal({ recipe, onClose }: { recipe: CookingScriptInput; onClose: () => void }) {
-  const [stepIndex, setStepIndex] = useState(0);
   const steps = useMemo(() => buildCookingScript(recipe), [recipe]);
-  const step = steps[Math.min(stepIndex, steps.length - 1)];
-
-  return (
-    <Modal visible animationType="none" onRequestClose={onClose} presentationStyle="fullScreen">
-      <SafeAreaView style={styles.page}>
-        <View style={styles.header}>
-          <Text numberOfLines={1} style={styles.heading}>Hướng dẫn nấu</Text>
-          <TextButton label="Đóng" onPress={onClose} />
-        </View>
-        <ScrollView key={step?.index ?? 'empty'} contentContainerStyle={styles.body}>
-          <Text style={styles.heading}>{recipe.name}</Text>
-          {step ? (
-            <>
-              <Text style={styles.meta}>Bước {step.index + 1} / {steps.length}{step.synthesized ? ' · gợi ý theo món' : ''}</Text>
-              <Text style={styles.action}>{step.title}</Text>
-              <Text style={styles.text}>{step.original}</Text>
-              {step.action ? (
-                <Demo key={`step-${step.index}-${step.action}`} action={step.def} ingredients={step.ingredients} />
-              ) : (
-                <View style={styles.warning}>
-                  <Text style={styles.action}>Lưu ý an toàn</Text>
-                  <Text style={styles.text}>{step.instruction}</Text>
-                  <Text style={styles.meta}>{step.tip}</Text>
-                </View>
-              )}
-            </>
-          ) : <Text style={styles.text}>Công thức chưa có bước nấu.</Text>}
-        </ScrollView>
-        {step ? (
-          <View style={styles.footer}>
-            <Button label="Bước trước" variant="secondary" disabled={step.index === 0} onPress={() => setStepIndex(step.index - 1)} />
-            <Button label="Bước tiếp" variant="secondary" disabled={step.index === steps.length - 1} onPress={() => setStepIndex(step.index + 1)} />
-          </View>
-        ) : null}
-      </SafeAreaView>
-    </Modal>
-  );
-}
-
-function Demo({ action, ingredients }: { action: CookingActionDef; ingredients: IngredientCue[] }) {
-  const [playing, setPlaying] = useState(true);
+  const [activeStep, setActiveStep] = useState<number | null>(null);
   const [reduced, setReduced] = useState(true);
-  const [frame, setFrame] = useState(0);
-  const [ingredientIndex, setIngredientIndex] = useState(0);
-  const ingredient = ingredients[ingredientIndex];
-  const orderedIngredients = ingredient ? [ingredient, ...ingredients.filter((item) => item !== ingredient)] : ingredients;
-  const palette = ingredient?.palette;
-  const kind = ingredientKind(ingredient?.name ?? '');
-  const advance = () => setFrame((value) => (value + 1) % action.frameCount);
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 55, minimumViewTime: 180 }).current;
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: { index?: number; item: CookingStep }[] }) => {
+    setActiveStep(viewableItems.find(({ item }) => item.action)?.index ?? null);
+  }).current;
 
   useEffect(() => {
     let mounted = true;
@@ -88,64 +45,100 @@ function Demo({ action, ingredients }: { action: CookingActionDef; ingredients: 
     return () => { mounted = false; subscription.remove(); };
   }, []);
 
-  const lastFrame = action.frameCount - 1;
-  const animating = playing && !reduced && frame < lastFrame;
-  useEffect(() => {
-    if (!animating) return;
-    const handle = setTimeout(() => setFrame(frame + 1), action.loopSec * 1000 / action.frameCount);
-    return () => clearTimeout(handle);
-  }, [animating, frame, action.frameCount, action.loopSec]);
-
-  const scene = useMemo(() => buildCookingScene(action.id, frame, palette, kind), [action.id, frame, palette, kind]);
-
   return (
-    <View style={styles.demo}>
-      <Text style={styles.action}>{action.label}</Text>
-      {ingredients.length > 1 ? (
-        <View style={styles.samples}>
-          {ingredients.map(({ name }, index) => (
-            <Tab key={name} label={name} selected={ingredientIndex === index} onPress={() => {
-              setIngredientIndex(index);
-              setPlaying(true);
-              setFrame(0);
-            }} />
-          ))}
+    <Modal visible animationType="none" onRequestClose={onClose} presentationStyle="fullScreen">
+      <SafeAreaView style={styles.page}>
+        <View style={styles.header}>
+          <Text numberOfLines={1} style={styles.heading}>Hướng dẫn nấu</Text>
+          <TextButton label="Đóng" onPress={onClose} />
         </View>
-      ) : null}
-      <View style={styles.art} accessible accessibilityLabel={`Minh họa ${action.verb}`} accessibilityRole="image">
-        {scene.runs.map(({ x, y, w, h, color }, index) => (
-          <View key={`${x}:${y}:${index}`} style={{
-            position: 'absolute', backgroundColor: color,
-            left: `${x / SCENE_WIDTH * 100}%`, top: `${y / SCENE_HEIGHT * 100}%`,
-            width: `${w / SCENE_WIDTH * 100}%`, height: `${h / SCENE_HEIGHT * 100}%`,
-          }} />
-        ))}
-      </View>
-      <Text style={styles.meta}>{currentPhaseLabel({ def: action }, frame)} · {frame + 1}/{action.frameCount}</Text>
-      <View style={styles.controls}>
-        {!reduced ? (
-          <TextButton label={animating ? 'Tạm dừng' : frame === lastFrame ? 'Xem lại clip' : 'Phát minh họa'} onPress={() => {
-            if (frame === lastFrame) setFrame(0);
-            setPlaying(!animating);
-          }} />
-        ) : null}
-        <TextButton label="Khung tiếp" onPress={() => { setPlaying(false); advance(); }} />
-      </View>
-      <Text style={styles.meta}>Dụng cụ · {action.tool}</Text>
-      {ingredients.length > 0 ? (
-        <Text style={styles.meta}>Nguyên liệu · {ingredients.map(({ name, amount }) => amount ? `${name} (${amount} cho cả công thức)` : name).join(', ')}</Text>
-      ) : null}
-      <Text style={styles.text}>{actionInstruction(action, orderedIngredients)}</Text>
-      <Text style={styles.meta}>{action.tip}</Text>
-    </View>
+        <FlatList
+          data={steps}
+          extraData={activeStep}
+          keyExtractor={(step) => String(step.index)}
+          contentContainerStyle={styles.body}
+          viewabilityConfig={viewabilityConfig}
+          onViewableItemsChanged={onViewableItemsChanged}
+          ListHeaderComponent={<Text style={styles.heading}>{recipe.name}</Text>}
+          ListEmptyComponent={<Text style={styles.text}>Công thức chưa có bước nấu.</Text>}
+          renderItem={({ item: step, index }) => (
+            <View style={styles.step}>
+              <Text style={styles.meta}>Bước {step.index + 1} / {steps.length}{step.synthesized ? ' · gợi ý theo món' : ''}</Text>
+              <Text style={styles.action}>{step.title}</Text>
+              <Text style={styles.text}>{step.original}</Text>
+              {step.action ? (
+                <Demo action={step.def} ingredients={step.ingredients} animate={activeStep === index && !reduced} />
+              ) : (
+                <View style={styles.warning}>
+                  <Text style={styles.action}>Lưu ý an toàn</Text>
+                  <Text style={styles.text}>{step.instruction}</Text>
+                  <Text style={styles.meta}>{step.tip}</Text>
+                </View>
+              )}
+            </View>
+          )}
+        />
+      </SafeAreaView>
+    </Modal>
   );
 }
 
-function Tab({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+function Demo({ action, ingredients, animate }: { action: CookingActionDef; ingredients: IngredientCue[]; animate: boolean }) {
+  const [frame, setFrame] = useState(0);
+  const [artWidth, setArtWidth] = useState(0);
+  const ingredient = ingredients[0];
+  const name = ingredient?.name ?? '';
+  const palette = ingredient?.palette;
+  const kind = ingredientKind(name);
+  const leafyCut = detailedLeafyCut(action.id, name);
+  const frameCount = leafyCut ? LEAF_CUT_FRAME_COUNT : action.frameCount;
+  const duration = leafyCut ? 2.7 : action.loopSec;
+
+  useEffect(() => {
+    if (!animate) return;
+    let nextFrame = 0;
+    setFrame(nextFrame);
+    const timer = setInterval(() => {
+      nextFrame += 1;
+      setFrame(nextFrame);
+      if (nextFrame === frameCount - 1) clearInterval(timer);
+    }, duration * 1000 / frameCount);
+    return () => clearInterval(timer);
+  }, [animate, frameCount, duration]);
+
+  const scene = useMemo(
+    () => buildCookingScene(action.id, frame, palette, kind, leafyCut),
+    [action.id, frame, palette, kind, leafyCut],
+  );
+  const density = PixelRatio.get();
+  const pixel = Math.floor(artWidth * density / scene.width) / density;
+  const phaseFrame = Math.floor(frame * action.frameCount / frameCount);
+
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={onPress} style={[styles.tab, selected && styles.selected]}>
-      <Text style={[styles.tabText, selected && styles.selectedText]}>{label}</Text>
-    </Pressable>
+    <View style={styles.demo}>
+      <View style={styles.art} onLayout={({ nativeEvent }) => setArtWidth(nativeEvent.layout.width)}>
+        <View
+          accessible
+          accessibilityLabel={`Minh họa ${action.verb}${name ? ` · ${name}` : ''}`}
+          accessibilityRole="image"
+          style={pixel > 0 ? { width: scene.width * pixel, height: scene.height * pixel } : { width: '100%', aspectRatio: scene.width / scene.height }}
+        >
+          {pixel > 0 ? scene.runs.map(({ x, y, w, h, color }, index) => (
+            <View key={index} style={{
+              position: 'absolute', backgroundColor: color,
+              left: x * pixel, top: y * pixel, width: w * pixel, height: h * pixel,
+            }} />
+          )) : null}
+        </View>
+      </View>
+      <Text style={styles.meta}>{currentPhaseLabel({ def: action }, phaseFrame)}</Text>
+      <Text style={styles.meta}>Dụng cụ · {action.tool}</Text>
+      {ingredients.length > 0 ? (
+        <Text style={styles.meta}>Nguyên liệu · {ingredients.map(({ name: ingredientName, amount }) => amount ? `${ingredientName} (${amount} cho cả công thức)` : ingredientName).join(', ')}</Text>
+      ) : null}
+      <Text style={styles.text}>{actionInstruction(action, ingredients)}</Text>
+      <Text style={styles.meta}>{action.tip}</Text>
+    </View>
   );
 }
 
@@ -153,17 +146,11 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.white },
   header: { paddingHorizontal: 16, minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   heading: { fontFamily: font.semibold, fontSize: 21, color: colors.black, flexShrink: 1 },
-  samples: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tab: { paddingHorizontal: 12, minHeight: 44, justifyContent: 'center', borderRadius: 20, backgroundColor: colors.gray.g01 },
-  selected: { backgroundColor: colors.green.dark },
-  tabText: { fontFamily: font.semibold, color: colors.green.dark },
-  selectedText: { color: colors.white },
-  body: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 12, padding: 16, paddingBottom: 36 },
-  art: { width: '100%', maxWidth: 448, aspectRatio: SCENE_WIDTH / SCENE_HEIGHT, overflow: 'hidden', borderRadius: 12, alignSelf: 'center', backgroundColor: '#FFF5DF' },
+  body: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 20, padding: 16, paddingBottom: 36 },
+  step: { gap: 8 },
+  art: { width: '100%', maxWidth: 448, overflow: 'hidden', borderRadius: 12, alignSelf: 'center', alignItems: 'center', backgroundColor: '#FFF5DF' },
   demo: { padding: 12, gap: 8, borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 16 },
   warning: { padding: 12, gap: 6, borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 16, backgroundColor: colors.gray.g01 },
-  footer: { flexDirection: 'row', justifyContent: 'space-evenly', borderTopWidth: 1, borderColor: colors.gray.g02 },
-  controls: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   text: { fontFamily: font.regular, fontSize: 16, lineHeight: 23, color: colors.black },
   action: { fontFamily: font.semibold, fontSize: 17, color: colors.black },
   meta: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },

@@ -7,7 +7,7 @@ import {
 } from '@/features/cooking/actions';
 import { CookingCoach } from '@/features/cooking/CookingCoach';
 import { ingredientKind, ingredientPalette } from '@/features/cooking/ingredients';
-import { buildCookingScene, SCENE_HEIGHT, SCENE_WIDTH } from '@/features/cooking/scene';
+import { buildCookingScene, detailedLeafyCut, SCENE_HEIGHT, SCENE_WIDTH } from '@/features/cooking/scene';
 
 const recipe = {
   name: 'Rau củ xào',
@@ -109,12 +109,24 @@ it('opens the matching recipe clip without exposing the action catalogue', async
   );
   await fireEvent.press(screen.getByText('Xem hướng dẫn nấu bằng hình'));
   expect(screen.getByText('Bước 1 / 2')).toBeTruthy();
-  await fireEvent.press(screen.getByText('Khung tiếp'));
-  expect(screen.getByText(/2\/8/)).toBeTruthy();
-  await fireEvent.press(screen.getByText('Bước tiếp'));
+  expect(screen.queryByText('Khung tiếp')).toBeNull();
+  expect(screen.queryByText('Phát minh họa')).toBeNull();
+  expect(screen.queryByText('Bước tiếp')).toBeNull();
   expect(screen.getByText('Thưởng thức.')).toBeTruthy();
   expect(screen.queryByText(/Thư viện/)).toBeNull();
   expect(screen.queryByLabelText('Tìm thao tác')).toBeNull();
+});
+
+it('uses the detailed cut timeline for either leafy vegetable', () => {
+  const mustard = detailedLeafyCut('chop', 'Rau cải');
+  const spinach = detailedLeafyCut('chop', 'Rau muống');
+  const a = buildCookingScene('chop', 4, undefined, undefined, mustard);
+  const b = buildCookingScene('chop', 4, undefined, undefined, spinach);
+  expect(a).toMatchObject({ width: 192, height: 112 });
+  expect(a.runs).not.toEqual(b.runs);
+  const blade = (scene: typeof a) => scene.runs.filter(({ color }) => color === '#F7F8DF');
+  expect(blade(a)).toEqual(blade(b));
+  expect(blade(a)).not.toEqual(blade(buildCookingScene('chop', 0, undefined, undefined, spinach)));
 });
 
 it('shows a safety note instead of a scene for unsafe raw meat washing', async () => {
