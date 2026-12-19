@@ -95,7 +95,7 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen }: Prop
       {input ? <Dialog
         visible={confirm}
         title="Gợi ý bằng AI"
-        message="Yêu cầu của bạn, tên công thức, tỷ lệ đáp ứng và tên nguyên liệu thiếu hoặc sắp hết hạn sẽ được gửi tới dịch vụ AI bên thứ ba đang được cấu hình (Google Gemini hoặc OpenAI) để xếp hạng món."
+        message="Yêu cầu của bạn cùng thông tin món, gồm tên, nguyên liệu, thời gian nấu và mức đáp ứng từ tủ lạnh, sẽ được gửi tới Google Gemini hoặc OpenAI để xếp hạng món."
         primaryLabel="Đồng ý và gửi"
         secondaryLabel="Hủy"
         onPrimary={() => void submit()}
