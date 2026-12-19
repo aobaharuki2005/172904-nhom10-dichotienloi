@@ -54,6 +54,16 @@ export async function fetchSuggestions(spaceId: string, params: SuggestionParams
   return (await api.get<Suggestions>(`/spaces/${spaceId}/recipe-suggestions`, query)).data;
 }
 
+export function distinctSuggestedRecipes(items: SuggestedRecipe[]): SuggestedRecipe[] {
+  const names = new Set<string>();
+  return items.filter(({ recipe }) => {
+    const name = recipe.name.trim().normalize('NFC').toLocaleLowerCase('vi');
+    if (names.has(name)) return false;
+    names.add(name);
+    return true;
+  });
+}
+
 /** Nhánh hiển thị: thường, tủ trống (E01) hoặc không món nào đạt ngưỡng (E02, MSG31). */
 export function suggestionMode(s: Pick<Suggestions, 'items' | 'meta'>): 'normal' | 'emptyPantry' | 'belowThreshold' {
   if (s.meta.fallback === 'empty_pantry') return 'emptyPantry';

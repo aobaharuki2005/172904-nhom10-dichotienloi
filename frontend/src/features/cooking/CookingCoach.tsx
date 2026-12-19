@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { TextButton } from '@/components/TextButton';
 import { colors } from '@/theme/colors';
+import { contentLayout, useContentLayout } from '@/theme/contentLayout';
 import { font } from '@/theme/typography';
 
 import {
@@ -28,6 +29,7 @@ export function CookingCoach({ recipe, initiallyOpen = false }: { recipe: Cookin
 }
 
 function CoachModal({ recipe, onClose }: { recipe: CookingScriptInput; onClose: () => void }) {
+  const { expanded } = useContentLayout();
   const steps = useMemo(() => buildCookingScript(recipe), [recipe]);
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const [reduced, setReduced] = useState(true);
@@ -50,13 +52,13 @@ function CoachModal({ recipe, onClose }: { recipe: CookingScriptInput; onClose: 
       <SafeAreaView style={styles.page}>
         <View style={styles.header}>
           <Text numberOfLines={1} style={styles.heading}>Hướng dẫn nấu</Text>
-          <TextButton label="Đóng" onPress={onClose} />
+          <TextButton label="Đóng" style={styles.close} onPress={onClose} />
         </View>
         <FlatList
           data={steps}
           extraData={activeStep}
           keyExtractor={(step) => String(step.index)}
-          contentContainerStyle={styles.body}
+          contentContainerStyle={[styles.body, expanded && styles.expandedBody]}
           viewabilityConfig={viewabilityConfig}
           onViewableItemsChanged={onViewableItemsChanged}
           ListHeaderComponent={<Text style={styles.heading}>{recipe.name}</Text>}
@@ -67,7 +69,7 @@ function CoachModal({ recipe, onClose }: { recipe: CookingScriptInput; onClose: 
               <Text style={styles.action}>{step.title}</Text>
               <Text style={styles.text}>{step.original}</Text>
               {step.action ? (
-                <Demo action={step.def} ingredients={step.ingredients} animate={activeStep === index && !reduced} />
+                <Demo action={step.def} ingredients={step.ingredients} animate={activeStep === index && !reduced} expanded={expanded} />
               ) : (
                 <View style={styles.warning}>
                   <Text style={styles.action}>Lưu ý an toàn</Text>
@@ -83,7 +85,7 @@ function CoachModal({ recipe, onClose }: { recipe: CookingScriptInput; onClose: 
   );
 }
 
-function Demo({ action, ingredients, animate }: { action: CookingActionDef; ingredients: IngredientCue[]; animate: boolean }) {
+function Demo({ action, ingredients, animate, expanded }: { action: CookingActionDef; ingredients: IngredientCue[]; animate: boolean; expanded: boolean }) {
   const [frame, setFrame] = useState(0);
   const [artWidth, setArtWidth] = useState(0);
   const ingredient = ingredients[0];
@@ -115,8 +117,8 @@ function Demo({ action, ingredients, animate }: { action: CookingActionDef; ingr
   const phaseFrame = Math.floor(frame * action.frameCount / frameCount);
 
   return (
-    <View style={styles.demo}>
-      <View style={styles.art} onLayout={({ nativeEvent }) => setArtWidth(nativeEvent.layout.width)}>
+    <View style={[styles.demo, expanded && styles.expandedDemo]}>
+      <View style={[styles.art, expanded && styles.expandedArt]} onLayout={({ nativeEvent }) => setArtWidth(nativeEvent.layout.width)}>
         <View
           accessible
           accessibilityLabel={`Minh họa ${action.verb}${name ? ` · ${name}` : ''}`}
@@ -131,13 +133,15 @@ function Demo({ action, ingredients, animate }: { action: CookingActionDef; ingr
           )) : null}
         </View>
       </View>
-      <Text style={styles.meta}>{currentPhaseLabel({ def: action }, phaseFrame)}</Text>
-      <Text style={styles.meta}>Dụng cụ · {action.tool}</Text>
-      {ingredients.length > 0 ? (
-        <Text style={styles.meta}>Nguyên liệu · {ingredients.map(({ name: ingredientName, amount }) => amount ? `${ingredientName} (${amount} cho cả công thức)` : ingredientName).join(', ')}</Text>
-      ) : null}
-      <Text style={styles.text}>{actionInstruction(action, ingredients)}</Text>
-      <Text style={styles.meta}>{action.tip}</Text>
+      <View style={[styles.notes, expanded && styles.expandedNotes]}>
+        <Text style={styles.meta}>{currentPhaseLabel({ def: action }, phaseFrame)}</Text>
+        <Text style={styles.meta}>Dụng cụ · {action.tool}</Text>
+        {ingredients.length > 0 ? (
+          <Text style={styles.meta}>Nguyên liệu · {ingredients.map(({ name: ingredientName, amount }) => amount ? `${ingredientName} (${amount} cho cả công thức)` : ingredientName).join(', ')}</Text>
+        ) : null}
+        <Text style={styles.text}>{actionInstruction(action, ingredients)}</Text>
+        <Text style={styles.meta}>{action.tip}</Text>
+      </View>
     </View>
   );
 }
@@ -145,11 +149,17 @@ function Demo({ action, ingredients, animate }: { action: CookingActionDef; ingr
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.white },
   header: { paddingHorizontal: 16, minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  close: { minHeight: contentLayout.touchTarget },
   heading: { fontFamily: font.semibold, fontSize: 21, color: colors.black, flexShrink: 1 },
-  body: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 20, padding: 16, paddingBottom: 36 },
+  body: { width: '100%', maxWidth: contentLayout.compactWidth, alignSelf: 'center', gap: contentLayout.sectionGap, padding: contentLayout.compactGutter, paddingBottom: 36 },
+  expandedBody: { maxWidth: contentLayout.expandedWidth, paddingHorizontal: contentLayout.expandedGutter },
   step: { gap: 8 },
   art: { width: '100%', maxWidth: 448, overflow: 'hidden', borderRadius: 12, alignSelf: 'center', alignItems: 'center', backgroundColor: '#FFF5DF' },
   demo: { padding: 12, gap: 8, borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 16 },
+  expandedDemo: { flexDirection: 'row', alignItems: 'flex-start', gap: contentLayout.sectionGap },
+  expandedArt: { flex: 3, minWidth: 0, width: undefined },
+  notes: { gap: 8 },
+  expandedNotes: { flex: 2, minWidth: 0 },
   warning: { padding: 12, gap: 6, borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 16, backgroundColor: colors.gray.g01 },
   text: { fontFamily: font.regular, fontSize: 16, lineHeight: 23, color: colors.black },
   action: { fontFamily: font.semibold, fontSize: 17, color: colors.black },

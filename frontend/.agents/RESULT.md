@@ -209,3 +209,8 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 - `FoodRow` (Tủ lạnh, sắp hết hạn, tìm kiếm) và thẻ kết quả UC11 dùng `FoodIcon`; giữ chip trạng thái chữ và nhãn trợ năng; ưu tiên ảnh thật nếu `FoodRow` có `imageObjectId` (WIP ảnh thật của phiên khác).
 - `tsc` sạch, Jest 88 suites / 739 tests đạt; xem trước bộ 100 ảnh bằng script `scripts/food-icon-sheet.ts`; kiểm trên iPhone 18 Pro và iPad mini (iOS 27.3, staging HTTPS) thấy ảnh nét, rõ chi tiết.
 - Chưa kiểm trên Android thật; chưa kiểm màn thẻ kết quả UC11 trên thiết bị (chỉ Jest).
+
+### 19/12/2026 · Luồng khám phá và nấu trên nhiều cỡ màn hình
+
+- Áp dụng Stringers Mobile UI Design cho Trang chủ, Gợi ý món và Hướng dẫn nấu. Giao diện tự chuyển sang bố cục rộng từ 700 điểm và về một cột khi người dùng tăng cỡ chữ.
+- Ảnh món lớn hơn trên iPad. Màn rộng đặt ô yêu cầu cạnh danh sách món, và đặt clip cạnh nội dung hướng dẫn. Giữ vùng chạm 48 điểm cho thao tác chính trong các màn đã chỉnh.

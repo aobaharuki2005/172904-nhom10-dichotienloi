@@ -1066,3 +1066,9 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 - Xem trước 100 ảnh bằng `npx tsx scripts/food-icon-sheet.ts` + `rsvg-convert`; tinh chỉnh gừng, thì là, mộc nhĩ ở lưới 64.
 - `npx tsc --noEmit` sạch; Jest 88 suites / 739 tests đạt (thêm `food-icons.test.tsx` 8 test, `stock-items.test.tsx` kiểm ảnh thẻ kết quả).
 - Kiểm trên thiết bị ảo: iPhone 18 Pro (Nhóm Gia đình) tab Tủ lạnh hiển thị ảnh pixel cho Đậu phụ, Cà chua, Cá lóc, Dứa, Sữa tươi, Thịt ba chỉ, Rau muống, Trứng gà và cuộn danh sách; iPad mini cùng không gian hiển thị đủ hàng, không cắt, ảnh pixel cho các món chưa có ảnh thật. Lần đầu đổi không gian trên iPad gặp màn mất kết nối tạm thời do staging phản hồi chậm; quay lại thì tải được.
+
+### 19/12/2026 · Stringers và bản web
+
+- Tham chiếu Stringers v1.13.0 (a15c61f), Mobile UI Design, Craft Floor và Expo/React Native. Giữ nhận diện hiện có và đưa spacing, breakpoint, kích thước vùng chạm vào theme.
+- Expo xuất được bundle web sau khi thêm React Native Web và Metro Runtime theo SDK. Phiên web chỉ lưu trong bộ nhớ. Kiểm được login/profile HTTP qua proxy preview nội bộ; thao tác trình duyệt chưa xác nhận do kênh điều khiển không khả dụng.
+- Đã mở Trang chủ trên iPhone, iPad và Pixel 7 giả lập. Worker staging bỏ ứng viên trùng tên và đã trả hai tên món riêng biệt trong job kiểm tra.

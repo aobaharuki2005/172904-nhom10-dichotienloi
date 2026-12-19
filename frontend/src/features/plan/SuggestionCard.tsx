@@ -4,6 +4,7 @@ import { Icon } from '@/components/Icon';
 import { MediaImage } from '@/components/MediaImage';
 import { StatusChip } from '@/components/StatusChip';
 import { colors } from '@/theme/colors';
+import { contentLayout } from '@/theme/contentLayout';
 import { font } from '@/theme/typography';
 
 import { expiringChip, missingLabel, suggestionLabel, suggestionMeta, type SuggestedRecipe } from './suggestions';
@@ -59,13 +60,13 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 12, backgroundColor: colors.white, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 12, paddingRight: 8, paddingVertical: 12 },
   pressed: { backgroundColor: colors.gray.g01 },
-  thumb: { width: 56, height: 56, borderRadius: 12 },
+  thumb: { width: 68, height: 64, borderRadius: contentLayout.photoRadius },
   texts: { flex: 1, gap: 4 },
   name: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },
   meta: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 12, paddingBottom: 12 },
   actions: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 12 },
-  button: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 100 },
+  button: { flex: 1, minHeight: contentLayout.touchTarget, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 100 },
   filled: { backgroundColor: colors.gray.g01 },
-  buttonText: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.green.secondary },
+  buttonText: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.green.dark },
 });
