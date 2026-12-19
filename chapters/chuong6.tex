@@ -1,6 +1,6 @@
 % =====================================================================
 %  CHƯƠNG 6. KIỂM THỬ CHƯƠNG TRÌNH
-%  Nguồn: docs/backend/PROGRESS.md, frontend/.agents/{LOGGING,TESTER,RESULT}.md; lần chạy Jest ngày 16/12/2026.
+%  Nguồn: docs/backend/PROGRESS.md, frontend/.agents/{LOGGING,TESTER,RESULT}.md; số liệu Jest theo RESULT.md ngày 18/12/2026 (chưa chạy lại ngày 20/12/2026); đếm tĩnh ngày 20/12/2026.
 % =====================================================================
 \chapter{KIỂM THỬ CHƯƠNG TRÌNH}\label{chap:kiem-thu}
 
@@ -10,12 +10,13 @@ Chương này báo cáo kết quả kiểm thử hệ thống đã xây dựng �
 
 \subsection{Các mức kiểm thử}\label{ssec:cac-muc-kiem-thu}
 
-Hệ thống được kiểm thử ở bốn mức, từ rẻ đến đắt; mức sau bổ sung chứ không thay mức trước, vì mỗi mức bắt được một loại lỗi mà mức kia bỏ sót.
+Hệ thống được kiểm thử ở năm mức, từ rẻ đến đắt; mức sau bổ sung chứ không thay mức trước, vì mỗi mức bắt được một loại lỗi mà mức kia bỏ sót.
 
 \begin{enumerate}
   \item \textbf{Kiểm thử đơn vị và tích hợp backend} (Go). Chạy trên PostgreSQL, Redis, kho S3 tương thích và SMTP (Mailpit) thật trong container, vì khóa dòng, ràng buộc duy nhất và giao dịch chỉ đúng trên cơ sở dữ liệu thật. Có thêm kiểm thử phát hiện đua dữ liệu (\texttt{-race}), kiểm thử hợp đồng so khớp phản hồi HTTP với OpenAPI, kiểm thử ngẫu nhiên (fuzz) cho số lượng, FEFO, tính phần thiếu và ngày, và đo tải.
   \item \textbf{Kiểm thử đơn vị và màn hình ở ứng dụng} (Jest, React Native Testing Library). Logic thuần (tính phần thiếu, suy trạng thái hạn dùng, dựng thân yêu cầu, bảng quyền vào màn) được kiểm trực tiếp; màn hình được kiểm với client API giả. Mức này nhanh và chạy ở mỗi bước, nhưng \emph{không} tái hiện cử chỉ, bàn phím, bố cục thật hay lỗi tích hợp.
   \item \textbf{Kiểm thử trên thiết bị thật với backend thật}. Một máy Android thật (Samsung SM-G610F, Android 8.1, API 27) chạy bản dựng phát triển, nối tới backend cục bộ qua \texttt{adb reverse}. Người thực hiện thao tác, tác nhân phần mềm đọc cây giao diện (\texttt{uiautomator}), chụp màn hình và \emph{đối chiếu trạng thái trong backend bằng script} thay vì chỉ tin hình ảnh.
+  \item \textbf{Kiểm thử trên trình mô phỏng với backend staging HTTPS} (17--18/12/2026). iOS simulator (iPhone và iPad mini, iOS 27.3) và Pixel 7 emulator chạy bản dựng phát triển nối tới môi trường staging nội bộ qua HTTPS; Maestro lái giao diện iOS. Mức này bổ sung phạm vi nền tảng nhưng \emph{không thay} thiết bị iOS thật.
   \item \textbf{Kiểm thử hai tác nhân bằng phương pháp hỏi–đáp}. Các tình huống cần hai người dùng cùng lúc (xung đột phiên bản \msg{MSG35}, món đã nấu ở nơi khác, mặt hàng đã được mua thay) được tái hiện bằng một điện thoại và một “thiết bị B” là script gọi API thật bằng cùng tài khoản trong lúc màn hình trên điện thoại còn hiện dữ liệu cũ. Phương pháp này tìm ra những lỗi mà Jest với dữ liệu giả đã che, chẳng hạn hàm đọc số lượng hiểu “1.000” thành 1 hoặc “0.555” thành 555.
 \end{enumerate}
 
@@ -30,12 +31,14 @@ Hệ thống được kiểm thử ở bốn mức, từ rẻ đến đắt; m�
 \multicolumn{2}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
 \hd{Thành phần} & \hd{Cấu hình}\\ \hline
 \endhead
-Máy phát triển & macOS; Node 24; Colima chạy container; không dùng giả lập, mô phỏng\\ \hline
+Máy phát triển & macOS; Node 24; Colima chạy container. Đợt kiểm đầu (đến 16/12/2026) chỉ dùng thiết bị thật; từ 17/12/2026 có thêm iOS simulator, Pixel 7 emulator và staging HTTPS (dòng dưới)\\ \hline
+Staging & Máy ảo Lima: Consul, Nomad, Traefik (HTTPS, CA nội bộ), PostgreSQL, Redis, SeaweedFS, Mailpit; backend dùng Gemini (\texttt{gemini-3.1-flash-lite}) cho gợi ý AI. Chỉ là môi trường nội bộ, \emph{chưa có môi trường production}\\ \hline
 Backend & Go (API và worker) chạy cục bộ, PostgreSQL 16, Redis 7, kho S3 tương thích, Mailpit làm máy chủ thư; cổng API 58080\\ \hline
 Thiết bị Android & Samsung SM-G610F, Android 8.1 (API 27), 1080×1920; kết nối \texttt{adb}, \texttt{adb reverse} các cổng 8083, 58080, 59000\\ \hline
-Thiết bị iOS & iPhone 11: đã dựng, cài và mở được ứng dụng; \emph{chưa} chạy từng luồng (mục~\ref{sec:ton-dong-kiem-thu})\\ \hline
+Thiết bị iOS & iPhone 11 thật: đã dựng, cài và mở được ứng dụng, \emph{chưa} chạy từng luồng. iOS simulator: iPhone 18 Pro và iPad mini (A20 Pro), iOS 27.3, qua staging HTTPS, lái bằng Maestro. EAS mới dùng để chuẩn bị bản phát hành, chưa nộp App Store. \emph{Chưa có kiểm trên iOS thật theo luồng} (mục~\ref{sec:ton-dong-kiem-thu})\\ \hline
+Trình mô phỏng Android & Pixel 7 emulator: kiểm Mua sắm và hướng dẫn nấu bằng hình (17--18/12/2026)\\ \hline
 Dữ liệu & Dữ liệu mẫu nạp bằng \texttt{npm run seed} qua API thật (nhóm Gia đình, lô tủ lạnh, danh sách mua, công thức, lịch); mỗi kịch bản ghi thao tác không hoàn tác được vào mục “dữ liệu thử còn sót”\\ \hline
-Công cụ & Jest 30, React Native Testing Library 14, \texttt{tsc}, \texttt{go test}, \texttt{adb}, \texttt{uiautomator}, Mailpit; SMTP thật qua Mailjet cho thư xác thực\\ \hline
+Công cụ & Jest 30, React Native Testing Library 14, \texttt{tsc}, \texttt{go test}, \texttt{adb}, \texttt{uiautomator}, Maestro, EAS (chỉ để chuẩn bị bản dựng), Mailpit; SMTP thật qua Mailjet cho thư xác thực\\ \hline
 \end{longtable}
 }
 
@@ -48,10 +51,12 @@ Công cụ & Jest 30, React Native Testing Library 14, \texttt{tsc}, \texttt{go 
 \hline
 \hd{Hạng mục} & \hd{Kết quả} & \hd{Thời điểm}\\ \hline
 Biên dịch kiểu ứng dụng (\texttt{tsc}) & Không lỗi & 16/12/2026\\ \hline
-Jest ứng dụng & 85 bộ, 711 ca, đều đạt (chạy \texttt{--runInBand}, 106 giây) & 16/12/2026\\ \hline
-Backend Go & 830 ca, 0 lỗi, 0 bỏ qua; 8 ca Python; bao phủ gộp 86,40\% (từng module $\ge$ 85\%); \texttt{staticcheck}, \texttt{vet}, \texttt{race}, \texttt{govulncheck} đạt & 16/11/2026 (theo \texttt{PROGRESS.md}; chưa chạy lại ở lần soạn chương này)\\ \hline
+Jest ứng dụng & 87 bộ, 718 ca, đều đạt (chạy với \texttt{--forceExit}); 86 tệp kiểm thử trong \texttt{src/\_\_tests\_\_} cộng 2 tệp ở \texttt{src/api/\_\_tests\_\_}, trong đó một tệp tích hợp bị loại khỏi cấu hình mặc định & 18/12/2026 (theo \texttt{RESULT.md}; \emph{chưa chạy lại} ngày 20/12/2026; lần chạy trước: 85 bộ, 711 ca ngày 16/12/2026)\\ \hline
+Backend Go & Theo \texttt{PROGRESS.md}: 830 ca, 0 lỗi, 0 bỏ qua (đếm tĩnh ngày 20/12/2026: 164 tệp \texttt{*\_test.go}, 454 hàm \texttt{Test}, chưa tính ca con);  8 ca Python; bao phủ gộp 86,40\% (từng module $\ge$ 85\%); \texttt{staticcheck}, \texttt{vet}, \texttt{race}, \texttt{govulncheck} đạt & 16/11/2026 (theo \texttt{PROGRESS.md}; chưa chạy lại ở lần soạn chương này)\\ \hline
 Đo tải backend & 1\,500 yêu cầu GET trong 30 giây (50 yêu cầu/giây), 0 lỗi; p95 từ lúc lên lịch tới hết thân phản hồi: tủ lạnh 4,3 ms, công thức 12,2 ms, gợi ý món 35,6 ms, gợi ý tên 7,6 ms (500 công thức, 200 lô mỗi không gian) & 14/11/2026\\ \hline
 Fuzz backend & 5 chiến dịch $\times$ 15 giây, tổng hơn 3,2 triệu lần chạy, không phát hiện vi phạm bất biến & 13/11/2026\\ \hline
+Kiểm thử gợi ý AI (Gemini) & Nhánh thành công đạt trên staging và iOS simulator với \texttt{servings}=3; \texttt{servings} 2 và 4 trả 400; chưa kiểm mở lại từ Hộp thư sau khi công việc nền xong; chưa kiểm trên máy thật (mục~\ref{ssec:kt-ai}) & 17/12/2026\\ \hline
+Kịch bản trên iOS simulator & Đăng nhập, đăng xuất, chọn không gian, Trang chủ, Mua sắm (kể cả “Tải thêm”), Gợi ý món, Gợi ý AI, trang Quản trị, Nhật ký quản trị trên iPad, mở clip hướng dẫn nấu & 17--18/12/2026\\ \hline
 Kịch bản trên Android thật & Các nhóm K1 (tài khoản, nhóm), K2 (mua sắm, tủ lạnh), K3 (công thức, lịch, bù thiếu), K4 (gợi ý, nấu), K5 (thống kê, xuất báo cáo), K6 (tìm kiếm), K7 (quản trị) và KH (Trang chủ, quyền, thư) đã chạy; mỗi lần phát hiện lỗi đều được sửa và ghi nhật ký (nhiều lỗi bố cục, dữ liệu và xử lý lỗi) & 08--16/12/2026\\ \hline
 \end{tabular}
 \end{table}
@@ -62,7 +67,7 @@ Các con số về tải là đo cục bộ qua vòng lặp TCP, chỉ gồm cá
 
 \subsection{Tổng hợp theo use case}\label{ssec:tong-hop-uc}
 
-Bảng~\ref{tab:c6-tong-hop-uc} cho biết, với từng use case, mức kiểm thử đã đạt. Cột “Backend” lấy từ ma trận truy vết có test đại diện ở \texttt{docs/backend/PROGRESS.md} (một test PostgreSQL thật cho mỗi use case, đạt ở lần chạy đầy đủ 15/11/2026; ma trận này chứng minh luồng chính của backend, không phải mọi biến thể). Cột “Android” là kịch bản đã chạy trên máy thật; \textbf{iOS chưa được kiểm ở mọi use case} nên không có cột riêng.
+Bảng~\ref{tab:c6-tong-hop-uc} cho biết, với từng use case, mức kiểm thử đã đạt. Cột “Backend” lấy từ ma trận truy vết có test đại diện ở \texttt{docs/backend/PROGRESS.md} (một test PostgreSQL thật cho mỗi use case, đạt ở lần chạy đầy đủ 15/11/2026; ma trận này chứng minh luồng chính của backend, không phải mọi biến thể). Cột “Android” là kịch bản đã chạy trên máy thật; \textbf{iOS thật chưa được kiểm theo luồng} (iOS simulator chỉ kiểm một số luồng nêu ở Bảng~\ref{tab:c6-so-lieu}) nên không có cột riêng.
 
 {\footnotesize
 \begin{longtable}{|C{1.2cm}|C{0.9cm}|C{1.5cm}|C{1.5cm}|L{\dimexpr\textwidth-10\tabcolsep-6\arrayrulewidth-1.2cm-0.9cm-1.5cm-1.5cm\relax}|}
@@ -90,7 +95,7 @@ UC14 & 2 & Đạt & Một phần & Hộp thư và thẻ sắp hết hạn đạt
 UC15 & 2 & Đạt & Đạt & Tạo, sửa, sao chép, yêu thích, ảnh, xóa\\ \hline
 UC16 & 2 & Đạt & Đạt & Đối chiếu nguyên liệu; chip “Không xác định” chỉ kiểm bằng Jest vì backend từ chối tạo dữ liệu tương ứng\\ \hline
 UC17 & 2 & Đạt & Đạt & Lịch tuần và ngày, thêm, sửa, xóa kèm hoàn tác, kéo thả, chặn ô quá khứ\\ \hline
-UC18 & 1 & Đạt & Một phần & Gợi ý theo tồn kho, bộ lọc, \msg{MSG31}; \textbf{gợi ý AI: nhánh thành công chưa kiểm} do chưa có hạn mức dịch vụ\\ \hline
+UC18 & 1 & Đạt & Một phần & Gợi ý theo tồn kho, bộ lọc, \msg{MSG31}; gợi ý AI: nhánh thành công đã kiểm bằng Gemini trên staging và iOS simulator (mục~\ref{ssec:kt-ai}), \textbf{chưa kiểm trên thiết bị thật}\\ \hline
 UC19 & 1 & Đạt & Đạt & Xem mục~\ref{ssec:kt-uc19}\\ \hline
 UC20 & 3 & Đạt & Đạt & Tìm không dấu, bộ lọc, \msg{MSG18}, chạm kết quả, mất mạng\\ \hline
 UC21 & 1 & Đạt & Đạt & Ba tab, khoảng quá 12 tháng (\msg{MSG25}), báo cáo rỗng\\ \hline
@@ -150,11 +155,19 @@ K4-15 & E04: đã nấu ở thiết bị khác & Thiết bị B xác nhận nấ
 K4-16 & Mất mạng; món tương lai & Mất mạng khi mở và khi Xác nhận; mở món ngày mai bằng liên kết sâu & \textbf{Đạt.} \msg{MSG33} + “Thử lại”, bảng và lượng giữ nguyên, có mạng lại xác nhận thành công (trứng 2 sang 1); món tương lai bị backend từ chối (422, mã 4004), ứng dụng hiện câu lỗi chung\\ \hline
 K4-17 & Quyền xuất hiện của nút “Đã nấu” & Món Đã nấu, món tự do, món ngày mai, món hôm nay & \textbf{Đạt.} Chỉ món Dự kiến có công thức, hôm nay hoặc đã qua có nút\\ \hline
 K4-19 & Làm mới dữ liệu liên quan & Nấu từ lịch ngày & \textbf{Đạt.} Tab Tủ lạnh (trứng 14 sang 12 quả, lô cà chua hết) và thẻ Sắp hết hạn (3 sang 2) đổi ngay, không cần kéo làm mới\\ \hline
-K4-AI & Gợi ý AI dẫn tới nấu & Cần dịch vụ có hạn mức & \textbf{Chưa kiểm} nhánh thành công; nhánh Hủy và thiếu khóa dịch vụ đạt\\ \hline
+K4-AI & Gợi ý AI dẫn tới nấu & Android thật (16/12): chưa có hạn mức dịch vụ. iOS simulator (17/12): Gemini trên staging & Nhánh Hủy và thiếu khóa dịch vụ đạt trên Android; \textbf{nhánh thành công đạt trên iOS simulator} (mục~\ref{ssec:kt-ai}), chưa kiểm trên Android thật\\ \hline
 \end{longtable}
 }
 
 Việc xác nhận E03 và E04 bằng hai tác nhân cho thấy ba cơ chế phối hợp: \texttt{If-Match} theo phiên bản món, \texttt{Idempotency-Key} giữ trong ứng dụng và khóa dòng FEFO ở backend. Không ca nào trong bảng làm kho âm hay trừ hai lần.
+
+\subsection{Kiểm thử gợi ý bằng AI (tùy chọn của UC18)}\label{ssec:kt-ai}
+
+Nhánh thành công của gợi ý AI cần khóa và hạn mức của nhà cung cấp thật nên không kiểm được ở đợt Android 16/12/2026 (khóa OpenAI chưa gắn thanh toán nên backend trả \texttt{provider\_unavailable}; chỉ nhánh Hủy và thiếu khóa đạt). Ngày 17/12/2026, với Gemini (\texttt{gemini-3.1-flash-lite}) trên staging HTTPS và iOS simulator, nhánh thành công \textbf{đạt}: ứng dụng nhận hai gợi ý “Trứng xào cà chua” và “Canh chua cá lóc” với 3 khẩu phần và mở lại được công thức. Hạn chế đã biết: (1) chỉ \texttt{servings}=3 chạy được, 2 và 4 trả 400; (2) chưa kiểm mở lại kết quả từ Hộp thư sau khi công việc nền hoàn tất; (3) chưa kiểm trên thiết bị thật; (4) thỏa thuận xử lý dữ liệu với nhà cung cấp chưa chốt (mục~\ref{ssec:chuan-bi-ios}).
+
+\subsection{Kiểm thử hướng dẫn nấu bằng hình}\label{ssec:kt-cooking}
+
+Chức năng ngoài 25 use case (mục~\ref{ssec:huong-dan-nau}) chạy hoàn toàn trên máy nên không cần backend. Đã kiểm bằng Jest cho bộ nhận dạng thao tác, bộ dựng cảnh và bộ xuất hoạt cảnh; trên Pixel 7 emulator (18/12/2026) mở được màn hướng dẫn của một công thức rau củ xào, chuyển bước và chuyển khung; trên iOS simulator (iPhone và iPad mini) Maestro xác nhận mở từ nút “Xem cách nấu”, chuyển bước, clip tự phát một lượt và nút “Xem lại clip”. Chưa kiểm bằng mắt đầy đủ từng clip (ca PIXEL-DATASET, PIXEL-STOVE chỉ có Jest và renderer) và chưa kiểm trên thiết bị thật.
 
 \section{Kiểm thử yêu cầu phi chức năng}\label{sec:kiem-thu-pcn}
 
@@ -186,7 +199,7 @@ NFR14, NFR15 & Một phần & Backend: băm mật khẩu, JWT, xoay vòng và ph
 NFR16 & Một phần & Test truy cập chéo không gian ở backend; ứng dụng chặn quản trị viên khỏi màn người dùng (K7-25 đạt); chưa chạy OWASP ZAP\\ \hline
 NFR17 & Đạt & Giới hạn tần suất và khóa tạm có test tích hợp; ứng dụng hiện \msg{MSG30} theo Jest\\ \hline
 NFR18 & Đạt & Ẩn danh, giải tán nhóm có test backend; xóa tài khoản trên máy (K1-08)\\ \hline
-NFR19 & Một phần & Chạy đủ trên Android 8.1 thật; iPhone 11 mở được ứng dụng nhưng chưa chạy từng luồng; đẩy chưa bật\\ \hline
+NFR19 & Một phần & Chạy đủ trên Android 8.1 thật; iOS simulator (iPhone, iPad) chạy một số luồng (17--18/12/2026); iPhone 11 thật mở được ứng dụng nhưng chưa chạy từng luồng; đẩy chưa bật\\ \hline
 NFR20 & Đạt & Bao phủ gộp backend 86,40\% (cổng $\ge 85$\%); đổi tham số qua D09 có hiệu lực không cần triển khai lại (K7-15)\\ \hline
 NFR21 & Đạt & Kiểm thử hợp đồng so khớp phản hồi HTTP thật với OpenAPI; kiểu ứng dụng sinh từ cùng tệp\\ \hline
 NFR22 & Một phần & PostgreSQL, S3, SMTP thật đạt; thư thật qua Mailjet đạt với Yahoo; FCM chưa\\ \hline
@@ -197,10 +210,11 @@ NFR22 & Một phần & PostgreSQL, S3, SMTP thật đạt; thư thật qua Mailj
 
 Các mục sau \emph{chưa} được kiểm và không được tính vào kết quả đạt ở trên; chúng nằm ở \texttt{frontend/.agents/TESTER.md}.
 \begin{itemize}
-  \item \textbf{iOS}: người thực hiện chưa ưu tiên kiểm iPhone và iPad (K1-14, K2-30, K2-39, KH-12, K5-05 và K7-24 trên iOS). Ứng dụng đã dựng và mở được trên iPhone 11 nhưng chưa có kết quả theo luồng. Mọi kết luận ở chương này về chạy trên thiết bị đều chỉ là Android.
-  \item \textbf{Dịch vụ ngoài}: nhánh thành công của gợi ý AI (cần hạn mức dịch vụ); thông báo đẩy FCM/APNs (cần dự án Firebase và tài khoản Apple Developer); Universal Links và App Links (cần tên miền); thư vào Gmail và iOS Mail (cần tên miền gửi đã xác thực SPF/DKIM).
+  \item \textbf{iOS}: các mục K1-14, K2-30, K2-39, KH-12, K5-05 và K7-24 vẫn hoãn. iOS simulator đã chạy một số luồng (KH-12 chỉ một phần: chưa kiểm xoay màn hình, Split View, vòng đời nền), nhưng \emph{chưa có thiết bị iOS thật} được kiểm theo luồng; iPhone 11 mới dựng, cài và mở được ứng dụng. Mọi kết luận về chạy trên thiết bị thật đều chỉ là Android.
+  \item \textbf{Dịch vụ ngoài}: gợi ý AI: chưa kiểm mở lại kết quả từ Hộp thư, \texttt{servings} khác 3 (trả 400) và trên thiết bị thật; thông báo đẩy FCM/APNs (cần dự án Firebase và tài khoản Apple Developer); Universal Links và App Links (cần tên miền); thư vào Gmail và iOS Mail (cần tên miền gửi đã xác thực SPF/DKIM).
+  \item \textbf{Hướng dẫn nấu bằng hình}: clip tự phát (các ca PIXEL-DATASET, PIXEL-STOVE) mới có kiểm bằng Jest và renderer, chưa kiểm bằng mắt đầy đủ trên simulator và máy thật (mục~\ref{ssec:kt-cooking}).
   \item \textbf{Chưa đo}: NFR05 và NFR08 (thời gian, số lần chạm); chưa có phiên thử với người dùng ngoài nhóm.
   \item \textbf{Chưa làm}: bộ chọn ngày cho ô hạn dùng, cử chỉ vuốt trên lô, tải thêm theo con trỏ ở danh sách mua sắm, cấu hình ESLint.
   \item \textbf{Lỗi biết nhưng chưa sửa}: header Trang chủ trống nếu mở ứng dụng khi mất mạng (hồi phục sau “Thử lại”); màn “Tạo từ danh sách cũ” bị bàn phím che nút Tạo; bàn phím che nút Xác nhận ở màn nấu; cảnh báo Jest “did not exit one second after the test run”.
-  \item \textbf{Giới hạn phương pháp}: kiểm trên một máy Android cũ và một tài khoản dùng chung cho “thiết bị B” nên chưa kiểm được quyền khác nhau giữa hai người cùng lúc (phần này backend có test); kết quả hỏi–đáp phụ thuộc người thực hiện nên được đối chiếu lại bằng backend; chưa có kiểm thử giao diện tự động toàn luồng (Detox, Maestro).
+  \item \textbf{Giới hạn phương pháp}: kiểm trên một máy Android cũ và một tài khoản dùng chung cho “thiết bị B” nên chưa kiểm được quyền khác nhau giữa hai người cùng lúc (phần này backend có test); kết quả hỏi–đáp phụ thuộc người thực hiện nên được đối chiếu lại bằng backend; chưa có kiểm thử giao diện tự động toàn luồng (Maestro mới dùng để lái một số luồng trên iOS simulator; chưa dùng Detox).
 \end{itemize}

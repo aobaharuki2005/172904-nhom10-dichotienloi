@@ -51,17 +51,18 @@ Xuất báo cáo (\uc{UC22}) là bước cuối của kịch bản nhìn lại l
 
 \begin{ucspec}{UC22}{Xuất báo cáo}
 \ucfield{Tác nhân}{Người dùng}
-\ucfield{Mô tả}{Cho phép người dùng kết xuất báo cáo đang xem ra tệp để lưu trữ hoặc chia sẻ.}
+\ucfield{Mô tả}{Cho phép người dùng yêu cầu máy chủ tạo báo cáo đang xem thành tệp PDF hoặc CSV (xử lý bất đồng bộ) để lưu trữ hoặc chia sẻ.}
 \ucfield{Điều kiện trước}{Người dùng đang xem báo cáo lãng phí \uc{UC21} và báo cáo có dữ liệu; \uc{UC21} dùng lại cùng thành phần xuất.}
 \ucflow{Luồng thực thi chính}
 \ucstep{1}{Người dùng}{Chọn “Xuất báo cáo” và chọn định dạng PDF hoặc CSV.}
-\ucstep{2}{Hệ thống}{Với PDF: kết xuất tiêu đề, khoảng thời gian, các chỉ số, biểu đồ và bảng chi tiết; với CSV: kết xuất bảng dữ liệu chi tiết mã hóa UTF-8. Tên tệp gồm loại báo cáo và khoảng thời gian, ví dụ \texttt{lang-phi\_2025-12-01\_2025-12-31}.}
-\ucstep{3}{Hệ thống}{Mở bảng chia sẻ của hệ điều hành để người dùng lưu hoặc gửi tệp.}
+\ucstep{2}{Hệ thống}{Gửi yêu cầu tạo tệp tới máy chủ; công việc xuất chuyển lần lượt qua các trạng thái Đang xử lý (\texttt{pending}), Sẵn sàng (\texttt{ready}) hoặc Thất bại (\texttt{failed}); ứng dụng hiển thị tiến trình “Đang tạo tệp …” và thăm dò kết quả. Với PDF: kết xuất tiêu đề, khoảng thời gian, các chỉ số, biểu đồ và bảng chi tiết; với CSV: kết xuất bảng dữ liệu chi tiết mã hóa UTF-8. Tên tệp gồm loại báo cáo và khoảng thời gian, ví dụ \texttt{lang-phi\_2025-12-01\_2025-12-31}.}
+\ucstep{3}{Hệ thống}{Khi trạng thái là Sẵn sàng, tải tệp về và mở bảng chia sẻ của hệ điều hành để người dùng lưu hoặc gửi tệp.}
 \ucflow{Luồng thực thi mở rộng}
-\ucstep{2a}{Hệ thống}{Kết xuất thất bại (hết bộ nhớ hoặc lỗi ghi tệp): hiển thị lỗi và cho phép thử lại, không để lại tệp dở dang.}
+\ucstep{2a}{Hệ thống}{Công việc xuất thất bại: hiển thị “Không thể tạo tệp báo cáo. Vui lòng thử lại.” và cho phép thử lại, không để lại tệp dở dang.}
+\ucstep{2c}{Hệ thống}{Quá 60 giây vẫn chưa Sẵn sàng: dừng chờ, hiển thị “Tạo tệp báo cáo mất nhiều thời gian hơn dự kiến. Báo cáo sẽ có trong hộp thư khi sẵn sàng.”; khi công việc hoàn tất, hệ thống gửi thông báo “Báo cáo đã sẵn sàng” vào hộp thư trong ứng dụng.}
 \ucstep{2b}{Hệ thống}{Báo cáo có lô thiếu đơn giá: tệp vẫn được tạo, các dòng đó ghi chú “chưa đủ thông tin giá” và không cộng vào giá trị lãng phí (\br{BR21}).}
 \ucstep{3a}{Người dùng}{Đóng bảng chia sẻ mà không lưu: kết thúc use case, xóa tệp tạm.}
-\ucfield{Điều kiện sau}{Tệp báo cáo được tạo trên thiết bị; dữ liệu hệ thống không thay đổi.}
+\ucfield{Điều kiện sau}{Tệp báo cáo được máy chủ tạo và tải về thiết bị (hoặc báo cáo sẵn sàng trong hộp thư nếu quá thời gian chờ); dữ liệu nghiệp vụ không thay đổi.}
 \ucfield{Quy tắc nghiệp vụ}{\br{BR21}}
 \end{ucspec}
 

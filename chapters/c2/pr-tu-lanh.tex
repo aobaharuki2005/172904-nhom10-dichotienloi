@@ -32,7 +32,7 @@ Mục tiêu: có một lô thực phẩm với số lượng, vị trí và hạ
 \ucstep{B1}{Người dùng}{Tại màn hình Tủ lạnh, nhấn nút “Thêm thực phẩm”.}
 \ucstep{B2}{Hệ thống}{Hiển thị biểu mẫu gồm các trường trong Bảng~\ref{tab:in-thuc-pham}.}
 \ucstep{B3}{Người dùng}{Gõ tên và chọn thực phẩm từ danh sách gợi ý.}
-\ucstep{B4}{Hệ thống}{Điền sẵn đơn vị mặc định, vị trí lưu trữ mặc định theo loại thực phẩm, ngày mua là hôm nay và ngày hết hạn đề xuất theo \br{BR11}.}
+\ucstep{B4}{Hệ thống}{Khi người dùng chọn thực phẩm, điền sẵn đơn vị mặc định, vị trí lưu trữ mặc định theo loại thực phẩm, ngày mua là hôm nay và ngày hết hạn đề xuất theo \br{BR11}. Nếu người dùng xóa ô ngày hết hạn, hệ thống không tự đề xuất lại mà báo thiếu trường bắt buộc ở bước B6.}
 \ucstep{B5}{Người dùng}{Nhập số lượng, điều chỉnh các trường còn lại nếu cần và nhấn “Lưu”.}
 \ucstep{B6}{Hệ thống}{Kiểm tra các trường bắt buộc, số lượng dương (\br{BR14}) và ngày hết hạn không trước ngày mua (\br{BR11}).}
 \ucstep{B7}{Hệ thống}{Tạo lô thực phẩm, tính trạng thái hạn dùng theo \br{BR12}, hiển thị lô trong nhóm vị trí tương ứng và thông báo \msg{MSG10}.}
@@ -53,7 +53,7 @@ Mục tiêu: có một lô thực phẩm với số lượng, vị trí và hạ
 \frow{Đơn vị}{Đơn vị đo của số lượng}{Có}{Thuộc danh mục đơn vị; mặc định theo thực phẩm}{hộp}
 \frow{Vị trí lưu trữ}{Nơi cất trong tủ hoặc trong bếp}{Có}{Một trong năm vị trí của Bảng~\ref{tab:vi-tri-luu-tru}}{Cánh tủ}
 \frow{Ngày mua}{Ngày đưa thực phẩm vào tủ}{Có}{Định dạng dd/MM/yyyy, không sau ngày hiện tại}{12/12/2025}
-\frow{Ngày hết hạn}{Ngày thực phẩm hết hạn sử dụng}{Có}{Không trước ngày mua; đề xuất tự động nếu bỏ trống}{19/12/2025}
+\frow{Ngày hết hạn}{Ngày thực phẩm hết hạn sử dụng}{Có}{Không trước ngày mua; điền sẵn đề xuất khi chọn thực phẩm}{19/12/2025}
 \frow{Ghi chú}{Thông tin bổ sung}{Không}{Tối đa 200 ký tự}{Đã mở nắp 1 hộp}
 \end{fieldtable}
 

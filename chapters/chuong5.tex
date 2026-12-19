@@ -1,12 +1,12 @@
 % =====================================================================
 %  CHƯƠNG 5. XÂY DỰNG ỨNG DỤNG ĐA NỀN TẢNG
-%  Nguồn: mã trong frontend/ (Expo SDK 58) tính đến 16/12/2026.
+%  Nguồn: mã trong frontend/ (Expo SDK 58), đếm tĩnh ngày 20/12/2026; số liệu Jest theo frontend/.agents/RESULT.md (18/12/2026).
 % =====================================================================
 \chapter{XÂY DỰNG ỨNG DỤNG ĐA NỀN TẢNG}\label{chap:xay-dung}
 
-Chương~\ref{chap:giao-dien} đã chốt giao diện hi-fi, còn Chương~\ref{chap:backend} đã chốt hợp đồng API. Chương này trình bày cách ứng dụng di động hiện thực hai thiết kế đó: kiến trúc, cách tổ chức mã, thiết kế chi tiết các gói và lớp, cùng các giải pháp kỹ thuật dùng chung. Ứng dụng viết bằng TypeScript trên React Native~\cite{reactnative} với bộ công cụ Expo~\cite{expo}, một mã nguồn cho cả Android lẫn iOS (\nfr{NFR19}), chạy dưới dạng bản dựng phát triển (development build) cài trực tiếp lên máy thật.
+Chương~\ref{chap:giao-dien} đã chốt giao diện hi-fi, còn Chương~\ref{chap:backend} đã chốt hợp đồng API. Chương này trình bày cách ứng dụng di động hiện thực hai thiết kế đó: kiến trúc, cách tổ chức mã, thiết kế chi tiết các gói và lớp, cùng các giải pháp kỹ thuật dùng chung. Ứng dụng viết bằng TypeScript trên React Native~\cite{reactnative} với bộ công cụ Expo~\cite{expo}, một mã nguồn cho cả Android lẫn iOS (\nfr{NFR19}), chạy dưới dạng bản dựng phát triển (development build) cài lên máy Android thật, iPhone thật và trình mô phỏng iOS/Android (mục~\ref{ssec:moi-truong-kiem-thu}).
 
-Phạm vi hiện thực bám theo phần phạm vi đã chốt ở Chương~\ref{chap:dac-ta}: đủ 25 use case, trong đó trang Quản trị riêng (\uc{UC23}--\uc{UC25}) dành cho quản trị viên. Hoạt động ngoại tuyến, đồng bộ thời gian thực, quét mã vạch và gợi ý món bằng AI nằm ngoài phạm vi hoặc là định hướng phát triển, nên ứng dụng không có hàng đợi lệnh ngoại tuyến, cơ sở dữ liệu cục bộ hay kết nối WebSocket như phần thiết kế ở mục~\ref{sec:tich-hop-di-dong} từng dự kiến; mục~\ref{sec:giai-phap-khac} đối chiếu chi tiết những chỗ hiện thực khác thiết kế.
+Phạm vi hiện thực bám theo phần phạm vi đã chốt ở Chương~\ref{chap:dac-ta}: đủ 25 use case, trong đó trang Quản trị riêng (\uc{UC23}--\uc{UC25}) dành cho quản trị viên. Hoạt động ngoại tuyến, đồng bộ thời gian thực, quét mã vạch và nhận diện thực phẩm bằng hình ảnh nằm ngoài phạm vi hoặc là định hướng phát triển, nên ứng dụng không có hàng đợi lệnh ngoại tuyến, cơ sở dữ liệu cục bộ hay kết nối WebSocket như phần thiết kế ở mục~\ref{sec:tich-hop-di-dong} từng dự kiến. Gợi ý xếp hạng món bằng AI là tùy chọn mở rộng của \uc{UC18} đã hiện thực (mục~\ref{ssec:ai-uc18}); ngoài 25 use case còn có mục hướng dẫn nấu bằng hình (mục~\ref{ssec:huong-dan-nau}). Mục~\ref{sec:giai-phap-khac} đối chiếu chi tiết những chỗ hiện thực khác thiết kế.
 
 \section{Kiến trúc ứng dụng}\label{sec:kien-truc-app}
 
@@ -23,13 +23,13 @@ Bảng~\ref{tab:c5-cong-nghe} liệt kê các thư viện chính và lý do ch�
 \multicolumn{3}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
 \hd{Nhóm} & \hd{Lựa chọn} & \hd{Lý do}\\ \hline
 \endhead
-Nền tảng & Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 & Một mã nguồn cho hai hệ điều hành; cấu hình native qua \texttt{app.json} và config plugin, thư mục \texttt{android/}, \texttt{ios/} sinh tự động nên không sửa tay\\ \hline
+Nền tảng & Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 & Một mã nguồn cho hai hệ điều hành; cấu hình native qua \texttt{app.json}, \texttt{app.config.js} và config plugin; đóng gói bản phát hành iOS bằng EAS (\texttt{eas.json}), thư mục \texttt{android/}, \texttt{ios/} sinh tự động nên không sửa tay\\ \hline
 Điều hướng & Expo Router & Định tuyến theo tệp (mỗi tệp trong \texttt{src/app} là một màn), hỗ trợ liên kết sâu và \texttt{Stack.Protected} để chặn màn theo trạng thái đăng nhập\\ \hline
 Dữ liệu máy chủ & TanStack Query 5 & Bộ đệm, làm mới khi quay lại màn, hủy và làm mới theo khóa truy vấn; thay cho việc tự viết trạng thái tải/lỗi ở từng màn\\ \hline
 Trạng thái cục bộ & Zustand 5 & Ba kho nhỏ: phiên đăng nhập, không gian đang chọn, thông báo nổi; không cần bao bọc Provider\\ \hline
 Kiểu API & \texttt{openapi-typescript} & Kiểu TypeScript sinh từ \texttt{backend/api/openapi.json} (\texttt{npm run gen:api}), nên đổi hợp đồng thì trình biên dịch báo lỗi ngay\\ \hline
 Lưu trữ an toàn & \texttt{expo-secure-store} & Token và định danh thiết bị nằm trong Keychain (iOS) và Keystore (Android)~\cite{masvs}\\ \hline
-Thiết bị & \texttt{expo-camera}, \texttt{expo-image-picker}, \texttt{expo-file-system}, \texttt{expo-sharing} & Quét QR mời nhóm, chọn và chụp ảnh đại diện, ảnh công thức, lưu và chia sẻ tệp báo cáo\\ \hline
+Thiết bị & \texttt{expo-camera}, \texttt{expo-image-picker}, \texttt{expo-file-system}, \texttt{expo-sharing}, \texttt{react-native-qrcode-svg}, \texttt{expo-dev-client} & Quét và hiển thị QR mời nhóm, chọn và chụp ảnh đại diện, ảnh công thức, lưu và chia sẻ tệp báo cáo; bản dựng phát triển\\ \hline
 Biểu đồ & \texttt{react-native-svg} & Biểu đồ cột, đường, cơ cấu tự vẽ vì chỉ cần ba kiểu; tránh thêm thư viện biểu đồ nặng\\ \hline
 Kiểm thử & Jest, React Native Testing Library & Kiểm thử đơn vị logic thuần và kiểm thử màn hình với client API giả (mục~\ref{sec:chien-luoc-kiem-thu})\\ \hline
 \end{longtable}
@@ -64,7 +64,9 @@ Mã ứng dụng nằm trong thư mục \texttt{frontend/} của cùng kho Git v
 {\footnotesize
 \begin{Verbatim}[frame=single,framesep=2mm,rulecolor=\color{rulegray}]
 frontend/
-|-- app.json                  cấu hình Expo, quyền camera/ảnh, scheme dichothongminh
+|-- app.json                  cấu hình Expo, quyền camera/ảnh, scheme dichothongminh, privacyManifests iOS
+|-- app.config.js             kiểm HTTPS cho biến EXPO_PUBLIC_* khi build production
+|-- eas.json                  profile production cho EAS Build/Submit
 |-- package.json              phụ thuộc và lệnh (start, test, typecheck, gen:api, seed)
 |-- jest.setup.js, jest.integration.config.js
 |-- dev/                      cấu hình chạy với iPhone qua Wi-Fi LAN (không sửa backend/)
@@ -73,14 +75,17 @@ frontend/
 `-- src/
     |-- app/                  route Expo Router: 56 tệp, mỗi tệp một màn hoặc bố cục
     |   |-- (app)/            nhóm năm tab: home, shopping, fridge, recipes, plan
-    |   `-- admin/            trang Quản trị riêng (UC23-UC25), không có thanh tab
+    |   |-- (route phụ)       shopping-from-plan, stock-items, expiring, inbox, cook, search,
+    |   |                     statistics, shopping-history-detail, recipe-suggestions,
+    |   |                     ai-recommendation, ...
+    |   `-- admin/            trang Quản trị riêng (UC23-UC25), gồm audit-logs; không có thanh tab
     |-- api/                  ApiClient, ApiError, session, jwt, ids, schema.d.ts (sinh tự động)
     |-- state/                space.ts, toast.ts (Zustand)
     |-- theme/                colors.ts, typography.ts
-    |-- components/           27 thành phần giao diện dùng chung
-    |-- features/             account, admin, auth, catalog, fridge, groups, home,
+    |-- components/           28 thành phần giao diện dùng chung (có AccountPolicyLinks)
+    |-- features/             account, admin, auth, catalog, cooking, fridge, groups, home,
     |                         plan, recipes, reports, search, shared, shopping
-    `-- __tests__/            85 bộ kiểm thử Jest
+    `-- __tests__/            86 tệp kiểm thử Jest (thêm 2 tệp trong src/api/__tests__)
 \end{Verbatim}
 }
 
@@ -88,10 +93,10 @@ Quy ước đặt tên và ranh giới:
 \begin{itemize}
   \item Mã trong \texttt{src/app} chỉ là màn hình và bố cục; mọi mã khác đặt ngoài thư mục này, vì Expo Router coi mọi tệp trong đó là một route.
   \item Dùng bí danh \texttt{@/} cho đường dẫn tuyệt đối từ \texttt{src/}, tránh chuỗi \texttt{../../..}.
-  \item \texttt{schema.d.ts} (khoảng 8\,700 dòng) được sinh từ OpenAPI, không sửa tay; kiểu nghiệp vụ lấy bằng \texttt{Schemas['Tên']}.
+  \item \texttt{schema.d.ts} (khoảng 8\,740 dòng) được sinh từ OpenAPI, không sửa tay; kiểu nghiệp vụ lấy bằng \texttt{Schemas['Tên']}.
   \item Chữ thông báo lấy nguyên văn Phụ lục~\ref{pl:thong-diep}; câu không có mã MSG là chữ giao diện giữ như hi-fi.
 \end{itemize}
-Tổng quy mô tính đến ngày 16/12/2026: khoảng 18\,900 dòng mã ứng dụng (không kể kiểu sinh tự động) và 9\,400 dòng mã kiểm thử.
+Tổng quy mô theo đếm tĩnh ngày 20/12/2026: khoảng 21\,000 dòng mã ứng dụng (không kể kiểu sinh tự động và kiểm thử) và khoảng 9\,300 dòng mã kiểm thử.
 
 \section{Thiết kế chi tiết các gói}\label{sec:thiet-ke-goi}
 
@@ -108,20 +113,21 @@ Hình~\ref{fig:c5-goi} cho thấy quan hệ phụ thuộc giữa các gói. Bả
 \multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
 \hd{Gói} & \hd{Trách nhiệm} & \hd{Tệp / dòng} & \hd{Use case}\\ \hline
 \endhead
-\texttt{app} & Màn hình, bố cục, bảo vệ lối vào theo vai trò (\texttt{routeAccess}) & 56 / 8\,353 & Toàn bộ\\ \hline
-\texttt{api} & Client HTTP, lỗi, phiên, đọc vai trò từ token, sinh mã lũy đẳng & 6 / 377 & Toàn bộ\\ \hline
+\texttt{app} & Màn hình, bố cục, bảo vệ lối vào theo vai trò (\texttt{routeAccess}) & 56 / 8\,409 & Toàn bộ\\ \hline
+\texttt{api} & Client HTTP, lỗi, phiên, đọc vai trò từ token, sinh mã lũy đẳng & 6 / 386 & Toàn bộ\\ \hline
 \texttt{state} & Không gian đang chọn, toast & 2 / 35 & Toàn bộ\\ \hline
 \texttt{theme} & Màu và kiểu chữ theo Figma & 2 / 26 & Toàn bộ\\ \hline
-\texttt{components} & Button, Field, BottomSheet, Dialog, StatusChip, Banner, Stepper, TabBar, OtpInput, Icon\dots & 27 / 1\,157 & Toàn bộ\\ \hline
+\texttt{components} & Button, Field, BottomSheet, Dialog, StatusChip, Banner, Stepper, TabBar, OtpInput, Icon, AccountPolicyLinks\dots & 28 / 1\,185 & Toàn bộ\\ \hline
 \texttt{features/auth} & Đăng nhập, đăng ký, OTP, mật khẩu, đăng xuất, bảng quyền vào màn & 6 / 417 & \uc{UC01}--\uc{UC03}\\ \hline
 \texttt{features/account} & Hồ sơ, thiết lập nhắc nhở, hộp thư, ảnh, đăng ký thiết bị đẩy & 4 / 177 & \uc{UC04}, \uc{UC14}\\ \hline
 \texttt{features/groups} & Nhóm, thành viên, mã mời, chuyển quyền, rời nhóm & 2 / 188 & \uc{UC05}--\uc{UC07}\\ \hline
 \texttt{features/home} & Trang chủ, bộ chọn không gian, menu tài khoản, nhớ không gian gần nhất & 7 / 385 & \uc{UC02}, \uc{UC04}\\ \hline
 \texttt{features/catalog} & Danh mục thực phẩm, đơn vị, loại dùng chung (nạp một lần, dùng lại) & 2 / 79 & \uc{UC11}, \uc{UC23}\\ \hline
-\texttt{features/shopping} & Danh sách, mặt hàng, phân công, đánh dấu đã mua, lịch sử & 9 / 948 & \uc{UC08}, \uc{UC09}\\ \hline
+\texttt{features/shopping} & Danh sách, mặt hàng, phân công, đánh dấu đã mua, lịch sử & 9 / 967 & \uc{UC08}, \uc{UC09}\\ \hline
 \texttt{features/fridge} & Tủ lạnh, lô, nhập vào tủ, điều chỉnh lô, trạng thái hạn dùng & 11 / 1\,662 & \uc{UC11}--\uc{UC14}\\ \hline
 \texttt{features/recipes} & Công thức, đối chiếu nguyên liệu, bổ sung phần thiếu & 5 / 692 & \uc{UC10}, \uc{UC15}, \uc{UC16}\\ \hline
-\texttt{features/plan} & Lịch bữa ăn, gợi ý món, xác nhận đã nấu, gợi ý AI & 15 / 2\,072 & \uc{UC10}, \uc{UC17}--\uc{UC19}\\ \hline
+\texttt{features/plan} & Lịch bữa ăn, gợi ý món, xác nhận đã nấu, gợi ý AI & 15 / 2\,075 & \uc{UC10}, \uc{UC17}--\uc{UC19}\\ \hline
+\texttt{features/cooking} & Hướng dẫn nấu bằng hình (\texttt{CookingCoach}): dựng kịch bản và hoạt cảnh pixel từ các bước công thức, chạy hoàn toàn trên máy & 8 / 1\,998 & \uc{UC16}, \uc{UC18}, \uc{UC19} (ngoài 25 UC)\\ \hline
 \texttt{features/reports} & Thống kê, biểu đồ, xuất và chia sẻ báo cáo & 7 / 939 & \uc{UC21}, \uc{UC22}\\ \hline
 \texttt{features/search} & Tìm kiếm toàn cục, bộ lọc, gom nhóm kết quả & 4 / 281 & \uc{UC20}\\ \hline
 \texttt{features/admin} & Người dùng, cấu hình, danh mục dùng chung, công thức mẫu, nhật ký & 12 / 1\,026 & \uc{UC23}--\uc{UC25}\\ \hline
@@ -169,7 +175,7 @@ Hai điểm thiết kế đáng chú ý. Thứ nhất, \texttt{ApiClient} không
 
 \subsection{Thành phần giao diện dùng chung}\label{ssec:lop-giao-dien}
 
-Tầng trình bày dùng 27 thành phần trong \texttt{src/components}, dựng từ các thành phần dùng chung của Figma (trang \texttt{[Template] Exclusive components}) nên một chỉnh sửa ở thiết kế có đúng một điểm tương ứng trong mã. Bảng~\ref{tab:c5-thanh-phan} nêu các thành phần được dùng nhiều nhất.
+Tầng trình bày dùng 28 thành phần trong \texttt{src/components}, dựng từ các thành phần dùng chung của Figma (trang \texttt{[Template] Exclusive components}) nên một chỉnh sửa ở thiết kế có đúng một điểm tương ứng trong mã. Bảng~\ref{tab:c5-thanh-phan} nêu các thành phần được dùng nhiều nhất.
 
 {\small
 \begin{longtable}{|L{3.0cm}|L{\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth-3.0cm\relax}|}
@@ -240,6 +246,20 @@ Hi-fi chỉ có tiếng Việt và chỉ có giao diện sáng nên ứng dụng
   \item \textbf{Biểu đồ}: ba thành phần \texttt{react-native-svg} (cột, đường, cơ cấu) có nhãn chữ cho mọi mục và trạng thái rỗng, nhất quán với \nfr{NFR04}.
 \end{itemize}
 
+\subsection{Gợi ý xếp hạng món bằng AI (tùy chọn của UC18)}\label{ssec:ai-uc18}
+
+Ngoài gợi ý theo tồn kho (thuật toán tất định, không dùng AI), \uc{UC18} có một tùy chọn mở rộng: nhờ mô hình ngôn ngữ xếp hạng lại các ứng viên và nêu lý do. Backend hiện thực qua hai API bất đồng bộ AI01 (tạo công việc, trả 202) và AI02 (đọc kết quả, chỉ chủ công việc còn là thành viên mới đọc được); nhà cung cấp là OpenAI hoặc Gemini chọn bằng cấu hình, mỗi người tối đa 10 công việc mỗi ngày (múi giờ UTC). Nhà cung cấp chỉ xếp hạng trong số ứng viên do backend tính, không đổi tồn kho hay lịch bữa ăn; dữ liệu gửi ra ngoài chỉ gồm ngày, bữa, khẩu phần và danh sách ứng viên (tên công thức, độ đáp ứng, tên nguyên liệu thiếu hoặc sắp hết hạn), không có mã người dùng hay email.
+
+Ở ứng dụng, màn Gợi ý món có nút “Gợi ý bằng AI”; trước khi gửi, hộp thoại yêu cầu người dùng đồng ý chuyển dữ liệu tối thiểu nêu trên cho nhà cung cấp. Sau đó ứng dụng tạo công việc, thăm dò kết quả mỗi 2 giây, hiện trạng thái chờ, rồi danh sách tên món kèm lý do (chạm để mở công thức); khi công việc xong lúc người dùng đã rời màn, thông báo hoàn tất nằm ở Hộp thư (\texttt{ai-recommendation.tsx}). Các nhánh hủy, chưa cấu hình nhà cung cấp (thông báo “Gợi ý AI hiện chưa khả dụng.”) và hết lượt trong ngày được xử lý riêng và không ảnh hưởng gợi ý theo tồn kho. Nhánh thành công đã kiểm bằng Gemini trên môi trường staging (mục~\ref{ssec:kt-ai}), kèm các hạn chế được nêu ở đó.
+
+\subsection{Hướng dẫn nấu bằng hình (ngoài 25 use case)}\label{ssec:huong-dan-nau}
+
+Gói \texttt{features/cooking} (8 tệp, khoảng 2\,000 dòng) bổ sung một chức năng \emph{ngoài 25 use case}, không tạo use case mới mà gắn vào ba use case có sẵn: \uc{UC16} (nút “Xem hướng dẫn nấu bằng hình” ở chi tiết công thức), \uc{UC18} (nút “Xem cách nấu” ở kết quả gợi ý bằng AI, mở chi tiết công thức) và \uc{UC19} (chỉ liên quan gián tiếp: người dùng có thể xem hướng dẫn ở chi tiết công thức trước khi vào màn xác nhận đã nấu; chính màn xác nhận không nhúng \texttt{CookingCoach}, vì \texttt{CookingCoach} chỉ được dùng ở \texttt{app/recipe-detail.tsx}). Thành phần \texttt{CookingCoach} nhận các bước của công thức, nhận ra thao tác (khoảng 100 thao tác như rửa, thái, cắt khúc, rắc gia vị, bật và chỉnh bếp) và nguyên liệu trong câu hướng dẫn, rồi dựng hoạt cảnh pixel từng bước (\texttt{buildCookingScript}, \texttt{buildCookingScene}). Toàn bộ việc nhận dạng và vẽ chạy trên máy, \emph{không gọi AI hay API nào}; lượng, thời gian và mức lửa thật vẫn nằm ở câu hướng dẫn gốc. Quy cách bộ hoạt cảnh xuất ra từ cùng bộ vẽ nằm ở \texttt{docs/frontend/pixel-cooking-dataset.md}. Mức kiểm chứng ở mục~\ref{ssec:kt-cooking}.
+
+\subsection{Chuẩn bị phát hành iOS}\label{ssec:chuan-bi-ios}
+
+Phần mã và cấu hình đã chuẩn bị: \texttt{app.json} khai báo \texttt{ios.privacyManifests} (không theo dõi người dùng; thu thập có liên kết các loại tên, email, mã người dùng, mã thiết bị, ảnh và nội dung người dùng khác, chỉ cho chức năng ứng dụng) và \texttt{supportsTablet}; \texttt{eas.json} có một profile \texttt{production} cho EAS Build và Submit; \texttt{app.config.js} bắt buộc \texttt{EXPO\_PUBLIC\_API\_URL}, \texttt{EXPO\_PUBLIC\_PRIVACY\_POLICY\_URL} và \texttt{EXPO\_PUBLIC\_TERMS\_URL} là địa chỉ HTTPS khi dựng profile production (địa chỉ cục bộ chỉ được dùng ở chế độ phát triển); thành phần \texttt{AccountPolicyLinks} hiện liên kết chính sách và điều khoản ở màn Đăng ký và Hồ sơ khi các biến trên được đặt. Các hạng mục ưu tiên P0 trong \texttt{docs/frontend/app-store-release.md} \textbf{chưa làm}: triển khai backend production, URL chính sách và điều khoản công khai, chốt điều khoản xử lý dữ liệu với nhà cung cấp AI, kiểm bản TestFlight trên iPhone và iPad; Universal Links là mục P1. Nhóm \textbf{chưa nộp App Store}.
+
 \subsection{Đối chiếu với thiết kế ở Chương~\ref{chap:backend}}\label{ssec:doi-chieu-thiet-ke}
 
 Bảng~\ref{tab:c5-doi-chieu} liệt kê những điểm hiện thực khác với thiết kế ở mục~\ref{sec:tich-hop-di-dong} và lý do.
@@ -258,6 +278,6 @@ Thời gian thực (\nfr{NFR10}) & WebSocket và Redis Pub/Sub & Chưa làm. D�
 Thông báo đẩy (\nfr{NFR19}) & FCM cho cả hai nền tảng & Mã đã viết, chưa bật; dùng hộp thư trong ứng dụng thay thế\\ \hline
 \texttt{X-Client-Time} & Gửi giờ thao tác để kiểm quy tắc theo ngày thao tác ngoại tuyến & Không gửi vì không có ngoại tuyến; ngày tính theo \texttt{todayVn}\\ \hline
 Đa ngữ, chế độ tối (\nfr{NFR02}, \nfr{NFR07}) & Việt, Anh; giao diện tối & Chỉ tiếng Việt và giao diện sáng, theo hi-fi\\ \hline
-Gợi ý món bằng AI & Ngoài phạm vi sản phẩm & Backend có AI01 và AI02 nên màn Gợi ý có nút “Gợi ý bằng AI” kèm đồng ý gửi dữ liệu; nhánh thành công chưa kiểm vì chưa có hạn mức dịch vụ (mục~\ref{sec:kiem-thu-chuc-nang})\\ \hline
+Gợi ý xếp hạng món bằng AI & Chỉ là hướng mở rộng & Là tùy chọn mở rộng của \uc{UC18}: backend có AI01 và AI02, màn Gợi ý có nút “Gợi ý bằng AI” kèm hộp thoại đồng ý gửi dữ liệu; nhánh thành công đã kiểm bằng Gemini trên staging (mục~\ref{ssec:ai-uc18}, \ref{ssec:kt-ai})\\ \hline
 \end{longtable}
 }

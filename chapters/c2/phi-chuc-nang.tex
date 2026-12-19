@@ -30,7 +30,7 @@ Tuần & Bắt đầu từ thứ Hai & — & T2 08/12 – CN 14/12\\ \hline
 
 \subsection{Tính dễ dùng (Usability)}\label{ssec:nfr-de-dung}
 
-\nfr{NFR05}--\nfr{NFR07} ưu tiên thao tác nhanh khi đi chợ hoặc nấu ăn, hỗ trợ tiếp cận theo WCAG 2.1~\cite{wcag21} và giao diện Việt--Anh. Phải kiểm thử trên thiết bị thật và với người dùng mới, không chỉ đánh giá từ bản thiết kế màn hình.
+\nfr{NFR05}--\nfr{NFR07} ưu tiên thao tác nhanh khi đi chợ hoặc nấu ăn, hỗ trợ tiếp cận theo WCAG 2.1~\cite{wcag21} và giao diện Việt--Anh (\nfr{NFR07} là định hướng phát triển; hiện chỉ có tiếng Việt). Phải kiểm thử trên thiết bị thật và với người dùng mới, không chỉ đánh giá từ bản thiết kế màn hình.
 
 \subsection{Hiệu năng (Performance)}\label{ssec:nfr-hieu-nang}
 
@@ -42,7 +42,7 @@ Tuần & Bắt đầu từ thứ Hai & — & T2 08/12 – CN 14/12\\ \hline
 
 \subsection{An toàn bảo mật (Security)}\label{ssec:nfr-bao-mat}
 
-\nfr{NFR14}--\nfr{NFR18} dựa trên OWASP MASVS~\cite{masvs}: bảo vệ đường truyền, mật khẩu, phiên và dữ liệu từng gia đình. Máy chủ kiểm tra quyền ở mọi API theo \br{BR23}; ẩn nút trên giao diện không thay thế phân quyền. Chỉ xin quyền camera hoặc thông báo khi người dùng dùng chức năng tương ứng.
+\nfr{NFR14}--\nfr{NFR18} dựa trên OWASP MASVS~\cite{masvs}: bảo vệ đường truyền, mật khẩu, phiên và dữ liệu từng gia đình. Máy chủ kiểm tra quyền ở mọi API theo \br{BR23}; ẩn nút trên giao diện không thay thế phân quyền. Chỉ xin quyền camera hoặc thông báo khi người dùng dùng chức năng tương ứng. Dữ liệu chỉ được gửi tới dịch vụ AI bên ngoài sau khi người dùng đồng ý, và chỉ ở mức tối thiểu cần để xếp hạng món (\nfr{NFR18}).
 
 \subsection{Tính dễ bảo trì và khả chuyển (Maintainability, Portability)}\label{ssec:nfr-bao-tri}
 
@@ -69,7 +69,7 @@ NFR03 & Chức năng & Thông báo lỗi tại chỗ, xác nhận khi xóa & M�
 NFR04 & Chức năng & Mã màu trạng thái hạn dùng & Ba màu thống nhất, luôn kèm nhãn chữ\\ \hline
 NFR05 & Dễ dùng & Thao tác cốt lõi nhanh & $\le$ 3 lần chạm; người mới tạo danh sách đầu tiên $\le$ 2 phút\\ \hline
 NFR06 & Dễ dùng & Khả năng tiếp cận & Vùng chạm $\ge$ 48 dp; tương phản $\ge$ 4,5 : 1; có nhãn cho trình đọc màn hình\\ \hline
-NFR07 & Dễ dùng & Đa ngôn ngữ & Tiếng Việt, tiếng Anh; không có chuỗi viết cứng trong mã\\ \hline
+NFR07 & Dễ dùng & Đa ngôn ngữ (định hướng phát triển) & Không nghiệm thu. Mục tiêu: tiếng Việt, tiếng Anh; không có chuỗi viết cứng trong mã. Hiện giao diện chỉ có tiếng Việt\\ \hline
 NFR08 & Hiệu năng & Hiệu năng giao diện & Khởi động $\le$ 3 s; chuyển màn hình $\le$ 300 ms; cuộn 60 fps với 500 phần tử\\ \hline
 NFR09 & Hiệu năng & Thời gian phản hồi máy chủ & 95\% API $\le$ 1 s; gợi ý món $\le$ 2 s; gợi ý tên $\le$ 500 ms\\ \hline
 NFR10 & Hiệu năng & Đồng bộ thời gian thực (định hướng phát triển) & Không nghiệm thu. Mục tiêu: thay đổi hiển thị trên thiết bị khác $\le$ 3 s\\ \hline
@@ -80,7 +80,7 @@ NFR14 & Bảo mật & Mã hóa đường truyền, băm mật khẩu & TLS $\ge$
 NFR15 & Bảo mật & Quản lý phiên & Mã lưu trong Keystore, Keychain; bị thu hồi khi đăng xuất, đổi mật khẩu\\ \hline
 NFR16 & Bảo mật & Phân quyền phía máy chủ & 100\% API kiểm tra không gian và vai trò\\ \hline
 NFR17 & Bảo mật & Chống dò mật khẩu, OTP & Giới hạn tần suất; khóa tạm theo \br{BR02}, \br{BR03}\\ \hline
-NFR18 & Bảo mật & Quyền riêng tư & Xin quyền đúng lúc; hỗ trợ xóa tài khoản và dữ liệu\\ \hline
+NFR18 & Bảo mật & Quyền riêng tư & Xin quyền đúng lúc; có chức năng xóa tài khoản (nhập lại mật khẩu, xác nhận) tại \uc{UC04}; liên kết chính sách quyền riêng tư và điều khoản hiển thị khi đăng ký và ở hồ sơ; dữ liệu gửi ra dịch vụ AI bên ngoài (\uc{UC18}, biến thể D) chỉ gồm tên công thức, mức đáp ứng và tên nguyên liệu, không kèm dữ liệu định danh, và chỉ gửi sau khi người dùng đồng ý (\msg{MSG37})\\ \hline
 NFR19 & Khả chuyển & Đa nền tảng & Một mã nguồn React Native; Android $\ge$ 8.0, iOS $\ge$ 13\\ \hline
 NFR20 & Bảo trì & Kiến trúc và chất lượng mã & Phân tầng; tham số hóa quy tắc; bao phủ kiểm thử tầng nghiệp vụ $\ge$ 70\%; có tài liệu OpenAPI\\ \hline
 NFR21 & Ràng buộc & Giao tiếp API & REST, JSON, đường dẫn \texttt{/it4788/}, bộ mã phản hồi thống nhất\\ \hline
@@ -89,4 +89,4 @@ NFR23 & Ràng buộc & Lưu trữ cục bộ & CSDL nhúng trên thiết bị ch
 \end{longtable}
 }
 
-Chương này gộp các thao tác cùng mục tiêu thành 25 use case và phân bổ độ sâu theo ba tầng ưu tiên: 8 use case tầng 1 được đặc tả đầy đủ, 12 use case tầng 2 chỉ cần luồng chính (ba trong số đó được đặc tả tại chương này, các use case còn lại mô tả gọn hoặc ở Phụ lục~\ref{pl:dac-ta-bo-sung}), 5 use case tầng 3 chỉ cài đặt tối giản. Các luồng chính liên kết mua sắm, tồn kho và kế hoạch bữa ăn, kèm 23 yêu cầu phi chức năng có tiêu chí kiểm chứng, trong đó \nfr{NFR10} và \nfr{NFR11} là định hướng phát triển. Ma trận tại Phụ lục~\ref{pl:truy-vet} là cơ sở đối chiếu với phạm vi đề bài khi thiết kế và kiểm thử.
+Chương này gộp các thao tác cùng mục tiêu thành 25 use case và phân bổ độ sâu theo ba tầng ưu tiên: 8 use case tầng 1 được đặc tả đầy đủ, 12 use case tầng 2 chỉ cần luồng chính (ba trong số đó được đặc tả tại chương này, các use case còn lại mô tả gọn hoặc ở Phụ lục~\ref{pl:dac-ta-bo-sung}), 5 use case tầng 3 chỉ cài đặt tối giản. Các luồng chính liên kết mua sắm, tồn kho và kế hoạch bữa ăn, kèm 23 yêu cầu phi chức năng có tiêu chí kiểm chứng, trong đó \nfr{NFR07}, \nfr{NFR10} và \nfr{NFR11} là định hướng phát triển. Ma trận tại Phụ lục~\ref{pl:truy-vet} là cơ sở đối chiếu với phạm vi đề bài khi thiết kế và kiểm thử.

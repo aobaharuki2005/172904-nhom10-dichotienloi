@@ -9,19 +9,19 @@
 Nhóm đã xây dựng ứng dụng di động đa nền tảng “Đi chợ tiện lợi” từ khảo sát bài toán đến sản phẩm chạy được, gồm các kết quả sau.
 \begin{itemize}
   \item \textbf{Phân tích và đặc tả}: xác định 25 use case, 23 quy tắc nghiệp vụ, 23 yêu cầu phi chức năng và hệ thống thông điệp; các use case trọng tâm (tầng 1) được đặc tả đầy đủ luồng chính, biến thể và ngoại lệ (Chương~\ref{chap:dac-ta}).
-  \item \textbf{Backend}: máy chủ viết bằng Go theo kiến trúc khối nguyên khối chia module, PostgreSQL làm nguồn sự thật, tác vụ nền bằng River, 88 mã API theo hợp đồng OpenAPI (Chương~\ref{chap:backend}). Backend đã qua 830 ca kiểm thử tự động với bao phủ 86,40\% ở lần chạy đầy đủ ngày 16/11/2026, trừ kho FEFO nguyên tử và có kiểm thử đồng thời.
+  \item \textbf{Backend}: máy chủ viết bằng Go theo kiến trúc khối nguyên khối chia module, PostgreSQL làm nguồn sự thật, tác vụ nền bằng River, 88 mã API theo hợp đồng OpenAPI (Chương~\ref{chap:backend}). Theo \texttt{PROGRESS.md}, backend đã qua 830 ca kiểm thử tự động với bao phủ 86,40\% ở lần chạy đầy đủ ngày 16/11/2026 (chưa chạy lại ở lần soạn báo cáo), trừ kho FEFO nguyên tử và có kiểm thử đồng thời.
   \item \textbf{Giao diện}: bộ hi-fi trên Figma cho đủ 25 use case, 261 màn hình, có sơ đồ liên kết luồng (Chương~\ref{chap:giao-dien}).
-  \item \textbf{Ứng dụng}: một mã nguồn React Native (Expo) cho Android và iOS, khoảng 18\,900 dòng, bao phủ cả 25 use case kể cả trang Quản trị riêng; 85 bộ và 711 ca Jest đều đạt ngày 16/12/2026 (Chương~\ref{chap:xay-dung}).
-  \item \textbf{Kiểm thử}: các kịch bản chính và phần lớn ngoại lệ đã chạy trên máy Android thật với backend thật, kể cả tình huống hai tác nhân (xung đột phiên bản, món đã nấu ở nơi khác) và ngắt mạng thật; các lỗi tìm được đều được sửa và ghi nhật ký (Chương~\ref{chap:kiem-thu}).
+  \item \textbf{Ứng dụng}: một mã nguồn React Native (Expo) cho Android và iOS, khoảng 21\,000 dòng, bao phủ cả 25 use case kể cả trang Quản trị riêng, cùng tùy chọn gợi ý bằng AI của \uc{UC18} và chức năng hướng dẫn nấu bằng hình ngoài 25 use case; theo \texttt{RESULT.md}, 87 bộ và 718 ca Jest đều đạt ngày 18/12/2026 (chưa chạy lại ngày 20/12/2026) (Chương~\ref{chap:xay-dung}).
+  \item \textbf{Kiểm thử}: các kịch bản chính và phần lớn ngoại lệ đã chạy trên máy Android thật với backend thật, kể cả tình huống hai tác nhân (xung đột phiên bản, món đã nấu ở nơi khác) và ngắt mạng thật; một số luồng iOS và gợi ý AI nhánh thành công đã kiểm trên iOS simulator với staging HTTPS; các lỗi tìm được đều được sửa và ghi nhật ký (Chương~\ref{chap:kiem-thu}).
 \end{itemize}
 
 \section*{Hạn chế}
 
 Báo cáo ghi nhận thẳng các hạn chế để người đọc không hiểu nhầm phạm vi của kết quả.
 \begin{itemize}
-  \item \textbf{iOS chưa kiểm theo luồng}: ứng dụng đã dựng và mở được trên iPhone 11, nhưng mọi kiểm thử trên thiết bị thật mới thực hiện trên một máy Android 8.1.
+  \item \textbf{iOS thật chưa kiểm theo luồng}: iOS simulator (iPhone, iPad, iOS 27.3) đã chạy một số luồng, iPhone 11 mới dựng và mở được ứng dụng; kiểm thử trên thiết bị thật mới thực hiện trên một máy Android 8.1. Các mục K1-14, K2-30, K2-39, KH-12, K5-05, K7-24 vẫn hoãn; chưa nộp App Store và chưa có môi trường production.
   \item \textbf{Chưa bật thông báo đẩy và liên kết mời}: mã FCM/APNs và xử lý Universal/App Links đã viết nhưng chưa bật vì thiếu dự án Firebase, tài khoản Apple Developer và tên miền; hiện thông báo đi qua hộp thư trong ứng dụng.
-  \item \textbf{Gợi ý bằng AI}: nhánh thành công chưa kiểm vì chưa có hạn mức dịch vụ; gợi ý theo tồn kho (không dùng AI) đã đạt.
+  \item \textbf{Gợi ý bằng AI}: là tùy chọn mở rộng của \uc{UC18}; nhánh thành công đã kiểm bằng Gemini trên staging và iOS simulator, nhưng chỉ chạy với \texttt{servings}=3, chưa kiểm mở lại từ Hộp thư và chưa kiểm trên thiết bị thật; điều khoản xử lý dữ liệu với nhà cung cấp chưa chốt.
   \item \textbf{Yêu cầu phi chức năng giao diện}: chưa có chế độ tối và tiếng Anh (\nfr{NFR02}, \nfr{NFR07}); chưa đo thời gian khởi động, số lần chạm và thử với người dùng ngoài nhóm (\nfr{NFR05}, \nfr{NFR08}); hiệu năng backend mới đo cục bộ cho các yêu cầu đọc.
   \item \textbf{Nợ kỹ thuật}: ứng dụng chưa có ESLint và luật chặn phụ thuộc vòng giữa các tính năng; bộ chọn ngày và cử chỉ vuốt trên lô chưa dựng; danh sách mua sắm chưa tải thêm theo con trỏ.
 \end{itemize}
@@ -30,8 +30,8 @@ Báo cáo ghi nhận thẳng các hạn chế để người đọc không hiể
 
 \begin{enumerate}
   \item \textbf{Hoàn tất kiểm chứng đa nền tảng}: chạy từng luồng trên iPhone và iPad, đo hiệu năng và khả năng tiếp cận (VoiceOver, vùng chạm) trên thiết bị tầm trung.
-  \item \textbf{Bật dịch vụ ngoài}: cấu hình Firebase và APNs cho thông báo đẩy, tên miền cho Universal/App Links, tên miền gửi thư đã xác thực SPF/DKIM, hạn mức dịch vụ AI.
+  \item \textbf{Bật dịch vụ ngoài}: cấu hình Firebase và APNs cho thông báo đẩy, tên miền cho Universal/App Links, tên miền gửi thư đã xác thực SPF/DKIM, backend production và URL chính sách để nộp App Store.
   \item \textbf{Hoạt động ngoại tuyến và đồng bộ thời gian thực} (\nfr{NFR10}, \nfr{NFR11}): thiết kế ở Chương~\ref{chap:backend} đã có cơ sở là mã lũy đẳng, \texttt{If-Match} và \texttt{UUIDv7} do máy khách sinh; cần thêm cơ sở dữ liệu cục bộ, hàng đợi lệnh và kênh WebSocket.
-  \item \textbf{Mở rộng tính năng}: quét mã vạch kết hợp cơ sở dữ liệu thực phẩm mở, gợi ý món bằng AI trong phạm vi sản phẩm, đa ngôn ngữ và chế độ tối.
+  \item \textbf{Mở rộng tính năng}: quét mã vạch kết hợp cơ sở dữ liệu thực phẩm mở, nhận diện thực phẩm bằng hình ảnh, đa ngôn ngữ (kể cả đổi ngôn ngữ và hướng dẫn quyền thông báo hệ điều hành ở \uc{UC04}) và chế độ tối.
   \item \textbf{Chất lượng mã}: cấu hình ESLint, kiểm tra phụ thuộc giữa các tính năng như đã làm ở backend, kiểm thử giao diện tự động toàn luồng, và chạy kiểm thử trên CI.
 \end{enumerate}

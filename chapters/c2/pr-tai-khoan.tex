@@ -27,28 +27,37 @@ Màn hình Tài khoản gom hai thao tác: sửa hồ sơ (biến thể A) và c
 
 \begin{ucspec}{UC04}{Quản lý hồ sơ và thiết lập nhắc nhở}
 \ucfield{Tác nhân}{Người dùng}
-\ucfield{Mô tả}{\textbf{A.} Cho phép người dùng sửa họ tên, ảnh đại diện và ngôn ngữ hiển thị. \textbf{B.} Cho phép người dùng điều chỉnh ngưỡng nhắc hạn dùng và bật, tắt từng loại thông báo.}
+\ucfield{Mô tả}{\textbf{A.} Cho phép người dùng sửa họ tên, ảnh đại diện (và ngôn ngữ hiển thị, định hướng phát triển). \textbf{B.} Cho phép người dùng điều chỉnh ngưỡng nhắc hạn dùng và bật, tắt từng loại thông báo. \textbf{C.} Cho phép người dùng xóa tài khoản của mình.}
 \ucfield{Điều kiện trước}{Người dùng đang đăng nhập.}
 \ucflow{Biến thể A – Cập nhật hồ sơ cá nhân: luồng thực thi chính}
 \ucstep{1}{Người dùng}{Mở màn hình Tài khoản, chọn “Hồ sơ”.}
-\ucstep{2}{Hệ thống}{Hiển thị họ tên, email (chỉ đọc), ảnh đại diện và ngôn ngữ.}
+\ucstep{2}{Hệ thống}{Hiển thị họ tên, email (chỉ đọc) và ảnh đại diện; ở màn đăng ký và màn hồ sơ có liên kết tới chính sách quyền riêng tư và điều khoản sử dụng khi các địa chỉ này được cấu hình.}
 \ucstep{3}{Người dùng}{Sửa thông tin, chọn ảnh từ thư viện hoặc chụp mới, nhấn “Lưu”.}
-\ucstep{4}{Hệ thống}{Kiểm tra họ tên theo \br{BR01}, ảnh đúng định dạng và dung lượng; nén ảnh; lưu thông tin; hiển thị \msg{MSG10}.}
+\ucstep{4}{Hệ thống}{Kiểm tra họ tên theo \br{BR01}, ảnh đúng định dạng PNG hoặc JPEG và dung lượng tối đa 5 MB; lưu thông tin; hiển thị \msg{MSG10}.}
 \ucflow{Biến thể A – Cập nhật hồ sơ cá nhân: luồng thực thi mở rộng}
 \ucstep{4a}{Hệ thống}{Dữ liệu không hợp lệ: hiển thị \msg{MSG02}; quay lại bước 3.}
-\ucstep{3a}{Người dùng}{Chọn ảnh quá dung lượng hoặc sai định dạng: hiển thị \msg{MSG02}, giữ nguyên ảnh cũ; quay lại bước 3.}
-\ucstep{4b}{Hệ thống}{Đổi ngôn ngữ: áp dụng ngay cho toàn bộ giao diện mà không cần khởi động lại (\nfr{NFR07}).}
+\ucstep{3a}{Người dùng}{Chọn ảnh sai định dạng hoặc quá 5 MB: hiển thị \msg{MSG02} với câu “Ảnh đại diện không hợp lệ: chọn ảnh PNG hoặc JPEG, tối đa 5 MB.”, giữ nguyên ảnh cũ; quay lại bước 3.}
+\ucstep{4b}{Hệ thống}{\emph{(Định hướng phát triển, chưa hiện thực.)} Đổi ngôn ngữ: áp dụng ngay cho toàn bộ giao diện mà không cần khởi động lại (\nfr{NFR07}). Hiện giao diện chỉ có tiếng Việt.}
 \ucstep{4c}{Hệ thống}{Mất kết nối hoặc máy chủ từ chối: hiển thị \msg{MSG33}, giữ lại thay đổi trên biểu mẫu để người dùng thử lại.}
 \ucflow{Biến thể B – Thiết lập thông báo nhắc nhở: luồng thực thi chính}
 \ucstep{B1}{Người dùng}{Mở “Cài đặt thông báo”.}
 \ucstep{B2}{Hệ thống}{Hiển thị thanh trượt ngưỡng nhắc N từ 1 đến 7 ngày (mặc định 3), công tắc cho ba loại thông báo: nhắc hạn dùng, phân công mua sắm, hoạt động nhóm, và khung giờ nhắc hằng ngày của hệ thống (chỉ đọc).}
 \ucstep{B3}{Người dùng}{Thay đổi thiết lập.}
-\ucstep{B4}{Hệ thống}{Lưu thiết lập ngay khi thay đổi và hiển thị ví dụ “Bạn sẽ được nhắc từ ngày 07/12 cho thực phẩm hết hạn ngày 10/12”.}
+\ucstep{B4}{Hệ thống}{Lưu thiết lập ngay khi thay đổi và hiển thị câu ví dụ “Ví dụ: hôm nay \{dd/MM\}, thực phẩm hết hạn sau \{N\} ngày (\{dd/MM\}) sẽ được nhắc.” với ngày và N theo thiết lập hiện tại.}
 \ucflow{Biến thể B – Thiết lập thông báo nhắc nhở: luồng thực thi mở rộng}
-\ucstep{B2a}{Hệ thống}{Quyền thông báo của hệ điều hành đang tắt: hiển thị hướng dẫn và nút mở trang cài đặt của hệ điều hành.}
-\ucstep{B3a}{Người dùng}{Tắt cả ba loại thông báo: vẫn lưu thiết lập; hệ thống nhắc rằng người dùng sẽ không nhận cảnh báo hết hạn nhưng trạng thái hạn dùng vẫn hiển thị trong tủ lạnh.}
+\ucstep{B2a}{Hệ thống}{\emph{(Định hướng phát triển, chưa hiện thực.)} Quyền thông báo của hệ điều hành đang tắt: hiển thị hướng dẫn và nút mở trang cài đặt của hệ điều hành.}
+\ucstep{B3a}{Người dùng}{\emph{(Định hướng phát triển, chưa hiện thực.)} Tắt cả ba loại thông báo: vẫn lưu thiết lập; hệ thống nhắc rằng người dùng sẽ không nhận cảnh báo hết hạn nhưng trạng thái hạn dùng vẫn hiển thị trong tủ lạnh.}
 \ucstep{B4a}{Hệ thống}{Mất kết nối hoặc máy chủ từ chối: hiển thị \msg{MSG33}, khôi phục công tắc về giá trị đã lưu.}
-\ucfield{Điều kiện sau}{\textbf{A.} Hồ sơ được cập nhật và hiển thị mới với các thành viên cùng nhóm. \textbf{B.} Thiết lập mới được áp dụng từ lần chạy kế tiếp của \uc{UC14}; trạng thái hạn dùng hiển thị cho người dùng được tính theo N mới.}
+\ucflow{Biến thể C – Xóa tài khoản: luồng thực thi chính}
+\ucstep{C1}{Người dùng}{Tại màn hình Hồ sơ, chọn “Xóa tài khoản”.}
+\ucstep{C2}{Hệ thống}{Yêu cầu nhập lại mật khẩu và hiển thị \msg{MSG19} nêu hệ quả xóa tài khoản.}
+\ucstep{C3}{Người dùng}{Nhập mật khẩu và xác nhận.}
+\ucstep{C4}{Hệ thống}{Kiểm tra mật khẩu, xóa tài khoản và thu hồi mọi phiên; chuyển về màn hình chào (\nfr{NFR18}).}
+\ucflow{Biến thể C – Xóa tài khoản: luồng thực thi mở rộng}
+\ucstep{C3a}{Hệ thống}{Mật khẩu sai: hiển thị lỗi tại trường mật khẩu, không xóa tài khoản.}
+\ucstep{C3b}{Hệ thống}{Người dùng là trưởng nhóm còn thành viên khác: hiển thị \msg{MSG24}; không xóa tài khoản.}
+\ucstep{C4a}{Hệ thống}{Mất kết nối hoặc máy chủ từ chối: hiển thị \msg{MSG33}, tài khoản không bị xóa.}
+\ucfield{Điều kiện sau}{\textbf{A.} Hồ sơ được cập nhật và hiển thị mới với các thành viên cùng nhóm. \textbf{B.} Thiết lập mới được áp dụng từ lần chạy kế tiếp của \uc{UC14}; trạng thái hạn dùng hiển thị cho người dùng được tính theo N mới. \textbf{C.} Tài khoản không còn đăng nhập được.}
 \ucfield{Quy tắc nghiệp vụ}{\br{BR01}, \br{BR12}, \br{BR13}}
 \end{ucspec}
 

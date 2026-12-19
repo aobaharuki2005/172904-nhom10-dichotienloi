@@ -96,6 +96,8 @@ Các sơ đồ trong báo cáo được viết bằng PlantUML~\cite{plantuml}, 
 \end{longtable}
 }
 
+Ghi chú đối chiếu (20/12/2026): các tệp trong \path{diagrams/} nhưng không có trong danh mục trên là \path{c2-04-act-dang-ky.puml}, \path{c2-20}--\path{c2-26} (sơ đồ luồng tác vụ K1--K7), \path{c4-01-dieu-huong.puml}; mọi tệp trong danh mục đều tồn tại. Các sơ đồ của thiết kế đích mà backend chưa hiện thực gồm \path{c3-16} (đồng bộ ngoại tuyến), \path{c3-17} (thời gian thực), \path{c3-37} (chỉ mục tìm kiếm có dự phòng), \path{c3-42} (vòng đời đồng bộ), và phần \texttt{sync}, \texttt{daily\_space\_stats} trong \path{c3-20}--\path{c3-24}; sơ đồ triển khai \path{c3-26}, \path{c3-28} mô tả giai đoạn đích, hiện chỉ có môi trường staging. Chưa có sơ đồ cho gợi ý bằng AI.
+
 Sau khi chỉnh sửa sơ đồ, chạy \texttt{make diagrams} tại thư mục gốc để kết xuất lại các tệp \texttt{diagrams/*.puml} thành ảnh PNG. Các sơ đồ use case, trạng thái, lớp và ngữ cảnh dùng bộ dàn trang Smetana tích hợp trong PlantUML, không cần Graphviz. Hướng dẫn chi tiết có trong \texttt{README.md}.
 
 Tệp kiểu dáng dùng chung được trình bày dưới đây. Mỗi sơ đồ nạp tệp này bằng chỉ thị \texttt{!include \_style.iuml}; các sơ đồ UML của Chương~\ref{chap:backend} nạp \texttt{\_style-c3.iuml}, tệp kế thừa \texttt{\_style.iuml} và tăng cỡ chữ để chữ khi in không nhỏ hơn 6,5 pt, còn sơ đồ C4 dùng thư viện chuẩn C4 có sẵn trong PlantUML.

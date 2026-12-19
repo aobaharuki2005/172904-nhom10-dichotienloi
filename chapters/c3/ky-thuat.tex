@@ -3,7 +3,7 @@
 % ---------------------------------------------------------------------
 \subsection{Các kỹ thuật nổi bật trong thiết kế}\label{ssec:ky-thuat}
 
-Phần này trình bày tám kỹ thuật cho những tình huống dễ làm hệ thống sai lệch: ghi đồng thời, mất mạng, tiến trình dừng giữa chừng và dịch vụ ngoài gặp sự cố. Mỗi kỹ thuật đi theo trình tự vấn đề, giải pháp và đánh đổi, dựa trên ba nguyên tắc chung: PostgreSQL là nguồn dữ liệu gốc duy nhất; Redis, Elasticsearch, kênh WebSocket và thông báo đẩy được phép mất dữ liệu tạm thời mà không làm mất dữ liệu nghiệp vụ; mọi thao tác có thể bị lặp lại đều phải lũy đẳng (idempotent).
+Phần này trình bày tám kỹ thuật (mục~\ref{sssec:kt-hien-trang} nêu kỹ thuật nào đã hiện thực) cho những tình huống dễ làm hệ thống sai lệch: ghi đồng thời, mất mạng, tiến trình dừng giữa chừng và dịch vụ ngoài gặp sự cố. Mỗi kỹ thuật đi theo trình tự vấn đề, giải pháp và đánh đổi, dựa trên ba nguyên tắc chung: PostgreSQL là nguồn dữ liệu gốc duy nhất; Redis, Elasticsearch, kênh WebSocket và thông báo đẩy được phép mất dữ liệu tạm thời mà không làm mất dữ liệu nghiệp vụ; mọi thao tác có thể bị lặp lại đều phải lũy đẳng (idempotent).
 
 % ---------------------------------------------------------------------
 \subsubsection{Giao dịch nguyên tử và khóa dòng khi trừ kho theo FEFO}\label{sssec:kt-fefo}
@@ -55,7 +55,7 @@ READ COMMITTED đủ an toàn vì khi \texttt{FOR UPDATE} phải chờ, PostgreS
 \multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
 \hd{Bậc} & \hd{Đối tượng khóa} & \hd{Cách lấy khóa, thứ tự trong bậc} & \hd{Thao tác áp dụng}\\ \hline
 \endhead
-1 & Khóa lũy đẳng & \texttt{INSERT INTO sync.idempotency\_keys ... ON CONFLICT DO NOTHING}, câu đầu tiên của giao dịch & Mọi lệnh ghi có \texttt{Idempotency-Key}\\ \hline
+1 & Khóa lũy đẳng & \texttt{INSERT INTO platform.idempotency\_keys ... ON CONFLICT DO NOTHING}, câu đầu tiên của giao dịch & Mọi lệnh ghi có \texttt{Idempotency-Key}\\ \hline
 2 & Khóa tư vấn theo không gian & \texttt{pg\_advisory\_xact\_lock(}\linebreak\texttt{hashtext(space\_id::text))}, tự nhả khi giao dịch kết thúc & G05--G10: mã mời, xóa thành viên, chuyển quyền, rời nhóm; G07 tra mã mời trước để biết \texttt{space\_id}\\ \hline
 3 & Dòng thành viên & \texttt{space\_members} theo \texttt{user\_id} tăng dần; \texttt{FOR SHARE} khi chỉ kiểm vai trò, \texttt{FOR UPDATE} khi đổi vai trò hoặc xóa & G08--G10, S10, S11\\ \hline
 4 & Thực thể nghiệp vụ & Danh sách trước mặt hàng, công thức trước món ăn; cùng loại theo \texttt{id} tăng dần; \texttt{SELECT ... FOR UPDATE} hoặc \texttt{UPDATE ... WHERE id} & S04--S14, R04, R05, M02--M04, M06\\ \hline
@@ -86,13 +86,13 @@ Nhập tủ (\uc{UC11}) dùng cùng khuôn giao dịch nhưng đi qua cổng \te
 % ---------------------------------------------------------------------
 \subsubsection{Đồng bộ ngoại tuyến và giải quyết xung đột}\label{sssec:kt-ngoai-tuyen}
 
-\emph{Phạm vi:} nội dung dưới đây là thiết kế mục tiêu cho định hướng phát triển (\nfr{NFR10}, \nfr{NFR11}), không thuộc tiêu chí chấp nhận và không cần cài đặt ở giai đoạn hiện tại.
+\emph{Phạm vi:} nội dung dưới đây là \emph{thiết kế đích} cho định hướng phát triển (\nfr{NFR10}, \nfr{NFR11}), không thuộc tiêu chí chấp nhận và \emph{chưa hiện thực}: backend chưa có \texttt{GET /changes}, \texttt{GET /ws}, ứng dụng chưa có SQLite hay hàng đợi ngoại tuyến (mục~\ref{sssec:kt-hien-trang}).
 
 \nfr{NFR11} yêu cầu bốn nhóm thao tác dùng được khi mất mạng mà không mất hay ghi trùng dữ liệu. Ứng dụng theo hướng ưu tiên ngoại tuyến (offline-first): mỗi thao tác ghi cập nhật bản sao SQLite (expo-sqlite) và chèn vào hàng đợi \texttt{pending\_ops} trong cùng một giao dịch cục bộ, kèm \texttt{Idempotency-Key}, phiên bản gốc, ảnh chụp các trường trước khi sửa và thời điểm thao tác, đồng thời hiển thị \msg{MSG20}. Khi có mạng, bộ đồng bộ của ứng dụng phát lại hàng đợi bằng đúng các API REST thông thường, nên quy tắc nghiệp vụ và phân quyền chỉ cài đặt một nơi (Hình~\ref{fig:seq-dong-bo-ngoai-tuyen}); phía máy chủ không có thành phần đồng bộ riêng ngoài nhật ký thay đổi và bảng khóa lũy đẳng.
 
 \diagram[\textwidth]{c3-16-seq-dong-bo-ngoai-tuyen}{Biểu đồ tuần tự đồng bộ ngoại tuyến với phát lại lũy đẳng}{fig:seq-dong-bo-ngoai-tuyen}
 
-Câu đầu tiên của mọi giao dịch ghi có \texttt{Idempotency-Key} chèn \texttt{(user\_id, key)} cùng băm SHA-256 của yêu cầu vào \path{sync.idempotency_keys} với \texttt{status = 'in\_progress'} và \texttt{ON CONFLICT DO NOTHING}~\cite{idempotencykey} (bước 5). Nếu không chèn được dòng nào thì khóa đã tồn tại: cùng băm và đã \texttt{completed}, máy chủ phát lại phản hồi đã lưu kèm header \texttt{Idempotent-Replayed: true} (bước 6); khác băm nghĩa là ứng dụng dùng lại khóa cho một yêu cầu khác và bị từ chối với 400 mã 2002 (bước 7). Ngay trước \texttt{COMMIT}, dòng khóa được cập nhật thành \texttt{completed} cùng mã trạng thái và thân phản hồi; khi có lỗi, \texttt{ROLLBACK} xóa luôn dòng khóa, nên bảng chỉ lưu kết quả thành công và một lệnh bị từ chối có thể gửi lại sau khi sửa. Hai bản phát lại đồng thời tự xếp hàng ở chỉ mục khóa chính: bản sau chờ bản đầu kết thúc rồi thấy dòng \texttt{completed}, hoặc chèn được nếu bản đầu đã rollback. Vì dòng \texttt{in\_progress} chưa commit là vô hình với giao dịch khác, bản sau không đọc được trạng thái này mà chỉ có thể chờ quá \texttt{lock\_timeout}; khi đó máy chủ trả 409 mã 4002 để ứng dụng thử lại sau. Các API công khai A01--A05, A07, A08 không dùng khóa lũy đẳng vì đã được bảo vệ bằng giới hạn tần suất và OTP. Xung đột nghiệp vụ được xử lý theo Bảng~\ref{tab:c3-xung-dot}.
+Câu đầu tiên của mọi giao dịch ghi có \texttt{Idempotency-Key} chèn \texttt{(user\_id, key)} cùng băm SHA-256 của yêu cầu vào \path{platform.idempotency_keys} với \texttt{status = 'in\_progress'} và \texttt{ON CONFLICT DO NOTHING}~\cite{idempotencykey} (bước 5). Nếu không chèn được dòng nào thì khóa đã tồn tại: cùng băm và đã \texttt{completed}, máy chủ phát lại phản hồi đã lưu kèm header \texttt{Idempotent-Replayed: true} (bước 6); khác băm nghĩa là ứng dụng dùng lại khóa cho một yêu cầu khác và bị từ chối với 400 mã 2002 (bước 7). Ngay trước \texttt{COMMIT}, dòng khóa được cập nhật thành \texttt{completed} cùng mã trạng thái và thân phản hồi; khi có lỗi, \texttt{ROLLBACK} xóa luôn dòng khóa, nên bảng chỉ lưu kết quả thành công và một lệnh bị từ chối có thể gửi lại sau khi sửa. Hai bản phát lại đồng thời tự xếp hàng ở chỉ mục khóa chính: bản sau chờ bản đầu kết thúc rồi thấy dòng \texttt{completed}, hoặc chèn được nếu bản đầu đã rollback. Vì dòng \texttt{in\_progress} chưa commit là vô hình với giao dịch khác, bản sau không đọc được trạng thái này mà chỉ có thể chờ quá \texttt{lock\_timeout}; khi đó máy chủ trả 409 mã 4002 để ứng dụng thử lại sau. Các API công khai A01--A05, A07, A08 không dùng khóa lũy đẳng vì đã được bảo vệ bằng giới hạn tần suất và OTP. Xung đột nghiệp vụ được xử lý theo Bảng~\ref{tab:c3-xung-dot}.
 
 {\small
 \begin{longtable}{|L{2.4cm}|L{4.3cm}|L{3.3cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-2.4cm-4.3cm-3.3cm\relax}|}
@@ -134,7 +134,7 @@ Số \texttt{seq} là bộ đếm riêng từng không gian, không phải seque
 % ---------------------------------------------------------------------
 \subsubsection{Đồng bộ thời gian thực đa thiết bị trên Android và iOS}\label{sssec:kt-thoi-gian-thuc}
 
-\emph{Phạm vi:} nội dung dưới đây là thiết kế mục tiêu cho định hướng phát triển (\nfr{NFR10}, \nfr{NFR11}), không thuộc tiêu chí chấp nhận và không cần cài đặt ở giai đoạn hiện tại.
+\emph{Phạm vi:} nội dung dưới đây là \emph{thiết kế đích} cho định hướng phát triển (\nfr{NFR10}, \nfr{NFR11}), không thuộc tiêu chí chấp nhận và \emph{chưa hiện thực}: backend chưa có \texttt{GET /changes}, \texttt{GET /ws}, ứng dụng chưa có SQLite hay hàng đợi ngoại tuyến (mục~\ref{sssec:kt-hien-trang}).
 
 \nfr{NFR10} yêu cầu thay đổi hiển thị trên thiết bị khác trong 3 giây. Hỏi vòng (polling) tốn pin; iOS đóng kết nối vài giây sau khi ứng dụng vào nền, Android áp dụng chế độ Doze; thiết bị ghi và thiết bị nhận lại thường gắn với hai bản API khác nhau. Thiết kế dùng WebSocket~\cite{rfc6455} khi ứng dụng ở tiền cảnh, FCM khi chạy nền và Redis Pub/Sub làm cầu nối giữa các bản API. Hình~\ref{fig:seq-thoi-gian-thuc} minh họa trưởng nhóm phân công trên thiết bị A, thiết bị B đang mở ứng dụng, còn thiết bị C của người được giao đang chạy nền.
 
@@ -214,9 +214,11 @@ func Suggest(inv map[FoodKey]Stock, cands []Recipe, fav map[ID]bool,
 Sinh danh sách (\uc{UC10}, \br{BR20}) là bài toán ghép nhu cầu với nguồn cung có khoảng hiệu lực: nhu cầu là cặp (ngày nấu, thực phẩm) đã quy về đơn vị cơ sở; lô còn hạn dùng được đến \texttt{expires\_on}, mặt hàng chờ mua dùng được từ \texttt{planned\_date}. Thuật toán duyệt nhu cầu theo ngày nấu tăng dần, lấy từ nguồn hợp lệ có hạn kết thúc sớm nhất trước (lô theo FEFO, hàng chờ mua sau cùng), phần còn lại là lượng thiếu. Chiến lược tham lam “kết thúc sớm nhất trước” này cho tổng lượng thiếu nhỏ nhất, không tính một lượng hai lần và tái tạo đúng kết quả 0,3 kg trong ví dụ ở Chương~\ref{chap:dac-ta}; với hàng đợi ưu tiên theo từng thực phẩm, độ phức tạp là $O((D + L + P)\log(L + P))$ cho $D$ nhu cầu, $L$ lô và $P$ mặt hàng chờ mua.
 
 % ---------------------------------------------------------------------
-\subsubsection{Tìm kiếm tiếng Việt với Elasticsearch}\label{sssec:kt-tim-kiem}
+\paragraph{Mở rộng tùy chọn: gợi ý bằng AI.} Ngoài thuật toán xếp hạng xác định ở trên, \uc{UC18} có một biến thể tùy chọn gọi nhà cung cấp AI (Gemini hoặc OpenAI) qua hai API bất đồng bộ: AI01 tạo yêu cầu (trả 202) và AI02 đọc kết quả. Máy chủ vẫn chọn trước tối đa 10 ứng viên theo tồn kho; nhà cung cấp chỉ xếp hạng và nêu lý do trong số ứng viên đó, đầu ra bị ép theo JSON schema rồi kiểm tra (\texttt{ValidateChoices}), nên không bịa món, không đổi tồn kho hay lịch. Tác vụ chạy qua River với thời hạn gọi 20 giây, tối đa 2 lần thử, hết hạn sau 24 giờ và bị giới hạn 10 yêu cầu mỗi người mỗi ngày; dữ liệu gửi đi và điều kiện đồng ý nêu ở mục~\ref{ssec:bao-ve-du-lieu}. Nhánh thành công đã kiểm với Gemini trên staging bằng iOS simulator ngày 17/12/2026; còn hạn chế: \texttt{servings} mới chạy được với giá trị 3 (2 và 4 trả 400), chưa kiểm việc mở lại kết quả từ Hộp thư và chưa kiểm trên thiết bị thật.
 
-\emph{Phạm vi:} \uc{UC20} thuộc tầng 3 và chỉ cần tìm theo tên không dấu bằng \texttt{pg\_trgm} trên PostgreSQL, đúng đường dự phòng mô tả dưới đây; Elasticsearch là phương án nâng cấp khi dữ liệu lớn.
+\subsubsection{Tìm kiếm tiếng Việt: Elasticsearch (thiết kế đích) và PostgreSQL (hiện thực)}\label{sssec:kt-tim-kiem}
+
+\emph{Phạm vi:} \uc{UC20} thuộc tầng 3 và chỉ cần tìm theo tên không dấu trên PostgreSQL; Elasticsearch là thiết kế đích, phương án nâng cấp khi dữ liệu lớn, \emph{chưa hiện thực}. Hiện thực so khớp bằng \texttt{strpos(replace(unaccent(lower(...)),'đ','d'),...)} trong \path{planning/search.go} và \path{inventory/search.go}, với extension \texttt{pg\_trgm}, \texttt{unaccent} bật ở migration 001; phần dự phòng trigram mô tả dưới đây là con đường duy nhất đang chạy.
 
 Người dùng thường gõ không dấu (“thit ba chi”), dùng từ địa phương (heo và lợn), gõ sai và chờ gợi ý trong 500 ms (\nfr{NFR09}), điều truy vấn \texttt{LIKE} không đáp ứng được. Elasticsearch~\cite{elasticsearch} vì vậy phục vụ \uc{UC20} cho hai loại dữ liệu: danh mục thực phẩm chung cùng thực phẩm riêng của các không gian, và công thức mẫu cùng công thức của các không gian. Lô trong tủ và mặt hàng chỉ vài trăm bản ghi mỗi không gian nên được tìm trực tiếp bằng PostgreSQL qua cổng \texttt{StockQuery.SearchLots} của pantry. Mã nguồn~\ref{code:c3-es-mapping} là thiết lập của chỉ mục \texttt{foods\_v1}.
 
@@ -254,3 +256,27 @@ PUT /foods_v1
 
 Ở luồng đánh chỉ mục, mọi API ghi thực phẩm hoặc công thức (D04, P02 khi tạo thực phẩm riêng, R02, R04...) chèn tác vụ \texttt{IndexFood} hoặc \texttt{IndexRecipe} vào hàng đợi \texttt{index} trong cùng giao dịch (bước 2), nên chỉ mục không bao giờ bỏ sót một lần ghi đã commit. \texttt{IndexWorker} không dùng dữ liệu trong payload mà đọc bản ghi hiện tại từ PostgreSQL rồi ghi bằng \texttt{\_bulk} với \texttt{version\_type = external} theo cột \texttt{version} (bước 3--4), nên tác vụ đến muộn không ghi đè tài liệu mới hơn. Bản ghi đã xóa, thực phẩm đã gộp vào bản chung, dữ liệu của nhóm đã giải tán hoặc của tài khoản đã xóa đều dẫn tới xóa tài liệu, giữ đúng yêu cầu xóa dữ liệu của \nfr{NFR18}; đối soát hằng tuần so cặp \texttt{id} và \texttt{version} giữa hai kho để nạp lại phần lệch (bước 5). Đổi ánh xạ bằng cách nạp \texttt{foods\_v2} rồi chuyển alias \texttt{foods} trong một lệnh nguyên tử. Ở luồng truy vấn, gợi ý tên Q02 bị giới hạn 20 yêu cầu mỗi giây cho mỗi người dùng bằng khóa \texttt{rl:suggest:\{uid\}}, vượt thì nhận 429 mã 4290 (\msg{MSG36}); truy vấn \texttt{multi\_match} trên \texttt{name} và \texttt{name.prefix} dùng \texttt{fuzziness: AUTO}, lọc \texttt{status = active} cùng bộ lọc phạm vi và đặt thời hạn 300 ms (bước 9). Khi Elasticsearch lỗi hoặc quá hạn, truy vấn chuyển sang so khớp trigram của PostgreSQL trên hàm bao \texttt{f\_unaccent} khai báo \texttt{IMMUTABLE}, vì hàm \texttt{unaccent} gốc chỉ là \texttt{STABLE} nên không dùng được trong chỉ mục (bước 11); chế độ suy giảm này mất đồng nghĩa nhưng vẫn trả kết quả với cùng bộ lọc phạm vi. Q01 còn tìm lô trong tủ qua \texttt{StockQuery.SearchLots} (bước 12) và trả kết quả theo nhóm tủ lạnh, công thức, danh mục; không có kết quả thì ứng dụng hiển thị \msg{MSG18}.
 
+% ---------------------------------------------------------------------
+\subsubsection{Hiện trạng hiện thực của các kỹ thuật}\label{sssec:kt-hien-trang}
+
+Bảng~\ref{tab:c3-hien-trang-ky-thuat} cho biết kỹ thuật nào trong mục này đã có mã, tính đến ngày 20/12/2026.
+
+{\small
+\begin{longtable}{|L{4.2cm}|L{2.6cm}|L{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth-6.8cm\relax}|}
+\caption{Trạng thái hiện thực của các kỹ thuật nổi bật}\label{tab:c3-hien-trang-ky-thuat}\\
+\hline
+\hd{Kỹ thuật} & \hd{Trạng thái} & \hd{Ghi chú}\\ \hline
+\endfirsthead
+\multicolumn{3}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Kỹ thuật} & \hd{Trạng thái} & \hd{Ghi chú}\\ \hline
+\endhead
+Khóa dòng FEFO & Đã hiện thực & SQL viết tay trong module kho, một giao dịch\\ \hline
+Hộp thư đi với River & Đã hiện thực & Hàng đợi \texttt{default}, worker \texttt{domain\_event}\\ \hline
+Khóa lũy đẳng & Đã hiện thực & Bảng \texttt{platform.idempotency\_keys}, giữ 7 ngày; 409/4002 kèm \texttt{Retry-After}\\ \hline
+Nhắc hạn không trùng & Đã hiện thực & Lập lịch bằng \texttt{platform.scheduler\_runs(slot)}; gom phân công bằng tác vụ \texttt{assignment.digest}\\ \hline
+Gợi ý món & Đã hiện thực & Cộng phần mở rộng AI tùy chọn (AI01, AI02)\\ \hline
+Tìm kiếm tiếng Việt & Hiện thực khác thiết kế & PostgreSQL \texttt{unaccent} và \texttt{strpos}, không Elasticsearch\\ \hline
+Đồng bộ ngoại tuyến & Chưa hiện thực (đích) & Không có SQLite, \texttt{pending\_ops}, \texttt{X-Client-Time}, \texttt{/changes}\\ \hline
+Thời gian thực & Chưa hiện thực (đích) & Không có WebSocket, Pub/Sub, \texttt{change\_seq}\\ \hline
+\end{longtable}
+}

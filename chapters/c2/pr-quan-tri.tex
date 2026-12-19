@@ -11,7 +11,7 @@ Gói Quản trị hệ thống dành cho Quản trị viên và có ba use case,
 Quản trị viên nhập hoặc sửa tên thực phẩm, loại, đơn vị mặc định và hạn dùng gợi ý theo vị trí. Máy chủ kiểm tra quyền, tên không trùng trong cùng loại và miền giá trị trước khi lưu. Dữ liệu đã được tham chiếu chỉ được ngừng sử dụng, không xóa cứng; mọi thay đổi phải ghi nhật ký (\br{BR16}, \br{BR22}, \br{BR23}). Khi duyệt thực phẩm riêng, quản trị viên chọn gộp với bản ghi có sẵn hoặc tạo bản ghi chuẩn hóa.
 
 \paragraph{Cấu hình vận hành (\uc{UC25})}
-Quản trị viên chỉnh tham số, xem lại giá trị cũ và mới rồi xác nhận. Hệ thống chỉ lưu khi mọi giá trị hợp lệ và tổng trọng số gợi ý bằng 1; nếu sai thì báo \msg{MSG27}, không áp dụng một phần. Cấu hình có hiệu lực cho lần xử lý kế tiếp và được lưu lịch sử. Bảng~\ref{tab:tham-so-he-thong} giữ các miền giá trị làm cơ sở kiểm thử.
+Quản trị viên chỉnh tham số, xem lại giá trị cũ và mới rồi xác nhận. Hệ thống chỉ lưu khi mọi giá trị hợp lệ và tổng trọng số gợi ý bằng 1; nếu sai thì báo \msg{MSG27}, không áp dụng một phần. Cấu hình có hiệu lực cho lần xử lý kế tiếp và được lưu lịch sử; quản trị viên xem lại các thay đổi qua màn “Nhật ký quản trị” trong ứng dụng, dùng chung với \uc{UC24}. Bảng~\ref{tab:tham-so-he-thong} giữ các miền giá trị làm cơ sở kiểm thử.
 
 {\small
 \begin{longtable}{|L{4.6cm}|C{2.2cm}|L{3.0cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-4.6cm-2.2cm-3.0cm\relax}|}

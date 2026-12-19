@@ -296,6 +296,7 @@ Phụ lục này ghi các use case tầng 2 và 3 chưa được đặc tả tro
 \ucstep{4}{Hệ thống}{Hiển thị \msg{MSG19}; khi được xác nhận, chuyển tài khoản sang Bị khóa, thu hồi mọi phiên, ghi nhật ký quản trị và gửi thư thông báo cho chủ tài khoản.}
 \ucflow{Luồng thực thi mở rộng}
 \ucstep{2a}{Hệ thống}{Quản trị viên chỉ xem được thông tin tài khoản, không xem được nội dung dữ liệu của các nhóm (\br{BR23}).}
+\ucstep{2b}{Quản trị viên}{Chọn “Nhật ký quản trị”: hệ thống hiển thị danh sách các thao tác quản trị đã ghi nhận (D10), mỗi dòng có tên người thực hiện, để quản trị viên xem lại trong ứng dụng.}
 \ucstep{3a}{Quản trị viên}{Chọn “Mở khóa”: tài khoản trở về Hoạt động, ghi nhật ký.}
 \ucstep{3b}{Quản trị viên}{Chọn “Cấp quyền quản trị” hoặc “Thu hồi quyền quản trị”: cập nhật vai trò hệ thống, ghi nhật ký; không cho phép tự thu hồi quyền của chính mình nếu là quản trị viên cuối cùng.}
 \ucfield{Điều kiện sau}{Trạng thái hoặc vai trò của tài khoản được cập nhật và lưu vết.}

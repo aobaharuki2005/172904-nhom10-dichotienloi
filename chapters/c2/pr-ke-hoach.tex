@@ -39,7 +39,7 @@ Gói Quản lý kế hoạch bữa ăn có ba use case, được phân rã tại
 \ucstep{C3}{Người dùng}{Xác nhận thay đổi.}
 \ucstep{C4}{Hệ thống}{Kiểm tra ngày đích theo \br{BR18}, lưu thay đổi, đối chiếu lại nguyên liệu.}
 \ucflow{Biến thể C – Cập nhật lịch bữa ăn: luồng thực thi mở rộng}
-\ucstep{C1a}{Người dùng}{Chọn “Xóa”: hệ thống xóa món và cho phép hoàn tác trong 5 giây.}
+\ucstep{C1a}{Người dùng}{Chọn “Xóa”: hệ thống xóa món và cho phép hoàn tác trong 5 giây; hoàn tác thực chất tạo lại món với nội dung cũ nên món có mã và phiên bản mới.}
 \ucstep{C1b}{Hệ thống}{Món đã ở trạng thái Đã nấu: không cho phép sửa (\br{BR18}).}
 \ucstep{C4a}{Hệ thống}{Ngày đích không hợp lệ: hiển thị \msg{MSG28}.}
 \ucfield{Điều kiện sau}{\textbf{A.} Bữa ăn của ngày được chọn chứa các món mới ở trạng thái Dự kiến, kèm thông tin đủ hoặc thiếu nguyên liệu. \textbf{B.} Không thay đổi dữ liệu. \textbf{C.} Lịch bữa ăn phản ánh thay đổi; các danh sách đã sinh từ kế hoạch không tự động thay đổi.}
@@ -53,7 +53,7 @@ Use case Gợi ý món ăn áp dụng cơ chế chấm điểm tại mục~\ref{
 
 \begin{ucspec}{UC18}{Gợi ý món ăn từ thực phẩm sẵn có}
 \ucfield{Tác nhân}{Người dùng}
-\ucfield{Mô tả}{Hệ thống xếp hạng các công thức theo mức độ đáp ứng của tủ lạnh hiện tại, ưu tiên những món giúp sử dụng thực phẩm sắp hết hạn, và đề xuất tối đa 10 món.}
+\ucfield{Mô tả}{Hệ thống xếp hạng các công thức theo mức độ đáp ứng của tủ lạnh hiện tại, ưu tiên những món giúp sử dụng thực phẩm sắp hết hạn, và đề xuất tối đa 10 món. \textbf{Biến thể D (tùy chọn).} Người dùng có thể yêu cầu dịch vụ AI bên ngoài xếp hạng lại tối đa 10 ứng viên đã chọn và nêu lý do; biến thể này không thay thế luồng chấm điểm.}
 \ucfield{Điều kiện trước}{Người dùng đã đăng nhập; người dùng mở chức năng gợi ý từ màn hình chính, từ màn hình thực phẩm sắp hết hạn hoặc từ \uc{UC17}.}
 \ucflow{Luồng thực thi chính}
 \ucstep{1}{Người dùng}{Mở “Gợi ý món ăn”, tùy chọn bữa và số khẩu phần.}
@@ -68,7 +68,20 @@ Use case Gợi ý món ăn áp dụng cơ chế chấm điểm tại mục~\ref{
 \ucstep{4a}{Hệ thống}{Không công thức nào đạt ngưỡng: hiển thị \msg{MSG31} cùng ba món có $R$ cao nhất và gợi ý bổ sung nguyên liệu còn thiếu.}
 \ucstep{7a}{Người dùng}{Chọn “Thêm vào lịch”: thực hiện bước 3 của \uc{UC17} với món đã chọn.}
 \ucstep{7b}{Người dùng}{Chọn “Xem công thức”: thực hiện \uc{UC16}.}
-\ucfield{Điều kiện sau}{Không thay đổi dữ liệu; kết quả gợi ý được lưu đệm trong 10 phút hoặc đến khi tồn kho thay đổi.}
+\ucflow{Biến thể D – Gợi ý bằng AI (tùy chọn): luồng thực thi chính}
+\ucstep{D1}{Người dùng}{Tại kết quả gợi ý, chọn “Gợi ý bằng AI”.}
+\ucstep{D2}{Hệ thống}{Hiển thị hộp thoại đồng ý gửi dữ liệu \msg{MSG37}.}
+\ucstep{D3}{Người dùng}{Chọn “Đồng ý và gửi”.}
+\ucstep{D4}{Hệ thống}{Tạo công việc gợi ý bất đồng bộ (AI01) với bữa, số khẩu phần và tối đa 10 ứng viên; chỉ gửi ra ngoài ngày, bữa, khẩu phần, tên công thức, mức đáp ứng và tên nguyên liệu thiếu hoặc sắp hết hạn, không gửi mã người dùng, email hay dữ liệu định danh khác (\nfr{NFR18}).}
+\ucstep{D5}{Hệ thống}{Ứng dụng hiển thị “Đang lấy gợi ý AI…” và thăm dò kết quả (AI02) cách 2 giây cho tới khi công việc Sẵn sàng.}
+\ucstep{D6}{Hệ thống}{Hiển thị mục “Gợi ý từ AI” gồm tên món và lý do cho từng món, kèm “Xem cách nấu”; chọn món mở \uc{UC16}. Dịch vụ AI chỉ sắp xếp và nêu lý do trong số ứng viên của hệ thống, không đổi tồn kho hay lịch bữa ăn.}
+\ucflow{Biến thể D – Gợi ý bằng AI (tùy chọn): luồng thực thi mở rộng}
+\ucstep{D2a}{Người dùng}{Chọn “Hủy”: không gửi dữ liệu, quay lại kết quả gợi ý.}
+\ucstep{D4a}{Hệ thống}{Đã hết lượt gợi ý AI trong ngày (tối đa 10 công việc mỗi người mỗi ngày): hiển thị \msg{MSG38}.}
+\ucstep{D4b}{Hệ thống}{Dịch vụ AI chưa được cấu hình hoặc không khả dụng: hiển thị \msg{MSG39}.}
+\ucstep{D5a}{Hệ thống}{Công việc thất bại: hiển thị \msg{MSG40} và cho phép thử lại; công việc hết hạn sau 24 giờ hiển thị “Gợi ý AI đã hết hạn.”}
+\ucstep{D5b}{Người dùng}{Rời màn hình khi công việc đang chạy: khi hoàn tất, hộp thư nhận thông báo “Gợi ý món ăn đã sẵn sàng”; chạm vào để mở lại kết quả. Chỉ người tạo công việc còn là thành viên của không gian mới xem được; ngược lại hiển thị “Gợi ý AI đã hết hạn hoặc bạn không còn quyền xem.”}
+\ucfield{Điều kiện sau}{Không thay đổi dữ liệu nghiệp vụ; kết quả gợi ý được lưu đệm trong 10 phút hoặc đến khi tồn kho thay đổi. Biến thể D chỉ lưu công việc gợi ý, hạn mức ngày và kết quả trong 24 giờ.}
 \ucfield{Quy tắc nghiệp vụ}{\br{BR12}, \br{BR16}, \br{BR19}}
 \end{ucspec}
 
@@ -104,3 +117,6 @@ Xét ví dụ một gia đình có cá lóc còn 1 ngày, dứa còn 2 ngày, c�
 \diagram[0.6\textwidth]{c2-16-act-xac-nhan-nau}{Biểu đồ hoạt động của use case Xác nhận đã nấu món ăn}{fig:act-xac-nhan-nau}
 
 Bước 6 của \uc{UC19} chạy trong một giao dịch duy nhất: hệ thống cập nhật toàn bộ lô liên quan hoặc không cập nhật lô nào. Cách xử lý này bảo đảm tính nhất quán khi nhiều thành viên cùng thao tác trên một tủ lạnh. Các chức năng \uc{UC17} được đặc tả tại Phụ lục~\ref{pl:dac-ta-bo-sung}.
+
+\paragraph*{Hướng dẫn nấu bằng hình (ngoài 25 use case).}
+Ứng dụng còn có tính năng phụ trợ “Xem hướng dẫn nấu bằng hình” (ở chi tiết công thức, \uc{UC16}) và “Xem cách nấu” (ở kết quả gợi ý bằng AI của \uc{UC18}, mở chi tiết công thức; người dùng có thể xem trước khi sang màn xác nhận nấu ở \uc{UC19}, màn này không nhúng hướng dẫn), hiển thị các thao tác nấu bằng hình ảnh pixel. Tính năng chạy hoàn toàn trên thiết bị, không gọi dịch vụ AI. Đây không phải một use case trong 25 use case và không có đặc tả luồng riêng.
