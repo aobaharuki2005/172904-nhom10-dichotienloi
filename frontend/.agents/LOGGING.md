@@ -1053,3 +1053,8 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 
 - Luồng nấu mở trực tiếp theo từng bước. Giữ các clip, nút Bước trước/Bước tiếp và lưu ý an toàn, đồng thời bỏ nhánh hiển thị thư viện.
 - Bổ sung xác nhận giao diện không hiện nút thư viện và ô tìm thao tác trong test hướng dẫn nấu.
+
+### 19/12/2026 · Media và kho công thức staging
+
+- Media mục đích food cho phép admin tải ảnh của danh mục dùng chung, giữ quyền ảnh riêng theo thành viên. Pantry summary trả ID ảnh sẵn sàng mới nhất. Món ăn dùng luồng ảnh và cập nhật có If-Match hiện có.
+- Đã chạy migration 053, nạp dữ liệu mẫu qua API, đọc lại ảnh từ S3 và kiểm tra hai job Gemini qua HTTPS. Ảnh được tạo bằng ImageGen.

@@ -1,0 +1,18 @@
+# Ảnh minh họa công thức
+
+Ảnh JPEG 418×418 được tạo bằng ImageGen, dùng cho dữ liệu mẫu. Ảnh nguồn tĩnh
+khác với hoạt cảnh theo từng bước nấu.
+
+Để nạp vào cơ sở dữ liệu staging đã có tài khoản demo và danh mục dùng chung,
+chạy từ thư mục `frontend`:
+
+```sh
+NODE_EXTRA_CA_CERTS="$HOME/.local/share/dicho-dev/vm-stage/dicho-ca.crt" \
+EXPO_PUBLIC_API_URL=https://api.dicho.localhost \
+node scripts/seed-cooking-content.mjs
+```
+
+Script tải ảnh qua API media và URL ký của kho S3, kiểm tra tải xuống, sau đó
+gắn ID ảnh vào công thức. Ảnh nguyên liệu dùng bản media sẵn sàng mới nhất
+của thực phẩm trong màn Tủ lạnh. Script bỏ qua công thức đã có ảnh và giữ
+các công thức mẫu đã tạo trước đó.

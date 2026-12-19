@@ -17964,6 +17964,10 @@
           "name": {
             "type": "string"
           },
+          "imageObjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "dimension": {
             "type": "string",
             "enum": [

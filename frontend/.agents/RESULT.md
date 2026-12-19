@@ -197,3 +197,8 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 
 - Bỏ tab thư viện, bộ tìm thao tác và các mẫu nguyên liệu dùng để duyệt clip. Danh mục thao tác vẫn dùng để nhận diện từng câu công thức.
 - Clip phù hợp tự phát một lần, có thể tạm dừng, xem lại hoặc chuyển từng khung.
+
+### 19/12/2026 · Công thức và ảnh mẫu
+
+- Staging có 12 công thức công bố mới, ảnh cho 6 nguyên liệu và 3 món mẫu. Tên Canh rau cải và Rau muống xào đã bỏ hậu tố thử nghiệm.
+- Gợi ý có prompt lấy thêm món gần phù hợp và gửi thành phần, thời gian nấu. Gemini xếp Cháo cà rốt và Canh cà chua đậu phụ lên đầu với hai yêu cầu tương ứng.

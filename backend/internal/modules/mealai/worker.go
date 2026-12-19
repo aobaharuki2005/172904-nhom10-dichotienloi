@@ -107,7 +107,12 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	if s.provider == nil || s.planner == nil {
 		return s.providerFailure(ctx, id, w, ErrUnavailable)
 	}
-	local, err := s.planner.Suggest(ctx, w.user, w.sid, w.in.plannerInput())
+	input := w.in.plannerInput()
+	if w.in.Preferences != "" {
+		input.Limit = 0
+		input.IncludeNearMatches = true
+	}
+	local, err := s.planner.Suggest(ctx, w.user, w.sid, input)
 	if err != nil {
 		if authorizationFailure(err) {
 			return s.fail(ctx, id, w.token, "access_revoked")
@@ -125,7 +130,7 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 			break
 		}
 		key := fmt.Sprintf("r%02d", i+1)
-		c := Candidate{Key: key, Name: item.Recipe.Name, Coverage: item.R, Missing: []string{}, Expiring: []string{}}
+		c := Candidate{Key: key, Name: item.Recipe.Name, Ingredients: item.IngredientNames, CookMinutes: item.Recipe.CookMinutes, Coverage: item.R, Missing: []string{}, Expiring: []string{}}
 		for _, food := range item.Missing {
 			c.Missing = append(c.Missing, food.Name)
 		}

@@ -113,3 +113,20 @@ func TestAdministratorManagesTemplatePhotoWithoutGrantingHiddenPhotoToUsers(t *t
 		t.Fatalf("published template image unavailable: %v", err)
 	}
 }
+
+func TestAdministratorUploadsSharedIngredientImage(t *testing.T) {
+	s, db, _, admin, _ := setupMedia(t)
+	ctx := context.Background()
+	member := secondUser(t, db)
+	const carrot = "00000000-0000-7000-8000-000000000021"
+	if _, err := db.Pool.Exec(ctx, "UPDATE identity.users SET system_role='admin' WHERE id=$1", admin); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Upload(ctx, member, UploadInput{"food", carrot, "image/png", int64(len(picture(t)))}); err == nil {
+		t.Fatal("ordinary user uploaded an image for the shared ingredient")
+	}
+	id := readyImage(t, s, admin, "food", carrot)
+	if _, err := s.Read(ctx, member, id); err != nil {
+		t.Fatalf("member cannot read the shared ingredient image: %v", err)
+	}
+}

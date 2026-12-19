@@ -10,6 +10,7 @@ import (
 type pantryGroup struct {
 	FoodID           string      `json:"foodId"`
 	Name             string      `json:"name"`
+	ImageObjectID    *string     `json:"imageObjectId,omitempty"`
 	Dimension        string      `json:"dimension"`
 	BaseQuantity     json.Number `json:"baseQuantity"`
 	NearestExpiresOn string      `json:"nearestExpiresOn"`
@@ -74,7 +75,8 @@ SELECT (SELECT COALESCE(jsonb_agg(jsonb_build_object(
  'foodId',food_id,'name',name,'sortName',sort_name,'dimension',dimension,'baseQuantity',quantity,
  'nearestExpiresOn',to_char(nearest_expiry,'YYYY-MM-DD'),'latestIntakeAt',latest_intake,
  'expiryState',CASE WHEN nearest_expiry<$5::date THEN 'expired' WHEN nearest_expiry<=$5::date+$6::int THEN 'expiring' ELSE 'fresh' END,
- 'lotCount',lot_count,'locations',locations) ORDER BY `+order+`),'[]'::jsonb) FROM page),
+ 'lotCount',lot_count,'locations',locations,
+ 'imageObjectId',(SELECT o.id FROM media.objects o WHERE o.purpose='food' AND o.target_id=page.food_id AND o.status='ready' ORDER BY o.completed_at DESC,o.id DESC LIMIT 1)) ORDER BY `+order+`),'[]'::jsonb) FROM page),
  (SELECT COALESCE(jsonb_agg(to_jsonb(facet_rows)),'[]'::jsonb) FROM facet_rows)`, args...).Scan(&rawGroups, &rawFacets)
 	if err != nil {
 		return err

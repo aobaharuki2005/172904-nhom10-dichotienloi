@@ -11,10 +11,11 @@ import (
 )
 
 type SuggestionInput struct {
-	Date            string
-	MealSlot        string
-	Servings, Limit int
-	ExpiringOnly    bool
+	Date               string
+	MealSlot           string
+	Servings, Limit    int
+	ExpiringOnly       bool
+	IncludeNearMatches bool
 }
 type SuggestedFood struct {
 	FoodID   string `json:"foodId"`
@@ -22,13 +23,14 @@ type SuggestedFood struct {
 	DaysLeft int    `json:"daysLeft,omitempty"`
 }
 type SuggestedRecipe struct {
-	Recipe       Recipe          `json:"recipe"`
-	Score        float64         `json:"score"`
-	R            float64         `json:"r"`
-	E            float64         `json:"e"`
-	F            float64         `json:"f"`
-	Missing      []SuggestedFood `json:"missing"`
-	ExpiringUsed []SuggestedFood `json:"expiringUsed"`
+	Recipe          Recipe          `json:"recipe"`
+	Score           float64         `json:"score"`
+	R               float64         `json:"r"`
+	E               float64         `json:"e"`
+	F               float64         `json:"f"`
+	Missing         []SuggestedFood `json:"missing"`
+	ExpiringUsed    []SuggestedFood `json:"expiringUsed"`
+	IngredientNames []string        `json:"-"`
 }
 type SuggestionMeta struct {
 	Fallback string  `json:"fallback"`
@@ -124,6 +126,9 @@ func (s *Service) Suggest(ctx context.Context, user, sid string, in SuggestionIn
 				need.Quantity = amount
 				demands = append(demands, Demand{FoodID: need.FoodID, UnitID: need.UnitID, Dimension: need.Dimension, Quantity: need.Quantity, Optional: need.Optional, On: on})
 				name := need.Name
+				if in.IncludeNearMatches && len(item.IngredientNames) < 30 {
+					item.IngredientNames = append(item.IngredientNames, name)
+				}
 				var available kernel.Quantity
 				var soonest time.Time
 				for _, stock := range stocks {
@@ -175,6 +180,9 @@ func (s *Service) Suggest(ctx context.Context, user, sid string, in SuggestionIn
 		sort.Slice(eligible, func(i, j int) bool { return less(eligible[i], eligible[j]) })
 		if len(stocks) == 0 {
 			out.Meta.Fallback = "empty_pantry"
+		} else if in.IncludeNearMatches {
+			sort.Slice(fallback, func(i, j int) bool { return less(fallback[i], fallback[j]) })
+			eligible = fallback
 		} else if len(eligible) == 0 {
 			out.Meta.Fallback = "below_threshold"
 			sort.Slice(fallback, func(i, j int) bool {

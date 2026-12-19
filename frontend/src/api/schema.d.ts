@@ -2824,6 +2824,8 @@ export interface components {
             /** Format: uuid */
             foodId: string;
             name: string;
+            /** Format: uuid */
+            imageObjectId?: string;
             /** @enum {string} */
             dimension: "mass" | "volume" | "count";
             baseQuantity: components["schemas"]["QuantityOutput"];
