@@ -125,11 +125,17 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	}
 	prompt := Prompt{Preferences: w.in.Preferences, Date: w.in.Date, MealSlot: w.in.MealSlot, Servings: w.in.Servings, Limit: w.in.Limit, Candidates: []Candidate{}}
 	candidates := make(map[string]string)
-	for i, item := range local.Items {
-		if i >= 10 {
+	seenNames := make(map[string]bool)
+	for _, item := range local.Items {
+		if len(prompt.Candidates) >= 10 {
 			break
 		}
-		key := fmt.Sprintf("r%02d", i+1)
+		name := strings.ToLower(strings.TrimSpace(item.Recipe.Name))
+		if seenNames[name] {
+			continue
+		}
+		seenNames[name] = true
+		key := fmt.Sprintf("r%02d", len(prompt.Candidates)+1)
 		c := Candidate{Key: key, Name: item.Recipe.Name, Ingredients: item.IngredientNames, CookMinutes: item.Recipe.CookMinutes, Coverage: item.R, Missing: []string{}, Expiring: []string{}}
 		for _, food := range item.Missing {
 			c.Missing = append(c.Missing, food.Name)
