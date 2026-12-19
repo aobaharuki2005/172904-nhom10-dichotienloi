@@ -1081,3 +1081,9 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 - Cập nhật `scripts/seed-cooking-content.mjs`: tự tạo đơn vị/thực phẩm còn thiếu trong danh mục dùng chung bằng khóa ổn định rồi tạo 50 công thức mẫu mới (tổng 62 công thức mẫu trên staging), dùng tên nguyên liệu khớp thư viện ảnh; giữ nguyên 9 ảnh JPEG mẫu hiện có.
 - Đã chạy script với staging HTTPS: 62 công thức mẫu đã công bố, 3 ảnh món và 6 ảnh nguyên liệu đã gắn. Không tạo thêm ảnh JPEG mới vì các job ImageGen báo tài khoản OpenCode API hết số dư.
 - `tsc --noEmit` sạch; Jest 88 suites / 739 tests đạt. Xem lại contact sheet 205 ảnh bằng `rsvg-convert`; chưa kiểm ảnh mới trên simulator/Android.
+
+### 19/12/2026 · Bổ sung 66 công thức và 80 thực phẩm vào staging
+
+- Mở rộng `scripts/seed-cooking-content.mjs` thêm 66 công thức (bánh xèo, bún riêu cua, cá ngừ sốt cà, cà ri gà, sườn nướng sốt BBQ, chè, sinh tố, nước ép…), tự tạo thêm 80 thực phẩm và đơn vị `gói`; thêm thử lại khi API trả 429/5xx và phân trang đúng `meta.nextCursor` của `/admin/foods`.
+- Chạy lại trên staging HTTPS: 128 công thức mẫu công bố (34 bữa sáng, 39 bữa trưa, 55 bữa tối; 3 món có ảnh JPEG), 151 thực phẩm (150 toàn cục đang hoạt động), 6 ảnh nguyên liệu giữ nguyên.
+- Lưu ý: worktree có thay đổi song song khác ở `src/app/*`, `src/components/*` (chưa commit). Lần chạy `tsc --noEmit`/Jest đầy đủ hiện lỗi ở `change-password` (thiếu `contentFrame`, 4 test đỏ) không thuộc thay đổi này; không sửa và không đưa các tệp đó vào commit. Commit `7d33cd5` trước đó đã đạt 88 suites / 739 tests.

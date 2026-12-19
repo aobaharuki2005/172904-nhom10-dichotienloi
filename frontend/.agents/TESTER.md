@@ -126,3 +126,9 @@ Phạm vi: commit `e402016` (126 hoạt cảnh pixel, `CookingCoach`, kiểm th�
 | FI-05 | Tra cứu 105 nguyên liệu mới | Thêm/kiểm các tên như Cần tây, Dâu tây, Măng cụt, Chả giò, Bạch tuộc, Hạt điều, Yến mạch, Tương đen, Hoa hồi, Mù tạt trong tủ lạnh và UC11. | Hiện đúng ảnh pixel-art mới, không rơi về giỏ rau quả dự phòng; tên có dấu/không dấu đều khớp. |
 | FI-06 | Hiển thị 62 công thức mẫu mới trên staging | Đăng nhập tài khoản demo qua HTTPS, mở danh sách công thức và thử vài món mới (Canh chua cá lóc, Thịt kho trứng, Gà kho gừng, Sinh tố xoài…). | Công thức hiện đủ nguyên liệu/đơn vị, mở được chi tiết và hướng dẫn nấu; món chưa có ảnh JPEG dùng ảnh pixel-art nguyên liệu thay chữ cái. |
 | FI-07 | Ảnh JPEG món/nguyên liệu mới | Cần bổ sung khi có lại quota ImageGen; chuyển PNG sang JPEG 418×418 bằng `sips` và thêm vào `scripts/demo-food-images/`. | Ảnh mới được tải lên kho media và gắn vào công thức/thực phẩm tương ứng. (Hiện chỉ có 9 ảnh JPEG cũ; các job tạo ảnh mới thất bại do hết số dư OpenCode API.) |
+
+### 19/12/2026 · Dữ liệu staging sau đợt bổ sung thứ hai
+
+- Staging có 128 công thức mẫu công bố (34 bữa sáng, 39 bữa trưa, 55 bữa tối) và 151 thực phẩm; 8 công thức đầu đợt hai đã dùng được qua API, 66 công thức mới chưa kiểm giao diện/thiết bị.
+- Kiểm thêm trên thiết bị các món tiêu biểu: Bánh xèo tôm thịt, Bún riêu cua, Cà ri gà, Sườn nướng sốt BBQ, Salad trái cây, Cà pháo muối chua; xác nhận hiển thị đủ nguyên liệu/đơn vị mới (`gói`, `ml`, `g`, `quả`, `hộp`, `cái`, `bó`, `bìa`) và mở được hướng dẫn nấu.
+- Ghi chú: `tsc` và Jest toàn bộ hiện lỗi ở `change-password` do thay đổi song song trong worktree; cần chạy lại sau khi thay đổi đó hoàn tất.

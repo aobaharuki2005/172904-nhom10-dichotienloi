@@ -221,3 +221,9 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 - Thư viện ảnh pixel-art tăng từ 100 lên 205 nguyên liệu (thêm 29 rau/củ/nấm, 20 trái cây, 31 thịt/hải sản/đậu hạt, 25 lương thực/sữa/gia vị). Tra cứu vẫn ưu tiên tên có dấu rồi mới bỏ dấu; ảnh lạ dùng giỏ rau quả dự phòng, không hiện chữ cái.
 - `scripts/seed-cooking-content.mjs` tự tạo đơn vị/thực phẩm còn thiếu rồi tạo công thức mẫu; staging hiện có 62 công thức mẫu công bố (thêm 50 món), 71 thực phẩm dùng chung, 3 ảnh món và 6 ảnh nguyên liệu JPEG như trước.
 - `tsc --noEmit` sạch; Jest 88 suites / 739 tests đạt. Chưa kiểm 205 ảnh và 50 công thức mới trên thiết bị ảo/Android; chưa tạo thêm ảnh JPEG vì ImageGen báo OpenCode API hết số dư.
+
+### 19/12/2026 · Thêm 66 công thức và 80 thực phẩm vào cơ sở dữ liệu staging
+
+- Staging hiện có 128 công thức mẫu công bố (bữa sáng 34, bữa trưa 39, bữa tối 55; 3 món có ảnh JPEG) và 151 thực phẩm dùng chung (150 đang hoạt động), thêm đơn vị `gói`.
+- Seed script tự tạo thực phẩm/đơn vị còn thiếu, thử lại khi gặp giới hạn tần suất 429/5xx và đọc đủ các trang danh mục bằng `meta.nextCursor`.
+- Chưa kiểm 66 công thức mới trên thiết bị. `tsc`/Jest đầy đủ đang bị ảnh hưởng bởi thay đổi song song ở `change-password` (không thuộc phạm vi này và chưa commit); commit trước `7d33cd5` đạt 88 suites / 739 tests.
