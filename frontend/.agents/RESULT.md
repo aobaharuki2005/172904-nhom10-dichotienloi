@@ -202,3 +202,10 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 
 - Staging có 12 công thức công bố mới, ảnh cho 6 nguyên liệu và 3 món mẫu. Tên Canh rau cải và Rau muống xào đã bỏ hậu tố thử nghiệm.
 - Gợi ý có prompt lấy thêm món gần phù hợp và gửi thành phần, thời gian nấu. Gemini xếp Cháo cà rốt và Canh cà chua đậu phụ lên đầu với hai yêu cầu tương ứng.
+
+### 19/12/2026 · Ảnh pixel-art 100 nguyên liệu thay chữ cái đầu
+
+- Thêm thư viện `food-icons` với đúng 100 nguyên liệu (8 nhóm) vẽ trên lưới 64×64, tự viền nâu, xuất SVG nhiều lớp màu; tra tên có dấu/không dấu/tên ghép (Dứa khác Dừa), ảnh dự phòng giỏ rau quả.
+- `FoodRow` (Tủ lạnh, sắp hết hạn, tìm kiếm) và thẻ kết quả UC11 dùng `FoodIcon`; giữ chip trạng thái chữ và nhãn trợ năng; ưu tiên ảnh thật nếu `FoodRow` có `imageObjectId` (WIP ảnh thật của phiên khác).
+- `tsc` sạch, Jest 88 suites / 739 tests đạt; xem trước bộ 100 ảnh bằng script `scripts/food-icon-sheet.ts`; kiểm trên iPhone 18 Pro và iPad mini (iOS 27.3, staging HTTPS) thấy ảnh nét, rõ chi tiết.
+- Chưa kiểm trên Android thật; chưa kiểm màn thẻ kết quả UC11 trên thiết bị (chỉ Jest).

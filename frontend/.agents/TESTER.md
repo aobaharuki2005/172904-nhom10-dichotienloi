@@ -107,3 +107,11 @@ Phạm vi: commit `e402016` (126 hoạt cảnh pixel, `CookingCoach`, kiểm th�
 | PC-03 | Hướng dẫn với Reduce Motion bật | Bật Reduce Motion trên thiết bị, kiểm nút “Khung tiếp”, “Bước tiếp”, đóng/mở lại modal giữa chừng. (Các phần còn lại đã đạt trên iPhone/iPad 18/12/2026: chuyển khung/bước, giữ vị trí bước, đóng modal, bố cục.) | Vẫn chuyển khung/bước được khi giảm chuyển động, bố cục không nhảy, không tràn màn nhỏ/iPad. |
 | KB-01 | Tìm kiếm tri thức (AI03) trên giao diện | Hiện mới có API, app chưa có màn tìm kiếm; khi bổ sung giao diện cần kiểm tra bằng tài khoản thành viên/người khác nhóm. | Thành viên nhận kết quả có tiêu đề/nguồn/nội dung; người ngoài nhóm nhận 404; không hiển thị dữ liệu nhóm khác. (Đã kiểm API HTTPS trên staging 18/12.) |
 - **NAV-DEEPLINK:** mở chi tiết công thức khi stack rỗng và bấm “Quay lại”. Mong đợi về tab Công thức. Đã kiểm nhánh fallback bằng Jest, chưa xác nhận trực tiếp trên iPhone cho màn chi tiết. Màn Gợi ý bằng AI đã xác nhận trên iPhone.
+
+## 19/12/2026 · Ảnh pixel-art 100 nguyên liệu
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| FI-01 | Ảnh nguyên liệu trong Tủ lạnh | Mở Tủ lạnh không gian có món chưa có ảnh thật (ví dụ Đậu phụ, Dứa, Sữa tươi, Cá lóc); cuộn hết danh sách, thử lọc/sắp xếp, mở tìm kiếm. (iPhone 18 Pro và iPad mini đã kiểm 19/12/2026, xem `LOGGING.md`.) | Mỗi nguyên liệu hiện ảnh pixel nét, đúng món, không hiện chữ cái đầu; không tràn ô 48×48; chip trạng thái chữ vẫn rõ. |
+| FI-02 | Ảnh nguyên liệu khi cất hàng (UC11) | Cất mặt hàng đã mua chưa có ảnh thật, xem màn "Đã cất vào tủ lạnh". | Thẻ kết quả hiện ảnh nguyên liệu thay chữ cái; mục "Đã có trong tủ" giữ chip xám; bố cục không cắt chữ. |
+| FI-03 | Ảnh trên Android thật | Lặp FI-01/FI-02 trên máy Android thật. | Ảnh hiển thị đúng như trên iPhone, không giật khi cuộn danh sách dài. |

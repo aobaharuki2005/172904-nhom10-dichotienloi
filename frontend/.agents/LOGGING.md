@@ -1058,3 +1058,11 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 
 - Media mục đích food cho phép admin tải ảnh của danh mục dùng chung, giữ quyền ảnh riêng theo thành viên. Pantry summary trả ID ảnh sẵn sàng mới nhất. Món ăn dùng luồng ảnh và cập nhật có If-Match hiện có.
 - Đã chạy migration 053, nạp dữ liệu mẫu qua API, đọc lại ảnh từ S3 và kiểm tra hai job Gemini qua HTTPS. Ảnh được tạo bằng ImageGen.
+
+### 19/12/2026 · Thư viện ảnh pixel-art 100 nguyên liệu
+
+- Thay ô chữ cái đầu ở `FoodRow` (danh sách tủ lạnh, sắp hết hạn, tìm kiếm) và thẻ kết quả UC11 (`stock-items`) bằng `<FoodIcon>` vẽ SVG từ lưới pixel 64×64 (toạ độ vẽ 0..32, raster gấp đôi để pixel nhỏ và nét mảnh hơn); nguyên liệu chưa có ảnh dùng ảnh giỏ rau quả dự phòng, không hiển thị chữ cái. `FoodRow` vẫn ưu tiên ảnh thật khi có `imageObjectId`.
+- Thêm `src/features/food-icons/`: `artCanvas.ts` (khung vẽ, tự thêm viền nâu 1 pixel, gộp dải ngang thành đường SVG), 8 tệp vẽ 100 nguyên liệu (36 rau/củ/nấm, 11 trái cây, 12 thịt/trứng, 11 hải sản, 7 đậu, 8 lương thực, 3 sữa, 12 gia vị), `foodArt.ts` (tra theo tên có dấu, không dấu, tên ghép; phân biệt Dứa/Dừa nhờ dấu), `FoodIcon.tsx`. Xoá `initialOf` trong `fridge.ts`.
+- Xem trước 100 ảnh bằng `npx tsx scripts/food-icon-sheet.ts` + `rsvg-convert`; tinh chỉnh gừng, thì là, mộc nhĩ ở lưới 64.
+- `npx tsc --noEmit` sạch; Jest 88 suites / 739 tests đạt (thêm `food-icons.test.tsx` 8 test, `stock-items.test.tsx` kiểm ảnh thẻ kết quả).
+- Kiểm trên thiết bị ảo: iPhone 18 Pro (Nhóm Gia đình) tab Tủ lạnh hiển thị ảnh pixel cho Đậu phụ, Cà chua, Cá lóc, Dứa, Sữa tươi, Thịt ba chỉ, Rau muống, Trứng gà và cuộn danh sách; iPad mini cùng không gian hiển thị đủ hàng, không cắt, ảnh pixel cho các món chưa có ảnh thật. Lần đầu đổi không gian trên iPad gặp màn mất kết nối tạm thời do staging phản hồi chậm; quay lại thì tải được.
