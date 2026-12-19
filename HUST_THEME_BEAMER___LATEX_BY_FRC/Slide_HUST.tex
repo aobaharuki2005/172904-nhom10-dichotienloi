@@ -343,21 +343,21 @@ Dữ liệu PostgreSQL & Khoảng 1,6 GB/năm\\\bottomrule
 \source{Chương 3, mục 3.1: kịch bản chất lượng KB01--KB10 và ước lượng tải.}
 \end{frame}
 % 21
-\begin{frame}{Nền tảng công nghệ lựa chọn}
+\begin{frame}{Nền tảng công nghệ: thiết kế đích và hiện thực}
 \fontsize{8}{9.5}\selectfont\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}P{3.4cm}P{4.2cm}P{6.2cm}@{}}\toprule
-\textbf{Thành phần} & \textbf{Công nghệ} & \textbf{Vai trò}\\\midrule
-Ứng dụng di động & Flutter, SQLite (thiết kế) & Một mã nguồn cho hai nền tảng; thực tế dùng Expo, xem Chương 5\\
-API và worker & Go 1.23, chi, pgx, sqlc & Một tệp thực thi, hai chế độ chạy: API và tác vụ nền\\
-Cơ sở dữ liệu chính & PostgreSQL 16 & Giao dịch ACID, khóa dòng, nguồn sự thật\\
-Hàng đợi tác vụ & River & Tác vụ nền, định kỳ, duy nhất; chèn cùng giao dịch nghiệp vụ\\
-Bộ nhớ đệm & Redis 7 & Cache, giới hạn tần suất, Pub/Sub giữa các bản API\\
-Tìm kiếm & Elasticsearch 8.15 & Tìm tiếng Việt không dấu, chịu lỗi gõ, gợi ý trong 500 ms\\
-Lưu trữ ảnh, tệp xuất & MinIO (S3) & URL ký sẵn, ứng dụng tải thẳng lên kho\\
-Biên và vận hành & Caddy, Docker Compose & TLS tự động, chia tải; Prometheus, Grafana, Loki\\\bottomrule
+\begin{tabular}{@{}P{2.9cm}P{4.6cm}P{6.3cm}@{}}\toprule
+\textbf{Thành phần} & \textbf{Thiết kế đích (Chương 3)} & \textbf{Hiện thực}\\\midrule
+Ứng dụng di động & Flutter, SQLite & Expo (React Native), TypeScript; chưa có SQLite\\
+API và worker & Go 1.23, chi, pgx, sqlc & Go 1.26, \texttt{net/http}, pgx, SQL viết tay; một tệp, hai chế độ\\
+CSDL chính & PostgreSQL 16 & PostgreSQL; runner di trú riêng, 33 bảng\\
+Hàng đợi tác vụ & River & River, một queue \texttt{default}\\
+Bộ nhớ đệm & Redis 7: cache, Pub/Sub & Redis chỉ dùng cho giới hạn tần suất\\
+Tìm kiếm & Elasticsearch 8.15 & PostgreSQL \texttt{unaccent} và \texttt{strpos}\\
+Ảnh, tệp xuất & MinIO (S3) & SeaweedFS (S3 tương thích)\\
+Biên và vận hành & Caddy, Prometheus, Grafana, Loki & Traefik trên staging; Compose; chưa có Caddy và Grafana\\\bottomrule
 \end{tabular}
-\gap\key{Thông báo đẩy:} FCM gửi trực tiếp tới Android và chuyển qua APNs tới iOS.
-\source{Chương 3, mục 3.2 và bảng vùng chứa.}
+\gap\key{Thông báo đẩy:} FCM tới Android, APNs tới iOS (mã đã viết, chưa bật). \key{Gợi ý AI tùy chọn:} Gemini hoặc OpenAI theo cấu hình.
+\source{Chương 3, mục 3.2 và khối “Hiện trạng hiện thực”.}
 \end{frame}
 % 22
 \begin{frame}{Chọn kiến trúc: nguyên khối chia module}
@@ -382,11 +382,11 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \begin{columns}[T,onlytextwidth]
 \column{0.40\textwidth}\centering\fig{c3-02-c4-container}{5.85cm}
 \column{0.57\textwidth}\fontsize{8}{9.5}\selectfont
-\key{Ứng dụng và biên}\par Flutter lưu SQLite cục bộ. Mọi lời gọi qua Caddy bằng HTTPS, WSS. Ảnh tải thẳng lên MinIO bằng URL ký sẵn.
-\gap\key{Hai bản API không giữ phiên}\par Chia tải tùy ý, cập nhật cuốn chiếu. Thay đổi giữa các bản đi qua Redis Pub/Sub.
+\key{Hình là thiết kế đích}\par Flutter, SQLite, Caddy, MinIO, Elasticsearch, WebSocket. \textbf{Hiện thực:} Expo gọi API qua HTTPS (staging dùng Traefik); ảnh ở SeaweedFS; chưa có Elasticsearch, WebSocket, SQLite.
+\gap\key{Hai bản API không giữ phiên}\par Chia tải tùy ý, cập nhật cuốn chiếu.
 \gap\key{Worker}\par Nhận tác vụ từ bảng River trong PostgreSQL: nhắc hạn, đẩy thông báo, thư, chỉ mục, xuất tệp. Độ trễ của FCM, SMTP không cộng vào phản hồi API.
 \gap\key{Dịch vụ ngoài}\par FCM và APNs để đẩy thông báo, SMTP để gửi OTP.
-\gap\key{Kho dữ liệu}\par PostgreSQL, Redis, Elasticsearch, MinIO nằm trong mạng nội bộ. Chỉ PostgreSQL là nguồn sự thật.
+\gap\key{Kho dữ liệu}\par PostgreSQL, Redis, kho S3 nằm trong mạng nội bộ. Chỉ PostgreSQL là nguồn sự thật.
 \end{columns}
 \source{Chương 3, mục 3.3.2: sơ đồ vùng chứa theo mô hình C4 (mức 2).}
 \end{frame}
@@ -399,9 +399,9 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \gap\key{Phụ thuộc không chu trình}\par Luôn hướng xuống. Thông tin đi ngược lên bằng sự kiện miền (River), không gọi hàm.
 \gap\key{Cưỡng chế ranh giới ở ba lớp}
 \begin{enumerate}\setlength\itemsep{2pt}\item Ngôn ngữ: Go cấm chu trình nhập và gói \texttt{internal} từ ngoài.
-\item Công cụ: luật \texttt{depguard} trong CI.
+\item Công cụ: luật \texttt{depguard} trong CI (mục tiêu, chưa cấu hình).
 \item Dữ liệu: mỗi module chỉ truy vấn schema của mình.\end{enumerate}
-\gap\key{Lộ trình tách dịch vụ}\par Ứng viên đầu tiên là \texttt{notification}, vì chỉ nhận sự kiện.
+\gap\key{Hiện thực}\par 7 gói trong \texttt{internal/modules} (accounts, inventory, planning, mealai, media, notification, exports). Ứng viên tách đầu tiên: \texttt{notification}.
 \end{columns}
 \source{Chương 3, mục 3.3.4: phân tầng module và cưỡng chế phụ thuộc.}
 \end{frame}
@@ -463,18 +463,18 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \begin{columns}[T,onlytextwidth]
 \column{0.38\textwidth}\centering\fig{c3-20-erd-tong-quan}{5.85cm}
 \column{0.59\textwidth}\small
-\key{29 bảng trong 12 schema}\par Mỗi module một schema. Điều kiện \texttt{space\_id} trên mọi truy vấn vừa lọc dữ liệu vừa là ranh giới phân quyền.
-\gap\key{Quy ước dữ liệu}\par Khóa chính UUIDv7 do thiết bị sinh khi ngoại tuyến. Số lượng \texttt{numeric(12,2)}. Khóa lạc quan bằng \texttt{version} và \texttt{If-Match}.
+\key{33 bảng trong 12 schema}\par Mỗi module một schema. Điều kiện \texttt{space\_id} trên mọi truy vấn vừa lọc dữ liệu vừa là ranh giới phân quyền.
+\gap\key{Quy ước dữ liệu}\par Khóa chính UUIDv7 (thiết bị sinh được khi ngoại tuyến là mục tiêu). Số lượng \texttt{numeric(12,2)}. Khóa lạc quan bằng \texttt{version} và \texttt{If-Match}.
 \gap\key{Ràng buộc bằng chỉ mục duy nhất từng phần}\par Mỗi nhóm một trưởng nhóm, mỗi người một nhóm gia đình, mỗi nhóm một mã mời còn hiệu lực.
 \gap\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{@{}P{2.6cm}P{5.4cm}@{}}\toprule
 \textbf{PostgreSQL} & Nguồn sự thật, sao lưu WAL\\
-\textbf{Redis} & Tạm thời, tự nạp lại\\
-\textbf{Elasticsearch} & Dẫn xuất, dựng lại được\\
-\textbf{MinIO} & Ảnh gốc và tệp xuất\\\bottomrule
+\textbf{Redis} & Tạm thời; hiện chỉ giới hạn tần suất\\
+\textbf{Elasticsearch} & Mục tiêu; hiện tìm bằng PostgreSQL\\
+\textbf{Kho S3} & Ảnh và tệp xuất (SeaweedFS)\\\bottomrule
 \end{tabular}
 \end{columns}
-\source{Chương 3, mục 3.8: ERD tổng quan và phân bổ dữ liệu.}
+\source{Chương 3, mục 3.8 và khối hiện trạng lược đồ (migration 001--051). ERD là thiết kế đích.}
 \end{frame}
 % 30
 \begin{frame}{Thiết kế API và bảo mật}
@@ -482,11 +482,12 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \column{0.48\textwidth}\small
 \key{API}
 \begin{itemize}\setlength\itemsep{3pt}
-\item 88 mã API, 10 nhóm theo module, REST/JSON tại \texttt{/it4788/v1}.
+\item 88 mã API (86 nghiệp vụ, AI01, AI02), 10 nhóm, REST/JSON tại \texttt{/it4788/v1}.
 \item Dữ liệu nhóm nằm dưới \texttt{/spaces/\{sid\}}. Middleware xác nhận thành viên chặn truy cập đối tượng trái phép.
 \item Chuyển trạng thái có điều kiện là lệnh \texttt{POST}, như \texttt{.../purchase} và \texttt{.../cook}.
-\item Xóa mềm với bản ghi bia mộ cho đồng bộ.
-\item Hợp đồng OpenAPI 3.1, sinh mã client. Bản ứng dụng quá cũ nhận HTTP 426.
+\item Hợp đồng OpenAPI 3.1 (\texttt{openapi.json}); ứng dụng sinh kiểu từ hợp đồng. Bản ứng dụng quá cũ nhận HTTP 426.
+\item Danh sách phân trang theo cursor; danh mục trả ETag, 304.
+\item Gợi ý AI (tùy chọn của UC18): công việc bất đồng bộ, tối đa 10 lượt mỗi ngày, chỉ gửi tên món và nguyên liệu tối thiểu sau khi người dùng đồng ý.
 \end{itemize}
 \column{0.49\textwidth}\small
 \key{Xác thực và phiên}
@@ -507,12 +508,12 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \begin{columns}[T,onlytextwidth]
 \column{0.36\textwidth}\centering\fig{c3-26-trien-khai}{5.85cm}
 \column{0.61\textwidth}\fontsize{8}{9.5}\selectfont
-\key{Giai đoạn 1: một VPS, Docker Compose}\par Phù hợp đỉnh 50 yêu cầu/giây. Hai bản API sau Caddy, cập nhật cuốn chiếu. Kubernetes chưa đáng chi phí vận hành ở quy mô này.
-\gap\key{CI/CD trên GitLab}\par Kiểm tra, kiểm thử, quét lỗ hổng, xây image. Production cần phê duyệt thủ công. Di trú lược đồ theo expand--contract để quay lui an toàn.
-\gap\key{Sẵn sàng và phục hồi}\par Mục tiêu 99\% trong khung 06:00--23:00. Sao lưu pgBackRest kèm WAL liên tục: RPO tối đa 5 phút, RTO tối đa 1 giờ. Mất Redis hay Elasticsearch chỉ làm suy giảm, vẫn đúng dữ liệu.
-\gap\key{Giai đoạn 2, khoảng 50.000 người dùng}\par Kích hoạt khi CPU vượt 70\% kéo dài hoặc p95 gần 1 giây. PostgreSQL primary kèm bản sao chỉ đọc, từ ba bản API, Redis Sentinel, Elasticsearch ba nút.
+\key{Hiện thực: staging, chưa có production}\par Máy ảo Lima chạy Consul, Nomad và Traefik; TLS bằng CA nội bộ; bí mật ở Consul KV; di trú chạy bằng job riêng; API cập nhật có \texttt{auto\_revert}.
+\gap\key{CI/CD trên GitLab}\par Hiện có hai stage: kiểm tra và tích hợp. Xây image, quét lỗ hổng, phát hành và phê duyệt production là kế hoạch.
+\gap\key{Thiết kế đích, giai đoạn 1}\par Một VPS, Docker Compose, hai bản API sau Caddy, đủ đỉnh 50 yêu cầu/giây. Mục tiêu sẵn sàng 99\% khung 06:00--23:00, RPO 5 phút, RTO 1 giờ (pgBackRest chưa cấu hình).
+\gap\key{Giai đoạn 2, khoảng 50.000 người dùng}\par Kích hoạt khi CPU vượt 70\% kéo dài hoặc p95 gần 1 giây: bản sao chỉ đọc, từ ba bản API, Redis Sentinel.
 \end{columns}
-\source{Chương 3, mục 3.11: triển khai, sẵn sàng và mở rộng.}
+\source{Chương 3, mục 3.11 và khối “Hiện trạng triển khai”. Sơ đồ là thiết kế đích.}
 \end{frame}
 \section{Chương 5. Xây dựng ứng dụng đa nền tảng}
 % 32
@@ -533,7 +534,7 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \begin{columns}[T,onlytextwidth]
 \column{0.56\textwidth}\centering\fig{c5-02-phu-thuoc-goi}{3.5cm}
 \column{0.41\textwidth}\small
-\key{Quy mô}\par 56 tệp route, 27 thành phần dùng chung; khoảng 18\,900 dòng mã và 9\,400 dòng kiểm thử.
+\key{Quy mô}\par 56 tệp route, 28 thành phần dùng chung; khoảng 21\,000 dòng mã và 9\,300 dòng kiểm thử (đếm tĩnh 20/12).
 \gap\key{Bao phủ 25 use case}\par Kể cả trang Quản trị riêng, không có thanh tab (BR23); \texttt{routeAccess} chặn màn theo vai trò.
 \end{columns}
 \gap\fontsize{8}{9.5}\selectfont\renewcommand{\arraystretch}{1.1}
@@ -542,7 +543,8 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \texttt{features/fridge} & Tủ lạnh, lô, nhập tủ, hạn dùng & UC11--UC14\\
 \texttt{features/plan} & Lịch bữa ăn, gợi ý, xác nhận đã nấu & UC10, UC17--UC19\\
 \texttt{features/shopping} & Danh sách, phân công, đánh dấu đã mua & UC08, UC09\\
-\texttt{features/reports} & Thống kê, biểu đồ, xuất báo cáo & UC21, UC22\\\bottomrule
+\texttt{features/reports} & Thống kê, biểu đồ, xuất báo cáo & UC21, UC22\\
+\texttt{features/cooking} & Hướng dẫn nấu bằng hình pixel, chạy trên máy & UC16, UC18 (ngoài 25 UC)\\\bottomrule
 \end{tabular}
 \source{Chương 5, mục 5.2 và 5.3. Hạn chế: \texttt{plan} và \texttt{recipes} phụ thuộc vòng, chưa có ESLint để chặn.}
 \end{frame}
@@ -569,14 +571,15 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \end{frame}
 % 36
 \begin{frame}{Điểm khác giữa thiết kế và hiện thực}
-\fontsize{9.5}{11.5}\selectfont\renewcommand{\arraystretch}{1.25}
-\begin{tabular}{@{}P{3.4cm}P{4.4cm}P{5.9cm}@{}}\toprule
+\fontsize{9}{11}\selectfont\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}P{3.4cm}P{4.0cm}P{6.3cm}@{}}\toprule
 \textbf{Nội dung} & \textbf{Thiết kế (Chương 3)} & \textbf{Hiện thực}\\\midrule
 Ngoại tuyến & SQLite, hàng đợi lệnh & Chưa làm. Mất mạng hiện MSG33, giữ dữ liệu để thử lại\\
 Thời gian thực & WebSocket, Pub/Sub & Chưa làm. Làm mới khi mở màn, chọn tab, về tiền cảnh\\
 Thông báo đẩy & FCM cho hai nền tảng & Mã đã viết, chưa bật; dùng hộp thư trong ứng dụng\\
 Đa ngữ, chế độ tối & Việt, Anh; sáng và tối & Chỉ tiếng Việt, giao diện sáng theo hi-fi\\
-Gợi ý bằng AI & Ngoài phạm vi & Có nút gợi ý AI; nhánh thành công chưa kiểm\\\bottomrule
+Gợi ý bằng AI & Hướng mở rộng & Tùy chọn của UC18: nút kèm đồng ý gửi dữ liệu; nhánh thành công đã kiểm với Gemini trên staging\\
+Nấu bằng hình & Chưa có & Ngoài 25 UC; chạy trên máy, không gọi AI\\\bottomrule
 \end{tabular}
 \gap\noteinfo{Các điểm này được ghi thẳng trong báo cáo, không tính vào kết quả đạt.}
 \source{Chương 5, mục 5.5.}
@@ -584,18 +587,19 @@ Gợi ý bằng AI & Ngoài phạm vi & Có nút gợi ý AI; nhánh thành côn
 \section{Chương 6. Kiểm thử chương trình}
 % 37
 \begin{frame}{Chiến lược và số liệu kiểm thử}
-\fontsize{9}{11}\selectfont\renewcommand{\arraystretch}{1.15}
+\fontsize{8.5}{10}\selectfont\renewcommand{\arraystretch}{1.1}
 \begin{tabular}{@{}P{3.6cm}P{7.9cm}P{2.3cm}@{}}\toprule
 \textbf{Hạng mục} & \textbf{Kết quả} & \textbf{Thời điểm}\\\midrule
 Kiểu ứng dụng (\texttt{tsc}) & Không lỗi & 16/12/2026\\
-Jest ứng dụng & 85 bộ, 711 ca, đều đạt & 16/12/2026\\
+Jest ứng dụng & 87 bộ, 718 ca, đều đạt (\texttt{--forceExit}) & 18/12/2026\\
 Backend Go & 830 ca, 0 lỗi, 0 bỏ qua; 8 ca Python; bao phủ 86,40\% & 16/11/2026\\
 Đo tải backend & 1\,500 GET trong 30 giây, 0 lỗi; p95 4,3 / 12,2 / 35,6 / 7,6 ms & 14/11/2026\\
 Fuzz backend & Hơn 3,2 triệu lần chạy, không vi phạm bất biến & 13/11/2026\\
-Android thật (SM-G610F, API 27) & Các nhóm K1--K7 và KH đã chạy với backend thật; lỗi tìm được đều sửa và ghi nhật ký & 08--16/12/2026\\\bottomrule
+Android thật (SM-G610F, API 27) & Các nhóm K1--K7 và KH đã chạy với backend thật; lỗi tìm được đều sửa và ghi nhật ký & 08--16/12/2026\\
+iOS simulator (iPhone, iPad), Pixel 7 emulator & Qua staging HTTPS, lái bằng Maestro: đăng nhập, mua sắm, gợi ý AI, quản trị, clip nấu & 17--18/12/2026\\\bottomrule
 \end{tabular}
 \gap\key{Phương pháp hỏi--đáp hai tác nhân}\par Điện thoại do người thực hiện thao tác, “thiết bị B” là script gọi API để tạo xung đột (phiên bản, món đã nấu ở nơi khác) và ngắt mạng thật.
-\noteinfo{Số liệu backend lấy từ nhật ký tiến độ, chưa chạy lại khi viết chương. Đo tải chỉ gồm yêu cầu đọc, cục bộ.}
+\noteinfo{Số liệu Jest theo \texttt{RESULT.md}, chưa chạy lại ngày 20/12; backend lấy từ nhật ký tiến độ. Đo tải chỉ gồm yêu cầu đọc, cục bộ.}
 \source{Chương 6, mục 6.1.}
 \end{frame}
 % 38
@@ -606,12 +610,12 @@ Android thật (SM-G610F, API 27) & Các nhóm K1--K7 và KH đã chạy với b
 \gap\key{Android thật: 22 đạt, 3 một phần}
 \begin{itemize}\setlength\itemsep{2pt}
 \item \textbf{UC14}: hộp thư và thẻ sắp hết hạn đạt, thông báo đẩy chưa bật.
-\item \textbf{UC18}: gợi ý theo tồn kho đạt, nhánh AI thành công chưa kiểm.
+\item \textbf{UC18}: gợi ý theo tồn kho đạt; nhánh AI thành công đạt trên iOS simulator với Gemini, chưa kiểm trên thiết bị thật.
 \item \textbf{UC22}: xuất PDF, CSV đạt, lỗi \texttt{failed} không tái hiện được.
 \end{itemize}
 \column{0.49\textwidth}\fontsize{10}{12.5}\selectfont
-\key{iOS chưa kiểm theo luồng}\par Ứng dụng đã dựng và mở được trên iPhone 11 nhưng mọi kết luận chạy trên thiết bị chỉ là Android.
-\gap\key{Chưa kiểm do thiếu dịch vụ ngoài}\par FCM và APNs, Universal Links và App Links, thư vào Gmail và iOS Mail (tên miền gửi chưa có SPF/DKIM), hạn mức dịch vụ AI.
+\key{iOS thật chưa kiểm theo luồng}\par iPhone 11 mới dựng và mở được ứng dụng. Một số luồng đã chạy trên iOS simulator (iPhone, iPad); kết luận trên thiết bị thật chỉ là Android.
+\gap\key{Chưa kiểm do thiếu dịch vụ ngoài}\par FCM và APNs, Universal Links và App Links, thư vào Gmail và iOS Mail (tên miền gửi chưa có SPF/DKIM), backend production và nộp App Store.
 \gap\key{Chưa dựng}\par Bộ chọn ngày ở ô hạn, cử chỉ vuốt trên lô.
 \end{columns}
 \source{Chương 6, mục 6.2.1 và 6.4.}
@@ -645,7 +649,7 @@ Android thật (SM-G610F, API 27) & Các nhóm K1--K7 và KH đã chạy với b
 \begin{tabular}{@{}P{2.6cm}cP{9.2cm}@{}}\toprule
 \textbf{Mức} & \textbf{Số NFR} & \textbf{Ví dụ}\\\midrule
 Đạt & 7 & Lỗi nhập dưới ô (NFR03), nhãn trạng thái có chữ (NFR04), toàn vẹn dữ liệu (NFR13), hợp đồng OpenAPI (NFR21)\\
-Một phần & 9 & Tải 50 yêu cầu/giây p95 4--36 ms (NFR09); Android 8.1 đạt, iOS chưa (NFR19)\\
+Một phần & 9 & Tải 50 yêu cầu/giây p95 4--36 ms (NFR09); Android 8.1 đạt, iOS simulator một phần (NFR19)\\
 Chưa đạt & 2 & Chế độ tối và cỡ chữ (NFR02), tiếng Anh (NFR07)\\
 Chưa đo & 2 & Số lần chạm (NFR05), thời gian khởi động (NFR08)\\
 Ngoài phạm vi & 3 & Ngoại tuyến và thời gian thực (NFR10, NFR11, NFR23)\\\bottomrule
@@ -662,8 +666,8 @@ Ngoài phạm vi & 3 & Ngoại tuyến và thời gian thực (NFR10, NFR11, NFR
 \gap\key{Backend}\par Go nguyên khối chia module, PostgreSQL, River; 830 ca kiểm thử, bao phủ 86,40\%.
 \gap\key{Giao diện}\par Hi-fi trên Figma: 25 use case, 261 màn hình.
 \column{0.47\textwidth}\fontsize{10}{12.5}\selectfont
-\key{Ứng dụng}\par Một mã nguồn React Native cho Android và iOS, khoảng 18\,900 dòng, đủ 25 use case; 711 ca Jest đạt.
-\gap\key{Kiểm thử}\par Kịch bản chính và phần lớn ngoại lệ đã chạy trên Android thật với backend thật, gồm xung đột hai thiết bị và ngắt mạng thật.
+\key{Ứng dụng}\par Một mã nguồn React Native cho Android và iOS, khoảng 21\,000 dòng, đủ 25 use case, kèm gợi ý AI tùy chọn và hướng dẫn nấu bằng hình; 718 ca Jest đạt (18/12).
+\gap\key{Kiểm thử}\par Kịch bản chính và phần lớn ngoại lệ đã chạy trên Android thật với backend thật, gồm xung đột hai thiết bị và ngắt mạng thật; một số luồng iOS và gợi ý AI đã kiểm trên iOS simulator.
 \end{columns}
 \source{Kết luận và hướng phát triển.}
 \end{frame}
@@ -673,19 +677,19 @@ Ngoài phạm vi & 3 & Ngoại tuyến và thời gian thực (NFR10, NFR11, NFR
 \column{0.48\textwidth}\fontsize{10}{12.5}\selectfont
 \key{Hạn chế}
 \begin{itemize}\setlength\itemsep{2pt}
-\item iOS chưa kiểm theo luồng.
+\item iOS thật chưa kiểm theo luồng (mới có simulator); chưa có production, chưa nộp App Store.
 \item Thông báo đẩy và liên kết mời chưa bật (thiếu Firebase, Apple Developer, tên miền).
-\item Gợi ý AI: nhánh thành công chưa kiểm.
+\item Gợi ý AI: mới kiểm với Gemini trên staging (3 khẩu phần), chưa trên thiết bị thật.
 \item Chưa có chế độ tối, tiếng Anh; chưa đo NFR05, NFR08.
 \item Nợ kỹ thuật: chưa có ESLint, phụ thuộc vòng \texttt{plan}--\texttt{recipes}.
 \end{itemize}
 \column{0.49\textwidth}\fontsize{10}{12.5}\selectfont
 \key{Hướng phát triển}
 \begin{enumerate}\setlength\itemsep{2pt}
-\item Kiểm chứng đa nền tảng trên iPhone, iPad; đo hiệu năng và khả năng tiếp cận.
-\item Bật Firebase, APNs, Universal/App Links, SPF/DKIM.
+\item Kiểm chứng trên iPhone, iPad thật; đo hiệu năng và khả năng tiếp cận.
+\item Bật Firebase, APNs, Universal/App Links, SPF/DKIM; dựng production.
 \item Ngoại tuyến và đồng bộ thời gian thực.
-\item Quét mã vạch, đa ngôn ngữ, chế độ tối.
+\item Quét mã vạch, nhận diện ảnh, đa ngôn ngữ, chế độ tối.
 \item ESLint, kiểm tra phụ thuộc, chạy kiểm thử trên CI.
 \end{enumerate}
 \end{columns}
