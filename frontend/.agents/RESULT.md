@@ -214,3 +214,10 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 
 - Áp dụng Stringers Mobile UI Design cho Trang chủ, Gợi ý món và Hướng dẫn nấu. Giao diện tự chuyển sang bố cục rộng từ 700 điểm và về một cột khi người dùng tăng cỡ chữ.
 - Ảnh món lớn hơn trên iPad. Màn rộng đặt ô yêu cầu cạnh danh sách món, và đặt clip cạnh nội dung hướng dẫn. Giữ vùng chạm 48 điểm cho thao tác chính trong các màn đã chỉnh.
+
+### 19/12/2026 · Lưới 128×128, 205 ảnh nguyên liệu và 62 công thức mẫu
+
+- `ArtCanvas` raster hoá ở 128×128 với viền nâu 2px, giữ toạ độ vẽ 0..32 nên toàn bộ ảnh cũ sắc nét hơn mà không phải vẽ lại.
+- Thư viện ảnh pixel-art tăng từ 100 lên 205 nguyên liệu (thêm 29 rau/củ/nấm, 20 trái cây, 31 thịt/hải sản/đậu hạt, 25 lương thực/sữa/gia vị). Tra cứu vẫn ưu tiên tên có dấu rồi mới bỏ dấu; ảnh lạ dùng giỏ rau quả dự phòng, không hiện chữ cái.
+- `scripts/seed-cooking-content.mjs` tự tạo đơn vị/thực phẩm còn thiếu rồi tạo công thức mẫu; staging hiện có 62 công thức mẫu công bố (thêm 50 món), 71 thực phẩm dùng chung, 3 ảnh món và 6 ảnh nguyên liệu JPEG như trước.
+- `tsc --noEmit` sạch; Jest 88 suites / 739 tests đạt. Chưa kiểm 205 ảnh và 50 công thức mới trên thiết bị ảo/Android; chưa tạo thêm ảnh JPEG vì ImageGen báo OpenCode API hết số dư.

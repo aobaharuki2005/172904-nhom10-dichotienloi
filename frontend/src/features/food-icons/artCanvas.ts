@@ -1,8 +1,9 @@
 /**
- * Bộ vẽ pixel-art 32×32 cho thư viện ảnh nguyên liệu.
+ * Bộ vẽ pixel-art cho thư viện ảnh nguyên liệu: toạ độ vẽ 0..32, raster hoá
+ * trên lưới 128×128 để nét cong mịn và chi tiết nhỏ rõ hơn.
  *
  * Mỗi ảnh được dựng từ các khối hình cơ bản (chữ nhật, elip, đa giác, nét
- * thuôn, lá) rồi tự động thêm viền nâu 1px quanh bóng và gộp các điểm cùng
+ * thuôn, lá) rồi tự động thêm viền nâu 2px quanh bóng và gộp các điểm cùng
  * màu thành các dải ngang -> đường SVG gọn để hiển thị sắc nét trên thiết bị.
  */
 
@@ -30,9 +31,11 @@ export interface FoodArtDef {
   draw: (p: ArtCanvas) => void;
 }
 
-/** Lưới ảnh: mọi hình vẽ dùng toạ độ 0..32, raster hoá ở 64×64 để nét mảnh và chi tiết hơn. */
-export const ART_SIZE = 64;
-export const ART_SCALE = 2;
+/** Lưới ảnh: mọi hình vẽ dùng toạ độ 0..32, raster hoá ở 128×128 để nét mảnh và chi tiết hơn. */
+export const ART_SIZE = 128;
+export const ART_SCALE = 4;
+/** Độ dày viền tự động (điểm ảnh) — 2px trên lưới 128 tương đương 1px trên lưới 64. */
+const ART_OUTLINE = 2;
 export const ART_INK = '#3B2A20';
 
 type Point = readonly [number, number];
@@ -184,26 +187,22 @@ export class ArtCanvas {
    * dải ngang rồi thành đường SVG theo từng lớp màu.
    */
   finish(ink: string = ART_INK): { runs: ArtRun[]; layers: ArtLayer[] } {
-    const filled = this.cells.slice();
+    const filled = this.cells;
     const outline: (string | null)[] = new Array(ART_SIZE * ART_SIZE).fill(null);
+    const r = ART_OUTLINE;
     for (let y = 0; y < ART_SIZE; y++) {
       for (let x = 0; x < ART_SIZE; x++) {
-        const index = y * ART_SIZE + x;
-        if (filled[index] !== null) continue;
-        let near = false;
-        for (let dy = -1; dy <= 1 && !near; dy++) {
-          for (let dx = -1; dx <= 1; dx++) {
-            if (dx === 0 && dy === 0) continue;
-            const nx = x + dx;
-            const ny = y + dy;
-            if (nx < 0 || ny < 0 || nx >= ART_SIZE || ny >= ART_SIZE) continue;
-            if (filled[ny * ART_SIZE + nx] !== null) {
-              near = true;
-              break;
-            }
+        if (filled[y * ART_SIZE + x] === null) continue;
+        const y0 = Math.max(0, y - r);
+        const y1 = Math.min(ART_SIZE - 1, y + r);
+        const x0 = Math.max(0, x - r);
+        const x1 = Math.min(ART_SIZE - 1, x + r);
+        for (let ny = y0; ny <= y1; ny++) {
+          for (let nx = x0; nx <= x1; nx++) {
+            const index = ny * ART_SIZE + nx;
+            if (filled[index] === null) outline[index] = ink;
           }
         }
-        if (near) outline[index] = ink;
       }
     }
     const finalCells = filled.map((color, index) => color ?? outline[index]);

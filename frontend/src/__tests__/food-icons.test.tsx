@@ -6,10 +6,10 @@ import { FOOD_ART_DEFS, buildFoodArt, findFoodArtDef, foodArtFor, normalizeFoodN
 import { FoodIcon } from '@/features/food-icons/FoodIcon';
 
 describe('Thư viện ảnh pixel-art nguyên liệu', () => {
-  it('có đúng 100 nguyên liệu, mã và tên không trùng', () => {
-    expect(FOOD_ART_DEFS).toHaveLength(100);
-    expect(new Set(FOOD_ART_DEFS.map((d) => d.id)).size).toBe(100);
-    expect(new Set(FOOD_ART_DEFS.map((d) => d.name)).size).toBe(100);
+  it('có đúng 205 nguyên liệu, mã và tên không trùng', () => {
+    expect(FOOD_ART_DEFS).toHaveLength(205);
+    expect(new Set(FOOD_ART_DEFS.map((d) => d.id)).size).toBe(205);
+    expect(new Set(FOOD_ART_DEFS.map((d) => d.name)).size).toBe(205);
   });
 
   it('mỗi nguyên liệu vẽ ra ảnh có viền, nhiều lớp màu và không rỗng', () => {
@@ -41,6 +41,20 @@ describe('Thư viện ảnh pixel-art nguyên liệu', () => {
     expect(findFoodArtDef('Cá lóc')?.id).toBe('snakehead');
     expect(findFoodArtDef('Cá basa')?.id).toBe('basa');
     expect(normalizeFoodName('Đậu phụ')).toBe('dau phu');
+    expect(findFoodArtDef('Cần tây')?.id).toBe('celery');
+    expect(findFoodArtDef('can tay')?.id).toBe('celery');
+    expect(findFoodArtDef('Dâu tây')?.id).toBe('strawberry');
+    expect(findFoodArtDef('Việt quất')?.id).toBe('blueberry');
+    expect(findFoodArtDef('Măng cụt')?.id).toBe('mangosteen');
+    expect(findFoodArtDef('Chả giò')?.id).toBe('cha_gio');
+    expect(findFoodArtDef('Bạch tuộc')?.id).toBe('octopus');
+    expect(findFoodArtDef('Hạt điều')?.id).toBe('cashew');
+    expect(findFoodArtDef('Yến mạch')?.id).toBe('oats');
+    expect(findFoodArtDef('Tương đen')?.id).toBe('black_bean_paste');
+    expect(findFoodArtDef('Hoa hồi')?.id).toBe('star_anise');
+    expect(findFoodArtDef('Mù tạt')?.id).toBe('mustard');
+    expect(findFoodArtDef('hành tây')?.id).toBe('onion');
+    expect(findFoodArtDef('Bánh mì trứng')?.id).toBe('bread');
   });
 
   it('phân biệt Dứa (thơm) và Dừa (coconut) nhờ dấu', () => {

@@ -14,7 +14,7 @@ interface Props {
 }
 
 /**
- * Ảnh pixel-art 32×32 của nguyên liệu, tự nhận diện theo tên.
+ * Ảnh pixel-art lưới 128×128 của nguyên liệu, tự nhận diện theo tên.
  * Không hiển thị chữ cái đầu: tên lạ dùng ảnh giỏ rau quả dự phòng.
  */
 export function FoodIcon({ name, size = 40, style, testID }: Props) {

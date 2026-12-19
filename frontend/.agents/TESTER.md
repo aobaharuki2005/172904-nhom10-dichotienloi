@@ -117,3 +117,12 @@ Phạm vi: commit `e402016` (126 hoạt cảnh pixel, `CookingCoach`, kiểm th�
 | FI-03 | Ảnh trên Android thật | Lặp FI-01/FI-02 trên máy Android thật. | Ảnh hiển thị đúng như trên iPhone, không giật khi cuộn danh sách dài. |
 - **LAYOUT-WEB:** mở bản web, đăng nhập và kiểm Trang chủ, Gợi ý món, Hướng dẫn nấu ở viewport 390px và 1024px. Bản export và API thành công. Còn kiểm đăng nhập và bố cục trực tiếp trong trình duyệt.
 - **LAYOUT-LARGE-TYPE:** kiểm iPhone, iPad và Android khi tăng cỡ chữ hoặc xoay màn. Màn ưu tiên một cột khi cỡ chữ tăng cao, nút điều hướng và nội dung vẫn đọc được.
+
+## 19/12/2026 · Lưới 128×128, 205 nguyên liệu và 62 công thức mẫu
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| FI-04 | Độ nét lưới 128×128 trên thiết bị | Mở Tủ lạnh, xem các ảnh nguyên liệu cũ và mới ở iPhone 18 Pro, iPad mini; phóng to ảnh chụp màn hình để kiểm viền và chi tiết. | Nét cong mịn, viền nâu đều 2px, không răng cưa thô như lưới 64 cũ; ảnh nét ở kích thước 44–48. |
+| FI-05 | Tra cứu 105 nguyên liệu mới | Thêm/kiểm các tên như Cần tây, Dâu tây, Măng cụt, Chả giò, Bạch tuộc, Hạt điều, Yến mạch, Tương đen, Hoa hồi, Mù tạt trong tủ lạnh và UC11. | Hiện đúng ảnh pixel-art mới, không rơi về giỏ rau quả dự phòng; tên có dấu/không dấu đều khớp. |
+| FI-06 | Hiển thị 62 công thức mẫu mới trên staging | Đăng nhập tài khoản demo qua HTTPS, mở danh sách công thức và thử vài món mới (Canh chua cá lóc, Thịt kho trứng, Gà kho gừng, Sinh tố xoài…). | Công thức hiện đủ nguyên liệu/đơn vị, mở được chi tiết và hướng dẫn nấu; món chưa có ảnh JPEG dùng ảnh pixel-art nguyên liệu thay chữ cái. |
+| FI-07 | Ảnh JPEG món/nguyên liệu mới | Cần bổ sung khi có lại quota ImageGen; chuyển PNG sang JPEG 418×418 bằng `sips` và thêm vào `scripts/demo-food-images/`. | Ảnh mới được tải lên kho media và gắn vào công thức/thực phẩm tương ứng. (Hiện chỉ có 9 ảnh JPEG cũ; các job tạo ảnh mới thất bại do hết số dư OpenCode API.) |

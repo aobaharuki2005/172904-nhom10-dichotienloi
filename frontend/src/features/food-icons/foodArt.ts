@@ -2,6 +2,10 @@ import { ArtCanvas, type ArtLayer, type ArtRun, type FoodArtDef } from './artCan
 import { DAIRY_ARTS } from './art/dairy';
 import { FRUIT_ARTS } from './art/fruits';
 import { MEAT_ARTS } from './art/meat';
+import { MORE_FRUIT_ARTS } from './art/moreFruit';
+import { MORE_PANTRY_ARTS } from './art/morePantry';
+import { MORE_PROTEIN_ARTS } from './art/moreProtein';
+import { MORE_VEG_ARTS } from './art/moreVeg';
 import { SAUCE_ARTS } from './art/sauces';
 import { SEAFOOD_ARTS } from './art/seafood';
 import { STAPLE_ARTS } from './art/staples';
@@ -9,7 +13,7 @@ import { TOFU_ARTS } from './art/tofu';
 import { VEGETABLE_ARTS } from './art/vegetables';
 import { C } from './art/shared';
 
-/** Thư viện ảnh pixel-art cho 100 loại nguyên liệu thường gặp. */
+/** Thư viện ảnh pixel-art cho 205 loại nguyên liệu thường gặp. */
 export const FOOD_ART_DEFS: FoodArtDef[] = [
   ...VEGETABLE_ARTS,
   ...FRUIT_ARTS,
@@ -19,6 +23,10 @@ export const FOOD_ART_DEFS: FoodArtDef[] = [
   ...STAPLE_ARTS,
   ...DAIRY_ARTS,
   ...SAUCE_ARTS,
+  ...MORE_VEG_ARTS,
+  ...MORE_FRUIT_ARTS,
+  ...MORE_PROTEIN_ARTS,
+  ...MORE_PANTRY_ARTS,
 ];
 
 export interface FoodArt {

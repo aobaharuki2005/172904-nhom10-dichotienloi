@@ -1073,3 +1073,11 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 - Expo xuất được bundle web sau khi thêm React Native Web và Metro Runtime theo SDK. Phiên web chỉ lưu trong bộ nhớ. Kiểm được login/profile HTTP qua proxy preview nội bộ; thao tác trình duyệt chưa xác nhận do kênh điều khiển không khả dụng.
 - Đã mở Trang chủ trên iPhone, iPad và Pixel 7 giả lập. Worker staging bỏ ứng viên trùng tên và đã trả hai tên món riêng biệt trong job kiểm tra.
 - Trên iPad, khi hai bước cùng đủ hiển thị, đã xác nhận cả bước rửa và bước cắt rau muống đến pha cuối. Loại ưu tiên một bước giúp clip thứ hai tự phát. Ảnh kiểm tra có trạng thái “Gom phần đã thái”. TypeScript và 739 test frontend đạt.
+
+### 19/12/2026 · Lưới pixel-art 128×128, 205 nguyên liệu và 62 công thức mẫu
+
+- Nâng lưới `ArtCanvas` từ 64×64 lên 128×128 (`ART_SIZE = 128`, `ART_SCALE = 4`, viền tự động 2px) để nét cong và chi tiết nhỏ rõ hơn; giữ nguyên toạ độ vẽ 0..32 của các hàm cũ.
+- Thêm 105 ảnh pixel-art mới trong `art/moreVeg.ts` (29 loại rau/củ/nấm), `art/moreFruit.ts` (20 trái cây), `art/moreProtein.ts` (31 loại thịt/hải sản/đậu hạt), `art/morePantry.ts` (25 lương thực/sữa/gia vị), tổng 205 nguyên liệu; mọi ảnh có viền nâu, >20 dải ngang và >2 lớp màu.
+- Cập nhật `scripts/seed-cooking-content.mjs`: tự tạo đơn vị/thực phẩm còn thiếu trong danh mục dùng chung bằng khóa ổn định rồi tạo 50 công thức mẫu mới (tổng 62 công thức mẫu trên staging), dùng tên nguyên liệu khớp thư viện ảnh; giữ nguyên 9 ảnh JPEG mẫu hiện có.
+- Đã chạy script với staging HTTPS: 62 công thức mẫu đã công bố, 3 ảnh món và 6 ảnh nguyên liệu đã gắn. Không tạo thêm ảnh JPEG mới vì các job ImageGen báo tài khoản OpenCode API hết số dư.
+- `tsc --noEmit` sạch; Jest 88 suites / 739 tests đạt. Xem lại contact sheet 205 ảnh bằng `rsvg-convert`; chưa kiểm ảnh mới trên simulator/Android.

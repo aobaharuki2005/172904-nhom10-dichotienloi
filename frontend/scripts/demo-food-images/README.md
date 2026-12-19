@@ -15,4 +15,6 @@ node scripts/seed-cooking-content.mjs
 Script tải ảnh qua API media và URL ký của kho S3, kiểm tra tải xuống, sau đó
 gắn ID ảnh vào công thức. Ảnh nguyên liệu dùng bản media sẵn sàng mới nhất
 của thực phẩm trong màn Tủ lạnh. Script bỏ qua công thức đã có ảnh và giữ
-các công thức mẫu đã tạo trước đó.
+các công thức mẫu đã tạo trước đó. Với các công thức mẫu chưa có tệp ảnh,
+script vẫn tạo công thức và tự tạo thực phẩm/đơn vị còn thiếu trong danh mục
+dùng chung bằng khóa ổn định; khi đó giao diện dùng ảnh pixel-art nguyên liệu.
