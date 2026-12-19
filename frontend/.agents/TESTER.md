@@ -132,3 +132,4 @@ Phạm vi: commit `e402016` (126 hoạt cảnh pixel, `CookingCoach`, kiểm th�
 - Staging có 128 công thức mẫu công bố (34 bữa sáng, 39 bữa trưa, 55 bữa tối) và 151 thực phẩm; 8 công thức đầu đợt hai đã dùng được qua API, 66 công thức mới chưa kiểm giao diện/thiết bị.
 - Kiểm thêm trên thiết bị các món tiêu biểu: Bánh xèo tôm thịt, Bún riêu cua, Cà ri gà, Sườn nướng sốt BBQ, Salad trái cây, Cà pháo muối chua; xác nhận hiển thị đủ nguyên liệu/đơn vị mới (`gói`, `ml`, `g`, `quả`, `hộp`, `cái`, `bó`, `bìa`) và mở được hướng dẫn nấu.
 - Ghi chú: `tsc` và Jest toàn bộ hiện lỗi ở `change-password` do thay đổi song song trong worktree; cần chạy lại sau khi thay đổi đó hoàn tất.
+- **UI-COMMON:** năm tab người dùng đã kiểm trên iPad mini và Pixel 7. Còn kiểm trực tiếp các màn quản trị đã căn lại, thao tác kéo thả lịch tuần sau thay đổi kích thước ô và bố cục web trong trình duyệt. TypeScript, 739 test Jest và export web đã đạt.

@@ -10,6 +10,7 @@ import { useAdminUnits } from '@/features/admin/queries';
 import { groupUnits, unitSubtitle } from '@/features/admin/units';
 import { MSG33 } from '@/features/shared/messages';
 import { useRefetchOnFocus } from '@/features/shared/useRefetchOnFocus';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -29,7 +30,7 @@ export default function AdminUnits() {
       ) : units.isLoading ? (
         <View style={styles.state}><ActivityIndicator color={colors.green.primary} /></View>
       ) : (
-        <ScrollView contentContainerStyle={styles.body}>
+        <ScrollView contentContainerStyle={[styles.body, contentFrame.form]}>
           <DashedAddRow label="Thêm đơn vị đo" onPress={() => router.push('/admin/unit')} />
           {groupUnits(all).map((g) => (
             <View key={g.dimension}>

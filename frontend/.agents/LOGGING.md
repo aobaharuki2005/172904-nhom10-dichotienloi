@@ -1087,3 +1087,8 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 - Mở rộng `scripts/seed-cooking-content.mjs` thêm 66 công thức (bánh xèo, bún riêu cua, cá ngừ sốt cà, cà ri gà, sườn nướng sốt BBQ, chè, sinh tố, nước ép…), tự tạo thêm 80 thực phẩm và đơn vị `gói`; thêm thử lại khi API trả 429/5xx và phân trang đúng `meta.nextCursor` của `/admin/foods`.
 - Chạy lại trên staging HTTPS: 128 công thức mẫu công bố (34 bữa sáng, 39 bữa trưa, 55 bữa tối; 3 món có ảnh JPEG), 151 thực phẩm (150 toàn cục đang hoạt động), 6 ảnh nguyên liệu giữ nguyên.
 - Lưu ý: worktree có thay đổi song song khác ở `src/app/*`, `src/components/*` (chưa commit). Lần chạy `tsc --noEmit`/Jest đầy đủ hiện lỗi ở `change-password` (thiếu `contentFrame`, 4 test đỏ) không thuộc thay đổi này; không sửa và không đưa các tệp đó vào commit. Commit `7d33cd5` trước đó đã đạt 88 suites / 739 tests.
+
+### 19/12/2026 · Rà soát UI trên iPad, iPhone và Android
+
+- Dùng Stringers Mobile UI Design và bộ token hiện có cho các thành phần chung. Dùng ảnh bìa lớn khi công thức có ảnh. Công thức chưa có ảnh hiển thị dạng hàng ngắn, giữ thao tác mở, yêu thích và sao chép riêng.
+- Đã đi qua năm tab trên iPad mini và Pixel 7. Trên iPad đã mở và đóng sheet tạo danh sách, mở Công thức mẫu và tới lịch tuần. Chụp Trang chủ trên iPhone với cỡ chữ trợ năng và khôi phục cỡ chữ sau khi kiểm.

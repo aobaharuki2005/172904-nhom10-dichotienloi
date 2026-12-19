@@ -16,6 +16,7 @@ import { describeActivity, formatActivityDate, GROUP_MSG, groupErrorMessage, lea
 import { useFamilySpace, useInviteState, useSpaceDetail } from '@/features/groups/queries';
 import { useSpaceStore } from '@/state/space';
 import { useToastStore } from '@/state/toast';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -122,7 +123,7 @@ export default function GroupScreen() {
   return (
     <View style={styles.screen}>
       <SubHeader title="Gia đình" />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, contentFrame.form]}>
         {error ? <Banner message={error} /> : null}
         {detail.isError ? <Banner message={GROUP_MSG.offline} /> : null}
         <View style={styles.groupRow}>

@@ -1,6 +1,7 @@
 import { forwardRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
+import { contentLayout } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -65,14 +66,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    height: 50,
+    minHeight: contentLayout.touchTarget + 2,
     paddingLeft: 16,
     paddingRight: 12,
     borderRadius: 8,
     backgroundColor: colors.gray.g01,
   },
-  input: { flex: 1, padding: 0, fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.black },
-  multilineBox: { height: undefined, minHeight: 86, alignItems: 'stretch' },
+  input: { flex: 1, paddingHorizontal: 0, paddingVertical: 8, fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.black },
+  multilineBox: { minHeight: 86, alignItems: 'stretch' },
   multilineInput: { paddingVertical: 10, textAlignVertical: 'top' },
   disabled: { opacity: 0.5 },
   helper: { flexDirection: 'row', alignItems: 'center', gap: 4 },

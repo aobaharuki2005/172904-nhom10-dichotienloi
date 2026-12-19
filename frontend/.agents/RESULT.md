@@ -227,3 +227,8 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 - Staging hiện có 128 công thức mẫu công bố (bữa sáng 34, bữa trưa 39, bữa tối 55; 3 món có ảnh JPEG) và 151 thực phẩm dùng chung (150 đang hoạt động), thêm đơn vị `gói`.
 - Seed script tự tạo thực phẩm/đơn vị còn thiếu, thử lại khi gặp giới hạn tần suất 429/5xx và đọc đủ các trang danh mục bằng `meta.nextCursor`.
 - Chưa kiểm 66 công thức mới trên thiết bị. `tsc`/Jest đầy đủ đang bị ảnh hưởng bởi thay đổi song song ở `change-password` (không thuộc phạm vi này và chưa commit); commit trước `7d33cd5` đạt 88 suites / 739 tests.
+
+### 19/12/2026 · UI dùng chung trên toàn app
+
+- Đồng bộ thanh tab, header, CTA, hộp thoại, ô nhập và bộ chọn. Nút chính dùng nền xanh đậm, nút phụ dễ phân biệt, và điều khiển chính có vùng chạm tối thiểu 48 điểm.
+- Trang chủ, Mua sắm, Tủ lạnh, Công thức, Kế hoạch và Quản trị dùng khung đọc theo kích thước. Danh sách công thức và mua sắm chuyển hai cột khi đủ rộng, form và sheet có chiều rộng tối đa.

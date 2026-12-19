@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { contentFrame, contentLayout, useContentLayout } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -21,11 +22,12 @@ interface Props {
 /** Đầu màn của năm tab: bộ chọn không gian, chuông hộp thư, avatar và tiêu đề lớn. */
 export function AppHeader({ title, spaceName, avatarName, avatarObjectId, hasUnread, onPressSpace, onPressBell, onPressAvatar }: Props) {
   const { top } = useSafeAreaInsets();
+  const { expanded } = useContentLayout();
   return (
-    <View style={[styles.root, { paddingTop: top + 8 }]}>
+    <View style={[styles.root, contentFrame.base, expanded && contentFrame.expanded, { paddingTop: top + 8 }]}>
       <View style={styles.top}>
         <Pressable accessibilityRole="button" accessibilityLabel="Chọn không gian" style={styles.switcher} onPress={onPressSpace}>
-          <Text style={styles.spaceName}>{spaceName ?? ' '}</Text>
+          <Text style={styles.spaceName} numberOfLines={1}>{spaceName ?? ' '}</Text>
           <Icon name="chevronDown" size={16} />
         </Pressable>
         <View style={styles.actions}>
@@ -38,7 +40,7 @@ export function AppHeader({ title, spaceName, avatarName, avatarObjectId, hasUnr
             <Icon name="bell" />
             {hasUnread ? <View style={styles.dot} /> : null}
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Tài khoản" onPress={onPressAvatar}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Tài khoản" style={styles.bell} onPress={onPressAvatar}>
             <Avatar objectId={avatarObjectId} name={avatarName} size={36} />
           </Pressable>
         </View>
@@ -49,21 +51,23 @@ export function AppHeader({ title, spaceName, avatarName, avatarObjectId, hasUnr
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 8, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: colors.white },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  root: { gap: 8, paddingBottom: 12, backgroundColor: colors.white },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   switcher: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    minHeight: contentLayout.touchTarget,
+    flexShrink: 1,
     paddingVertical: 8,
     paddingLeft: 12,
     paddingRight: 10,
     borderRadius: 100,
     backgroundColor: colors.gray.g01,
   },
-  spaceName: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.black },
+  spaceName: { flexShrink: 1, fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.black },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  bell: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  bell: { width: contentLayout.touchTarget, height: contentLayout.touchTarget, alignItems: 'center', justifyContent: 'center' },
   dot: {
     position: 'absolute',
     top: 7,

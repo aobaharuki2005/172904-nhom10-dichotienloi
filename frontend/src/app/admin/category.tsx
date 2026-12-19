@@ -15,6 +15,7 @@ import { MSG22, catalogErrorMessage, catalogFailure, validateName } from '@/feat
 import { useAdminCategories } from '@/features/admin/queries';
 import { MSG10 } from '@/features/shared/messages';
 import { useToastStore } from '@/state/toast';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 
 const FIELD = 'Tên loại';
@@ -84,7 +85,7 @@ export default function AdminCategoryForm() {
   return (
     <View style={styles.root}>
       <SubHeader title={isEdit ? 'Sửa loại mặt hàng' : 'Thêm loại mặt hàng'} subtitle={isEdit ? category?.name : 'Danh mục dùng chung'} />
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.body, contentFrame.form]} keyboardShouldPersistTaps="handled">
         {banner ? <Banner message={banner} /> : null}
         <Field label={`${FIELD} *`} value={name} onChangeText={(t) => { setName(t); setError(undefined); }} error={error} hint="Tên không trùng với loại khác (BR22)" maxLength={100} />
       </ScrollView>

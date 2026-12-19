@@ -17,6 +17,7 @@ import { DIMENSIONS, IMPACT_CONFIRM, baseUnitName, dimensionLabel, formatFactor,
 import { ChoiceSheet, SelectBox } from '@/features/fridge/pickers';
 import { MSG10 } from '@/features/shared/messages';
 import { useToastStore } from '@/state/toast';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 
 /** UC23 · biến thể B (B3, B4): thêm hoặc sửa đơn vị đo; đơn vị cơ sở có hệ số 1 và không đổi (BR16); sửa hệ số cần xác nhận lần hai (B3a); đang dùng không xóa được (B3b, MSG22). */
@@ -98,7 +99,7 @@ export default function AdminUnitForm() {
   return (
     <View style={styles.root}>
       <SubHeader title={isEdit ? 'Sửa đơn vị đo' : 'Thêm đơn vị đo'} subtitle={isEdit ? unit?.name : 'Danh mục dùng chung'} />
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.body, contentFrame.form]} keyboardShouldPersistTaps="handled">
         {banner ? <Banner message={banner} /> : null}
         <Field label="Tên đơn vị *" value={name} onChangeText={(t) => { setName(t); setErrors((e) => ({ ...e, name: undefined })); }} error={errors.name} hint="Ký hiệu duy nhất, ví dụ: lạng" maxLength={100} editable={!isBase} />
         <SelectBox label="Nhóm đại lượng *" value={dimensionLabel(dimension)} disabled={isBase} onPress={() => setPickDim(true)} />

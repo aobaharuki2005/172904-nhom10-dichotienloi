@@ -9,6 +9,7 @@ import { CatalogRow } from '@/features/admin/CatalogParts';
 import { useAdminCategories } from '@/features/admin/queries';
 import { MSG33 } from '@/features/shared/messages';
 import { useRefetchOnFocus } from '@/features/shared/useRefetchOnFocus';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -27,7 +28,7 @@ export default function AdminCategories() {
       ) : categories.isLoading ? (
         <View style={styles.state}><ActivityIndicator color={colors.green.primary} /></View>
       ) : (
-        <ScrollView contentContainerStyle={styles.body}>
+        <ScrollView contentContainerStyle={[styles.body, contentFrame.form]}>
           <DashedAddRow label="Thêm loại mặt hàng" onPress={() => router.push('/admin/category')} />
           <View>
             {(categories.data ?? []).map((c) => (

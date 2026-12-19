@@ -13,6 +13,7 @@ import {
   type ChangePasswordErrors,
   type PasswordFailure,
 } from '@/features/auth/password';
+import { contentFrame } from '@/theme/contentLayout';
 
 /** UC03 · B1 Đổi mật khẩu: cho phép đổi mật khẩu khi đang đăng nhập. */
 export default function ChangePassword() {
@@ -81,7 +82,7 @@ export default function ChangePassword() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#FFFFFF' }} behavior="padding">
       <SubHeader title="Đổi mật khẩu" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 16, padding: 16 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[contentFrame.form, { gap: 16, padding: 16 }]}>
         {errorBanner ? <Banner message={errorBanner} /> : null}
         {saved ? <Banner message={PASSWORD_MSG.saved} tone="success" /> : null}
 

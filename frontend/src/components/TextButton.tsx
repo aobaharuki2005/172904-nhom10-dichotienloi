@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
 
+import { contentLayout } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -18,7 +19,7 @@ export function TextButton({ label, style, ...rest }: Omit<PressableProps, 'chil
 }
 
 const styles = StyleSheet.create({
-  base: { alignSelf: 'flex-start', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 100 },
+  base: { alignSelf: 'flex-start', minHeight: contentLayout.touchTarget, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 100 },
   pressed: { backgroundColor: colors.green.light },
-  text: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.green.secondary },
+  text: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.green.dark, textAlign: 'center' },
 });

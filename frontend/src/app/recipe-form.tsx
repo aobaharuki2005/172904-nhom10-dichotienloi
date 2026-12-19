@@ -24,6 +24,7 @@ import { useInvalidateRecipes, useRecipe } from '@/features/recipes/queries';
 import { createRecipe, draftToInput, EMPTY_DRAFT, hasErrors, newIngredientRow, RECIPE_MSG, recipeToDraft, updateRecipe, validateDraft, type DraftErrors, type RecipeDraft } from '@/features/recipes/recipes';
 import { failureMessage, MSG33 } from '@/features/shared/messages';
 import { useToastStore } from '@/state/toast';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -140,7 +141,7 @@ export default function RecipeFormScreen() {
         )
       ) : (
         <>
-          <KeyboardAwareScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <KeyboardAwareScrollView contentContainerStyle={[styles.content, contentFrame.form]} keyboardShouldPersistTaps="handled">
             {banner ? (
               <View>
                 <Banner message={banner} />

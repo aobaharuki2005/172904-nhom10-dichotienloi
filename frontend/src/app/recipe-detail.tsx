@@ -30,6 +30,7 @@ import { addDays, todayVn } from '@/features/shared/format';
 import { backOrReplace } from '@/features/shared/navigation';
 import { failureMessage, MSG33 } from '@/features/shared/messages';
 import { useToastStore } from '@/state/toast';
+import { contentFrame, useContentLayout } from '@/theme/contentLayout';
 import { colors, type Tone } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -42,6 +43,7 @@ const CHIP: Record<IngredientView['state'], { label: string; tone: Tone }> = {
 
 /** UC16 · 01 Chi tiết công thức: khẩu phần, đối chiếu nguyên liệu với tủ, các bước nấu, thêm vào lịch; menu Sửa/Xóa (UC15) hoặc Sao chép công thức mẫu. */
 export default function RecipeDetailScreen() {
+  const { expanded } = useContentLayout();
   const { top } = useSafeAreaInsets();
   const { id, guide } = useLocalSearchParams<{ id: string; guide?: string }>();
   const { spaceId } = useActiveSpace();
@@ -147,7 +149,7 @@ export default function RecipeDetailScreen() {
         <ActivityIndicator style={{ marginTop: top + 48 }} color={colors.green.primary} />
       ) : (
         <>
-          <ScrollView contentContainerStyle={styles.scroll}>
+          <ScrollView contentContainerStyle={[styles.scroll, contentFrame.form, expanded && contentFrame.expanded]}>
             <View>
               <MediaImage objectId={r.imageObjectId} iconSize={48} style={{ height: 200 + top }} />
               <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={[styles.round, { top: top + 12, left: 16 }]} onPress={() => backOrReplace('/(app)/recipes')}>

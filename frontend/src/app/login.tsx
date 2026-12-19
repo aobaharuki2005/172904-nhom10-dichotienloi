@@ -12,6 +12,7 @@ import { Icon } from '@/components/Icon';
 import { SubHeader } from '@/components/SubHeader';
 import { TextButton } from '@/components/TextButton';
 import { MSG, login, type LoginFailure } from '@/features/auth/login';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -65,7 +66,7 @@ export default function Login() {
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding">
       <SubHeader title="Đăng nhập" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, contentFrame.form]}>
         {message ? <Banner message={message} /> : notice ? <Banner message={notice} tone="success" /> : null}
         <Field
           label="Email"

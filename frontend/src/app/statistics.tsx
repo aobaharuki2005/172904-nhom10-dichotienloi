@@ -20,6 +20,7 @@ import { ConsumptionView, ReportError, SpendingView, WasteView } from '@/feature
 import { failureMessage } from '@/features/shared/messages';
 import { useRefetchOnFocus } from '@/features/shared/useRefetchOnFocus';
 import { useToastStore } from '@/state/toast';
+import { contentFrame, useContentLayout } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -32,6 +33,7 @@ const ALL = 'all';
 
 /** UC21 Thống kê (mở từ menu avatar) kèm UC22 xuất báo cáo ở tab Tiêu thụ và Lãng phí. */
 export default function StatisticsScreen() {
+  const { expanded } = useContentLayout();
   const { top } = useSafeAreaInsets();
   const { spaceId, space } = useActiveSpace();
   const catalog = useCatalog().data;
@@ -94,7 +96,7 @@ export default function StatisticsScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.body, contentFrame.form, expanded && contentFrame.expanded]} keyboardShouldPersistTaps="handled">
         <SegmentedTabs tabs={TABS} value={tab} onChange={setTab} />
         <RangeBar preset={preset} range={range} onPreset={pickPreset} />
         {tab === 'consumption' ? (
