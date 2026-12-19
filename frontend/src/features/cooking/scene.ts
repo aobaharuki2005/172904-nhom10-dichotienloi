@@ -1,4 +1,5 @@
 import { COOKING_ACTIONS, type CookingActionId, type SceneKind } from './actions';
+import { buildSprinkleScene, buildStoveScene } from './stoveScene';
 import { buildLeafyCutScene, LEAF_CUT_FRAME_COUNT, type Leaf } from './cutScene';
 import { INGREDIENT_PALETTE, normalizeVi, type IngredientKind, type PaletteColor } from './ingredients';
 
@@ -518,6 +519,12 @@ function drawIngredient(
   scale = 1,
 ): void {
   c.sprite(x, y, GLYPHS[kind], ingredientMap(palette, kind), scale);
+}
+
+export function buildIngredientSprite(kind: IngredientKind, palette: PaletteColor): CookingScene {
+  const canvas = new PixelCanvas();
+  drawIngredient(canvas, kind, 0, 0, palette);
+  return { width: Math.max(...GLYPHS[kind].map(row => row.length)), height: GLYPHS[kind].length, runs: canvas.toRuns() };
 }
 
 function drawBits(c: PixelCanvas, x: number, y: number, count: number, palette: PaletteColor, phase = 0, spread = 9): void {
@@ -3042,6 +3049,8 @@ export function buildCookingScene(
   }
   const def = COOKING_ACTIONS[action] ?? COOKING_ACTIONS.prep;
   const f = ((Math.floor(frame) % def.frameCount) + def.frameCount) % def.frameCount;
+  if (action === 'sprinkle') return buildSprinkleScene(f, palette);
+  if (action === 'turn_off') return buildStoveScene(f, 0);
   const c = new PixelCanvas();
   drawKitchen(c);
   drawCharacter(c, f);

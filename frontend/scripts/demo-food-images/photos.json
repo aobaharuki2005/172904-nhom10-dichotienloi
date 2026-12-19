@@ -1,0 +1,70 @@
+{
+  "Cà chua": {
+    "file": "ca-chua.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Rau cải": {
+    "file": "rau-cai.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Trứng gà": {
+    "file": "trung-ga.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Hành lá": {
+    "file": "hanh-la.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:CSA-Red-Spring-Onions.jpg",
+    "author": "Evan-Amos",
+    "license": "Public domain",
+    "changes": "Resized and padded to a square JPEG."
+  },
+  "Đậu phụ": {
+    "file": "dau-phu.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Japanese_SilkyTofu_(Kinugoshi_Tofu).JPG",
+    "author": "DryPot",
+    "license": "CC BY-SA 3.0",
+    "changes": "Resized and padded to a square JPEG.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "Giá đỗ": {
+    "file": "gia-do.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Moyashi.jpg",
+    "author": "Tamago915",
+    "license": "CC BY-SA 3.0",
+    "changes": "Resized and padded to a square JPEG.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "Rau muống": {
+    "file": "rau-muong.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Cà rốt": {
+    "file": "ca-rot.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Gạo": {
+    "file": "gao.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Oryza_sativa_-_Köhler–s_Medizinal-Pflanzen-232.jpg",
+    "author": "Franz Eugen Köhler",
+    "license": "Public domain",
+    "changes": "Resized and padded to a square JPEG.",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "note": "Minh họa thực vật của cây lúa."
+  },
+  "Thịt ba chỉ": {
+    "file": "thit-ba-chi.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Rau muống xào": {
+    "file": "rau-muong-xao.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Canh rau cải": {
+    "file": "canh-rau-cai.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Trứng xào cà chua": {
+    "file": "trung-xao-ca-chua.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  }
+}

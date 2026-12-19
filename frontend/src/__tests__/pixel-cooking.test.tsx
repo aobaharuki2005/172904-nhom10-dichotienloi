@@ -7,7 +7,7 @@ import {
 } from '@/features/cooking/actions';
 import { CookingCoach } from '@/features/cooking/CookingCoach';
 import { ingredientKind, ingredientPalette } from '@/features/cooking/ingredients';
-import { buildCookingScene, detailedLeafyCut, SCENE_HEIGHT, SCENE_WIDTH } from '@/features/cooking/scene';
+import { buildCookingScene, detailedLeafyCut } from '@/features/cooking/scene';
 
 const recipe = {
   name: 'Rau củ xào',
@@ -28,9 +28,9 @@ it('has 126 valid clips with bounded geometry and moving frames', () => {
     const frames = Array.from({ length: action.frameCount }, (_, frame) => buildCookingScene(action.id, frame));
     clips.add(JSON.stringify(frames));
     expect(new Set(frames.map((frame) => JSON.stringify(frame.runs))).size).toBeGreaterThan(1);
-    for (const { runs } of frames) {
+    for (const { runs, width, height } of frames) {
       expect(runs.length).toBeGreaterThan(50);
-      expect(runs.every(({ x, y, w, h }) => x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= SCENE_WIDTH && y + h <= SCENE_HEIGHT)).toBe(true);
+      expect(runs.every(({ x, y, w, h }) => x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width && y + h <= height)).toBe(true);
     }
   }
   expect(clips.size).toBe(126);

@@ -1,6 +1,6 @@
 # Ảnh minh họa công thức
 
-Ảnh JPEG 418×418 được tạo bằng ImageGen, dùng cho dữ liệu mẫu. Ảnh nguồn tĩnh
+Tài sản JPEG 418×418 dùng cho dữ liệu mẫu. Nguồn ảnh gốc, tác giả và giấy phép Wikimedia Commons được ghi trong [photos.json](photos.json). Ảnh nguồn tĩnh
 khác với hoạt cảnh theo từng bước nấu.
 
 Để nạp vào cơ sở dữ liệu staging đã có tài khoản demo và danh mục dùng chung,
