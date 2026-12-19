@@ -1,18 +1,27 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { api, ApiError, newIdempotencyKey, useSessionStore, type Schemas } from '@/api';
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
+import { Field } from '@/components/Field';
 import { TextButton } from '@/components/TextButton';
 import { failureMessage } from '@/features/shared/messages';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
 type Job = Schemas['AIRecommendationJob'];
-type Input = Omit<Schemas['AIRecommendationInput'], 'limit'>;
+type Input = Omit<Schemas['AIRecommendationInput'], 'limit' | 'preferences'>;
+
+type Props = {
+  spaceId: string;
+  onOpen: (recipeId: string, guide?: true) => void;
+} & (
+  | { input: Input; draft: { text: string; onChange: (text: string) => void }; jobId?: never }
+  | { jobId: string; input?: never; draft?: never }
+);
 
 function requestMessage(error: Error) {
   if (error instanceof ApiError) {
@@ -22,21 +31,16 @@ function requestMessage(error: Error) {
   return failureMessage(error);
 }
 
-export function AIRecommendations({ spaceId, input, jobId, onOpen }: {
-  spaceId: string;
-  input?: Input;
-  jobId?: string;
-  onOpen: (recipeId: string, guide?: true) => void;
-}) {
+export function AIRecommendations({ spaceId, input, jobId, draft, onOpen }: Props) {
   const userId = useSessionStore((state) => state.session?.userId);
   const [confirm, setConfirm] = useState(false);
-  const requestKey = useRef<string | null>(null);
+  const pendingRequest = useRef<{ payload: string; key: string } | null>(null);
   const sending = useRef(false);
   const path = `/spaces/${spaceId}/ai-recommendations`;
   const create = useMutation({
     retry: false,
-    mutationFn: async (idempotencyKey: string) => (await api.request<Job>({
-      method: 'POST', path, body: { ...input, limit: 5 }, idempotencyKey,
+    mutationFn: async ({ body, idempotencyKey }: { body: Schemas['AIRecommendationInput']; idempotencyKey: string }) => (await api.request<Job>({
+      method: 'POST', path, body, idempotencyKey,
     })).data,
   });
   const initial = create.data;
@@ -50,14 +54,20 @@ export function AIRecommendations({ spaceId, input, jobId, onOpen }: {
   });
 
   async function submit() {
-    if (!input || sending.current) return;
+    if (!input || !draft || sending.current) return;
     sending.current = true;
     setConfirm(false);
+    const text = draft.text.trim();
+    const body = { ...input, limit: 5, ...(text ? { preferences: text } : {}) };
+    const payload = JSON.stringify({ path, body });
+    if (pendingRequest.current?.payload !== payload) {
+      pendingRequest.current = { payload, key: newIdempotencyKey() };
+    }
     try {
-      await create.mutateAsync(requestKey.current ??= newIdempotencyKey());
-      requestKey.current = null;
+      await create.mutateAsync({ body, idempotencyKey: pendingRequest.current.key });
+      pendingRequest.current = null;
     } catch (error) {
-      if (error instanceof ApiError && error.kind === 'http' && error.status < 500) requestKey.current = null;
+      if (error instanceof ApiError && error.kind === 'http' && error.status < 500) pendingRequest.current = null;
     } finally {
       sending.current = false;
     }
@@ -65,19 +75,33 @@ export function AIRecommendations({ spaceId, input, jobId, onOpen }: {
 
   const job = check.data ?? initial;
   const waiting = create.isPending || check.isLoading || (job?.status === 'pending' && !check.isError);
+  const submittedPreferences = create.variables?.body.preferences;
   const missing = check.error instanceof ApiError && check.error.status === 404;
 
   return (
     <View style={styles.section}>
+      {draft ? (
+        <Field
+          label="Bạn muốn ăn món gì?"
+          placeholder="Ví dụ: Món ít cay, ưu tiên rau sắp hết hạn"
+          value={draft.text}
+          onChangeText={draft.onChange}
+          maxLength={300}
+          multiline
+          editable={!waiting}
+          hint={draft.text ? `${draft.text.length}/300 ký tự` : 'Tùy chọn · AI sẽ ưu tiên yêu cầu khi chọn món.'}
+        />
+      ) : null}
       {input ? <Dialog
         visible={confirm}
         title="Gợi ý bằng AI"
-        message="Tên công thức, tỷ lệ đáp ứng và tên nguyên liệu thiếu hoặc sắp hết hạn sẽ được gửi tới dịch vụ AI bên thứ ba đang được cấu hình (Google Gemini hoặc OpenAI) để xếp hạng món."
+        message="Yêu cầu của bạn cùng thông tin món, gồm tên, nguyên liệu, thời gian nấu và mức đáp ứng từ tủ lạnh, sẽ được gửi tới Google Gemini hoặc OpenAI để xếp hạng món."
         primaryLabel="Đồng ý và gửi"
         secondaryLabel="Hủy"
         onPrimary={() => void submit()}
         onSecondary={() => setConfirm(false)}
       /> : null}
+      {input && !waiting && (!check.isError || missing) ? <Button label={job?.status === 'ready' ? 'Lấy gợi ý AI mới' : 'Gợi ý bằng AI'} variant="secondary" onPress={() => { Keyboard.dismiss(); setConfirm(true); }} /> : null}
       {waiting ? <Text accessibilityLiveRegion="polite" style={styles.detail}>Đang lấy gợi ý AI…</Text> : null}
       {create.error ? <Banner tone="warning" message={requestMessage(create.error)} /> : null}
       {check.isError ? (
@@ -89,6 +113,7 @@ export function AIRecommendations({ spaceId, input, jobId, onOpen }: {
       {!check.isError && job?.status === 'ready' ? (
         <>
           <Text accessibilityRole="header" style={styles.name}>Gợi ý từ AI</Text>
+          {submittedPreferences ? <Text style={styles.detail}>Theo yêu cầu đã gửi · {submittedPreferences}</Text> : null}
           {job.items.length === 0 ? <Text style={styles.detail}>Chưa có công thức phù hợp để gợi ý.</Text> : null}
           {job.items.map(({ recipe, reason }) => (
             <View key={recipe.id} style={styles.result}>
@@ -101,7 +126,6 @@ export function AIRecommendations({ spaceId, input, jobId, onOpen }: {
           ))}
         </>
       ) : null}
-      {input && !waiting && (!check.isError || missing) ? <Button label={job?.status === 'ready' ? 'Lấy gợi ý AI mới' : 'Gợi ý bằng AI'} variant="secondary" onPress={() => setConfirm(true)} /> : null}
     </View>
   );
 }

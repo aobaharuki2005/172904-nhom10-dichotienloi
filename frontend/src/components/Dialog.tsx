@@ -1,5 +1,6 @@
 import { Modal, StyleSheet, Text, View } from 'react-native';
 
+import { contentLayout } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -38,7 +39,7 @@ export function Dialog({ visible, title, message, primaryLabel, onPrimary, secon
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, backgroundColor: 'rgba(0,0,0,0.4)' },
-  card: { alignSelf: 'stretch', gap: 8, paddingTop: 24, paddingBottom: 20, paddingHorizontal: 20, borderRadius: 16, backgroundColor: colors.white },
+  card: { width: '100%', maxWidth: 440, gap: 8, paddingTop: 24, paddingBottom: 20, paddingHorizontal: 20, borderRadius: contentLayout.panelRadius, backgroundColor: colors.white },
   title: { fontFamily: font.semibold, fontSize: 18, lineHeight: 24, color: colors.black },
   message: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },
   actions: { gap: 4, paddingTop: 12 },

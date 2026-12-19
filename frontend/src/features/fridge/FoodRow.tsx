@@ -1,14 +1,17 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { MediaImage } from '@/components/MediaImage';
 import { StatusChip, tonePalette } from '@/components/StatusChip';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
-import { chipFor, initialOf, stateTone } from './fridge';
+import { FoodIcon } from '@/features/food-icons/FoodIcon';
+import { chipFor, stateTone } from './fridge';
 import type { ExpiryState } from './status';
 
 interface Props {
   name: string;
+  imageObjectId?: string;
   subtitle: string;
   quantity: string;
   state: ExpiryState;
@@ -16,14 +19,16 @@ interface Props {
 }
 
 /** Dòng thực phẩm dùng chung (UC12 · A1, B2): ô chữ cái đầu, tên, dòng hạn dùng cùng tông, lượng và chip trạng thái (luôn có chữ, NFR04). */
-export function FoodRow({ name, subtitle, quantity, state, onPress }: Props) {
+export function FoodRow({ name, imageObjectId, subtitle, quantity, state, onPress }: Props) {
   const tone = stateTone(state);
   const p = tonePalette[tone];
   const chip = chipFor(state);
   const content = (
     <>
       <View style={[styles.tile, { backgroundColor: p.bg }]}>
-        <Text style={[styles.initial, { color: p.fg }]}>{initialOf(name)}</Text>
+        {imageObjectId
+          ? <MediaImage objectId={imageObjectId} iconSize={20} style={styles.thumbnail} />
+          : <FoodIcon name={name} size={44} testID={`food-icon-${name}`} />}
       </View>
       <View style={styles.main}>
         <Text style={styles.name} numberOfLines={1}>{name}</Text>
@@ -47,8 +52,8 @@ export function FoodRow({ name, subtitle, quantity, state, onPress }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.gray.g02, backgroundColor: colors.white },
   pressed: { backgroundColor: colors.gray.g01 },
-  tile: { width: 48, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  initial: { fontFamily: font.semibold, fontSize: 18 },
+  tile: { width: 48, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  thumbnail: { width: 48, height: 48 },
   main: { flex: 1, gap: 2 },
   name: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },
   sub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18 },

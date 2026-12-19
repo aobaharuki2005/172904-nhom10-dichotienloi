@@ -13,6 +13,7 @@ import { useAdminConfigs } from '@/features/admin/queries';
 import { MSG10, MSG33 } from '@/features/shared/messages';
 import { useRefetchOnFocus } from '@/features/shared/useRefetchOnFocus';
 import { useToastStore } from '@/state/toast';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -55,7 +56,7 @@ export default function AdminConfigs() {
           <ActivityIndicator color={colors.green.primary} />
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.body}>
+        <ScrollView contentContainerStyle={[styles.body, contentFrame.form]}>
           {CONFIG_DEFS.map((def) => {
             const value = currentValue(configs.data, def);
             return (

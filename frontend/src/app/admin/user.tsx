@@ -16,6 +16,7 @@ import { useAdminUsers } from '@/features/admin/queries';
 import { adminActionError, availableActions, lastLoginValue, roleConfirm, roleLabel, statusChip, userInitial } from '@/features/admin/users';
 import { MSG10 } from '@/features/shared/messages';
 import { useToastStore } from '@/state/toast';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -71,7 +72,7 @@ export default function AdminUserDetail() {
   return (
     <View style={styles.root}>
       <SubHeader title="Chi tiết tài khoản" subtitle={user.fullName} />
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, contentFrame.form]}>
         <View style={styles.head}>
           <View style={styles.avatar}>
             <Text style={styles.initial}>{userInitial(user)}</Text>

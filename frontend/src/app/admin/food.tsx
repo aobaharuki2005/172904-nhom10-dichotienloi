@@ -21,6 +21,7 @@ import { ChoiceSheet, SelectBox } from '@/features/fridge/pickers';
 import type { StorageLocation } from '@/features/fridge/status';
 import { MSG10 } from '@/features/shared/messages';
 import { useToastStore } from '@/state/toast';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -100,7 +101,7 @@ export default function AdminFoodForm() {
   return (
     <View style={styles.root}>
       <SubHeader title={isEdit ? 'Sửa thực phẩm' : 'Thêm thực phẩm'} subtitle={isEdit ? food?.name : 'Danh mục dùng chung'} />
-      <KeyboardAwareScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView contentContainerStyle={[styles.body, contentFrame.form]} keyboardShouldPersistTaps="handled">
         {banner ? <Banner message={banner} /> : null}
         {pending ? <Banner tone="warning" message="Thực phẩm riêng của nhóm đang chờ duyệt. Duyệt để dùng chung, hoặc gộp vào thực phẩm dùng chung có sẵn." /> : null}
         <Field label="Tên thực phẩm *" value={form.name} onChangeText={(t) => patch({ name: t })} error={errors.name} maxLength={100} />

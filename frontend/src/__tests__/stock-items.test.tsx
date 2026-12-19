@@ -75,6 +75,7 @@ describe('UC11 · A Cất mặt hàng đã mua vào tủ', () => {
     await screen.findByText('Đã cất vào tủ lạnh');
     expect(screen.getByText('1 lô mới · Nhóm Gia đình')).toBeTruthy();
     expect(screen.getByText('Ngăn rau củ · HSD 15/12/2025')).toBeTruthy();
+    expect(screen.getByTestId('stock-icon-i1')).toBeTruthy();
     expect(useToastStore.getState().message).toBe('Đã lưu thay đổi.');
     await fireEvent.press(screen.getByRole('button', { name: 'Xem tủ lạnh' }));
     expect(router.replace).toHaveBeenCalledWith('/(app)/fridge');

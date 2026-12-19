@@ -11,6 +11,7 @@ import { TabHeader } from '@/features/home/TabHeader';
 import { todayVn } from '@/features/shared/format';
 import { useRefetchOnFocus } from '@/features/shared/useRefetchOnFocus';
 import { colors } from '@/theme/colors';
+import { contentFrame, useContentLayout } from '@/theme/contentLayout';
 import { font } from '@/theme/typography';
 
 import { FilterSheet } from './FilterSheet';
@@ -24,6 +25,7 @@ const MSG33 = 'Không thể kết nối tới máy chủ. Vui lòng kiểm tra k
 
 /** UC12 · A1 Tab Tủ lạnh: thống kê, lọc theo vị trí, sắp xếp và bộ lọc (E01, E03–E05). */
 export function FridgeTab() {
+  const { expanded } = useContentLayout();
   const [sort, setSort] = useState<SortKey>('expiry');
   const [filter, setFilter] = useState<PantryFilter>(EMPTY_FILTER);
   const [sorting, setSorting] = useState(false);
@@ -65,7 +67,7 @@ export function FridgeTab() {
   return (
     <View style={styles.root}>
       <TabHeader title="Tủ lạnh" />
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, contentFrame.base, expanded && contentFrame.expanded]}>
         <View style={styles.stats}>
           <Stat value={statsReady ? String(stats.total) : '–'} label="lô thực phẩm" />
           <Stat value={statsReady ? String(stats.expiring) : '–'} label="sắp hết hạn" color={colors.amber.dark} />
@@ -176,6 +178,7 @@ export function FridgeTab() {
                   <FoodRow
                     key={`${g.foodId}:${g.dimension}`}
                     name={g.name}
+                    imageObjectId={g.imageObjectId}
                     subtitle={groupSubtitle(g, today)}
                     quantity={formatGroupQuantity(g, hints, catalog.data)}
                     state={g.expiryState}
@@ -220,7 +223,7 @@ function ActiveTag({ label, onPress }: { label: string; onPress: () => void }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.white },
-  body: { gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, backgroundColor: colors.white },
+  body: { gap: 16, paddingTop: 12, paddingBottom: 24, backgroundColor: colors.white },
   stats: { flexDirection: 'row', padding: 16, borderRadius: 16, backgroundColor: colors.gray.g01 },
   stat: { flex: 1, alignItems: 'center', gap: 4 },
   statValue: { fontFamily: font.bold, fontSize: 24, lineHeight: 30, color: colors.black },

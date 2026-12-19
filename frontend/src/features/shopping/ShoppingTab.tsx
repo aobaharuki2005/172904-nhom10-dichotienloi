@@ -15,6 +15,7 @@ import { useRefetchOnFocus } from '@/features/shared/useRefetchOnFocus';
 import { useShoppingHistory, useShoppingLists } from '@/features/shopping/queries';
 import type { ShoppingListSummary } from '@/features/shopping/shopping';
 import { colors } from '@/theme/colors';
+import { contentFrame, useContentLayout } from '@/theme/contentLayout';
 import { font } from '@/theme/typography';
 
 import { CreateListSheet, OFFLINE_MSG } from './CreateListSheet';
@@ -29,6 +30,7 @@ const TABS = [
 
 /** UC08 · 01 Tab Mua sắm: danh sách đang lập/đang mua và lịch sử đã hoàn tất (C1). */
 export function ShoppingTab() {
+  const { expanded } = useContentLayout();
   const [tab, setTab] = useState<Tab>('list');
   const [creating, setCreating] = useState(false);
   const lists = useShoppingLists();
@@ -43,7 +45,7 @@ export function ShoppingTab() {
   return (
     <View style={styles.root}>
       <TabHeader title="Mua sắm" />
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView contentContainerStyle={[styles.body, contentFrame.base, expanded && contentFrame.expanded]}>
         <SegmentedControl options={TABS} value={tab} onChange={setTab} />
         {tab === 'list' ? (
           lists.isLoading ? (
@@ -52,9 +54,11 @@ export function ShoppingTab() {
             <LoadError onRetry={retryAll} />
           ) : (
             <>
-              {(lists.data ?? []).map((l) => (
-                <ListCard key={l.id} list={l} />
-              ))}
+              <View style={[styles.list, expanded && styles.grid]}>
+                {(lists.data ?? []).map((l) => (
+                  <View key={l.id} style={expanded && styles.gridItem}><ListCard list={l} /></View>
+                ))}
+              </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Tạo danh sách" style={styles.addRow} onPress={() => setCreating(true)}>
                 <Text style={styles.addPlus}>+</Text>
                 <Text style={styles.addText}>Tạo danh sách</Text>
@@ -121,8 +125,11 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  list: { gap: 12 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  gridItem: { width: '49%' },
   root: { flex: 1, backgroundColor: colors.white },
-  body: { gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 },
+  body: { gap: 16, paddingTop: 12, paddingBottom: 24 },
   loading: { marginVertical: 24 },
   card: { gap: 8, padding: 16, borderRadius: 12, borderWidth: 1, borderColor: colors.gray.g02, backgroundColor: colors.white },
   pressed: { backgroundColor: colors.gray.g01 },

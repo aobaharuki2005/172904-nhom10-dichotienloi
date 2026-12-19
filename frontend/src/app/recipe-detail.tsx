@@ -27,8 +27,10 @@ import { cookableMeals, dayLabel, MEAL_SLOT_LABEL } from '@/features/plan/plan';
 import { useFavoriteIds, useInvalidateRecipes, useRecipe } from '@/features/recipes/queries';
 import { copyRecipe, deleteRecipe, ingredientViews, RECIPE_MSG, recipeSubtitle, setFavorite, type IngredientView } from '@/features/recipes/recipes';
 import { addDays, todayVn } from '@/features/shared/format';
+import { backOrReplace } from '@/features/shared/navigation';
 import { failureMessage, MSG33 } from '@/features/shared/messages';
 import { useToastStore } from '@/state/toast';
+import { contentFrame, useContentLayout } from '@/theme/contentLayout';
 import { colors, type Tone } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -41,6 +43,7 @@ const CHIP: Record<IngredientView['state'], { label: string; tone: Tone }> = {
 
 /** UC16 · 01 Chi tiết công thức: khẩu phần, đối chiếu nguyên liệu với tủ, các bước nấu, thêm vào lịch; menu Sửa/Xóa (UC15) hoặc Sao chép công thức mẫu. */
 export default function RecipeDetailScreen() {
+  const { expanded } = useContentLayout();
   const { top } = useSafeAreaInsets();
   const { id, guide } = useLocalSearchParams<{ id: string; guide?: string }>();
   const { spaceId } = useActiveSpace();
@@ -108,7 +111,7 @@ export default function RecipeDetailScreen() {
       await invalidate();
       setConfirmDelete(false);
       useToastStore.getState().show(RECIPE_MSG.saved);
-      router.back();
+      backOrReplace('/(app)/recipes');
     } catch (e) {
       setConfirmDelete(false);
       useToastStore.getState().show(failureMessage(e));
@@ -136,7 +139,7 @@ export default function RecipeDetailScreen() {
     <View style={styles.screen}>
       {recipe.isError && !r ? (
         <View style={[styles.errorBox, { paddingTop: top + 16 }]}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.roundBack} onPress={() => router.back()}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.roundBack} onPress={() => backOrReplace('/(app)/recipes')}>
             <Icon name="chevronLeft" size={20} />
           </Pressable>
           <Banner message={MSG33} />
@@ -146,10 +149,10 @@ export default function RecipeDetailScreen() {
         <ActivityIndicator style={{ marginTop: top + 48 }} color={colors.green.primary} />
       ) : (
         <>
-          <ScrollView contentContainerStyle={styles.scroll}>
+          <ScrollView contentContainerStyle={[styles.scroll, contentFrame.form, expanded && contentFrame.expanded]}>
             <View>
               <MediaImage objectId={r.imageObjectId} iconSize={48} style={{ height: 200 + top }} />
-              <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={[styles.round, { top: top + 12, left: 16 }]} onPress={() => router.back()}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={[styles.round, { top: top + 12, left: 16 }]} onPress={() => backOrReplace('/(app)/recipes')}>
                 <Icon name="chevronLeft" size={20} />
               </Pressable>
               {!isTemplate ? (

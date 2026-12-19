@@ -95,6 +95,41 @@ Phạm vi: các commit `e95a394`…`1fdf33f` (nhật ký quản trị D10, mở 
 
 ## Hướng dẫn nấu bằng hình
 
-- Còn kiểm trên thiết bị với Reduce Motion, xoay màn hình và tăng cỡ chữ. Với Reduce Motion, clip cần ở khung tĩnh và nút Khung tiếp vẫn dùng được.
-- **PIXEL-DATASET:** từ công thức rau muống, mở bước “Cắt khúc rau muống” và so với “Cắt rau muống”. Mong đợi clip tự phát, mẩu rau chỉ xuất hiện sau nhịp dao đầu và cắt khúc cho mẩu lớn hơn. Kiểm thử bộ xuất và Jest đã đạt, chưa thử thay đổi này trên simulator.
-- **PIXEL-STOVE:** mở hướng dẫn của công thức có các bước “Rắc 1 thìa muối”, “Rắc tiêu”, “Bật bếp ở mức lửa nhỏ” và “Tắt bếp”. Đối chiếu màu hạt, chuyển động thìa, mức lửa và việc tự phát trên từng bước. Đã kiểm renderer bằng Jest, còn kiểm luồng này trên simulator.
+- Mở **Xem cách nấu** từ kết quả Gemini đã sẵn sàng trên iPhone và iPad. Xác nhận hiện bước gốc, hoạt cảnh không cắt khung khi cuộn, có thể đổi bước và đổi nguyên liệu. Với Reduce Motion, kiểm tra nút Khung tiếp vẫn dùng được.
+
+### 18/12/2026 · Thư viện nấu ăn pixel 126 thao tác và tri thức RAG
+
+Phạm vi: commit `e402016` (126 hoạt cảnh pixel, `CookingCoach`, kiểm thử), `938fb4f` (ổn định header/bottom sheet/luồng sao chép mua sắm). Đã kiểm bằng `tsc` và Jest (87 suites / 727 tests), chưa kiểm mắt thường/thiết bị các mục dưới đây.
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| PC-01 | Thư viện 126 hoạt cảnh trên Android | Mở Hướng dẫn nấu từ công thức/gợi ý AI, mở danh sách thao tác, tìm “cắt hạt lựu”, “tắt bếp”, “nấu cháo”, “chiên không dầu”; cuộn hết danh sách; đổi khung và nguyên liệu. (iPhone 18 Pro và iPad mini đã kiểm 18/12/2026, xem `LOGGING.md`.) | Tìm đúng thao tác, không tràn/cắt nút trên Android; hoạt cảnh rõ nét, không giật; đổi nguyên liệu chỉ đổi đồ vật, thao tác giữ nguyên. |
+| PC-03 | Hướng dẫn với Reduce Motion bật | Bật Reduce Motion trên thiết bị, kiểm nút “Khung tiếp”, “Bước tiếp”, đóng/mở lại modal giữa chừng. (Các phần còn lại đã đạt trên iPhone/iPad 18/12/2026: chuyển khung/bước, giữ vị trí bước, đóng modal, bố cục.) | Vẫn chuyển khung/bước được khi giảm chuyển động, bố cục không nhảy, không tràn màn nhỏ/iPad. |
+| KB-01 | Tìm kiếm tri thức (AI03) trên giao diện | Hiện mới có API, app chưa có màn tìm kiếm; khi bổ sung giao diện cần kiểm tra bằng tài khoản thành viên/người khác nhóm. | Thành viên nhận kết quả có tiêu đề/nguồn/nội dung; người ngoài nhóm nhận 404; không hiển thị dữ liệu nhóm khác. (Đã kiểm API HTTPS trên staging 18/12.) |
+- **NAV-DEEPLINK:** mở chi tiết công thức khi stack rỗng và bấm “Quay lại”. Mong đợi về tab Công thức. Đã kiểm nhánh fallback bằng Jest, chưa xác nhận trực tiếp trên iPhone cho màn chi tiết. Màn Gợi ý bằng AI đã xác nhận trên iPhone.
+
+## 19/12/2026 · Ảnh pixel-art 100 nguyên liệu
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| FI-01 | Ảnh nguyên liệu trong Tủ lạnh | Mở Tủ lạnh không gian có món chưa có ảnh thật (ví dụ Đậu phụ, Dứa, Sữa tươi, Cá lóc); cuộn hết danh sách, thử lọc/sắp xếp, mở tìm kiếm. (iPhone 18 Pro và iPad mini đã kiểm 19/12/2026, xem `LOGGING.md`.) | Mỗi nguyên liệu hiện ảnh pixel nét, đúng món, không hiện chữ cái đầu; không tràn ô 48×48; chip trạng thái chữ vẫn rõ. |
+| FI-02 | Ảnh nguyên liệu khi cất hàng (UC11) | Cất mặt hàng đã mua chưa có ảnh thật, xem màn "Đã cất vào tủ lạnh". | Thẻ kết quả hiện ảnh nguyên liệu thay chữ cái; mục "Đã có trong tủ" giữ chip xám; bố cục không cắt chữ. |
+| FI-03 | Ảnh trên Android thật | Lặp FI-01/FI-02 trên máy Android thật. | Ảnh hiển thị đúng như trên iPhone, không giật khi cuộn danh sách dài. |
+- **LAYOUT-WEB:** mở bản web, đăng nhập và kiểm Trang chủ, Gợi ý món, Hướng dẫn nấu ở viewport 390px và 1024px. Bản export và API thành công. Còn kiểm đăng nhập và bố cục trực tiếp trong trình duyệt.
+- **LAYOUT-LARGE-TYPE:** kiểm iPhone, iPad và Android khi tăng cỡ chữ hoặc xoay màn. Màn ưu tiên một cột khi cỡ chữ tăng cao, nút điều hướng và nội dung vẫn đọc được.
+
+## 19/12/2026 · Lưới 128×128, 205 nguyên liệu và 62 công thức mẫu
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| FI-04 | Độ nét lưới 128×128 trên thiết bị | Mở Tủ lạnh, xem các ảnh nguyên liệu cũ và mới ở iPhone 18 Pro, iPad mini; phóng to ảnh chụp màn hình để kiểm viền và chi tiết. | Nét cong mịn, viền nâu đều 2px, không răng cưa thô như lưới 64 cũ; ảnh nét ở kích thước 44–48. |
+| FI-05 | Tra cứu 105 nguyên liệu mới | Thêm/kiểm các tên như Cần tây, Dâu tây, Măng cụt, Chả giò, Bạch tuộc, Hạt điều, Yến mạch, Tương đen, Hoa hồi, Mù tạt trong tủ lạnh và UC11. | Hiện đúng ảnh pixel-art mới, không rơi về giỏ rau quả dự phòng; tên có dấu/không dấu đều khớp. |
+| FI-06 | Hiển thị 62 công thức mẫu mới trên staging | Đăng nhập tài khoản demo qua HTTPS, mở danh sách công thức và thử vài món mới (Canh chua cá lóc, Thịt kho trứng, Gà kho gừng, Sinh tố xoài…). | Công thức hiện đủ nguyên liệu/đơn vị, mở được chi tiết và hướng dẫn nấu; món chưa có ảnh JPEG dùng ảnh pixel-art nguyên liệu thay chữ cái. |
+| FI-07 | Ảnh JPEG món/nguyên liệu mới | Cần bổ sung khi có lại quota ImageGen; chuyển PNG sang JPEG 418×418 bằng `sips` và thêm vào `scripts/demo-food-images/`. | Ảnh mới được tải lên kho media và gắn vào công thức/thực phẩm tương ứng. (Hiện chỉ có 9 ảnh JPEG cũ; các job tạo ảnh mới thất bại do hết số dư OpenCode API.) |
+
+### 19/12/2026 · Dữ liệu staging sau đợt bổ sung thứ hai
+
+- Staging có 128 công thức mẫu công bố (34 bữa sáng, 39 bữa trưa, 55 bữa tối) và 151 thực phẩm; 8 công thức đầu đợt hai đã dùng được qua API, 66 công thức mới chưa kiểm giao diện/thiết bị.
+- Kiểm thêm trên thiết bị các món tiêu biểu: Bánh xèo tôm thịt, Bún riêu cua, Cà ri gà, Sườn nướng sốt BBQ, Salad trái cây, Cà pháo muối chua; xác nhận hiển thị đủ nguyên liệu/đơn vị mới (`gói`, `ml`, `g`, `quả`, `hộp`, `cái`, `bó`, `bìa`) và mở được hướng dẫn nấu.
+- Ghi chú: `tsc` và Jest toàn bộ hiện lỗi ở `change-password` do thay đổi song song trong worktree; cần chạy lại sau khi thay đổi đó hoàn tất.
+- **UI-COMMON:** năm tab người dùng đã kiểm trên iPad mini và Pixel 7. Còn kiểm trực tiếp các màn quản trị đã căn lại, thao tác kéo thả lịch tuần sau thay đổi kích thước ô và bố cục web trong trình duyệt. TypeScript, 739 test Jest và export web đã đạt.

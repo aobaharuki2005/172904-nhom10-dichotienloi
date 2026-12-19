@@ -17,6 +17,7 @@ import { buildLotRows, groupsLots, SEARCH_TEXT, type LotRow } from '@/features/s
 import { activeFilterTags, groupResults, hasCriteria, normalizeQuery, removeFilterValue, type SearchFilter } from '@/features/search/search';
 import { failureKind, GENERIC_ERROR, MSG18, MSG33 } from '@/features/shared/messages';
 import { todayVn } from '@/features/shared/format';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -76,7 +77,7 @@ export default function SearchScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.body, contentFrame.form]} keyboardShouldPersistTaps="handled">
         {tags.length > 0 && (
           <View style={styles.tags}>
             {tags.map((t) => (

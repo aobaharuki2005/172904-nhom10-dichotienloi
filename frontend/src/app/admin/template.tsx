@@ -26,6 +26,7 @@ import { MEAL_SLOT_LABEL, MEAL_SLOTS, type MealSlot } from '@/features/plan/plan
 import { EMPTY_DRAFT, hasErrors, newIngredientRow, validateDraft, type DraftErrors, type RecipeDraft } from '@/features/recipes/recipes';
 import { MSG10 } from '@/features/shared/messages';
 import { useToastStore } from '@/state/toast';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -106,7 +107,7 @@ export default function AdminTemplateForm() {
   return (
     <View style={styles.root}>
       <SubHeader title={isEdit ? 'Sửa công thức mẫu' : 'Thêm công thức mẫu'} subtitle={isEdit ? template?.name : 'Danh mục dùng chung'} />
-      <KeyboardAwareScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView contentContainerStyle={[styles.body, contentFrame.form]} keyboardShouldPersistTaps="handled">
         {banner ? <Banner message={banner} /> : null}
         <Field label="Tên món *" value={draft.name} onChangeText={(t) => { patch({ name: t }); setErrors((e) => ({ ...e, name: undefined })); }} error={errors.name} maxLength={100} />
 

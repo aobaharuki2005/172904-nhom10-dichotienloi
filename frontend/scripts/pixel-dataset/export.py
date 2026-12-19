@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -18,7 +19,7 @@ def read_catalog():
             ["node", "node_modules/typescript/bin/tsc", "--ignoreConfig",
              "--module", "commonjs", "--target", "es2022", "--strict",
              "--types", "node", "--skipLibCheck", "--outDir", build,
-             "src/features/cooking/scene.ts"],
+             "src/features/cooking/scene.ts", "src/features/food-icons/foodArt.ts"],
             cwd=FRONTEND, check=True,
         )
         output = subprocess.check_output(["node", SCRIPT / "catalog.cjs", build])
@@ -55,7 +56,7 @@ def write_previews(root, actions, scale):
             gif_path = root / f"{stem}.gif"
             images[0].save(
                 gif_path, save_all=True, append_images=images[1:],
-                duration=round(action["loopSec"] * 1000 / len(images)), disposal=2,
+                duration=round(clip["durationSeconds"] * 1000 / len(images)), disposal=2,
             )
             digest = hashlib.sha256(gif_path.read_bytes()).digest()
             if digest in seen:
@@ -99,7 +100,25 @@ def write_layers(root, leafy_cut):
                 draw_frame(frame["width"], frame["height"], pixels).save(target)
                 sources[layer] = path.as_posix()
             index[id_].append({"frame": number, "anchors": frame["anchors"], "sprites": sources})
-    return {"width": 96, "height": 60, "layerOrder": order, "ingredients": index}
+    first = leafy_cut[0]["frames"][0]
+    return {"width": first["width"], "height": first["height"], "layerOrder": order, "ingredients": index}
+
+
+def write_content(root, catalog):
+    icons = root / "icons"
+    icons.mkdir(exist_ok=True)
+    for icon in catalog["icons"]:
+        rel = f"icons/{icon['id']}.png"
+        draw_frame(icon["width"], icon["height"], icon.pop("runs")).save(root / rel)
+        icon["path"] = rel
+    save_json(root, "food-icons.json", catalog["icons"])
+    assets = root / "photos"
+    assets.mkdir(exist_ok=True)
+    for photo in catalog["content"]["photos"]:
+        source = FRONTEND / "scripts" / "demo-food-images" / Path(photo["path"]).name
+        shutil.copyfile(source, root / photo["path"])
+    shutil.copyfile(FRONTEND / "scripts" / "demo-food-images" / "photos.json", assets / "credits.json")
+    save_json(root, "cooking-seed.json", catalog["content"])
 
 
 def main():
@@ -119,6 +138,7 @@ def main():
     save_json(root, "tools.json", [{"name": tool} for tool in tools])
     save_json(root, "leafy-cut-layers.json", write_layers(root, catalog["leafyCut"]))
     save_json(root, "recipe-examples.json", catalog["recipeExamples"])
+    write_content(root, catalog)
     print(f"Exported {len(actions)} actions and {sum(len(action['clips']) for action in actions)} clips to {root}")
 
 

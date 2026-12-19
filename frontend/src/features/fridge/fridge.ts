@@ -130,10 +130,6 @@ export function formatLotQuantity(l: Pick<Lot, 'remainingQuantity' | 'unitId'>, 
   return `${formatQuantity(l.remainingQuantity)} ${name}`.trim();
 }
 
-export function initialOf(name: string): string {
-  return name.trim().charAt(0).toUpperCase();
-}
-
 /** Màu chữ cái đầu: theo trạng thái hạn dùng, cùng tông với chip. */
 export function stateTone(state: ExpiryState): ChipSpec['tone'] {
   return expiryChip(state).tone;

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { contentLayout } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -32,9 +33,9 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', height: 50, padding: 2, borderRadius: 100, borderWidth: 1, borderColor: colors.gray.g02, backgroundColor: colors.gray.g01 },
-  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 100 },
+  track: { flexDirection: 'row', minHeight: contentLayout.touchTarget + 4, padding: 2, borderRadius: 100, borderWidth: 1, borderColor: colors.gray.g02, backgroundColor: colors.gray.g01 },
+  segment: { flex: 1, minWidth: 0, paddingVertical: 5, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: 100 },
   selected: { backgroundColor: colors.white },
-  labelOn: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.green.primary },
-  labelOff: { fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.gray.g03 },
+  labelOn: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.green.dark, textAlign: 'center' },
+  labelOff: { fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.gray.g04, textAlign: 'center' },
 });

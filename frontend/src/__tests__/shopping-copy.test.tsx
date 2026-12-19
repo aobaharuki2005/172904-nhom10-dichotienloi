@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Keyboard } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ShoppingCopy from '@/app/shopping-copy';
@@ -113,5 +114,44 @@ describe('UC08 · A1 Tạo từ danh sách cũ', () => {
     expect(router.replace).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Thử lại' }));
     await waitFor(() => expect(router.replace).toHaveBeenCalled());
+  });
+
+  it('sửa tên sau khi lỗi thì banner lỗi cũ mất đi', async () => {
+    (shopping.copyListWithEdits as jest.Mock).mockRejectedValue(new ApiError({ kind: 'network', message: 'offline' }));
+    await setup();
+    await fireEvent.changeText(screen.getByLabelText('Tên danh sách'), 'Chợ tuần sau');
+    await fireEvent.press(screen.getByRole('button', { name: 'Tạo (3 mặt hàng)' }));
+    expect(await screen.findByText(MSG33)).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Tên danh sách'), 'Chợ tuần sau 2');
+    expect(screen.queryByText(MSG33)).toBeNull();
+  });
+
+  it('bàn phím mở thì vùng cuộn chừa chỗ cuối và nút Tạo vẫn nằm trong màn', async () => {
+    type Handler = (e: { endCoordinates: { height: number; screenY: number } }) => void;
+    const handlers: Record<string, Handler[]> = {};
+    jest.useFakeTimers();
+    const spy = jest.spyOn(Keyboard, 'addListener').mockImplementation(((name: string, cb: Handler) => {
+      (handlers[name] ??= []).push(cb);
+      return { remove: jest.fn() };
+    }) as never);
+    const paddingBottom = () => {
+      const style = screen.getByTestId('copy-scroller').props.contentContainerStyle;
+      return [style].flat(3).reduce((acc: number | undefined, s) => {
+        if (!s || typeof s !== 'object') return acc;
+        if ('paddingBottom' in s) return s.paddingBottom as number;
+        if ('padding' in s) return s.padding as number;
+        return acc;
+      }, undefined);
+    };
+    try {
+      await setup();
+      expect(paddingBottom()).toBe(16);
+      await act(async () => handlers.keyboardDidShow.forEach((cb) => cb({ endCoordinates: { height: 300, screenY: 500 } })));
+      expect(paddingBottom()).toBe(324);
+      expect(screen.getByRole('button', { name: 'Tạo (3 mặt hàng)' })).toBeTruthy();
+    } finally {
+      spy.mockRestore();
+      jest.useRealTimers();
+    }
   });
 });

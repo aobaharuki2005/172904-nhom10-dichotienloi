@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Dialog } from '@/components/Dialog';
+import { colors } from '@/theme/colors';
 
 const base = {
   visible: true,
@@ -16,9 +17,9 @@ describe('Dialog tông danger', () => {
     expect(screen.getByRole('button', { name: 'Đăng xuất' })).toHaveStyle({ backgroundColor: '#B42318' });
   });
 
-  it('tone mặc định: nút chính nền #5DB075', async () => {
+  it('tone mặc định: nút chính dùng nền xanh đậm', async () => {
     await render(<Dialog {...base} onPrimary={jest.fn()} onSecondary={jest.fn()} />);
-    expect(screen.getByRole('button', { name: 'Đăng xuất' })).toHaveStyle({ backgroundColor: '#5DB075' });
+    expect(screen.getByRole('button', { name: 'Đăng xuất' })).toHaveStyle({ backgroundColor: colors.green.dark });
   });
 
   it('bấm nút chính gọi onPrimary, bấm Hủy gọi onSecondary', async () => {

@@ -164,12 +164,71 @@ Nguyên tắc: xếp theo mức khó và mức phụ thuộc thao tác trực ti
 
 Chi tiết công thức và gợi ý AI mở được trình minh họa pixel theo bước. Thư viện có 100 thao tác, thay nguyên liệu và xem từng khung hình.
 
-### Bộ dữ liệu pixel nấu ăn
+## 18/12/2026 · Thư viện 126 thao tác nấu pixel, hướng dẫn AI và tri thức RAG
 
-- Xuất được 100 thao tác và 103 GIF/PNG từ renderer của app. Hai mẫu cắt rau có lớp nguồn riêng để thay nguyên liệu, còn các lớp tay và dao dùng chung.
-- TypeScript đạt. Jest đạt 87 suite, 718 test. Kịch bản kiểm lại trên simulator có trong TESTER.md.
+- **Thư viện nấu ăn pixel (`feat/cooking`, commit `e402016`)**: mở rộng từ 100 lên **126 hoạt cảnh** (`COOKING_ACTION_COUNT=126`) trên lưới 64×44, nén các đoạn pixel ngang thành run và vẽ bằng `<View>` định vị tuyệt đối; bổ sung các thao tác như rửa, cọ rửa, bổ đôi, cắt múi, cắt thanh, cắt khoanh, cắt chéo, bào vỏ, lọc, sàng, hoà tan, quét dầu, nhúng bột, đánh trứng, nấu cháo, chần hai lần, nấu áp suất, chiên không dầu, vi sóng, gói, bóc vỏ, làm nguội, cấp đông, cân, ép nước, tắt bếp (có cảnh bật/tắt lửa và vặn núm). `CookingCoach` có tìm kiếm thư viện 126 thao tác, đổi bước/khung, đổi nguyên liệu và hiển thị hướng dẫn chi tiết; mỗi hoạt cảnh có khung đầu khác nhau, 126 clip đầy đủ không trùng nhau.
+- **An toàn và nêm nếm**: rửa thịt sống không còn gắn hoạt cảnh rửa mà hiện thông điệp an toàn; nhận diện gia vị dùng so khớp ranh giới từ (`'cà rốt'` không còn khớp `'ớt'`); bước thưởng thức/thử món/rửa bát ánh xạ đúng thao tác; đã xoá `variants.ts` cũ.
+- **Tri thức RAG (backend)**: migration `052_knowledge_base.sql` (schema `knowledge`), corpus 10 tài liệu tiếng Việt + 40 đoạn, embedder cục bộ 768 chiều hoặc Gemini tuỳ chọn, Qdrant tuỳ chọn, endpoint `AI03` tìm kiếm có xác thực và chèn hướng dẫn vào prompt gợi ý AI (tối đa 3 đoạn ≤600 ký tự). Kèm bộ dữ liệu fine-tune JSONL 42 ví dụ; chưa huấn luyện.
+- **Sửa lỗi staging phát hiện khi triển khai**: `deploy_jobs.sh` restart `dicho-api`/`dicho-worker` sau khi cài binary mới để tiến trình cũ không giữ binary cũ khi job spec không đổi; `servings=2/4` đã trả `202 → ready` sau bản sửa làm tròn lượng nguyên liệu (`813d169`).
+- **Kiểm chứng**: FE `npx tsc --noEmit` sạch, Jest 87 suites / 727 tests đạt; BE `go build ./...`, `go vet ./...` sạch và `go test ./...` đạt; trên staging HTTPS: migration 052 áp dụng, 10 tài liệu / 40 đoạn / 40 embedding `local-hash-v1` được đồng bộ, `AI03` trả kết quả đúng và chặn 400/401/404 ở đầu vào sai, gợi ý AI `servings=2` và `4` chạy xong với lý do tiếng Việt. **Chưa chạy trên thiết bị**: giao diện thư viện 126 thao tác mới, cảnh an toàn thịt sống và màn hình chưa có tìm kiếm tri thức (hiện chỉ có API). Qdrant và embedder Gemini chưa bật trên staging. Chi tiết ở `LOGGING.md` và `TESTER.md`.
 
-### Clip cận cảnh gia vị và chỉnh bếp
+### Quay lại khi mở trực tiếp
 
-- Bộ xuất tăng lên 104 GIF và 12 sprite nguyên liệu. App dùng cảnh cận 96×60 cho rắc muối, rắc tiêu và bốn trạng thái bếp.
-- iPhone và iPad staging đã mở được màn Trang chủ từ Metro 8087. Backend trả sẵn sàng qua HTTPS.
+- Khi mở công thức hoặc màn dùng SubHeader từ link, kiểm tra lịch sử trước khi quay lại. Dùng tab Công thức hoặc Trang chủ làm điểm về khi không có lịch sử.
+- TypeScript và 729 test frontend đạt. Đã kiểm thao tác Quay lại từ Gợi ý bằng AI trên iPhone tại Metro 8086.
+
+### Kiểm chứng trên thiết bị ảo và tinh chỉnh nhận diện
+
+- Nhận diện câu tiếng Việt: từ khoá thao tác được chuẩn hoá bớt dấu khi lập chỉ mục, thêm `cat`/`thai` cho “Thái nhỏ” để câu “Cắt rau cải.” không rơi về “Chuẩn bị”; tên nguyên liệu viết thường giữa câu; tiêu đề bước dạng `Nhãn · Nguyên liệu`.
+- Kiểm trên iPhone 18 Pro và iPad mini (iOS 27.3, staging HTTPS, Metro 8086): thư viện 126 thao tác tìm đúng bằng từ khoá không dấu (`tat bep`, `nau chao`, `chien khong dau`, `cat hat luu`), cuộn tới cuối, phát/dừng hoạt cảnh, đổi khung, đổi nguyên liệu chỉ đổi đồ vật; cảnh báo an toàn khi rửa thịt gà sống và “Ướp · Cà rốt” không nhận nhầm ớt; công thức “Thịt kho” từ gợi ý AI mở được 3 bước gợi ý theo món; bố cục iPhone/iPad không cắt nút.
+- Đã xoá công thức kiểm thử tạm; còn kiểm Reduce Motion trực tiếp (simulator không có tuỳ chọn qua `simctl`) và Android cho thư viện 126 thao tác (ghi ở `TESTER.md`).
+
+### 19/12/2026 · Yêu cầu món bằng AI
+
+- Thêm ô “Bạn muốn ăn món gì?” ngay trên nút Gợi ý bằng AI, giới hạn 300 ký tự. Nội dung tùy chọn được chuyển đến job và dùng để xếp hạng công thức.
+- TypeScript, 730 test Jest và tích hợp worker Gemini/OpenAI đạt. API staging tiếp nhận prompt và trả kết quả có rau muống đứng đầu trong ca kiểm thử.
+
+### Gợi ý AI trên màn hình nhỏ
+
+- Giữ nội dung đang nhập khi người dùng đổi bữa hoặc khẩu phần. Hiển thị bộ đếm và yêu cầu đã gửi cạnh kết quả.
+- Màn gợi ý tránh bàn phím trên iOS. TypeScript và 730 test đạt.
+
+### Hướng dẫn nấu chỉ còn từng bước
+
+- Bỏ tab thư viện, bộ tìm thao tác và các mẫu nguyên liệu dùng để duyệt clip. Danh mục thao tác vẫn dùng để nhận diện từng câu công thức.
+- Clip phù hợp tự phát một lần, có thể tạm dừng, xem lại hoặc chuyển từng khung.
+
+### 19/12/2026 · Công thức và ảnh mẫu
+
+- Staging có 12 công thức công bố mới, ảnh cho 6 nguyên liệu và 3 món mẫu. Tên Canh rau cải và Rau muống xào đã bỏ hậu tố thử nghiệm.
+- Gợi ý có prompt lấy thêm món gần phù hợp và gửi thành phần, thời gian nấu. Gemini xếp Cháo cà rốt và Canh cà chua đậu phụ lên đầu với hai yêu cầu tương ứng.
+
+### 19/12/2026 · Ảnh pixel-art 100 nguyên liệu thay chữ cái đầu
+
+- Thêm thư viện `food-icons` với đúng 100 nguyên liệu (8 nhóm) vẽ trên lưới 64×64, tự viền nâu, xuất SVG nhiều lớp màu; tra tên có dấu/không dấu/tên ghép (Dứa khác Dừa), ảnh dự phòng giỏ rau quả.
+- `FoodRow` (Tủ lạnh, sắp hết hạn, tìm kiếm) và thẻ kết quả UC11 dùng `FoodIcon`; giữ chip trạng thái chữ và nhãn trợ năng; ưu tiên ảnh thật nếu `FoodRow` có `imageObjectId` (WIP ảnh thật của phiên khác).
+- `tsc` sạch, Jest 88 suites / 739 tests đạt; xem trước bộ 100 ảnh bằng script `scripts/food-icon-sheet.ts`; kiểm trên iPhone 18 Pro và iPad mini (iOS 27.3, staging HTTPS) thấy ảnh nét, rõ chi tiết.
+- Chưa kiểm trên Android thật; chưa kiểm màn thẻ kết quả UC11 trên thiết bị (chỉ Jest).
+
+### 19/12/2026 · Luồng khám phá và nấu trên nhiều cỡ màn hình
+
+- Áp dụng Stringers Mobile UI Design cho Trang chủ, Gợi ý món và Hướng dẫn nấu. Giao diện tự chuyển sang bố cục rộng từ 700 điểm và về một cột khi người dùng tăng cỡ chữ.
+- Ảnh món lớn hơn trên iPad. Màn rộng đặt ô yêu cầu cạnh danh sách món, và đặt clip cạnh nội dung hướng dẫn. Giữ vùng chạm 48 điểm cho thao tác chính trong các màn đã chỉnh.
+
+### 19/12/2026 · Lưới 128×128, 205 ảnh nguyên liệu và 62 công thức mẫu
+
+- `ArtCanvas` raster hoá ở 128×128 với viền nâu 2px, giữ toạ độ vẽ 0..32 nên toàn bộ ảnh cũ sắc nét hơn mà không phải vẽ lại.
+- Thư viện ảnh pixel-art tăng từ 100 lên 205 nguyên liệu (thêm 29 rau/củ/nấm, 20 trái cây, 31 thịt/hải sản/đậu hạt, 25 lương thực/sữa/gia vị). Tra cứu vẫn ưu tiên tên có dấu rồi mới bỏ dấu; ảnh lạ dùng giỏ rau quả dự phòng, không hiện chữ cái.
+- `scripts/seed-cooking-content.mjs` tự tạo đơn vị/thực phẩm còn thiếu rồi tạo công thức mẫu; staging hiện có 62 công thức mẫu công bố (thêm 50 món), 71 thực phẩm dùng chung, 3 ảnh món và 6 ảnh nguyên liệu JPEG như trước.
+- `tsc --noEmit` sạch; Jest 88 suites / 739 tests đạt. Chưa kiểm 205 ảnh và 50 công thức mới trên thiết bị ảo/Android; chưa tạo thêm ảnh JPEG vì ImageGen báo OpenCode API hết số dư.
+
+### 19/12/2026 · Thêm 66 công thức và 80 thực phẩm vào cơ sở dữ liệu staging
+
+- Staging hiện có 128 công thức mẫu công bố (bữa sáng 34, bữa trưa 39, bữa tối 55; 3 món có ảnh JPEG) và 151 thực phẩm dùng chung (150 đang hoạt động), thêm đơn vị `gói`.
+- Seed script tự tạo thực phẩm/đơn vị còn thiếu, thử lại khi gặp giới hạn tần suất 429/5xx và đọc đủ các trang danh mục bằng `meta.nextCursor`.
+- Chưa kiểm 66 công thức mới trên thiết bị. `tsc`/Jest đầy đủ đang bị ảnh hưởng bởi thay đổi song song ở `change-password` (không thuộc phạm vi này và chưa commit); commit trước `7d33cd5` đạt 88 suites / 739 tests.
+
+### 19/12/2026 · UI dùng chung trên toàn app
+
+- Đồng bộ thanh tab, header, CTA, hộp thoại, ô nhập và bộ chọn. Nút chính dùng nền xanh đậm, nút phụ dễ phân biệt, và điều khiển chính có vùng chạm tối thiểu 48 điểm.
+- Trang chủ, Mua sắm, Tủ lạnh, Công thức, Kế hoạch và Quản trị dùng khung đọc theo kích thước. Danh sách công thức và mua sắm chuyển hai cột khi đủ rộng, form và sheet có chiều rộng tối đa.

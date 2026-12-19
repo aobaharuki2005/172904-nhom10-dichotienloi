@@ -73,13 +73,26 @@ export function CreateListSheet({ visible, onClose, copySourceId }: Props) {
       <View style={styles.body}>
         {banner ? <Banner message={banner} /> : null}
         <View style={styles.field}>
-          <Field label="Tên danh sách *" value={name} onChangeText={setName} error={errors.name} />
+          <Field
+            label="Tên danh sách *"
+            value={name}
+            onChangeText={(v) => {
+              setName(v);
+              setErrors((e) => ({ ...e, name: undefined }));
+              setBanner(null);
+            }}
+            error={errors.name}
+          />
           <Text style={styles.counter}>{`${name.length}/100`}</Text>
         </View>
         <Field
           label="Dự kiến mua *"
           value={dateText}
-          onChangeText={setDateText}
+          onChangeText={(v) => {
+            setDateText(v);
+            setErrors((e) => ({ ...e, date: undefined }));
+            setBanner(null);
+          }}
           keyboardType="numbers-and-punctuation"
           error={errors.date}
           trailing={<Icon name="calendar" size={20} color={colors.gray.g04} />}

@@ -50,6 +50,7 @@ func TestPromptBoundsRejectUnsafeProviderInput(t *testing.T) {
 		name   string
 		change func(*Prompt)
 	}{
+		{"long preferences", func(p *Prompt) { p.Preferences = strings.Repeat("đ", maxPreferencesRunes+1) }},
 		{"date", func(p *Prompt) { p.Date = "2026-02-30" }},
 		{"date absent", func(p *Prompt) { p.Date = "" }},
 		{"slot", func(p *Prompt) { p.MealSlot = "midnight" }},
@@ -71,6 +72,10 @@ func TestPromptBoundsRejectUnsafeProviderInput(t *testing.T) {
 		{"many missing", func(p *Prompt) { p.Candidates[0].Missing = make([]string, 51) }},
 		{"long missing", func(p *Prompt) { p.Candidates[0].Missing = []string{strings.Repeat("đ", 201)} }},
 		{"blank expiring", func(p *Prompt) { p.Candidates[0].Expiring = []string{" "} }},
+		{"too much guidance", func(p *Prompt) { p.Guidance = make([]string, 6) }},
+		{"blank guidance", func(p *Prompt) { p.Guidance = []string{"   "} }},
+		{"invalid guidance", func(p *Prompt) { p.Guidance = []string{"\xff"} }},
+		{"long guidance", func(p *Prompt) { p.Guidance = []string{strings.Repeat("đ", 601)} }},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -86,7 +91,24 @@ func TestPromptBoundsRejectUnsafeProviderInput(t *testing.T) {
 	p.Servings = 20
 	p.Limit = 10
 	p.Candidates[0].Name = strings.Repeat("đ", 200)
+	p.Guidance = make([]string, 5)
+	for i := range p.Guidance {
+		p.Guidance[i] = strings.Repeat("đ", 600)
+	}
 	if err := validatePrompt(p); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestGuidanceQueryDescribesMealAndIngredientsWithinBounds(t *testing.T) {
+	in := Input{MealSlot: "dinner", Servings: 2, Limit: 3}
+	candidates := []Candidate{{Name: "Canh cà chua", Missing: []string{"cà chua", "hành lá"}, Expiring: []string{"cà chua"}}}
+	if got := guidanceQuery(in, candidates); got != "bữa tối Canh cà chua cà chua hành lá cà chua" {
+		t.Fatalf("guidanceQuery = %q", got)
+	}
+	in.MealSlot = "breakfast"
+	candidates[0].Name = strings.Repeat("đ", 400)
+	if got := guidanceQuery(in, candidates); len([]rune(got)) > 200 {
+		t.Fatalf("guidanceQuery not bounded: %d runes", len([]rune(got)))
 	}
 }

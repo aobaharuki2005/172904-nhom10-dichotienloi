@@ -16,6 +16,7 @@ import { accountErrorMessage, deleteAccount, updateProfile } from '@/features/ac
 import { AVATAR_ERROR, isRejectedImage, uploadAvatar, validateAvatar, type PickedImage } from '@/features/account/media';
 import { loadErrorMessage } from '@/features/home/loadError';
 import { useProfile } from '@/features/home/queries';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -129,7 +130,7 @@ export default function ProfileScreen() {
   return (
     <View style={styles.screen}>
       <SubHeader title="Hồ sơ cá nhân" />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.content, contentFrame.form]} keyboardShouldPersistTaps="handled">
         {message ? <Banner message={message.text} tone={message.tone} /> : null}
         {!data && profile.isError ? <Banner message={loadErrorMessage(profile.error)} actionLabel="Thử lại" onAction={() => void profile.refetch()} /> : null}
         {!data && !profile.isError ? <Text style={styles.muted}>Đang tải hồ sơ…</Text> : null}

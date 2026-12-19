@@ -68,6 +68,18 @@ Nguồn API key Gemini khi provisioning:
 nên **xoay key mới sau khi xong việc staging** rồi cập nhật lại file này và
 chạy lại `deploy.sh` (hoặc cập nhật KV `dicho/runtime/gemini_api_key`).
 
+## Tri thức nấu ăn (RAG)
+
+API tự đồng bộ corpus tiếng Việt nhúng trong binary (`internal/modules/knowledge/data/corpus.json`, 10 tài liệu) vào schema `knowledge` khi khởi động; worker chỉ kiểm tra và bỏ qua tài liệu đã có cùng checksum. Mặc định dùng embedder cục bộ xác định (`KNOWLEDGE_EMBED_PROVIDER=local`, `local-hash-v1`, 768 chiều) nên không cần thêm secret hay dịch vụ ngoài.
+
+Biến môi trường tuỳ chọn (chưa đặt trong job staging):
+
+- `KNOWLEDGE_INGEST=false` để tắt đồng bộ lúc khởi động.
+- `KNOWLEDGE_EMBED_PROVIDER=gemini` + `KNOWLEDGE_EMBED_MODEL=gemini-embedding-001` dùng chung `GEMINI_API_KEY_FILE`.
+- `QDRANT_URL`, `QDRANT_COLLECTION` (mặc định `dicho_knowledge`), `QDRANT_API_KEY` để dùng thêm Qdrant; nếu không đặt, tìm kiếm dùng vector JSONB trong PostgreSQL.
+
+Endpoint thành viên: `GET /it4788/v1/spaces/{sid}/knowledge/search?q=...&limit=...` (mã `AI03`, tối đa 20 kết quả, mặc định 5). Gợi ý AI (`mealai`) tự chèn tối đa 3 đoạn trích giới hạn 600 ký tự làm `guidance` khi có ứng viên.
+
 ## Cấu trúc thư mục
 
 ```
@@ -108,7 +120,9 @@ Lệnh trên sẽ:
    compose `app`.
 3. Render UID/GID của user `dicho` vào job specs, chạy `dicho-migrate` và chờ
    migration hoàn tất, rồi deploy `dicho-api`, `dicho-worker`,
-   `dicho-traefik` và chờ HTTPS `/readyz`.
+   `dicho-traefik`. Sau khi cài binary mới vào `/opt/dicho/bin`, script
+   restart tại chỗ `dicho-api` và `dicho-worker` để tiến trình cũ không giữ
+   binary cũ khi job spec không đổi, rồi chờ HTTPS `/readyz`.
 4. Xuất `/etc/dicho/traefik/ca.crt` ra
    `~/.local/share/dicho-dev/vm-stage/dicho-ca.crt`.
 5. Thêm CA vào keychain các iOS Simulator đang boot (nếu có `xcrun`).

@@ -6,7 +6,7 @@ email="${1:?Cách dùng: scripts/make-admin.sh <email> [user|admin]}"
 role="${2:-admin}"
 [[ "$role" == "user" || "$role" == "admin" ]] || { echo "Vai trò phải là user hoặc admin" >&2; exit 2; }
 cd "$(dirname "$0")/../../backend"
-docker compose exec -T postgres psql -U dicho -d dicho_test -v ON_ERROR_STOP=1 \
+docker compose exec -T postgres psql -U dicho -d "${TEST_DB_NAME:-dicho_test}" -v ON_ERROR_STOP=1 \
   -v email="$email" -v role="$role" <<'SQL'
 UPDATE identity.users SET system_role = :'role' WHERE lower(email) = lower(:'email') AND deleted_at IS NULL
 RETURNING email, system_role, status;

@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { Field } from '@/components/Field';
 import { SubHeader } from '@/components/SubHeader';
 import { PASSWORD_MSG, validateForgotEmail, requestPasswordReset, type PasswordFailure } from '@/features/auth/password';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -50,7 +51,7 @@ export default function ForgotPassword() {
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding">
       <SubHeader title="Quên mật khẩu" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, contentFrame.form]}>
         {notice ? <Banner message={notice} /> : null}
         <Text style={styles.intro}>
           Nhập email đã đăng ký. Nếu email tồn tại, chúng tôi sẽ gửi mã 6 chữ số để đặt lại mật khẩu.

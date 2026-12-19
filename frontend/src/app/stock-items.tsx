@@ -11,6 +11,7 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { TextButton } from '@/components/TextButton';
 import { unitName, useCatalog } from '@/features/catalog/queries';
+import { FoodIcon } from '@/features/food-icons/FoodIcon';
 import { chipFor, daysLeft, expiryPhrase } from '@/features/fridge/fridge';
 import { ChoiceSheet, FoodPickerSheet } from '@/features/fridge/pickers';
 import {
@@ -37,6 +38,7 @@ import { useActiveSpace } from '@/features/home/queries';
 import { formatDate, formatQuantity, formatVnd, todayVn } from '@/features/shared/format';
 import { useShoppingList } from '@/features/shopping/queries';
 import { useToastStore } from '@/state/toast';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -125,7 +127,7 @@ export default function StockItemsScreen() {
       ) : empty ? (
         <Text style={styles.empty}>Không có mặt hàng đã mua nào để cất vào tủ.</Text>
       ) : (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.content, contentFrame.form]} keyboardShouldPersistTaps="handled">
           {banner ? (
             <View>
               <Banner message={banner} />
@@ -263,7 +265,7 @@ function ResultView({ top, drafts, results, spaceLabel, unitLabel }: { top: numb
   return (
     <View style={styles.screen}>
       <Header top={top} title="Đã cất vào tủ lạnh" subtitle={resultSubtitle(results, spaceLabel)} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, contentFrame.form]}>
         {rows.map(({ r, d }) => {
           const state = (r.expiryState ?? 'fresh') as ExpiryState;
           const chip = r.outcome === 'already_stocked' ? { label: 'Đã có trong tủ', tone: 'gray' as const } : chipFor(state);
@@ -274,7 +276,7 @@ function ResultView({ top, drafts, results, spaceLabel, unitLabel }: { top: numb
           return (
             <View key={r.itemId} style={[styles.resultCard, expiring && styles.resultCardWarn]}>
               <View style={[styles.tile, { backgroundColor: p.bg }]}>
-                <Text style={[styles.initial, { color: p.fg }]}>{d.name.trim().charAt(0).toUpperCase()}</Text>
+                <FoodIcon name={d.name} size={44} testID={`stock-icon-${d.itemId}`} />
               </View>
               <View style={styles.flex}>
                 <Text style={styles.resultName}>{d.name}</Text>
@@ -339,8 +341,7 @@ const styles = StyleSheet.create({
   error: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.red.dark },
   resultCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.gray.g02 },
   resultCardWarn: { borderColor: colors.amber.primary, borderWidth: 1.5 },
-  tile: { width: 48, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  initial: { fontFamily: font.semibold, fontSize: 18 },
+  tile: { width: 48, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   resultName: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },
   resultSub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
   resultQty: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },

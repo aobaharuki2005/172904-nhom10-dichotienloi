@@ -1,7 +1,5 @@
 # Hướng dẫn nấu ăn bằng nhân vật pixel
 
-Tài liệu đợt đầu. Xem [thiết kế clip tự chọn theo từng bước](2026-12-18-pixel-cooking-clips.md) để biết giao diện và hướng mở rộng hiện tại.
-
 1. Hoàn thiện danh mục 100 thao tác có mã ổn định, trạm, dụng cụ, hướng dẫn và cụm từ tiếng Việt. Dùng 17 nhóm chuyển động nền, thêm khung hình, đạo cụ và hiệu ứng theo thao tác. Kiểm số lượng, nhận diện, màu nguyên liệu và thay đổi khung hình.
 2. Dựng trình phát hoạt cảnh trong chi tiết công thức. Dùng nguyên văn bước hiện có, ghép lượng và tên nguyên liệu đã đối chiếu. Bước thiếu hoặc không nhận diện được chỉ hiện văn bản của công thức. Thêm danh mục tra cứu để thử từng thao tác bằng nguyên liệu mẫu. Người dùng bắt đầu chuyển động, có thể dừng hoặc bước từng khung hình.
 3. Kiểm từ màn chi tiết công thức và đường vào từ gợi ý AI. Chạy TypeScript, Jest và tạo bản xem trước để đối chiếu hình ảnh. Gemini tiếp tục xếp hạng món từ danh sách ứng viên. Các clip pixel chạy trên thiết bị và dùng dữ liệu công thức hiện có.

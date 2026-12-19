@@ -10,15 +10,13 @@ export interface PaletteColor {
   light: string;
 }
 
-export type IngredientKind = 'tomato' | 'egg' | 'fish' | 'meat' | 'greens' | 'mustard-greens' | 'water-spinach' | 'carrot' | 'tofu' | 'bread' | 'spice' | 'liquid' | 'neutral';
+export type IngredientKind = 'tomato' | 'egg' | 'fish' | 'meat' | 'greens' | 'carrot' | 'tofu' | 'bread' | 'spice' | 'liquid' | 'neutral';
 
 export const INGREDIENT_PALETTE: Record<IngredientKind, PaletteColor> = {
   tomato: { main: '#E5484D', dark: '#B42318', light: '#FFB3B5' },
   egg: { main: '#F7C948', dark: '#D99A1E', light: '#FFF3C4' },
   fish: { main: '#7FB3C8', dark: '#3D6E85', light: '#E3F2F7' },
   meat: { main: '#E59A8B', dark: '#B86557', light: '#F9D7CF' },
-  'mustard-greens': { main: '#699144', dark: '#274D38', light: '#D8E69C' },
-  'water-spinach': { main: '#358052', dark: '#173D31', light: '#A2CD66' },
   greens: { main: '#5DB075', dark: '#2F6B40', light: '#CBEBD3' },
   carrot: { main: '#F08C2E', dark: '#B85F12', light: '#FFD4A8' },
   tofu: { main: '#F4E7C5', dark: '#CDB88A', light: '#FFF9EA' },
@@ -54,8 +52,6 @@ export function ingredientKind(name: string): IngredientKind {
   if (!n) return 'neutral';
   const words = n.split(' ');
 
-  if (hasAny(n, ['rau muong', 'water spinach', 'morning glory'])) return 'water-spinach';
-  if (hasAny(n, ['rau cai', 'cai xanh', 'cai ngot', 'mustard greens'])) return 'mustard-greens';
   if (hasAny(n, ['trung', 'egg', 'hot ga', 'long do'])) return 'egg';
   if (hasAny(n, ['ca chua', 'tomato', 'ca bi'])) return 'tomato';
   if (hasAny(n, ['ca rot', 'carrot', 'bi do', 'bi ngot'])) return 'carrot';
@@ -74,9 +70,9 @@ export function ingredientKind(name: string): IngredientKind {
 }
 
 export function ingredientPalette(name: string): PaletteColor {
-  const normalized = normalizeVi(name);
-  if (has(normalized, 'muoi')) return { main: '#DCE6DF', dark: '#8CA49E', light: '#FFFDF0' };
-  if (hasAny(normalized, ['tieu', 'pepper'])) return { main: '#4A3630', dark: '#281F21', light: '#946451' };
+  const normalized = ` ${normalizeVi(name)} `;
+  if (normalized.includes(' muoi ')) return { main: '#DCE6DF', dark: '#8CA49E', light: '#FFFDF0' };
+  if (normalized.includes(' tieu ')) return { main: '#4A3630', dark: '#281F21', light: '#946451' };
   return INGREDIENT_PALETTE[ingredientKind(name)];
 }
 

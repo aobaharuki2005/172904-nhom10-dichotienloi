@@ -5,7 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import RecipeDetail from '@/app/recipe-detail';
 import { useToastStore } from '@/state/toast';
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() }, useLocalSearchParams: () => ({ id: 'r1' }) }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn(), canGoBack: jest.fn(), replace: jest.fn() }, useLocalSearchParams: () => ({ id: 'r1' }) }));
 jest.mock('@/features/home/queries', () => ({ useActiveSpace: jest.fn() }));
 jest.mock('@/features/catalog/queries', () => ({ useCatalog: jest.fn(), useFoodDirectory: jest.fn() }));
 jest.mock('@/features/fridge/queries', () => ({ useExpiringLots: jest.fn() }));
@@ -56,6 +56,7 @@ async function setup(r: any = recipe(), meals: any[] = []) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  router.canGoBack.mockReturnValue(true);
   useToastStore.setState({ message: null });
   home.useActiveSpace.mockReturnValue({ spaceId: 's1' });
   cq.useCatalog.mockReturnValue({ data: catalog });
@@ -67,6 +68,21 @@ beforeEach(() => {
 });
 
 describe('UC16 · 01 Chi tiết công thức', () => {
+  it('returns to the previous screen when history exists', async () => {
+    await setup();
+    await fireEvent.press(screen.getByRole('button', { name: 'Quay lại' }));
+    expect(router.back).toHaveBeenCalledTimes(1);
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it('returns to recipes when a deep link has no history', async () => {
+    router.canGoBack.mockReturnValue(false);
+    await setup();
+    await fireEvent.press(screen.getByRole('button', { name: 'Quay lại' }));
+    expect(router.replace).toHaveBeenCalledWith('/(app)/recipes');
+    expect(router.back).not.toHaveBeenCalled();
+  });
+
   it('hiện tên, dòng thông tin, nguyên liệu với chip Đủ/Thiếu/Không có và ghi chú sắp hết hạn', async () => {
     await setup();
     expect(screen.getByText('Canh chua cá lóc')).toBeTruthy();

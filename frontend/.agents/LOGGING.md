@@ -1000,17 +1000,95 @@ Công cụ phụ (scratchpad, không commit): script tạo tài khoản qua Mail
 
 Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel” trong không gian Cá nhân. Đã bấm Bước tiếp từ rửa rau sang thái hạt lựu cà rốt, bấm Khung tiếp và thấy khung 2/8. Công thức này được giữ trên backend dev cổng 58080 để mở lại khi demo.
 
-### Staging HTTPS · Clip tự phát
+## 18/12/2026 · Hướng dẫn nấu 126 thao tác và staging RAG
 
-Gemini trả hai công thức demo trong không gian Cá nhân của Hiếu. Maestro xác nhận iPhone 18 Pro mở từ nút Xem cách nấu, chuyển sang cắt rau cải, tự phát một lượt, xem lại và chuyển khung. iPad mini mở rau muống từ cùng kết quả, chuyển bước và xác nhận nút Xem lại clip sau lượt tự phát. Metro staging dùng cổng 8087.
+### Frontend
+- Viết lại kiểm thử `src/__tests__/pixel-cooking.test.tsx` cho 126 mã thao tác: phủ danh sách, khung đầu khác nhau, 126 clip không trùng, hướng dẫn theo nguyên liệu, an toàn thịt sống, nhãn giai đoạn và tìm kiếm thư viện; xoá `src/features/cooking/variants.ts`. Các tệp đã commit `e402016` (và bản sửa giao diện `938fb4f`).
+- Chạy lại tại `frontend/`: `npx tsc --noEmit` sạch; `npx jest --runInBand` đạt 87 suites / 727 tests (có cảnh báo open handle vô hại). Không coi Jest là kiểm chứng thiết bị.
+- Công cụ xem trước cục bộ `/tmp/cookprev2/preview.js` + `rsvg-convert` đã dùng để soát 126 hoạt cảnh; không đưa vào repo.
 
-### 18/12/2026 · Xuất bộ dữ liệu pixel
+### Backend RAG
+- Thêm `internal/modules/knowledge`: `corpus.go` (nhúng `data/corpus.json` 10 tài liệu và `data/finetune.jsonl` 42 ví dụ), `embed.go` (băm đặc trưng cục bộ 768 chiều, batch Gemini ≤64), `qdrant.go` (REST collection/upsert/search, tuỳ chọn), `service.go` (đồng bộ checksum, chunk ≤420 rune, tìm kiếm cosine + trùng từ vựng, `Guidance` ≤3 mục ≤600 ký tự), `http.go` (`GET .../knowledge/search` mã `AI03`, kiểm tra thành viên, `limit` 1–20).
+- Nối `cmd/server/main.go` + `internal/app`: tự ingest khi khởi động (tuỳ chọn `KNOWLEDGE_INGEST`, `KNOWLEDGE_EMBED_PROVIDER`, `QDRANT_*`). `mealai.Prompt` có `Guidance []string` giới hạn 5 mục / 600 rune; `worker.go` chèn tối đa 3 đoạn từ corpus khi có ứng viên.
+- Cập nhật `api/build.py` sinh `api/openapi.json` (79 paths, 107 operations, 221 schemas).
+- Kiểm cục bộ: `go build ./...`, `go vet ./...` sạch; `go test ./internal/modules/knowledge ./internal/modules/mealai ./internal/app ./api -count=1` và `go test ./... -count=1` đạt (unit; test build tag integration không chạy cục bộ).
 
-- Thêm lệnh xuất bộ dữ liệu offline, giữ ID và từ đồng nghĩa từ bộ nhận diện hiện tại. Kiểm tra 103 GIF động khác nhau, đường dẫn manifest và việc ghép lại PNG từ sprite của hai clip cắt rau.
-- Mẩu rau chỉ xuất hiện sau khi dao hạ. Cắt khúc tạo ít mẩu hơn với kích thước lớn hơn cắt nhỏ. Đã đối chiếu ảnh tĩnh của bốn clip mẫu.
-- Bộ test Jest chạy với `--forceExit` sau khi suite dùng chung báo còn handle mở. ZIP đã kiểm tra đọc được.
+### Triển khai staging Lima VM
+- Đồng bộ mã nguồn backend vào `~/dicho-stage/backend` (loại trừ `.env`, `.local`, `compose.override.yaml`), build image `dicho-backend:local` trong VM với rootless Docker.
+- Lần đầu chạy `deploy.sh`: migration 052 đã vào `schema_migrations` nhưng bảng `knowledge` rỗng, API log vẫn là tiến trình cũ vì `nomad job run` không đổi spec nên không thay allocation. Đã sửa `backend/deploy/staging/scripts/deploy_jobs.sh` gọi `nomad job restart -on-error=fail` cho `dicho-api`/`dicho-worker` sau khi cài binary mới và chạy lại `deploy.sh --no-trust-simulators`: cả hai job restart, `/readyz` 200.
+- Log sau restart: `knowledge corpus ready updatedDocuments=10 model=local-hash-v1 qdrantCollection=""` ở API; worker báo `updatedDocuments=0`. Truy vấn PostgreSQL staging: `knowledge.documents=10`, `knowledge.chunks=40`, `knowledge.chunk_embeddings=40` (768 chiều).
+- Thử HTTPS từ host (`curl --cacert ~/.local/share/dicho-dev/vm-stage/dicho-ca.crt --resolve api.dicho.localhost:443:127.0.0.1`, tài khoản `hieu@example.com`, không in token):
+  - `GET /it4788/v1/spaces/{sid}/knowledge/search` với `q=bảo quản thực phẩm trong tủ lạnh` trả 200, 3 mục (`an-toan-thuc-pham` 0,583; `bao-quan-thuc-pham` 0,514…), `q=dị ứng hải sản thay thế` trả `di-ung-va-an-toan-mon-an` 0,468; `limit=1` → 1 mục, `limit=20` → 10 mục.
+  - Đầu vào sai: thiếu `q` → 400, `limit=21` → 400, `sid` không phải UUID → 404, không Bearer → 401.
+  - `POST .../ai-recommendations` với `servings=2` và `servings=4` (ngày 2026-12-19, bữa tối, `limit=3`) đều nhận 202, polling `AI02` đạt `ready` với 1 món và lý do tiếng Việt liên quan thịt ba chỉ sắp hết hạn (xác nhận bản sửa `813d169`; đã dùng 2/10 quota ngày của tài khoản thử).
+- Chưa đặt `QDRANT_URL`/`KNOWLEDGE_EMBED_PROVIDER=gemini` trên staging; tìm kiếm dùng PostgreSQL JSONB với embedder cục bộ.
 
-### 18/12/2026 · Clip cận cảnh gia vị và chỉnh bếp
+### Kiểm tra tích hợp điều hướng
 
-- Tách lớp bếp và đầu bếp để dùng chung cho cắt rau, rắc gia vị và chỉnh bếp. Rắc muối và tiêu khác lớp hạt, giữ chuyển động thìa. Chỉnh bếp đổi mức lửa cùng thời điểm với dấu trên núm.
-- Đã xuất lại 100 thao tác thành 104 GIF động khác nhau và kiểm tra ZIP. Bundle iOS trả HTTP 200. Đã nạp Metro trên hai simulator và chụp màn Trang chủ sau khi app mở.
+- Bao phủ hai trường hợp Quay lại từ chi tiết công thức bằng Jest. Trên iPhone, mở Gợi ý bằng AI qua link, bấm Quay lại, thấy Trang chủ và không thấy cảnh báo GO_BACK.
+- Đã kiểm luồng mở hướng dẫn Thịt kho và sang bước tiếp theo. Lần thử đóng hướng dẫn chạm nút nổi Expo Dev Client che vùng nút Đóng. Đây là lớp phủ của bản debug.
+- Smoke K1–K5 chạy trên API kiểm thử riêng và PostgreSQL dùng một lần, dùng Mailpit, không đổi cấu hình Gmail của app đang chạy. 39 kiểm tra HTTP đạt, gồm OTP, nhóm, mua sắm, nhập kho, lên lịch, nấu, báo cáo, S3, CSV và PDF. Test client tích hợp cũng đạt sau khi trỏ về cùng API thử và chỉ định đúng DB để cấp quyền admin.
+
+### Thiết bị ảo iPhone 18 Pro & iPad mini (iOS 27.3, staging HTTPS)
+
+- **Sửa nhận diện và câu chữ (`actions.ts`)**: chuẩn hoá bớt dấu cho từ khoá khi dựng `DETECT_INDEX`; thêm `cat`/`thai` cho thao tác thái nhỏ để “Cắt rau cải.” không còn rơi về `prep`; tên nguyên liệu viết thường khi đứng giữa câu; tiêu đề bước dùng dạng `Nhãn · Nguyên liệu`; `pixel-cooking.test.tsx` bổ sung kiểm tra “Cắt rau cải.” → `chop` và tiêu đề mới. `tsc` sạch, Jest 87 suites / 729 tests đạt.
+- **Môi trường**: dừng Metro 8087 của worktree cũ để dev client không nạp lại bundle cũ; iPhone 18 Pro (`413E655E-88E5-4B8B-8E8C-C67DC3B17FAD`) mở lại `exp+dichothongminh://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8086`, xác nhận có tab “Theo công thức / Thư viện 126 thao tác” và nhãn mới.
+- **PC-01 (đạt trên iPhone; iPad đã kiểm bố cục trước đó)**: cuộn hết 126 thao tác tới “Tắt bếp”; gõ không dấu vẫn ra đúng thao tác có dấu: `tat bep` → Tắt bếp, `nau chao` → Nấu cháo, `chien khong dau` → Chiên không dầu, `cat hat luu` → Thái hạt lựu. Mở “Tắt bếp”, “Khung tiếp” 1/8 → 2/8 (nhãn “Vặn núm về vị trí tắt”), “Phát minh họa” chạy tới 8/8 “Kiểm tra lửa đã tắt hẳn” rồi “Tạm dừng”. Mở “Thái hạt lựu”, đổi nguyên liệu Cà chua → Thịt → Chanh chỉ đổi đồ vật/màu, giữ nguyên thao tác và nhãn pha. Không tràn/cắt nút trên iPhone.
+- **PC-02 (đạt trên iPhone)**: tạo tạm công thức “Kiểm thử an toàn tạm” trong không gian Cá nhân (`01a28471-0b6f-741c-a135-293b7b4752b4`) gồm “Rửa sạch thịt gà sống.”, “Ướp cà rốt với ớt.”, “Tắt bếp.”; mở bằng `guide=1`: bước 1 hiện “Không rửa thực phẩm sống” + “Lưu ý an toàn”, không có hoạt cảnh/Khung tiếp; bước 2 là “Ướp · Cà rốt” chỉ có chip Cà rốt (không nhận nhầm ớt); bước 3 “Tắt bếp · Cà rốt”. Đã xoá công thức tạm và xác nhận danh sách công thức cá nhân trở lại 2 món mẫu.
+- **PC-03 (đạt một phần)**: “Khung tiếp”, “Bước tiếp” hoạt động, giữ vị trí bước khi đổi tab, đóng modal trở lại chi tiết công thức; iPad mini hiển thị đủ bước 6/6, ảnh, chữ, nút, không cắt. Chưa kiểm nhánh Reduce Motion trực tiếp vì `simctl ui` không có tuỳ chọn này.
+- **KB-02 (đạt trên iPhone)**: tạo job AI staging `servings=2, limit=1, dinner 2026-12-20` → `ready` với “Thịt kho” và lý do “Thịt ba chỉ đang hết hạn…” (quota ngày đã dùng 3/10). Mở deep link `ai-recommendation` thấy thẻ “Gợi ý từ AI / Thịt kho / Xem cách nấu”; mở công thức không có bước thì hướng dẫn sinh 3 bước “gợi ý theo món”: “Chuẩn bị · Thịt ba chỉ”, “Luộc, nấu · Thịt ba chỉ”, “Bày ra đĩa · Thịt ba chỉ” kèm chip nguyên liệu Thịt ba chỉ/Nước mắm và hoạt cảnh tương ứng. Phần chèn guidance RAG nằm ở prompt worker (kiểm bằng unit test/log, không hiển thị trên UI).
+- **Lưu ý dev client**: nút nổi “Tools” của Expo (chỉ bản debug) nằm đè vùng nút “Đóng” của modal hướng dẫn; chạm trúng sẽ mở Dev Menu. Không phải lỗi giao diện app.
+
+### 19/12/2026 · Yêu cầu món bằng AI
+
+- Đồng bộ OpenAPI và kiểu request frontend với trường `preferences`. Job cũ hoặc request bỏ trống tiếp tục được xử lý. Retry giữ khóa khi payload không đổi, tạo khóa mới nếu sửa prompt.
+- Giữ bước xin đồng ý trước khi chuyển yêu cầu cho nhà cung cấp. Kiểm trên VM staging với prompt mẫu và yêu cầu 301 ký tự. Gemini trả job ready, API từ chối văn bản quá dài với HTTP 400.
+
+### 19/12/2026 · Bản nháp yêu cầu cho AI
+
+- Chuyển bản nháp lên màn Gợi ý món ăn để component tạo job có thể nhận bộ lọc mới mà ô nhập giữ nội dung trong cùng không gian. Kết quả chỉ hiện nội dung của request đã gửi, kể cả khi người dùng đang sửa bản nháp tiếp theo.
+- Bổ sung kiểm tra hồi quy trong các test bộ lọc và tạo job. Metro 8086 trả bundle iOS HTTP 200.
+
+### 19/12/2026 · Bỏ thư viện khỏi giao diện người dùng
+
+- Luồng nấu mở trực tiếp theo từng bước. Giữ các clip, nút Bước trước/Bước tiếp và lưu ý an toàn, đồng thời bỏ nhánh hiển thị thư viện.
+- Bổ sung xác nhận giao diện không hiện nút thư viện và ô tìm thao tác trong test hướng dẫn nấu.
+
+### 19/12/2026 · Media và kho công thức staging
+
+- Media mục đích food cho phép admin tải ảnh của danh mục dùng chung, giữ quyền ảnh riêng theo thành viên. Pantry summary trả ID ảnh sẵn sàng mới nhất. Món ăn dùng luồng ảnh và cập nhật có If-Match hiện có.
+- Đã chạy migration 053, nạp dữ liệu mẫu qua API, đọc lại ảnh từ S3 và kiểm tra hai job Gemini qua HTTPS. Ảnh được tạo bằng ImageGen.
+
+### 19/12/2026 · Thư viện ảnh pixel-art 100 nguyên liệu
+
+- Thay ô chữ cái đầu ở `FoodRow` (danh sách tủ lạnh, sắp hết hạn, tìm kiếm) và thẻ kết quả UC11 (`stock-items`) bằng `<FoodIcon>` vẽ SVG từ lưới pixel 64×64 (toạ độ vẽ 0..32, raster gấp đôi để pixel nhỏ và nét mảnh hơn); nguyên liệu chưa có ảnh dùng ảnh giỏ rau quả dự phòng, không hiển thị chữ cái. `FoodRow` vẫn ưu tiên ảnh thật khi có `imageObjectId`.
+- Thêm `src/features/food-icons/`: `artCanvas.ts` (khung vẽ, tự thêm viền nâu 1 pixel, gộp dải ngang thành đường SVG), 8 tệp vẽ 100 nguyên liệu (36 rau/củ/nấm, 11 trái cây, 12 thịt/trứng, 11 hải sản, 7 đậu, 8 lương thực, 3 sữa, 12 gia vị), `foodArt.ts` (tra theo tên có dấu, không dấu, tên ghép; phân biệt Dứa/Dừa nhờ dấu), `FoodIcon.tsx`. Xoá `initialOf` trong `fridge.ts`.
+- Xem trước 100 ảnh bằng `npx tsx scripts/food-icon-sheet.ts` + `rsvg-convert`; tinh chỉnh gừng, thì là, mộc nhĩ ở lưới 64.
+- `npx tsc --noEmit` sạch; Jest 88 suites / 739 tests đạt (thêm `food-icons.test.tsx` 8 test, `stock-items.test.tsx` kiểm ảnh thẻ kết quả).
+- Kiểm trên thiết bị ảo: iPhone 18 Pro (Nhóm Gia đình) tab Tủ lạnh hiển thị ảnh pixel cho Đậu phụ, Cà chua, Cá lóc, Dứa, Sữa tươi, Thịt ba chỉ, Rau muống, Trứng gà và cuộn danh sách; iPad mini cùng không gian hiển thị đủ hàng, không cắt, ảnh pixel cho các món chưa có ảnh thật. Lần đầu đổi không gian trên iPad gặp màn mất kết nối tạm thời do staging phản hồi chậm; quay lại thì tải được.
+
+### 19/12/2026 · Stringers và bản web
+
+- Tham chiếu Stringers v1.13.0 (a15c61f), Mobile UI Design, Craft Floor và Expo/React Native. Giữ nhận diện hiện có và đưa spacing, breakpoint, kích thước vùng chạm vào theme.
+- Expo xuất được bundle web sau khi thêm React Native Web và Metro Runtime theo SDK. Phiên web chỉ lưu trong bộ nhớ. Kiểm được login/profile HTTP qua proxy preview nội bộ; thao tác trình duyệt chưa xác nhận do kênh điều khiển không khả dụng.
+- Đã mở Trang chủ trên iPhone, iPad và Pixel 7 giả lập. Worker staging bỏ ứng viên trùng tên và đã trả hai tên món riêng biệt trong job kiểm tra.
+- Trên iPad, khi hai bước cùng đủ hiển thị, đã xác nhận cả bước rửa và bước cắt rau muống đến pha cuối. Loại ưu tiên một bước giúp clip thứ hai tự phát. Ảnh kiểm tra có trạng thái “Gom phần đã thái”. TypeScript và 739 test frontend đạt.
+
+### 19/12/2026 · Lưới pixel-art 128×128, 205 nguyên liệu và 62 công thức mẫu
+
+- Nâng lưới `ArtCanvas` từ 64×64 lên 128×128 (`ART_SIZE = 128`, `ART_SCALE = 4`, viền tự động 2px) để nét cong và chi tiết nhỏ rõ hơn; giữ nguyên toạ độ vẽ 0..32 của các hàm cũ.
+- Thêm 105 ảnh pixel-art mới trong `art/moreVeg.ts` (29 loại rau/củ/nấm), `art/moreFruit.ts` (20 trái cây), `art/moreProtein.ts` (31 loại thịt/hải sản/đậu hạt), `art/morePantry.ts` (25 lương thực/sữa/gia vị), tổng 205 nguyên liệu; mọi ảnh có viền nâu, >20 dải ngang và >2 lớp màu.
+- Cập nhật `scripts/seed-cooking-content.mjs`: tự tạo đơn vị/thực phẩm còn thiếu trong danh mục dùng chung bằng khóa ổn định rồi tạo 50 công thức mẫu mới (tổng 62 công thức mẫu trên staging), dùng tên nguyên liệu khớp thư viện ảnh; giữ nguyên 9 ảnh JPEG mẫu hiện có.
+- Đã chạy script với staging HTTPS: 62 công thức mẫu đã công bố, 3 ảnh món và 6 ảnh nguyên liệu đã gắn. Không tạo thêm ảnh JPEG mới vì các job ImageGen báo tài khoản OpenCode API hết số dư.
+- `tsc --noEmit` sạch; Jest 88 suites / 739 tests đạt. Xem lại contact sheet 205 ảnh bằng `rsvg-convert`; chưa kiểm ảnh mới trên simulator/Android.
+
+### 19/12/2026 · Bổ sung 66 công thức và 80 thực phẩm vào staging
+
+- Mở rộng `scripts/seed-cooking-content.mjs` thêm 66 công thức (bánh xèo, bún riêu cua, cá ngừ sốt cà, cà ri gà, sườn nướng sốt BBQ, chè, sinh tố, nước ép…), tự tạo thêm 80 thực phẩm và đơn vị `gói`; thêm thử lại khi API trả 429/5xx và phân trang đúng `meta.nextCursor` của `/admin/foods`.
+- Chạy lại trên staging HTTPS: 128 công thức mẫu công bố (34 bữa sáng, 39 bữa trưa, 55 bữa tối; 3 món có ảnh JPEG), 151 thực phẩm (150 toàn cục đang hoạt động), 6 ảnh nguyên liệu giữ nguyên.
+- Lưu ý: worktree có thay đổi song song khác ở `src/app/*`, `src/components/*` (chưa commit). Lần chạy `tsc --noEmit`/Jest đầy đủ hiện lỗi ở `change-password` (thiếu `contentFrame`, 4 test đỏ) không thuộc thay đổi này; không sửa và không đưa các tệp đó vào commit. Commit `7d33cd5` trước đó đã đạt 88 suites / 739 tests.
+
+### 19/12/2026 · Rà soát UI trên iPad, iPhone và Android
+
+- Dùng Stringers Mobile UI Design và bộ token hiện có cho các thành phần chung. Dùng ảnh bìa lớn khi công thức có ảnh. Công thức chưa có ảnh hiển thị dạng hàng ngắn, giữ thao tác mở, yêu thích và sao chép riêng.
+- Đã đi qua năm tab trên iPad mini và Pixel 7. Trên iPad đã mở và đóng sheet tạo danh sách, mở Công thức mẫu và tới lịch tuần. Chụp Trang chủ trên iPhone với cỡ chữ trợ năng và khôi phục cỡ chữ sau khi kiểm.

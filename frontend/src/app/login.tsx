@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
@@ -12,6 +12,7 @@ import { Icon } from '@/components/Icon';
 import { SubHeader } from '@/components/SubHeader';
 import { TextButton } from '@/components/TextButton';
 import { MSG, login, type LoginFailure } from '@/features/auth/login';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -39,7 +40,7 @@ export default function Login() {
   const [email, setEmail] = useState(prefillEmail ?? '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
+  const [remember, setRemember] = useState(Platform.OS !== 'web');
   const [loading, setLoading] = useState(false);
   const [failure, setFailure] = useState<LoginFailure | null>(null);
 
@@ -65,7 +66,7 @@ export default function Login() {
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding">
       <SubHeader title="Đăng nhập" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, contentFrame.form]}>
         {message ? <Banner message={message} /> : notice ? <Banner message={notice} tone="success" /> : null}
         <Field
           label="Email"
@@ -107,7 +108,7 @@ export default function Login() {
             </Pressable>
           }
         />
-        <Checkbox checked={remember} onChange={setRemember} label="Ghi nhớ đăng nhập" disabled={loading} />
+        {Platform.OS !== 'web' ? <Checkbox checked={remember} onChange={setRemember} label="Ghi nhớ đăng nhập" disabled={loading} /> : null}
         <TextButton label="Quên mật khẩu?" onPress={() => router.push('/forgot-password')} />
         <View style={styles.signup}>
           <Text style={styles.signupText}>Chưa có tài khoản?</Text>
