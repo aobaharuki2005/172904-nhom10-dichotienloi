@@ -31,11 +31,11 @@ export function CookingCoach({ recipe, initiallyOpen = false }: { recipe: Cookin
 function CoachModal({ recipe, onClose }: { recipe: CookingScriptInput; onClose: () => void }) {
   const { expanded } = useContentLayout();
   const steps = useMemo(() => buildCookingScript(recipe), [recipe]);
-  const [activeStep, setActiveStep] = useState<number | null>(null);
+  const [visibleSteps, setVisibleSteps] = useState<number[]>([]);
   const [reduced, setReduced] = useState(true);
   const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 55, minimumViewTime: 180 }).current;
   const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: { index?: number; item: CookingStep }[] }) => {
-    setActiveStep(viewableItems.find(({ item }) => item.action)?.index ?? null);
+    setVisibleSteps(viewableItems.flatMap(({ item, index }) => item.action && index !== undefined ? [index] : []));
   }).current;
 
   useEffect(() => {
@@ -56,7 +56,7 @@ function CoachModal({ recipe, onClose }: { recipe: CookingScriptInput; onClose: 
         </View>
         <FlatList
           data={steps}
-          extraData={activeStep}
+          extraData={visibleSteps}
           keyExtractor={(step) => String(step.index)}
           contentContainerStyle={[styles.body, expanded && styles.expandedBody]}
           viewabilityConfig={viewabilityConfig}
@@ -69,7 +69,7 @@ function CoachModal({ recipe, onClose }: { recipe: CookingScriptInput; onClose: 
               <Text style={styles.action}>{step.title}</Text>
               <Text style={styles.text}>{step.original}</Text>
               {step.action ? (
-                <Demo action={step.def} ingredients={step.ingredients} animate={activeStep === index && !reduced} expanded={expanded} />
+                <Demo action={step.def} ingredients={step.ingredients} animate={visibleSteps.includes(index) && !reduced} expanded={expanded} />
               ) : (
                 <View style={styles.warning}>
                   <Text style={styles.action}>Lưu ý an toàn</Text>

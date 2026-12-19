@@ -1072,3 +1072,4 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 - Tham chiếu Stringers v1.13.0 (a15c61f), Mobile UI Design, Craft Floor và Expo/React Native. Giữ nhận diện hiện có và đưa spacing, breakpoint, kích thước vùng chạm vào theme.
 - Expo xuất được bundle web sau khi thêm React Native Web và Metro Runtime theo SDK. Phiên web chỉ lưu trong bộ nhớ. Kiểm được login/profile HTTP qua proxy preview nội bộ; thao tác trình duyệt chưa xác nhận do kênh điều khiển không khả dụng.
 - Đã mở Trang chủ trên iPhone, iPad và Pixel 7 giả lập. Worker staging bỏ ứng viên trùng tên và đã trả hai tên món riêng biệt trong job kiểm tra.
+- Trên iPad, khi hai bước cùng đủ hiển thị, đã xác nhận cả bước rửa và bước cắt rau muống đến pha cuối. Loại ưu tiên một bước giúp clip thứ hai tự phát. Ảnh kiểm tra có trạng thái “Gom phần đã thái”. TypeScript và 739 test frontend đạt.
