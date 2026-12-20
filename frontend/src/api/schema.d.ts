@@ -877,6 +877,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/it4788/v1/spaces/{sid}/knowledge/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tra cứu tri thức nấu ăn và dinh dưỡng
+         * @description Tìm các đoạn tri thức nấu ăn, dinh dưỡng và an toàn thực phẩm đã biên soạn trong không gian. Chỉ thành viên không gian; trả tối đa 20 kết quả, mặc định 5.
+         */
+        get: operations["AI03_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/it4788/v1/spaces/{sid}/meals/{mealId}/cook-preview": {
         parameters: {
             query?: never;
@@ -2348,6 +2368,7 @@ export interface components {
             shelfLives: {
                 [key: string]: number;
             };
+            imageObjectId?: string | null;
         };
         SearchRecipe: {
             /** Format: uuid */
@@ -3136,6 +3157,25 @@ export interface components {
             /** @constant */
             code: 1000;
             data: components["schemas"]["AIRecommendationJob"];
+        };
+        KnowledgeHit: {
+            /** Format: uuid */
+            chunkId: string;
+            slug: string;
+            title: string;
+            category: string;
+            source: string;
+            content: string;
+            score: number;
+        };
+        AI03_getResponse: {
+            /** @constant */
+            code: 1000;
+            data: {
+                query: string;
+                model: string;
+                items: components["schemas"]["KnowledgeHit"][];
+            };
         };
         M06_getResponse: {
             /** @constant */
@@ -6908,6 +6948,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AI02_getResponse"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            413: components["responses"]["Error"];
+            415: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            423: components["responses"]["Error"];
+            426: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            503: components["responses"]["Error"];
+        };
+    };
+    AI03_get: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header: {
+                /**
+                 * @description Phiên bản ứng dụng x.y.z; thấp hơn mức tối thiểu nhận HTTP426.
+                 * @example 1.0.0
+                 */
+                "X-App-Version": components["parameters"]["AppVersion"];
+            };
+            path: {
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    "X-Request-ID"?: string;
+                    "X-Trace-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AI03_getResponse"];
                 };
             };
             400: components["responses"]["Error"];

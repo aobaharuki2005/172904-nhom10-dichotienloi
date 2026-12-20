@@ -5,6 +5,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { Field } from '@/components/Field';
 import { Icon } from '@/components/Icon';
 import { useCatalog, useFoodSuggest } from '@/features/catalog/queries';
+import { FoodSearchOption } from '@/features/catalog/FoodSearchOption';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -68,19 +69,18 @@ export function FoodPickerSheet({ visible, spaceId, initialQuery, onPick, onClos
   return (
     <BottomSheet visible={visible} title="Chọn thực phẩm" subtitle="Danh mục thực phẩm của nhóm" onClose={() => { setQuery(null); onClose(); }}>
       <View style={styles.pickerBody}>
-        <Field label="Tên thực phẩm" value={text} onChangeText={setQuery} placeholder="Ví dụ: Rau muống" />
+        <Field label="Tên thực phẩm" value={text} onChangeText={setQuery} placeholder="Ví dụ: Rau muống" autoCorrect={false} spellCheck={false} autoCapitalize="none" />
         {text.trim().length < 2 ? (
           <Text style={styles.hint}>Nhập ít nhất 2 ký tự để tìm.</Text>
-        ) : suggest.isError ? (
+        ) : suggest.isError && hits.length === 0 ? (
           <Text style={styles.hint}>Không thể kết nối tới máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.</Text>
-        ) : hits.length === 0 && !suggest.isLoading ? (
+        ) : hits.length === 0 && suggest.isLoading ? (
+          <Text accessibilityLiveRegion="polite" style={styles.hint}>Đang tìm thực phẩm…</Text>
+        ) : hits.length === 0 ? (
           <Text style={styles.hint}>Không tìm thấy thực phẩm khớp.</Text>
         ) : (
           hits.map((h) => (
-            <Pressable key={h.id} accessibilityRole="button" accessibilityLabel={h.name} style={styles.hit} onPress={() => { setQuery(null); onPick(h); }}>
-              <Text style={styles.hitName}>{h.name}</Text>
-              <Text style={styles.hitMeta}>{suggestionMeta(h, catalog)}</Text>
-            </Pressable>
+            <FoodSearchOption key={h.id} food={h} subtitle={suggestionMeta(h, catalog)} onPress={() => { setQuery(null); onPick(h); }} />
           ))
         )}
       </View>
@@ -103,7 +103,4 @@ const styles = StyleSheet.create({
   optionText: { fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.black },
   pickerBody: { paddingHorizontal: 16, gap: 8 },
   hint: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04, paddingVertical: 8 },
-  hit: { paddingVertical: 10, gap: 2, borderBottomWidth: 1, borderBottomColor: colors.gray.g02 },
-  hitName: { fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.black },
-  hitMeta: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
 });

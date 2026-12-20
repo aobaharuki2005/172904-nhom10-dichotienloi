@@ -67,6 +67,15 @@ describe('UC11 · B Thêm thực phẩm', () => {
     ));
   });
 
+  it('giữ dấu tiếng Việt trong ô nhập và hiển thị thực phẩm khớp', async () => {
+    await setup();
+    const text = 'Sữa tươi';
+    await fireEvent.changeText(screen.getByLabelText('Thực phẩm *'), text);
+    expect(screen.getByLabelText('Thực phẩm *').props.value).toBe(text);
+    expect(catalogQ.useFoodSuggest).toHaveBeenCalledWith('s1', text);
+    expect(screen.getByRole('button', { name: 'Sữa tươi không đường' })).toBeTruthy();
+  });
+
   it('B4: chọn gợi ý điền đơn vị, vị trí và hạn đề xuất', async () => {
     await setup();
     await fillValid();

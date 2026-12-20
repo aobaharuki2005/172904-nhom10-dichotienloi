@@ -21,6 +21,7 @@ import { addItem, deleteItem, mergedMessage, patchItem, SHOPPING_MSG, validateIt
 import { useShoppingList } from '@/features/shopping/queries';
 import { useToastStore } from '@/state/toast';
 import { contentFrame } from '@/theme/contentLayout';
+import { FoodSearchOption } from '@/features/catalog/FoodSearchOption';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -194,14 +195,12 @@ export default function ShoppingItemAdd() {
                 onChangeText={onNameChange}
                 error={errors.name}
                 placeholder="Ví dụ: Cà chua"
+                autoCorrect={false} spellCheck={false} autoCapitalize="none"
               />
               {showSuggest ? (
                 <View style={styles.suggestCard}>
                   {(suggest.data ?? []).map((s) => (
-                    <Pressable key={s.id} accessibilityRole="button" accessibilityLabel={s.name} style={styles.suggestRow} onPress={() => pickSuggestion(s)}>
-                      <Text style={styles.suggestName}>{s.name}</Text>
-                      <Text style={styles.suggestUnit}>{unitName(catalog.data, s.unitId)}</Text>
-                    </Pressable>
+                    <FoodSearchOption key={s.id} food={s} subtitle={unitName(catalog.data, s.unitId)} onPress={() => pickSuggestion(s)} />
                   ))}
                   <Pressable accessibilityRole="button" accessibilityLabel={`Dùng tên tự do: ${name.trim()}`} style={styles.suggestRow} onPress={pickFreeName}>
                     <Text style={styles.freeName}>Dùng tên tự do: {name.trim()}</Text>
@@ -328,8 +327,6 @@ const styles = StyleSheet.create({
   nameBlock: { gap: 8 },
   suggestCard: { borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 12, backgroundColor: colors.white, overflow: 'hidden' },
   suggestRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 12, paddingVertical: 12 },
-  suggestName: { flex: 1, fontFamily: font.medium, fontSize: 15, lineHeight: 20, color: colors.black },
-  suggestUnit: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },
   freeName: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.green.secondary },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   grow: { flex: 1 },

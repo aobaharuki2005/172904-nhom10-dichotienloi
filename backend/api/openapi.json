@@ -16092,6 +16092,17 @@
               "type": "integer",
               "minimum": 1
             }
+          },
+          "imageObjectId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
