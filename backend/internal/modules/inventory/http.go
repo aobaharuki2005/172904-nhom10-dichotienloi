@@ -101,11 +101,7 @@ func (s *Service) Register(m *http.ServeMux) {
 }
 
 func (s *Service) member(r *http.Request) error {
-	if platform.Current(r).SystemRole == "admin" {
-		return platform.NotFound()
-	}
-	_, err := s.db.RequireMember(r.Context(), s.db.Pool, r.PathValue("sid"), platform.Current(r).UserID)
-	return err
+	return requireMember(r.Context(), s.db, platform.Current(r), r.PathValue("sid"))
 }
 func version(r *http.Request) (int64, error) {
 	text := r.Header.Get("If-Match")
@@ -138,249 +134,62 @@ func (s *Service) getLot(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	if err := s.member(r); err != nil {
-		return err
-	}
-	lot, err := s.lots.Find(r.Context(), s.db.Pool, r.PathValue("sid"), r.PathValue("lotId"))
+	detail, err := s.lots.GetLot(r.Context(), platform.Current(r), r.PathValue("sid"), r.PathValue("lotId"), page)
 	if err != nil {
 		return err
 	}
-	d, err := s.date(lot.ExpiresOn)
-	if err != nil {
-		return err
-	}
-	lot.ExpiryState = ExpiryState(d, s.db.Today(), s.reminderDays(r.Context(), s.db.Pool, platform.Current(r).UserID))
-	movements, err := s.movements.List(r.Context(), s.db.Pool, r.PathValue("sid"), lot, page)
-	if err != nil {
-		return err
-	}
-	next := ""
-	if len(movements) > page.Limit {
-		movements = movements[:page.Limit]
-		last := movements[len(movements)-1]
-		next = page.Next(last.OccurredAt.Format(time.RFC3339Nano), last.ID)
-	}
-	w.Header().Set("ETag", fmt.Sprintf("\"%d\"", lot.Version))
+	w.Header().Set("ETag", fmt.Sprintf("\"%d\"", detail.Lot.Version))
 	platform.WritePage(w, struct {
 		Lot
 		Movements []Movement `json:"movements"`
-	}{lot, movements}, next, s.db.Clock.Now())
+	}{detail.Lot, detail.Movements}, detail.Next, s.db.Clock.Now())
 	return nil
 }
-
-type lotPatch struct {
-	RemainingQuantity *kernel.Quantity `json:"remainingQuantity,omitempty"`
-	RemainingQty      *kernel.Quantity `json:"remainingQty,omitempty"`
-	StorageLocation   *string          `json:"storageLocation,omitempty"`
-	ExpiresOn         *string          `json:"expiresOn,omitempty"`
-	Notes             *string          `json:"notes,omitempty"`
-}
-
 func (s *Service) patchLot(w http.ResponseWriter, r *http.Request) error {
 	var c lotPatch
 	if err := platform.Decode(r, &c); err != nil {
 		return err
 	}
-	if c.RemainingQty != nil {
-		if c.RemainingQuantity != nil && *c.RemainingQuantity != *c.RemainingQty {
-			return platform.Invalid("Lượng còn lại không nhất quán")
-		}
-		c.RemainingQuantity = c.RemainingQty
+	if err := c.normalize(); err != nil {
+		return err
 	}
 	base, err := version(r)
 	if err != nil {
 		return err
 	}
-	sid, uid, id := r.PathValue("sid"), platform.Current(r).UserID, r.PathValue("lotId")
-	var out Lot
-	overwritten := []string{}
-	err = s.db.Tx(r.Context(), func(tx pgx.Tx) error {
-		if _, err := s.db.LockMember(r.Context(), tx, sid, uid); err != nil {
-			return err
-		}
-		lot, err := s.lots.FindForUpdate(r.Context(), tx, sid, id)
-		if err != nil {
-			return err
-		}
-		patch := map[string]any{}
-		if c.StorageLocation != nil {
-			patch["storageLocation"] = *c.StorageLocation
-		}
-		if c.ExpiresOn != nil {
-			patch["expiresOn"] = *c.ExpiresOn
-		}
-		if c.Notes != nil {
-			patch["notes"] = *c.Notes
-		}
-		overwritten, err = s.lots.OverwrittenFields(r.Context(), tx, id, base, lot.Version, patch, map[string]any{"storageLocation": lot.StorageLocation, "expiresOn": lot.ExpiresOn, "notes": lot.Notes})
-		if err != nil {
-			return err
-		}
-		if c.RemainingQuantity != nil {
-			if base != lot.Version {
-				return platform.Conflict()
-			}
-			if err = lot.AdjustRemaining(*c.RemainingQuantity); err != nil {
-				return err
-			}
-		}
-		if c.StorageLocation != nil {
-			if err = lot.ChangeLocation(StorageLocation(*c.StorageLocation)); err != nil {
-				return err
-			}
-		}
-		if c.ExpiresOn != nil {
-			if err = lot.ChangeExpiry(*c.ExpiresOn, s.db.Today()); err != nil {
-				return err
-			}
-		}
-		if c.Notes != nil {
-			if err = lot.ChangeNotes(*c.Notes); err != nil {
-				return err
-			}
-		}
-		factor, oldBase, err := s.lots.BaseStock(r.Context(), tx, sid, id)
-		if err != nil {
-			return err
-		}
-		base, err := lot.RemainingQty.Mul(factor)
-		if err != nil {
-			return platform.Invalid("Lượng không biểu diễn chính xác")
-		}
-		if err = s.lots.Save(r.Context(), tx, sid, lot, base); err != nil {
-			return err
-		}
-		if c.RemainingQuantity != nil && base != oldBase {
-			if err = s.movements.Append(r.Context(), tx, sid, lotMovement{LotID: id, FoodID: lot.FoodID, Kind: "adjust", Quantity: base - oldBase, ActorID: uid, At: s.db.Clock.Now()}); err != nil {
-				return err
-			}
-		}
-		lot.Version++
-		lot.ExpiryState = ExpiryState(mustDate(lot.ExpiresOn), s.db.Today(), s.reminderDays(r.Context(), tx, uid))
-		out = lot
-		return s.db.Activity(r.Context(), tx, sid, uid, "lot.updated", id, out)
-	})
+	lot, overwritten, err := s.lots.UpdateLot(r.Context(), r.PathValue("sid"), platform.Current(r).UserID, r.PathValue("lotId"), base, c)
 	if err != nil {
 		return err
 	}
-	w.Header().Set("ETag", fmt.Sprintf(`"%d"`, out.Version))
+	w.Header().Set("ETag", fmt.Sprintf("\"%d\"", lot.Version))
 	platform.Write(w, 200, struct {
 		Lot
 		OverwrittenFields []string `json:"overwrittenFields"`
-	}{out, overwritten})
+	}{lot, overwritten})
 	return nil
 }
-func mustDate(s string) time.Time { d, _ := time.Parse("2006-01-02", s); return d }
 func (s *Service) consumeLot(w http.ResponseWriter, r *http.Request) error {
-	var c struct {
-		Quantity kernel.Quantity `json:"quantity"`
-		UnitID   string          `json:"unitId"`
-		Strategy string          `json:"strategy"`
-	}
+	var c consumeCommand
 	if err := platform.Decode(r, &c); err != nil {
 		return err
 	}
-	if err := validQuantity(c.Quantity); err != nil {
-		return err
-	}
-	if c.Strategy != "" && c.Strategy != "fefo" && c.Strategy != "lot" {
-		return platform.Invalid("Chiến lược không hợp lệ")
-	}
-	sid, uid, id := r.PathValue("sid"), platform.Current(r).UserID, r.PathValue("lotId")
-	var fid string
-	err := s.db.Tx(r.Context(), func(tx pgx.Tx) error {
-		if _, err := s.db.LockMember(r.Context(), tx, sid, uid); err != nil {
-			return err
-		}
-		var dimension string
-		var err error
-		if fid, dimension, err = s.stock.FoodOf(r.Context(), tx, sid, id); err != nil {
-			return err
-		}
-		food, err := s.catalog.ValidateFood(r.Context(), tx, sid, fid, c.UnitID)
-		if err != nil {
-			return err
-		}
-		if food.Dimension != dimension {
-			return platform.Invalid("BR16: Đơn vị khác nhóm đại lượng")
-		}
-		base, err := c.Quantity.Mul(food.Factor)
-		if err != nil {
-			return platform.Invalid("Không thể quy đổi chính xác")
-		}
-		explicit := ""
-		if c.Strategy == "lot" {
-			explicit = id
-		}
-		if explicit == "" {
-			expiredOnly, err := s.stock.OnlyExpiredLeft(r.Context(), tx, sid, fid, dimension, s.db.Today())
-			if err != nil {
-				return err
-			}
-			if expiredOnly {
-				return platform.Rule("BR15: Cần chọn rõ lô đã hết hạn")
-			}
-		}
-		if err = s.Consume(r.Context(), tx, sid, "", []platform.Consumption{{FoodID: fid, Dimension: dimension, LotID: explicit, Quantity: base, AllowExpired: c.Strategy == "lot"}}); err != nil {
-			return err
-		}
-		return s.db.Activity(r.Context(), tx, sid, uid, "lot.consumed", id, c)
-	})
+	food, err := s.lots.ConsumeLot(r.Context(), r.PathValue("sid"), platform.Current(r).UserID, r.PathValue("lotId"), c)
 	if err != nil {
 		return err
 	}
-	platform.Write(w, 200, map[string]any{"foodId": fid})
+	platform.Write(w, 200, map[string]any{"foodId": food})
 	return nil
 }
 func (s *Service) discardLot(w http.ResponseWriter, r *http.Request) error {
-	var c struct {
-		Quantity kernel.Quantity `json:"quantity"`
-		Reason   string          `json:"reason"`
-	}
+	var c discardCommand
 	if err := platform.Decode(r, &c); err != nil {
 		return err
 	}
-	if err := validQuantity(c.Quantity); err != nil {
-		return err
-	}
-	if strings.TrimSpace(c.Reason) == "" || utf8.RuneCountInString(c.Reason) > 200 {
-		return platform.Invalid("Cần nhập lý do loại bỏ")
-	}
-	sid, uid, id := r.PathValue("sid"), platform.Current(r).UserID, r.PathValue("lotId")
-	var remaining kernel.Quantity
-	var estimatedWasteCost *int64
-	err := s.db.Tx(r.Context(), func(tx pgx.Tx) error {
-		if _, err := s.db.LockMember(r.Context(), tx, sid, uid); err != nil {
-			return err
-		}
-		lot, factor, err := s.lots.LockForDiscard(r.Context(), tx, sid, id)
-		if err != nil {
-			return err
-		}
-		if err := lot.Discard(c.Quantity); err != nil {
-			return err
-		}
-		remaining = lot.RemainingQty
-		base, err := remaining.Mul(factor)
-		if err != nil {
-			return err
-		}
-		delta, err := c.Quantity.Mul(factor)
-		if err != nil {
-			return err
-		}
-		if estimatedWasteCost, err = s.lots.SaveDiscarded(r.Context(), tx, sid, lot, base, delta); err != nil {
-			return err
-		}
-		if err = s.movements.Append(r.Context(), tx, sid, lotMovement{LotID: id, FoodID: lot.FoodID, Kind: "discard", Quantity: delta, Reason: c.Reason, ActorID: uid, At: s.db.Clock.Now()}); err != nil {
-			return err
-		}
-		return s.db.Activity(r.Context(), tx, sid, uid, "lot.discarded", id, c)
-	})
+	remaining, wasteCost, err := s.lots.DiscardLot(r.Context(), r.PathValue("sid"), platform.Current(r).UserID, r.PathValue("lotId"), c)
 	if err != nil {
 		return err
 	}
-	platform.Write(w, 200, map[string]any{"remainingQuantity": remaining, "estimatedWasteCost": estimatedWasteCost})
+	platform.Write(w, 200, map[string]any{"remainingQuantity": remaining, "estimatedWasteCost": wasteCost})
 	return nil
 }
 

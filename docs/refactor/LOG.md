@@ -9,7 +9,7 @@ Claude Code cập nhật bảng này sau mỗi bước (trong cùng commit của
 | R02 | DONE | (commit này) | gofmt, vet, unit 19 đạt, integration 672 đạt (5 package), 0 trượt | Chuỗi `lifecycle` trong JSON và CSDL giữ nguyên. |
 | R03 | DONE | (commit này) | gofmt, vet, unit 22 đạt, integration 675 đạt (5 package), 0 trượt | `cook_preview.go` đổi một dòng sang `fefoStrategy.Plan` vì hàm cờ cũ đã bỏ. |
 | R04 | DONE | (commit này) | gofmt, vet, unit 22 đạt, integration 675 đạt (5 package), 0 trượt | Bốn interface thay vì một (ISP). Bốn câu INSERT biến động gộp một, dữ liệu lưu không đổi. |
-| R05 | | | | |
+| R05 | DONE | (commit này) | gofmt, vet, unit 33 đạt, integration 686 đạt (5 package), 0 trượt | Thêm `lot_service_test.go`: kiểm thử `Consume` bằng repository giả, không cần Postgres. |
 | R06 | | | | |
 | R07 | | | | |
 | R08 | | | | |
