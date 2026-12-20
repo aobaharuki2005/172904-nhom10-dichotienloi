@@ -20,16 +20,17 @@ import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
 import { addWithDuplicates, type DuplicateChoice } from './addMeals';
-import { defaultServings, draftToMealInput, fetchMeals, hasMealErrors, MEAL_MSG, MEAL_SLOT_LABEL, MEAL_SLOTS, slotTitle, validateMeal, type Meal, type MealSlot } from './plan';
+import { defaultServings, draftToMealInput, fetchMeals, hasMealErrors, MEAL_MSG, MEAL_SLOT_LABEL, MEAL_SLOTS, isPlannable, slotTitle, validateMeal, type Meal, type MealSlot } from './plan';
 
 interface Props {
   visible: boolean;
   recipe: { id: string; name: string; mealSlot?: '' | MealSlot } | null;
+  initial?: { date?: string; mealSlot?: MealSlot; servings?: number };
   onClose: () => void;
 }
 
 /** UC18 · 03 Thêm vào lịch (dùng chung cho UC15, UC16, UC18): chọn ngày, bữa, khẩu phần cho một công thức đã biết rồi thêm món Dự kiến (M02). */
-export function AddToPlanSheet({ visible, recipe, onClose }: Props) {
+export function AddToPlanSheet({ visible, recipe, initial, onClose }: Props) {
   const { spaceId, space } = useActiveSpace();
   const detail = useSpaceDetail(space?.kind === 'family' ? space.id : undefined);
   const queryClient = useQueryClient();
@@ -45,9 +46,10 @@ export function AddToPlanSheet({ visible, recipe, onClose }: Props) {
   const members = detail.data?.members.length;
   useEffect(() => {
     if (!visible || !recipe) return;
-    setDateText(formatDate(todayVn()));
-    setSlot(recipe.mealSlot || 'dinner');
-    setServings(defaultServings(space?.kind, members));
+    const today = todayVn();
+    setDateText(formatDate(initial?.date && isPlannable(initial.date, today) ? initial.date : today));
+    setSlot(initial?.mealSlot ?? (recipe.mealSlot || 'dinner'));
+    setServings(initial?.servings ?? defaultServings(space?.kind, members));
     setError(null);
     setBanner(null);
   }, [visible, recipe?.id]);

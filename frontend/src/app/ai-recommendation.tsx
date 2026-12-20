@@ -14,6 +14,12 @@ export default function AIRecommendationScreen() {
   const setSpace = useSpaceStore((state) => state.setSpaceId);
   const userId = useSessionStore((state) => state.session?.userId);
 
+  function activateSpace() {
+    if (!spaceId) return;
+    setSpace(spaceId);
+    if (userId) void rememberSpace(userId, spaceId);
+  }
+
   return (
     <View style={styles.screen}>
       <SubHeader title="Gợi ý bằng AI" />
@@ -22,9 +28,9 @@ export default function AIRecommendationScreen() {
           <AIRecommendations
             spaceId={spaceId}
             jobId={jobId}
+            onActivateSpace={activateSpace}
             onOpen={(id, guide) => {
-              setSpace(spaceId);
-              if (userId) void rememberSpace(userId, spaceId);
+              activateSpace();
               router.push({ pathname: '/recipe-detail', params: { id, ...(guide ? { guide: '1' } : {}) } });
             }}
           />

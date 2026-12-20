@@ -51,12 +51,24 @@ type Item struct {
 	Recipe planning.Recipe `json:"recipe"`
 	Reason string          `json:"reason"`
 }
+type JobContext struct {
+	Date        string `json:"date"`
+	MealSlot    string `json:"mealSlot,omitempty"`
+	Servings    int    `json:"servings"`
+	Preferences string `json:"preferences,omitempty"`
+}
+
+func (in Input) jobContext() *JobContext {
+	return &JobContext{Date: in.Date, MealSlot: in.MealSlot, Servings: in.Servings, Preferences: in.Preferences}
+}
+
 type Job struct {
-	ID        string    `json:"jobId"`
-	Status    string    `json:"status"`
-	ExpiresAt time.Time `json:"expiresAt"`
-	Items     []Item    `json:"items"`
-	ErrorCode string    `json:"errorCode,omitempty"`
+	Context   *JobContext `json:"context,omitempty"`
+	ID        string      `json:"jobId"`
+	Status    string      `json:"status"`
+	ExpiresAt time.Time   `json:"expiresAt"`
+	Items     []Item      `json:"items"`
+	ErrorCode string      `json:"errorCode,omitempty"`
 }
 type storedChoice struct {
 	RecipeID string `json:"recipeId"`
@@ -123,6 +135,7 @@ func (s *Service) Request(ctx context.Context, user, sid string, in Input) (Job,
 		if err != nil {
 			return err
 		}
+		out.Context = in.jobContext()
 		out.ExpiresAt = now.Add(24 * time.Hour)
 		if _, err = tx.Exec(ctx, "INSERT INTO mealplan.ai_jobs(id,space_id,requested_by,input,created_at,expires_at) VALUES($1,$2,$3,$4,$5,$6)", out.ID, sid, user, raw, now, out.ExpiresAt); err != nil {
 			return err
@@ -154,15 +167,16 @@ func (s *Service) Get(ctx context.Context, user, sid, id string) (Job, error) {
 		if !s.db.Clock.Now().Before(out.ExpiresAt) {
 			return platform.NotFound()
 		}
+		var in Input
+		if err = json.Unmarshal(input, &in); err != nil {
+			return err
+		}
+		out.Context = in.jobContext()
 		if out.Status != "ready" {
 			return nil
 		}
 		var saved []storedChoice
-		var in Input
 		if err = json.Unmarshal(result, &saved); err != nil {
-			return err
-		}
-		if err = json.Unmarshal(input, &in); err != nil {
 			return err
 		}
 		for _, choice := range saved {

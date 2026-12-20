@@ -15463,6 +15463,37 @@
           "reason"
         ]
       },
+      "AIRecommendationContext": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "mealSlot": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner"
+            ]
+          },
+          "servings": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "preferences": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "servings"
+        ]
+      },
       "AIRecommendationJob": {
         "type": "object",
         "properties": {
@@ -15488,6 +15519,9 @@
               "$ref": "#/components/schemas/AIRecommendationItem"
             },
             "maxItems": 10
+          },
+          "context": {
+            "$ref": "#/components/schemas/AIRecommendationContext"
           },
           "errorCode": {
             "type": "string",

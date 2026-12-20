@@ -75,7 +75,7 @@ export function MissingSheet({ visible, recipe, servings, names, allowPantryImpo
         const why = optional ? 'Tùy chọn, không chọn sẵn' : stateOf(l.foodId) === 'none' ? 'Không có trong tủ' : 'Trong tủ không đủ';
         return { foodId: l.foodId, unitId: l.unitId, name: l.name, optional, quantity: qty, checked: !optional, hint: `Cần mua ${formatQuantity(Number(qty))} ${unit} · ${why}` };
       });
-      const unresolved = recipe.ingredients.filter((i, idx) => views[idx].state === 'unknown').map((i) => names[i.foodId] ?? '').filter(Boolean);
+      const unresolved = recipe.ingredients.filter((i, idx) => views[idx].state === 'unknown').map((i) => i.foodId);
       setLines(next);
       setUnknown(unresolved);
       setState('ready');
@@ -172,11 +172,11 @@ export function MissingSheet({ visible, recipe, servings, names, allowPantryImpo
                   </View>
                 </View>
               ))}
-              {unknown.map((n) => (
-                <View key={n} style={styles.row}>
+              {unknown.map((id) => (
+                <View key={id} style={styles.row}>
                   <View style={[styles.box, styles.boxOff]} />
                   <View style={styles.texts}>
-                    <Text style={[styles.name, styles.muted]}>{n}</Text>
+                    <Text style={[styles.name, styles.muted]}>{names[id] ?? 'Nguyên liệu chưa xác định'}</Text>
                     <Text style={styles.sub}>Chưa xác định được lượng thiếu (đơn vị không quy đổi được)</Text>
                   </View>
                 </View>

@@ -9,11 +9,19 @@ import { Dialog } from '@/components/Dialog';
 import { Field } from '@/components/Field';
 import { MediaImage } from '@/components/MediaImage';
 import { Pill } from '@/components/Pill';
+import { StatusChip } from '@/components/StatusChip';
+import { useCatalog, useFoodDirectory } from '@/features/catalog/queries';
+import { MissingSheet } from '@/features/recipes/MissingSheet';
+import { ingredientViews, missingCount } from '@/features/recipes/recipes';
+import { formatDate } from '@/features/shared/format';
 import { TextButton } from '@/components/TextButton';
 import { failureMessage } from '@/features/shared/messages';
 import { colors } from '@/theme/colors';
 import { contentLayout } from '@/theme/contentLayout';
 import { font } from '@/theme/typography';
+
+import { AddToPlanSheet } from './AddToPlanSheet';
+import { MEAL_SLOT_LABEL } from './plan';
 
 type Job = Schemas['AIRecommendationJob'];
 type Input = Omit<Schemas['AIRecommendationInput'], 'limit' | 'preferences'>;
@@ -21,8 +29,7 @@ type Input = Omit<Schemas['AIRecommendationInput'], 'limit' | 'preferences'>;
 type Props = {
   spaceId: string;
   onOpen: (recipeId: string, guide?: true) => void;
-  onReviewIngredients?: (recipe: Job['items'][number]['recipe']) => void;
-  onAddToPlan?: (recipe: Job['items'][number]['recipe']) => void;
+  onActivateSpace?: () => void;
 } & (
   | { input: Input; draft: { text: string; onChange: (text: string) => void }; jobId?: never }
   | { jobId: string; input?: never; draft?: never }
@@ -38,14 +45,18 @@ const preferences = [
 function requestMessage(error: Error) {
   if (error instanceof ApiError) {
     if (error.status === 503) return 'Gợi ý AI hiện chưa khả dụng.';
-    if (error.status === 429) return 'Đã đạt giới hạn yêu cầu AI. Vui lòng thử lại sau.';
+    if (error.status === 429 && error.code === 2003) return 'Đã hết lượt gợi ý AI hôm nay. Bạn vẫn có thể xem gợi ý từ tủ lạnh.';
   }
   return failureMessage(error);
 }
 
-export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onAddToPlan, onReviewIngredients }: Props) {
+export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActivateSpace }: Props) {
   const userId = useSessionStore((state) => state.session?.userId);
   const [confirm, setConfirm] = useState(false);
+  const [ingredientRecipe, setIngredientRecipe] = useState<Job['items'][number]['recipe'] | null>(null);
+  const [planRecipe, setPlanRecipe] = useState<Job['items'][number]['recipe'] | null>(null);
+  const catalog = useCatalog().data;
+  const directory = useFoodDirectory(ingredientRecipe ? spaceId : null).data;
   const pendingRequest = useRef<{ payload: string; key: string } | null>(null);
   const sending = useRef(false);
   const path = `/spaces/${spaceId}/ai-recommendations`;
@@ -87,7 +98,17 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onAddT
 
   const job = check.data ?? initial;
   const waiting = create.isPending || check.isLoading || (job?.status === 'pending' && !check.isError);
-  const submittedPreferences = create.variables?.body.preferences;
+  const context = job?.context ?? create.variables?.body;
+  const contextLabel = context ? [
+    context.date ? formatDate(context.date) : '',
+    context.mealSlot ? MEAL_SLOT_LABEL[context.mealSlot] : '',
+    `${context.servings} khẩu phần`,
+  ].filter(Boolean).join(' · ') : '';
+  const submittedPreferences = context?.preferences;
+  const resume = (setRecipe: typeof setPlanRecipe, recipe: Job['items'][number]['recipe']) => {
+    onActivateSpace?.();
+    setRecipe(recipe);
+  };
   const missing = check.error instanceof ApiError && check.error.status === 404;
 
   return (
@@ -155,36 +176,57 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onAddT
       {!check.isError && job?.status === 'ready' ? (
         <>
           <Text accessibilityRole="header" style={styles.name}>Gợi ý từ AI</Text>
+          {contextLabel ? <Text style={styles.detail}>{contextLabel}</Text> : null}
           {submittedPreferences ? <Text style={styles.detail}>Theo yêu cầu đã gửi · {submittedPreferences}</Text> : null}
           {job.items.length === 0 ? <Text style={styles.detail}>Chưa có công thức phù hợp để gợi ý.</Text> : null}
-          {job.items.map(({ recipe, reason }) => (
-            <View key={recipe.id} style={styles.result}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Gợi ý AI: ${recipe.name}`}
-                accessibilityHint="Mở chi tiết công thức"
-                style={styles.recipeHeader}
-                onPress={() => onOpen(recipe.id)}
-              >
-                <MediaImage objectId={recipe.imageObjectId} style={styles.photo} />
-                <View style={styles.grow}>
-                  <Text style={styles.name}>{recipe.name}</Text>
-                  {recipe.cookMinutes > 0 ? <Text style={styles.detail}>{recipe.cookMinutes} phút</Text> : null}
+          {job.items.map(({ recipe, reason }) => {
+            const views = ingredientViews(recipe, catalog);
+            const shortage = missingCount(views);
+            const complete = views.some((view) => !view.optional) && views.every((view) => view.optional || view.state === 'enough');
+            return (
+              <View key={recipe.id} style={styles.result}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Gợi ý AI: ${recipe.name}`}
+                  accessibilityHint="Mở chi tiết công thức"
+                  style={styles.recipeHeader}
+                  onPress={() => onOpen(recipe.id)}
+                >
+                  <MediaImage objectId={recipe.imageObjectId} style={styles.photo} />
+                  <View style={styles.grow}>
+                    <Text style={styles.name}>{recipe.name}</Text>
+                    {recipe.cookMinutes > 0 ? <Text style={styles.detail}>{recipe.cookMinutes} phút</Text> : null}
+                  </View>
+                </Pressable>
+                {shortage > 0 ? <StatusChip label={`Thiếu ${shortage} nguyên liệu`} tone="amber" /> : complete ? <StatusChip label="Đủ nguyên liệu" tone="green" /> : null}
+                <Text style={styles.detail}>{reason}</Text>
+                <View style={styles.actions}>
+                  <TextButton label="Xem cách nấu" accessibilityLabel={`Xem cách nấu: ${recipe.name}`} onPress={() => onOpen(recipe.id, true)} />
+                  <TextButton label="Kiểm tra nguyên liệu thiếu" accessibilityLabel={`Kiểm tra nguyên liệu thiếu: ${recipe.name}`} onPress={() => resume(setIngredientRecipe, recipe)} />
+                  <TextButton label="Thêm vào lịch" accessibilityLabel={`Thêm món AI vào lịch: ${recipe.name}`} onPress={() => resume(setPlanRecipe, recipe)} />
                 </View>
-              </Pressable>
-              <Text style={styles.detail}>{reason}</Text>
-              <View style={styles.actions}>
-                <TextButton label="Xem cách nấu" accessibilityLabel={`Xem cách nấu: ${recipe.name}`} onPress={() => onOpen(recipe.id, true)} />
-                {onReviewIngredients ? (
-                  <TextButton label="Kiểm tra nguyên liệu thiếu" accessibilityLabel={`Kiểm tra nguyên liệu thiếu: ${recipe.name}`} onPress={() => onReviewIngredients(recipe)} />
-                ) : null}
-                {onAddToPlan ? (
-                  <TextButton label="Thêm vào lịch" accessibilityLabel={`Thêm món AI vào lịch: ${recipe.name}`} onPress={() => onAddToPlan(recipe)} />
-                ) : null}
               </View>
-            </View>
-          ))}
+            );
+          })}
         </>
+      ) : null}
+      {ingredientRecipe ? (
+        <MissingSheet
+          visible
+          recipe={ingredientRecipe}
+          servings={context?.servings ?? ingredientRecipe.servings}
+          names={Object.fromEntries(Object.entries(directory ?? {}).map(([id, food]) => [id, food.name]))}
+          allowPantryImport
+          onClose={() => setIngredientRecipe(null)}
+        />
+      ) : null}
+      {planRecipe ? (
+        <AddToPlanSheet
+          visible
+          recipe={planRecipe}
+          initial={{ date: context?.date, mealSlot: context?.mealSlot, servings: context?.servings }}
+          onClose={() => setPlanRecipe(null)}
+        />
       ) : null}
     </View>
   );

@@ -172,7 +172,9 @@ func TestAIWorkerUsesAliasesRevalidatesRecipesAndReplaysCompletion(t *testing.T)
 		return []Choice{{Key: "r02", Reason: "Ưu tiên món dễ nấu"}, {Key: "r01", Reason: "Tận dụng thực phẩm"}}, nil
 	}))
 	ctx := context.Background()
-	job, err := s.Request(ctx, user, sid, aiInput(db))
+	in := aiInput(db)
+	in.Preferences = "  uu tien ca  "
+	job, err := s.Request(ctx, user, sid, in)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -189,6 +191,9 @@ func TestAIWorkerUsesAliasesRevalidatesRecipesAndReplaysCompletion(t *testing.T)
 	}
 	if out.Status != "ready" || len(out.Items) != 2 || out.Items[0].Recipe.ID != ids[1] || calls.Load() != 1 {
 		t.Fatalf("result %+v calls%d", out, calls.Load())
+	}
+	if job.Context == nil || out.Context == nil || *job.Context != *out.Context || out.Context.Servings != in.Servings || out.Context.Preferences != "uu tien ca" {
+		t.Fatalf("job context changed across request and retrieval: create=%+v get=%+v", job.Context, out.Context)
 	}
 	var notices int
 	if err = db.Pool.QueryRow(ctx, "SELECT count(*) FROM river_job WHERE args->>'event'='notification'").Scan(&notices); err != nil {

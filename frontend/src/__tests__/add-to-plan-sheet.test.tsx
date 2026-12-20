@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -18,9 +19,9 @@ const home = jest.requireMock('@/features/home/queries');
 const groups = jest.requireMock('@/features/groups/queries');
 const metrics = { frame: { x: 0, y: 0, width: 375, height: 812 }, insets: { top: 44, left: 0, right: 0, bottom: 34 } };
 
-async function setup(recipe: any = { id: 'r1', name: 'Canh chua cá lóc' }) {
+async function setup(recipe: any = { id: 'r1', name: 'Canh chua cá lóc' }, initial?: ComponentProps<typeof AddToPlanSheet>['initial']) {
   const onClose = jest.fn();
-  await render(<SafeAreaProvider initialMetrics={metrics}><QueryClientProvider client={new QueryClient()}><AddToPlanSheet visible recipe={recipe} onClose={onClose} /></QueryClientProvider></SafeAreaProvider>);
+  await render(<SafeAreaProvider initialMetrics={metrics}><QueryClientProvider client={new QueryClient()}><AddToPlanSheet visible recipe={recipe} initial={initial} onClose={onClose} /></QueryClientProvider></SafeAreaProvider>);
   return { onClose };
 }
 
@@ -48,6 +49,14 @@ describe('UC18 · 03 Thêm vào lịch (sheet dùng chung)', () => {
     await setup({ id: 'r1', name: 'Bánh mì', mealSlot: 'breakfast' });
     expect(screen.getByRole('button', { name: 'Sáng' }).props.accessibilityState.selected).toBe(true);
     expect(screen.getByText('1')).toBeTruthy();
+  });
+
+  it('giữ ngày, bữa và khẩu phần đã dùng để gợi ý bằng AI', async () => {
+    await setup(undefined, { date: '2025-12-09', mealSlot: 'lunch', servings: 2 });
+    expect(screen.getByLabelText('Ngày').props.value).toBe('09/12/2025');
+    expect(screen.getByRole('button', { name: 'Trưa' }).props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByRole('button', { name: 'Thêm' }));
+    await waitFor(() => expect(plan.addMeal).toHaveBeenCalledWith('s1', { recipeId: 'r1', date: '2025-12-09', mealSlot: 'lunch', servings: 2 }));
   });
 
   it('thêm thành công: gửi M02, MSG10, đóng sheet và mở tab Kế hoạch', async () => {
