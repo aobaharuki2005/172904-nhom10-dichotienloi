@@ -142,8 +142,8 @@ export async function fetchMeals(spaceId: string, from: string, to: string): Pro
   return out;
 }
 
-export async function addMeal(spaceId: string, input: NewMeal): Promise<Meal> {
-  return (await api.request<Meal>({ method: 'POST', path: `/spaces/${spaceId}/meals`, body: input, idempotencyKey: newIdempotencyKey() })).data;
+export async function addMeal(spaceId: string, input: NewMeal, idempotencyKey = newIdempotencyKey()): Promise<Meal> {
+  return (await api.request<Meal>({ method: 'POST', path: `/spaces/${spaceId}/meals`, body: input, idempotencyKey })).data;
 }
 
 /** Thêm nhiều món vào cùng một bữa (UC17 · A2, chọn nhiều); lỗi đầu tiên được ném ra, kèm số món đã thêm được ở `added`. */

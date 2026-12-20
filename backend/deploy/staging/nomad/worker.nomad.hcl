@@ -40,8 +40,6 @@ job "dicho-worker" {
         MEDIA_BUCKET        = "media"
         EXPORT_BUCKET       = "exports"
         INVITE_BASE_URL     = "https://dicho.localhost"
-        SMTP_ADDR           = "127.0.0.1:51125"
-        SMTP_FROM           = "sender@example.test"
         AI_PROVIDER         = "gemini"
         GEMINI_MODEL        = "gemini-3.1-flash-lite"
         TRUSTED_PROXIES     = "127.0.0.1/32"
@@ -57,6 +55,10 @@ DATABASE_URL={{ key "dicho/runtime/database_url" }}
 REDIS_URL={{ key "dicho/runtime/redis_url" }}
 S3_ACCESS_KEY={{ key "dicho/runtime/s3_access_key" }}
 S3_SECRET_KEY={{ key "dicho/runtime/s3_secret_key" }}
+SMTP_ADDR={{ keyOrDefault "dicho/runtime/smtp_addr" "127.0.0.1:51125" | toJSON }}
+SMTP_FROM={{ keyOrDefault "dicho/runtime/smtp_from" "sender@example.test" | toJSON }}
+SMTP_USER={{ keyOrDefault "dicho/runtime/smtp_user" "" | toJSON }}
+SMTP_PASSWORD={{ keyOrDefault "dicho/runtime/smtp_password" "" | toJSON }}
 EOF
         destination = "local/secrets/runtime.env"
         env         = true

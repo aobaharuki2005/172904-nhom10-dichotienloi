@@ -57,11 +57,11 @@ export default function RecipeSuggestionsScreen() {
 
   const open = (id: string, guide?: true) => router.push({ pathname: '/recipe-detail', params: { id, ...(guide ? { guide: '1' } : {}) } });
 
-  async function openMissing(item: Recipe) {
+  async function openMissing(recipeId: string, servings: number) {
     if (!spaceId) return;
     try {
-      const full = await fetchRecipe(spaceId, item.id, active.servings);
-      setMissing({ recipe: full, servings: active.servings });
+      const full = await fetchRecipe(spaceId, recipeId, servings);
+      setMissing({ recipe: full, servings });
     } catch (e) {
       useToastStore.getState().show(failureMessage(e));
     }
@@ -70,7 +70,7 @@ export default function RecipeSuggestionsScreen() {
   const ingredientNames = (r: Recipe) => r.ingredients.slice(0, 3).map((i) => directory?.[i.foodId]?.name).filter(Boolean).join(', ');
   const names = Object.fromEntries(Object.entries(directory ?? {}).map(([k, v]) => [k, v.name]));
 
-  const aiComposer = spaceId && (query.data?.items.length || (mode === 'emptyPantry' && templates.data?.length)) ? (
+  const aiComposer = spaceId && query.data && (mode !== 'emptyPantry' || !!templates.data?.length) ? (
     <AIRecommendations
       key={JSON.stringify([spaceId, params.date, active.mealSlot, active.servings])}
       spaceId={spaceId}
@@ -80,6 +80,8 @@ export default function RecipeSuggestionsScreen() {
         onChange: (text) => setAiDraft({ spaceId, text }),
       }}
       onOpen={open}
+      onAddToPlan={(recipe) => setPlanRecipe(recipe)}
+      onAddMissing={(recipeId, servings) => void openMissing(recipeId, servings)}
     />
   ) : null;
 
@@ -99,7 +101,7 @@ export default function RecipeSuggestionsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={[styles.body, expanded && styles.expandedBody]} keyboardShouldPersistTaps="handled">
-        {mode !== 'emptyPantry' ? <Pill label={filterLabel(active)} selected style={styles.filterPill} /> : null}
+        <Pill label={filterLabel(active)} selected style={styles.filterPill} onPress={() => setFiltering(true)} />
         {query.isLoading ? (
           <ActivityIndicator style={styles.loading} color={colors.green.primary} />
         ) : query.isError ? (
@@ -140,7 +142,7 @@ export default function RecipeSuggestionsScreen() {
                     variant={mode === 'belowThreshold' ? 'shortage' : 'normal'}
                     onOpen={() => open(item.recipe.id)}
                     onAddToPlan={() => setPlanRecipe(item.recipe)}
-                    onAddMissing={() => void openMissing(item.recipe)}
+                    onAddMissing={() => void openMissing(item.recipe.id, active.servings)}
                   />
                 ))}
               </View>

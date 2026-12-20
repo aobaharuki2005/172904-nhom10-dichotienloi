@@ -7,7 +7,7 @@ import { colors } from '@/theme/colors';
 import { contentLayout } from '@/theme/contentLayout';
 import { font } from '@/theme/typography';
 
-import { expiringChip, missingLabel, suggestionLabel, suggestionMeta, type SuggestedRecipe } from './suggestions';
+import { expiringChip, missingLabel, referenceCostLabel, suggestionLabel, suggestionMeta, type SuggestedRecipe } from './suggestions';
 
 interface Props {
   item: Pick<SuggestedRecipe, 'recipe' | 'missing' | 'expiringUsed'>;
@@ -36,6 +36,7 @@ export function SuggestionCard({ item, variant, onOpen, onAddToPlan, onAddMissin
         <StatusChip label={label} tone={enough ? 'green' : 'amber'} />
         {variant === 'normal' ? item.expiringUsed.map((f) => <StatusChip key={f.foodId} label={expiringChip(f)} tone="amber" />) : null}
       </View>
+      {item.recipe.estimatedCost ? <Text style={styles.cost}>{referenceCostLabel(item.recipe.estimatedCost)}</Text> : null}
       <View style={styles.actions}>
         {variant === 'normal' ? (
           <>
@@ -65,6 +66,7 @@ const styles = StyleSheet.create({
   name: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },
   meta: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 12, paddingBottom: 12 },
+  cost: { paddingHorizontal: 12, paddingBottom: 12, fontFamily: font.medium, fontSize: 13, lineHeight: 18, color: colors.green.dark },
   actions: { flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingBottom: 12 },
   button: { flex: 1, minHeight: contentLayout.touchTarget, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 100 },
   filled: { backgroundColor: colors.gray.g01 },

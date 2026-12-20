@@ -49,7 +49,7 @@ func (p *gemini) Recommend(ctx context.Context, prompt Prompt) ([]Choice, error)
 		"generationConfig": map[string]any{
 			"responseMimeType":   "application/json",
 			"responseJsonSchema": choiceSchema(prompt),
-			"maxOutputTokens":    4096,
+			"maxOutputTokens":    8192,
 		},
 	})
 	if err != nil {

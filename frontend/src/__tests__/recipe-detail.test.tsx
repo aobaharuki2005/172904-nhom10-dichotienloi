@@ -9,6 +9,7 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn(), ca
 jest.mock('@/features/home/queries', () => ({ useActiveSpace: jest.fn() }));
 jest.mock('@/features/catalog/queries', () => ({ useCatalog: jest.fn(), useFoodDirectory: jest.fn() }));
 jest.mock('@/features/fridge/queries', () => ({ useExpiringLots: jest.fn() }));
+jest.mock('@/features/plan/plan', () => ({ ...jest.requireActual('@/features/plan/plan'), addMeal: jest.fn().mockResolvedValue({ id: 'today-meal' }) }));
 jest.mock('@/features/plan/queries', () => ({ useMeals: jest.fn() }));
 jest.mock('@/features/plan/AddToPlanSheet', () => {
   const { Text } = require('react-native');
@@ -102,10 +103,13 @@ describe('UC16 · 01 Chi tiết công thức', () => {
     expect(screen.getByText('SHEET_OPEN')).toBeTruthy();
   });
 
-  it('UC19: "Đã nấu" khóa khi chưa có món Dự kiến hôm nay hoặc đã qua dùng công thức này', async () => {
-    await setup(recipe(), [{ id: 'f', recipeId: 'r1', status: 'planned', date: '2025-12-09', mealSlot: 'dinner', servings: 2 }, { id: 'x', recipeId: 'r1', status: 'cooked', date: '2025-12-08', mealSlot: 'lunch', servings: 2 }]);
-    expect(screen.getByRole('button', { name: 'Đã nấu' }).props.accessibilityState.disabled).toBe(true);
-    expect(screen.getByText(/Chưa có bữa Dự kiến từ hôm nay trở về trước/)).toBeTruthy();
+  it('UC19: tạo món hôm nay để xác nhận khi chưa có món trong lịch', async () => {
+    await setup(recipe(), [{ id: 'f', recipeId: 'r1', status: 'planned', date: '2025-12-09', mealSlot: 'dinner', servings: 2 }]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Đã nấu' }));
+    expect(screen.getByText('Xác nhận món nấu hôm nay?')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tiếp tục' }));
+    expect(jest.requireMock('@/features/plan/plan').addMeal).toHaveBeenCalledWith('s1', { recipeId: 'r1', date: '2025-12-08', mealSlot: 'lunch', servings: 2 }, expect.any(String));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/cook', params: { mealId: 'today-meal' } });
   });
 
   it('UC19: một món nấu được thì mở thẳng màn xác nhận; nhiều món thì chọn món trước', async () => {
@@ -143,6 +147,23 @@ describe('UC16 · 01 Chi tiết công thức', () => {
     await fireEvent.press(screen.getAllByRole('button', { name: 'Xóa' }).at(-1)!);
     await waitFor(() => expect(rc.deleteRecipe).toHaveBeenCalledWith('s1', 'r1'));
     expect(router.back).toHaveBeenCalled();
+  });
+
+  it('hiện chi phí tham khảo mỗi phần, tổng cho khẩu phần và ghi rõ thiếu giá', async () => {
+    await setup(recipe({ estimatedCost: { total: 84000, perServing: 28000, pricedLines: 3, totalLines: 4, source: 'reference-vn-market' } }));
+    expect(screen.getByText('Ước tính 28.000 ₫/phần · 84.000 ₫ cho 2 khẩu phần')).toBeTruthy();
+    expect(screen.getByText('Giá tham khảo theo bảng giá nội bộ, không phải giá thực tế. Đã tính 3/4 nguyên liệu có giá.')).toBeTruthy();
+  });
+
+  it('đủ giá thì không hiện ghi chú thiếu giá; API không trả ước tính thì không hiện khối chi phí', async () => {
+    await setup(recipe({ estimatedCost: { total: 50000, perServing: 25000, pricedLines: 2, totalLines: 2, source: 'reference-vn-market' } }));
+    expect(screen.getByText('Ước tính 25.000 ₫/phần · 50.000 ₫ cho 2 khẩu phần')).toBeTruthy();
+    expect(screen.getByText('Giá tham khảo theo bảng giá nội bộ, không phải giá thực tế.')).toBeTruthy();
+  });
+
+  it('API không trả ước tính thì không hiện khối chi phí', async () => {
+    await setup();
+    expect(screen.queryByText(/Ước tính/)).toBeNull();
   });
 
   it('E02b công thức mẫu: không có menu ⋮, có Sao chép thành bản riêng', async () => {

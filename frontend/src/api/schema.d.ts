@@ -1969,6 +1969,16 @@ export interface components {
             /** @enum {string} */
             dimension: "mass" | "volume" | "count";
         };
+        /** @description Ước tính chi phí nguyên liệu theo bảng giá bán lẻ tham khảo tại Việt Nam (không phải giá trực tiếp từ cửa hàng). pricedLines/totalLines cho biết số dòng nguyên liệu có giá trong bảng. */
+        CostEstimate: {
+            /** Format: int64 */
+            total: number;
+            /** Format: int64 */
+            perServing: number;
+            pricedLines: number;
+            totalLines: number;
+            source: string;
+        };
         Recipe: {
             /** Format: uuid */
             id: string;
@@ -1987,6 +1997,7 @@ export interface components {
             status: "draft" | "published" | "hidden";
             version: number;
             comparison?: components["schemas"]["Comparison"][];
+            estimatedCost?: components["schemas"]["CostEstimate"];
         };
         TemplateInput: {
             id?: components["schemas"]["ClientResourceID"];
@@ -2204,10 +2215,14 @@ export interface components {
             expiringOnly?: boolean;
             /** @description Yêu cầu tùy chọn để xếp hạng các công thức có sẵn. */
             preferences?: string;
+            /** @description Ngân sách tham khảo mỗi phần (VND/khẩu phần); 0 hoặc bỏ qua là không giới hạn. Dùng để xếp hạng theo chi phí ước tính, không phải giá thực tế. */
+            budgetPerServing?: number;
         };
         AIRecommendationItem: {
             recipe: components["schemas"]["Recipe"];
             reason: string;
+            missing: components["schemas"]["SuggestedFood"][];
+            expiringUsed: components["schemas"]["SuggestedFood"][];
         };
         AIRecommendationContext: {
             /** Format: date */
@@ -2224,8 +2239,15 @@ export interface components {
             status: "pending" | "ready" | "failed";
             /** Format: date-time */
             expiresAt: string;
+            servings: number;
+            /** @description Ngân sách mỗi phần đã chọn (VND/khẩu phần); vắng mặt nghĩa là không giới hạn hoặc job cũ. */
+            budgetPerServing?: number;
             items: components["schemas"]["AIRecommendationItem"][];
             context?: components["schemas"]["AIRecommendationContext"];
+            draft?: {
+                recipe: components["schemas"]["RecipeInput"];
+                reason: string;
+            };
             /** @enum {string} */
             errorCode?: "provider_unavailable" | "provider_rejected" | "invalid_response" | "access_revoked" | "expired" | "invalid_request";
         };

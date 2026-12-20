@@ -68,6 +68,33 @@ Nguồn API key Gemini khi provisioning:
 nên **xoay key mới sau khi xong việc staging** rồi cập nhật lại file này và
 chạy lại `deploy.sh` (hoặc cập nhật KV `dicho/runtime/gemini_api_key`).
 
+## Gửi thư từ staging
+
+Mặc định API và worker dùng Mailpit tại `127.0.0.1:51125`. Để gửi thư ra
+ngoài, đặt bốn khóa Consul `dicho/runtime/smtp_addr`,
+`dicho/runtime/smtp_from`, `dicho/runtime/smtp_user` và
+`dicho/runtime/smtp_password`. Gmail dùng `smtp.gmail.com:587` với STARTTLS,
+địa chỉ gửi được Gmail cho phép và mật khẩu ứng dụng của tài khoản gửi.
+Giữ mật khẩu trong Consul, cấp qua tệp cấu hình quyền đọc hạn chế hoặc stdin.
+Template Nomad ghi biến môi trường vào tệp quyền `0600` và khởi động lại tác vụ
+khi cấu hình thay đổi. Worker gửi thư xác thực, đặt lại mật khẩu và thông báo
+tài khoản qua cùng bộ mẫu HTML có bản văn bản thuần.
+
+## Chạy bản dev trên iPhone khi đổi mạng
+
+Trên máy Mac đã được cấu hình cho demo, dừng Terminal Metro cũ bằng
+`Ctrl+C` rồi chạy:
+
+```bash
+~/.local/share/dicho-dev/iphone-lan/demo.sh
+```
+
+Lệnh kiểm tra VM, lấy IP LAN hiện tại, cấp lại chứng chỉ gateway cho IP mới
+bằng cùng CA và chạy Metro. Mở bản dev trên iPhone rồi quét QR mới trong
+Terminal. iPhone và Mac cần ở cùng mạng có thể liên lạc với nhau. Nếu iPhone
+đã tin cậy CA demo thì có thể dùng lại chứng chỉ gốc. Khi vừa đổi biểu tượng,
+cần cài lại bản native để biểu tượng ngoài màn hình chính được cập nhật.
+
 ## Tri thức nấu ăn (RAG)
 
 API tự đồng bộ corpus tiếng Việt nhúng trong binary (`internal/modules/knowledge/data/corpus.json`, 10 tài liệu) vào schema `knowledge` khi khởi động; worker chỉ kiểm tra và bỏ qua tài liệu đã có cùng checksum. Mặc định dùng embedder cục bộ xác định (`KNOWLEDGE_EMBED_PROVIDER=local`, `local-hash-v1`, 768 chiều) nên không cần thêm secret hay dịch vụ ngoài.

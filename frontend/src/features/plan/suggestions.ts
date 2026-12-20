@@ -1,6 +1,7 @@
 import { api, isApiError } from '@/api';
 import type { Recipe } from '@/features/recipes/recipes';
 import { expiryPhrase } from '@/features/fridge/fridge';
+import { formatVnd } from '@/features/shared/format';
 
 import type { MealSlot } from './plan';
 
@@ -94,6 +95,56 @@ export function expiringChip(f: SuggestedFood): string {
 export function missingLabel(item: Pick<SuggestedRecipe, 'missing'>): string {
   const base = suggestionLabel(item);
   return item.missing.length === 1 ? `${base}: ${item.missing[0].name}` : base;
+}
+
+/** Giới hạn ký tự backend chấp nhận cho yêu cầu AI. */
+export const AI_PREFERENCE_LIMIT = 300;
+
+/** Ngân sách mỗi phần gợi ý sẵn (VND); 0 là không giới hạn. */
+export const AI_BUDGET_OPTIONS = [
+  { value: 0, label: 'Không giới hạn' },
+  { value: 30000, label: '30.000 ₫' },
+  { value: 50000, label: '50.000 ₫' },
+  { value: 80000, label: '80.000 ₫' },
+  { value: 100000, label: '100.000 ₫' },
+] as const;
+
+export interface CostSummary {
+  perServing: number;
+  pricedLines: number;
+  totalLines: number;
+}
+
+export interface BudgetStatus {
+  label: string;
+  tone: 'green' | 'gray' | 'amber';
+}
+
+/** Dòng chi phí tham khảo ngắn gọn cho thẻ món; nêu rõ số nguyên liệu đã có giá khi chỉ tính được một phần. */
+export function referenceCostLabel(cost: CostSummary): string {
+  const partial = cost.pricedLines < cost.totalLines ? ` · ${cost.pricedLines}/${cost.totalLines} nguyên liệu có giá` : '';
+  return `Chi phí tham khảo: ${formatVnd(cost.perServing)}/phần${partial}`;
+}
+
+/**
+ * So chi phí tham khảo mỗi phần với ngân sách đã chọn. Trả null khi không chọn ngân sách
+ * hoặc chưa có ước tính. Khi thiếu giá ở một phần nguyên liệu, không khẳng định chắc chắn
+ * là trong/vượt ngân sách.
+ */
+export function budgetStatus(cost: CostSummary | undefined, budget: number | undefined): BudgetStatus | null {
+  if (!cost || !budget || budget <= 0) return null;
+  const partial = cost.pricedLines < cost.totalLines;
+  if (cost.perServing <= budget) {
+    return partial
+      ? { tone: 'gray', label: `Trong ngân sách theo ${cost.pricedLines}/${cost.totalLines} nguyên liệu có giá` }
+      : { tone: 'green', label: `Trong ngân sách ${formatVnd(budget)}/phần` };
+  }
+  return {
+    tone: 'amber',
+    label: partial
+      ? `Có thể vượt ngân sách (${cost.pricedLines}/${cost.totalLines} nguyên liệu có giá)`
+      : `Vượt ngân sách khoảng ${formatVnd(cost.perServing - budget)}/phần`,
+  };
 }
 
 /** Lỗi khẩu phần không tính được chính xác (400 mã 2002) để báo chữ riêng thay vì lỗi chung. */

@@ -70,8 +70,8 @@ export async function fetchRecipe(spaceId: string, recipeId: string, servings?: 
 
 // ---- Thao tác ghi ----
 
-export async function createRecipe(spaceId: string, input: RecipeInput): Promise<Recipe> {
-  return (await api.request<Recipe>({ method: 'POST', path: `/spaces/${spaceId}/recipes`, body: input, idempotencyKey: newIdempotencyKey() })).data;
+export async function createRecipe(spaceId: string, input: RecipeInput, idempotencyKey = newIdempotencyKey()): Promise<Recipe> {
+  return (await api.request<Recipe>({ method: 'POST', path: `/spaces/${spaceId}/recipes`, body: input, idempotencyKey })).data;
 }
 
 export async function updateRecipe(spaceId: string, recipeId: string, version: number, input: RecipeInput): Promise<Recipe> {

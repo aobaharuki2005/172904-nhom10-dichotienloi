@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { newIdempotencyKey } from '@/api';
 import { Banner } from '@/components/Banner';
 import { BottomCtaBar } from '@/components/BottomCtaBar';
 import { BottomSheet } from '@/components/BottomSheet';
@@ -23,10 +24,10 @@ import { useActiveSpace } from '@/features/home/queries';
 import { MissingSheet } from '@/features/recipes/MissingSheet';
 import { AddToPlanSheet } from '@/features/plan/AddToPlanSheet';
 import { useMeals } from '@/features/plan/queries';
-import { cookableMeals, dayLabel, MEAL_SLOT_LABEL } from '@/features/plan/plan';
+import { addMeal, cookableMeals, dayLabel, MEAL_SLOT_LABEL } from '@/features/plan/plan';
 import { useFavoriteIds, useInvalidateRecipes, useRecipe } from '@/features/recipes/queries';
 import { copyRecipe, deleteRecipe, ingredientViews, RECIPE_MSG, recipeSubtitle, setFavorite, type IngredientView } from '@/features/recipes/recipes';
-import { addDays, todayVn } from '@/features/shared/format';
+import { addDays, formatVnd, todayVn } from '@/features/shared/format';
 import { backOrReplace } from '@/features/shared/navigation';
 import { failureMessage, MSG33 } from '@/features/shared/messages';
 import { useToastStore } from '@/state/toast';
@@ -59,6 +60,10 @@ export default function RecipeDetailScreen() {
   const [menu, setMenu] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [startCooking, setStartCooking] = useState(false);
+  const [startingCook, setStartingCook] = useState(false);
+  const cookRequest = useRef<{ payload: string; key: string } | null>(null);
+  const cookPending = useRef(false);
   const [missing, setMissing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [favOverride, setFavOverride] = useState<boolean | null>(null);
@@ -86,6 +91,27 @@ export default function RecipeDetailScreen() {
   function cook(mealId: string) {
     setPickingMeal(false);
     router.push({ pathname: '/cook', params: { mealId } });
+  }
+
+  async function addTodayAndCook() {
+    if (!r || !spaceId || cookPending.current) return;
+    const body = { recipeId: r.id, date: today, mealSlot: r.mealSlot || 'dinner' as const, servings: servings ?? r.servings };
+    const payload = JSON.stringify([spaceId, body]);
+    if (cookRequest.current?.payload !== payload) cookRequest.current = { payload, key: newIdempotencyKey() };
+    cookPending.current = true;
+    setStartingCook(true);
+    try {
+      const meal = await addMeal(spaceId, body, cookRequest.current.key);
+      cookRequest.current = null;
+      setStartCooking(false);
+      await invalidate();
+      cook(meal.id);
+    } catch (e) {
+      useToastStore.getState().show(failureMessage(e));
+    } finally {
+      cookPending.current = false;
+      setStartingCook(false);
+    }
   }
 
   async function toggleFavorite() {
@@ -169,6 +195,12 @@ export default function RecipeDetailScreen() {
               <Text accessibilityRole="header" style={styles.title}>{r.name}</Text>
               <Text style={styles.subtitle}>{recipeSubtitle(r)}</Text>
               {isTemplate ? <StatusChip label="Công thức mẫu" tone="gray" /> : null}
+              {r.estimatedCost ? (
+                <View style={styles.cost}>
+                  <Text style={styles.costValue}>{`Ước tính ${formatVnd(r.estimatedCost.perServing)}/phần · ${formatVnd(r.estimatedCost.total)} cho ${servings ?? r.servings} khẩu phần`}</Text>
+                  <Text style={styles.costNote}>{`Giá tham khảo theo bảng giá nội bộ, không phải giá thực tế.${r.estimatedCost.pricedLines < r.estimatedCost.totalLines ? ` Đã tính ${r.estimatedCost.pricedLines}/${r.estimatedCost.totalLines} nguyên liệu có giá.` : ''}`}</Text>
+                </View>
+              ) : null}
               <View style={styles.servingRow}>
                 <Text style={styles.servingLabel}>Khẩu phần</Text>
                 <Stepper label="khẩu phần" value={servings ?? r.servings} onChange={setServings} />
@@ -224,9 +256,9 @@ export default function RecipeDetailScreen() {
             {isTemplate ? <Button label="Sao chép thành bản riêng" loading={busy} onPress={() => void copy()} /> : null}
             <View style={styles.pair}>
               <View style={styles.half}><Button label="Thêm vào lịch" variant="secondary" onPress={() => setAdding(true)} /></View>
-              <View style={styles.half}><Button label="Đã nấu" variant="secondary" disabled={cookable.length === 0} onPress={() => (cookable.length === 1 ? cook(cookable[0].id) : setPickingMeal(true))} /></View>
+              <View style={styles.half}><Button label="Đã nấu" variant="secondary" disabled={meals.isLoading} onPress={() => { if (cookable.length === 1) cook(cookable[0].id); else if (cookable.length > 1) setPickingMeal(true); else setStartCooking(true); }} /></View>
             </View>
-            {cookable.length === 0 && !meals.isLoading && !meals.isError ? <Text style={styles.hint}>Chưa có bữa Dự kiến từ hôm nay trở về trước.</Text> : null}
+            {cookable.length === 0 && !meals.isLoading && !meals.isError ? <Text style={styles.hint}>Có thể thêm món vào hôm nay khi xác nhận đã nấu.</Text> : null}
           </BottomCtaBar>
 
           <BottomSheet visible={menu} title={r.name} onClose={() => setMenu(false)}>
@@ -243,6 +275,16 @@ export default function RecipeDetailScreen() {
             onPrimary={() => void remove()}
             secondaryLabel="Hủy"
             onSecondary={() => setConfirmDelete(false)}
+          />
+          <Dialog
+            visible={startCooking}
+            title="Xác nhận món nấu hôm nay?"
+            message={`Thêm ${r.name} vào lịch hôm nay cho ${servings ?? r.servings} khẩu phần, sau đó kiểm tra lượng cần trừ.`}
+            primaryLabel="Tiếp tục"
+            primaryLoading={startingCook}
+            onPrimary={() => void addTodayAndCook()}
+            secondaryLabel="Hủy"
+            onSecondary={() => setStartCooking(false)}
           />
           <ChoiceSheet visible={pickingMeal} title="Chọn món đã nấu" options={cookable.map((m) => ({ id: m.id, label: `${MEAL_SLOT_LABEL[m.mealSlot]} ${dayLabel(m.date)} · ${m.servings} khẩu phần` }))} onSelect={cook} onClose={() => setPickingMeal(false)} />
           <MissingSheet visible={missing} recipe={r} servings={servings ?? r.servings} names={Object.fromEntries(r.ingredients.map((i) => [i.foodId, directory?.[i.foodId]?.name ?? '']))} onClose={() => setMissing(false)} />
@@ -270,6 +312,9 @@ const styles = StyleSheet.create({
   info: { gap: 12, paddingTop: 16, paddingHorizontal: 16 },
   title: { fontFamily: font.semibold, fontSize: 24, lineHeight: 32, color: colors.black },
   subtitle: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },
+  cost: { gap: 2 },
+  costValue: { fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: colors.green.dark },
+  costNote: { fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: colors.gray.g04 },
   servingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   servingLabel: { fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.black },
   section: { fontFamily: font.semibold, fontSize: 18, lineHeight: 26, color: colors.black },
