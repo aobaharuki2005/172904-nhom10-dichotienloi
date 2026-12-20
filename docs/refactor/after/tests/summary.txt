@@ -1,0 +1,10 @@
+commit=9834cc2
+go_version=go1.26.11
+build=pass
+gofmt=pass
+vet=pass
+race=-race
+unit_tests=pass=333 fail=0 skip=0
+integration_tests=pass=900 fail=0 skip=0
+coverage=accounts=87.31% inventory=88.99%
+contract_unchanged=yes (openapi.json, migrations giống tag before-refactor)

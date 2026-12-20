@@ -1,0 +1,309 @@
+@startuml
+title accounts (after)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+package accounts {
+  class Service {
+    -db : *platform.DB
+    -key : ed25519.PrivateKey
+    -pepper : []byte
+    -dummyHash : string
+    -groups : *groupService
+    +InviteBaseURL : string
+    +ValidateMedia : func(...)
+    --
+    +Authenticate()
+    +Cleanup()
+    +ClonePrivateFoods()
+    +CreatePrivateFood()
+    +HandleAccountPurge()
+    +PurgeSpace()
+    +Register()
+    +RegisterAdmin()
+    +RegisterCatalog()
+    +RegisterGroups()
+    +RegisterPrivacy()
+    +RegisterProfile()
+    +ValidateFood()
+    -adminQuery()
+    -adminUser()
+    -adminUsers()
+    -audit()
+    -auditLogs()
+    -catalog()
+    -catalogAdmin()
+    -changePassword()
+    -configInt()
+    -deleteAccount()
+    -deleteDevice()
+    -forgotPassword()
+    .. +23 method nữa (tổng 48) ..
+  }
+  class catalogInput {
+    +ID : string
+    +Name : string
+    +Dimension : string
+    +Factor : kernel.Quantity
+    +IsBase : bool
+    +CategoryID : string
+    +UnitID : string
+    +Status : string
+    +Active : *bool
+    +DefaultLocation : string
+    +ShelfLives : map[string]int
+  }
+  class MemberRole <<string>> {
+  }
+  class SpaceKind <<string>> {
+    --
+    +CanChangeLeader()
+  }
+  class membership {
+    -role : MemberRole
+    -kind : SpaceKind
+    --
+    +CanLeave()
+    +CanTransferTo()
+    +IsLeader()
+    +RequireFamily()
+    +RequireLeader()
+  }
+  class groupCapacity {
+    +Count : int
+    +Maximum : int
+    --
+    +CheckRoom()
+  }
+  class groupHandler {
+    -groups : *groupService
+    --
+    -create()
+    -createInvite()
+    -currentInvite()
+    -get()
+    -join()
+    -leave()
+    -list()
+    -register()
+    -removeMember()
+    -revokeInvite()
+    -transferLeader()
+    -update()
+  }
+  interface InviteCodeGenerator {
+    +Generate()
+  }
+  class randomInviteCodeGenerator {
+    --
+    +Generate()
+  }
+  interface groupNotifier {
+    +MemberJoined()
+    +MemberRemoved()
+    +LeaderTransferred()
+  }
+  class queueGroupNotifier {
+    -db : *platform.DB
+    --
+    +LeaderTransferred()
+    +MemberJoined()
+    +MemberRemoved()
+    -send()
+  }
+  interface groupRepository {
+    +ListFor()
+    +Overview()
+    +RecentActivity()
+    +Lock()
+    +Kind()
+    +Profile()
+    +OverwrittenFields()
+    +CreateFamily()
+    +UpdateProfile()
+    +Dissolve()
+  }
+  interface memberRepository {
+    +List()
+    +Count()
+    +LockUser()
+    +LockActiveUser()
+    +HasFamily()
+    +FamilyOf()
+    +PersonalSpace()
+    +Leader()
+    +Add()
+    +Remove()
+    +RemoveOrdinary()
+    +SetRole()
+  }
+  interface inviteRepository {
+    +Current()
+    +Create()
+    +RevokeActive()
+    +SpaceOf()
+    +FindUsable()
+    +LimitWait()
+    +CountAttempt()
+  }
+  class groupOverview {
+    +Name : string
+    +Kind : SpaceKind
+    +ChangeSeq : int64
+    +Version : int64
+    +Members : []map[string]any
+    +Recent : []map[string]any
+  }
+  class groupProfile {
+    +Name : string
+    +Avatar : *string
+    +Version : int64
+  }
+  class familyMembership {
+    +SpaceID : string
+    +Role : MemberRole
+    +JoinedAt : time.Time
+  }
+  class invite {
+    +Code : string
+    +ExpiresAt : time.Time
+  }
+  class pgGroupRepository {
+    --
+    +CreateFamily()
+    +Dissolve()
+    +Kind()
+    +ListFor()
+    +Lock()
+    +Overview()
+    +OverwrittenFields()
+    +Profile()
+    +RecentActivity()
+    +UpdateProfile()
+  }
+  class pgMemberRepository {
+    --
+    +Add()
+    +Count()
+    +FamilyOf()
+    +HasFamily()
+    +Leader()
+    +List()
+    +LockActiveUser()
+    +LockUser()
+    +PersonalSpace()
+    +Remove()
+    +RemoveOrdinary()
+    +SetRole()
+  }
+  class pgInviteRepository {
+    --
+    +CountAttempt()
+    +Create()
+    +Current()
+    +FindUsable()
+    +LimitWait()
+    +RevokeActive()
+    +SpaceOf()
+  }
+  interface groupSettings {
+    +configInt()
+    +inviteBaseURL()
+    +mediaValidator()
+  }
+  class groupService {
+    -db : *platform.DB
+    -settings : groupSettings
+    -groups : groupRepository
+    -members : memberRepository
+    -invites : inviteRepository
+    -codes : InviteCodeGenerator
+    -notifier : groupNotifier
+    --
+    +CreateInvite()
+    +CreateSpace()
+    +CurrentInvite()
+    +GetSpace()
+    +InviteLink()
+    +Join()
+    +Leave()
+    +ListSpaces()
+    +PreviewJoin()
+    +RemoveMember()
+    +RevokeInvite()
+    +TransferLeader()
+    +UpdateSpace()
+    -asLeader()
+    -capacity()
+    -checkJoiner()
+    -checkTransfer()
+    -copyPersonalData()
+    -dissolve()
+    -lockFamily()
+    -lockInvitedGroup()
+    -lockMembers()
+    -maxMembers()
+    -memberLeft()
+    -newAvatar()
+    .. +3 method nữa (tổng 28) ..
+  }
+  class copySelection {
+    +Lists : bool
+    +Lots : bool
+    +Recipes : bool
+    --
+    +Any()
+  }
+  class groupPatch {
+    +Name : *string
+    +Avatar : *string
+    --
+    -metadata()
+    -validate()
+  }
+  class inviteStatus {
+    +Capacity : groupCapacity
+    +Invite : *invite
+    +Expired : bool
+  }
+  class joinResult {
+    +SpaceID : string
+    +Name : string
+    +LeaderName : string
+    +Capacity : groupCapacity
+    +Role : MemberRole
+    +JoinedAt : *time.Time
+  }
+  class claims {
+    +Subject : string
+    +Session : string
+    +Role : string
+    +Version : int64
+    +Expires : int64
+    +Issued : int64
+    +ID : string
+  }
+}
+Service --> groupService
+Service ..|> groupSettings
+membership --> MemberRole
+membership --> SpaceKind
+groupHandler --> groupService
+randomInviteCodeGenerator ..|> InviteCodeGenerator
+queueGroupNotifier ..|> groupNotifier
+groupOverview --> SpaceKind
+familyMembership --> MemberRole
+pgGroupRepository ..|> groupRepository
+pgMemberRepository ..|> memberRepository
+pgInviteRepository ..|> inviteRepository
+groupService --> groupSettings
+groupService --> groupRepository
+groupService --> memberRepository
+groupService --> inviteRepository
+groupService --> InviteCodeGenerator
+groupService --> groupNotifier
+inviteStatus --> groupCapacity
+inviteStatus --> invite
+joinResult --> groupCapacity
+joinResult --> MemberRole
+@enduml

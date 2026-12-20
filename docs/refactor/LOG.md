@@ -5,18 +5,18 @@ Claude Code cập nhật bảng này sau mỗi bước (trong cùng commit của
 | Bước | Trạng thái | Commit | Test đã chạy (lệnh, kết quả) | Ghi chú / lệch so với PLAN |
 |---|---|---|---|---|
 | R00 | DONE | `8933ecb` | `measure.sh before`: unit 295 đạt; integration 862 đạt, 0 trượt, 0 bỏ qua (có `-race`) | Claude thực hiện theo `refactor-all.md`; xem "Môi trường chạy" |
-| R01 | DONE | (commit này) | gofmt, vet, unit 16 đạt, integration 669 đạt (5 package), 0 trượt | Thêm `lot_test.go` (không cần DB). `parseLotDate` tách thành hàm thuần. |
-| R02 | DONE | (commit này) | gofmt, vet, unit 19 đạt, integration 672 đạt (5 package), 0 trượt | Chuỗi `lifecycle` trong JSON và CSDL giữ nguyên. |
-| R03 | DONE | (commit này) | gofmt, vet, unit 22 đạt, integration 675 đạt (5 package), 0 trượt | `cook_preview.go` đổi một dòng sang `fefoStrategy.Plan` vì hàm cờ cũ đã bỏ. |
-| R04 | DONE | (commit này) | gofmt, vet, unit 22 đạt, integration 675 đạt (5 package), 0 trượt | Bốn interface thay vì một (ISP). Bốn câu INSERT biến động gộp một, dữ liệu lưu không đổi. |
-| R05 | DONE | (commit này) | gofmt, vet, unit 33 đạt, integration 686 đạt (5 package), 0 trượt | Thêm `lot_service_test.go`: kiểm thử `Consume` bằng repository giả, không cần Postgres. |
-| R06 | DONE | (commit này) | gofmt, vet, unit 33 đạt, integration **toàn bộ backend** 883 đạt, 0 trượt | Hàm trộn tầng của inventory 17 → 13; phần còn lại là shopping và UC12 (ngoài phạm vi). Bỏ một tham số bool phát sinh ở R05. |
-| R07 | DONE | (commit này) | unit 39, tích hợp 692 (5 gói), 0 lỗi | luật nhóm kiểm thử được không cần Postgres |
-| R08 | DONE | (commit này) | unit 43, tích hợp 696 (5 gói), 0 lỗi | test thay được bộ sinh mã và bộ thông báo |
-| R09 | DONE | (commit này) | unit 43, tích hợp 696 (5 gói), 0 lỗi | tách ba repository theo bảng thay vì một interface lớn (ISP) |
-| R10 | DONE | (commit này) | unit 50, tích hợp 703 (5 gói), 0 lỗi | cấu hình đọc trễ qua groupSettings vì InviteBaseURL và ValidateMedia gán sau New |
-| R11 | DONE | (commit này) | unit: pass=50 fail=0 skip=0;integration full: pass=900 fail=0 skip=0 | toàn bộ backend; phần nhóm không còn hàm trộn tầng |
-| R12 | | | | |
+| R01 | DONE | `f3f81f2` | gofmt, vet, unit 16 đạt, integration 669 đạt (5 package), 0 trượt | Thêm `lot_test.go` (không cần DB). `parseLotDate` tách thành hàm thuần. |
+| R02 | DONE | `0c3bb53` | gofmt, vet, unit 19 đạt, integration 672 đạt (5 package), 0 trượt | Chuỗi `lifecycle` trong JSON và CSDL giữ nguyên. |
+| R03 | DONE | `c3376c4` | gofmt, vet, unit 22 đạt, integration 675 đạt (5 package), 0 trượt | `cook_preview.go` đổi một dòng sang `fefoStrategy.Plan` vì hàm cờ cũ đã bỏ. |
+| R04 | DONE | `8296a30` | gofmt, vet, unit 22 đạt, integration 675 đạt (5 package), 0 trượt | Bốn interface thay vì một (ISP). Bốn câu INSERT biến động gộp một, dữ liệu lưu không đổi. |
+| R05 | DONE | `30e4b33` | gofmt, vet, unit 33 đạt, integration 686 đạt (5 package), 0 trượt | Thêm `lot_service_test.go`: kiểm thử `Consume` bằng repository giả, không cần Postgres. |
+| R06 | DONE | `824aec1` | gofmt, vet, unit 33 đạt, integration **toàn bộ backend** 883 đạt, 0 trượt | Hàm trộn tầng của inventory 17 → 13; phần còn lại là shopping và UC12 (ngoài phạm vi). Bỏ một tham số bool phát sinh ở R05. |
+| R07 | DONE | `8a05d0a` | unit 39, tích hợp 692 (5 gói), 0 lỗi | luật nhóm kiểm thử được không cần Postgres |
+| R08 | DONE | `a802a69` | unit 43, tích hợp 696 (5 gói), 0 lỗi | test thay được bộ sinh mã và bộ thông báo |
+| R09 | DONE | `b77a178` | unit 43, tích hợp 696 (5 gói), 0 lỗi | tách ba repository theo bảng thay vì một interface lớn (ISP) |
+| R10 | DONE | `d655a17` | unit 50, tích hợp 703 (5 gói), 0 lỗi | cấu hình đọc trễ qua groupSettings vì InviteBaseURL và ValidateMedia gán sau New |
+| R11 | DONE | `9c9db49`, `9834cc2` | unit 50, tích hợp **toàn bộ backend** 900, 0 lỗi | Phần nhóm không còn hàm trộn tầng. `9834cc2` sửa hai điểm lệch tiêu chí thấy được sau lần đo "sau" đầu tiên: `TransferLeader` CC 11 và một câu `SET LOCAL` còn trong service; sau đó đo lại toàn bộ |
+| R12 | DONE | xem `git log` | `measure.sh after`: unit 333 đạt; integration 900 đạt, 0 trượt, 0 bỏ qua (có `-race`); `contract_unchanged=yes` | COMPARISON.md và REPORT.md |
 
 Trạng thái: `TODO` · `DOING` · `DONE` (test đạt, đã commit) · `SKIPPED` (ghi lý do) · `BLOCKED` (ghi điều kiện thiếu).
 
@@ -42,6 +42,8 @@ Trạng thái: `TODO` · `DOING` · `DONE` (test đạt, đã commit) · `SKIPPE
 5. **`CreateLot` đọc lại lô** bằng cùng câu SELECT với `getLot` (thêm `deleted_at IS NULL`). Lô vừa tạo luôn thỏa điều kiện này.
 6. `date`, `expiry`, `reminderDays`, `member`, `version` vẫn còn ở `Service` dưới dạng hàm ủy quyền, vì shopping và UC12 (ngoài phạm vi) đang gọi.
 7. `accounts.Service.InviteBaseURL` và `ValidateMedia` được gán sau `New`, nên `groupService` đọc trễ qua interface `groupSettings`.
+
+8. PNG trong `before/uml` được render lại với `-charset UTF-8` vì bản đầu lỗi chữ tiếng Việt; nội dung `.puml` không đổi.
 
 ## Đề xuất ngoài phạm vi
 

@@ -1,0 +1,420 @@
+@startuml
+title inventory (after)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+package inventory {
+  class AllocationLot {
+    +ID : string
+    +ExpiresOn : time.Time
+    +Available : kernel.Quantity
+  }
+  class Allocation {
+    +LotID : string
+    +Quantity : kernel.Quantity
+  }
+  interface AllocationStrategy {
+    +Allocate()
+  }
+  class fefoStrategy {
+    --
+    +Allocate()
+    +Plan()
+  }
+  class singleLotStrategy {
+    -lotID : string
+    --
+    +Allocate()
+  }
+  class selectedLotsStrategy {
+    --
+    +Allocate()
+  }
+  class Service {
+    -db : *platform.DB
+    -catalog : platform.CatalogPort
+    -lots : *lotService
+    --
+    +AddItem()
+    +AddLots()
+    +Available()
+    +Compose()
+    +ComposePlanned()
+    +Consume()
+    +CopySpace()
+    +CreateList()
+    +CreateLot()
+    +HandleAssignmentDigest()
+    +MealDeductions()
+    +OnMemberLeave()
+    +Pending()
+    +PreviewCookStock()
+    +Purchase()
+    +PurgeSpace()
+    +Register()
+    +RemapFood()
+    +SearchLotsPage()
+    +StockItems()
+    .. +19 method nữa (tổng 39) ..
+  }
+  class StorageLocation <<string>> {
+    --
+    +Valid()
+  }
+  class Lot {
+    +ID : string
+    +FoodID : string
+    +Name : string
+    +UnitID : string
+    +Dimension : string
+    +InitialQty : kernel.Quantity
+    +RemainingQty : kernel.Quantity
+    +StorageLocation : StorageLocation
+    +PurchasedOn : string
+    +ExpiresOn : string
+    +ExpiryState : string
+    +Lifecycle : string
+    +Notes : string
+    +Version : int64
+    +TotalCost : *int64
+    --
+    +AdjustRemaining()
+    +ChangeExpiry()
+    +ChangeLocation()
+    +ChangeNotes()
+    +Discard()
+  }
+  class lotHandler {
+    -lots : *lotService
+    --
+    -consume()
+    -create()
+    -discard()
+    -get()
+    -patch()
+    -register()
+  }
+  interface lotRepository {
+    +Find()
+    +FindForUpdate()
+    +LockForDiscard()
+    +BaseStock()
+    +OverwrittenFields()
+    +Insert()
+    +SaveNotes()
+    +Save()
+    +SaveDiscarded()
+  }
+  interface stockRepository {
+    +FoodOf()
+    +OnlyExpiredLeft()
+    +LoadAllocatable()
+    +SaveConsumed()
+    +InitialInBaseUnit()
+    +BaseUnit()
+    +ConvertUnit()
+    +Available()
+  }
+  interface movementRepository {
+    +Append()
+    +List()
+    +MealConsumed()
+    +MealDeductions()
+  }
+  interface lotDefaults {
+    +ShelfLifeDays()
+    +ReminderDays()
+  }
+  class newLot {
+    +ID : string
+    +SourceItemID : string
+    +Food : platform.FoodUnit
+    +Quantity : kernel.Quantity
+    +Base : kernel.Quantity
+    +PurchasedOn : time.Time
+    +ExpiresOn : time.Time
+    +Location : StorageLocation
+    +TotalCost : *int64
+  }
+  class stockLot {
+    «embedded» : AllocationLot
+    +Factor : kernel.Quantity
+    +Dimension : string
+    +Lifecycle : string
+  }
+  class lotMovement {
+    +LotID : string
+    +FoodID : string
+    +Kind : string
+    +Quantity : kernel.Quantity
+    +Reason : string
+    +ActorID : string
+    +MealID : string
+    +At : time.Time
+  }
+  class Movement {
+    +ID : string
+    +Kind : string
+    +Quantity : kernel.Quantity
+    +UnitID : string
+    +Reason : string
+    +MealID : *string
+    +OccurredAt : time.Time
+  }
+  class pgLotRepository {
+    --
+    +BaseStock()
+    +Find()
+    +FindForUpdate()
+    +Insert()
+    +LockForDiscard()
+    +OverwrittenFields()
+    +Save()
+    +SaveDiscarded()
+    +SaveNotes()
+  }
+  class pgStockRepository {
+    --
+    +Available()
+    +BaseUnit()
+    +ConvertUnit()
+    +FoodOf()
+    +InitialInBaseUnit()
+    +LoadAllocatable()
+    +OnlyExpiredLeft()
+    +SaveConsumed()
+  }
+  class pgMovementRepository {
+    --
+    +Append()
+    +List()
+    +MealConsumed()
+    +MealDeductions()
+  }
+  class pgLotDefaults {
+    --
+    +ReminderDays()
+    +ShelfLifeDays()
+  }
+  class lotService {
+    -db : *platform.DB
+    -catalog : platform.CatalogPort
+    -lots : lotRepository
+    -stock : stockRepository
+    -movements : movementRepository
+    -defaults : lotDefaults
+    --
+    +AddLots()
+    +Consume()
+    +ConsumeLot()
+    +CreateLot()
+    +DiscardLot()
+    +GetLot()
+    +UpdateLot()
+    -checkNewLot()
+    -consumeLine()
+    -consumptionLine()
+    -convertToBaseUnit()
+    -createFood()
+    -date()
+    -deduct()
+    -expiry()
+    -newLotExpiry()
+    -prepareLot()
+    -saveInBaseUnit()
+  }
+  class LotInput {
+    +ID : string
+    +FoodID : string
+    +UnitID : string
+    +Quantity : kernel.Quantity
+    +StorageLocation : string
+    +PurchasedOn : string
+    +ExpiresOn : string
+    +Notes : string
+    +ConfirmExpired : bool
+    +NewFood : *struct{...}
+  }
+  class lotPatch {
+    +RemainingQuantity : *kernel.Quantity
+    +RemainingQty : *kernel.Quantity
+    +StorageLocation : *string
+    +ExpiresOn : *string
+    +Notes : *string
+    --
+    -applyTo()
+    -metadata()
+    -normalize()
+  }
+  class consumeCommand {
+    +Quantity : kernel.Quantity
+    +UnitID : string
+    +Strategy : string
+    --
+    -validate()
+  }
+  class discardCommand {
+    +Quantity : kernel.Quantity
+    +Reason : string
+    --
+    -validate()
+  }
+  class lotDetail {
+    +Lot : Lot
+    +Movements : []Movement
+    +Next : string
+  }
+  interface lotState {
+    +Name()
+    +InStock()
+    +AfterRemainingChanged()
+    +AfterDiscard()
+  }
+  class activeLot {
+    --
+    +AfterDiscard()
+    +AfterRemainingChanged()
+    +InStock()
+    +Name()
+  }
+  class consumedLot {
+    --
+    +AfterDiscard()
+    +AfterRemainingChanged()
+    +InStock()
+    +Name()
+  }
+  class discardedLot {
+    --
+    +AfterDiscard()
+    +AfterRemainingChanged()
+    +InStock()
+    +Name()
+  }
+  class lotFacet {
+    +Location : string
+    +Expiry : string
+    +CategoryID : string
+    +Count : int
+  }
+  class lotFacets <<map(string)map(string)int>> {
+    --
+    -add()
+  }
+  class ListSummary {
+    «embedded» : List
+    +ItemCount : int
+    +RemainingItemCount : int
+    +PurchasedBy : []string
+  }
+  class MonthSummary {
+    +Month : string
+    +TotalCost : int64
+    +ListCount : int
+  }
+  class pantryGroup {
+    +FoodID : string
+    +Name : string
+    +Dimension : string
+    +BaseQuantity : json.Number
+    +NearestExpiresOn : string
+    +LatestIntakeAt : time.Time
+    +ExpiryState : string
+    +LotCount : int
+    +Locations : []string
+  }
+  class ListInput {
+    +ID : string
+    +Name : string
+    +PlannedDate : string
+    +Notes : string
+  }
+  class List {
+    +ID : string
+    +Name : string
+    +PlannedDate : string
+    +Status : string
+    +Notes : string
+    +Version : int64
+    +TotalCost : int64
+  }
+  class ItemInput {
+    +ID : string
+    +FoodID : string
+    +Name : string
+    +UnitID : string
+    +Quantity : kernel.Quantity
+    +Notes : string
+  }
+  class Item {
+    +ID : string
+    +ListID : string
+    +FoodID : *string
+    +Name : string
+    +UnitID : string
+    +Dimension : string
+    +Quantity : kernel.Quantity
+    +ActualQuantity : *kernel.Quantity
+    +UnitPrice : *int64
+    +Status : string
+    +AssigneeID : *string
+    +PurchasedBy : *string
+    +PurchasedAt : *time.Time
+    +LotID : *string
+    +Notes : string
+    +Version : int64
+    +UnitFactor : kernel.Quantity
+  }
+  class PurchaseInput {
+    +ItemID : string
+    +ActualQuantity : *kernel.Quantity
+    +UnitPrice : *int64
+    +OnBehalf : bool
+    +PurchasedAt : *time.Time
+  }
+  class PurchaseResult {
+    +ItemID : string
+    +Outcome : string
+    +Current : Item
+  }
+  class StockItemInput {
+    +ItemID : string
+    +FoodID : string
+    +StorageLocation : string
+    +Quantity : *kernel.Quantity
+    +UnitID : string
+    +PurchasedOn : string
+    +ExpiresOn : string
+  }
+  class StockResult {
+    +ItemID : string
+    +Outcome : string
+    +LotID : string
+    +ExpiresOn : string
+    +ExpiryState : string
+  }
+}
+fefoStrategy ..|> AllocationStrategy
+singleLotStrategy ..|> AllocationStrategy
+selectedLotsStrategy ..|> AllocationStrategy
+Service --> lotService
+Lot --> StorageLocation
+lotHandler --> lotService
+newLot --> StorageLocation
+stockLot --> AllocationLot
+pgLotRepository ..|> lotRepository
+pgStockRepository ..|> stockRepository
+pgMovementRepository ..|> movementRepository
+pgLotDefaults ..|> lotDefaults
+lotService --> lotRepository
+lotService --> stockRepository
+lotService --> movementRepository
+lotService --> lotDefaults
+lotDetail --> Lot
+lotDetail --> Movement
+activeLot ..|> lotState
+consumedLot ..|> lotState
+discardedLot ..|> lotState
+ListSummary --> List
+PurchaseResult --> Item
+@enduml
