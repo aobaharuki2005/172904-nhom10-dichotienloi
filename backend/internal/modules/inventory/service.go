@@ -233,6 +233,7 @@ func (s *Service) Consume(ctx context.Context, tx pgx.Tx, sid, mealID string, li
 		lots := make([]AllocationLot, 0)
 		factors := map[string]kernel.Quantity{}
 		remaining := map[string]kernel.Quantity{}
+		states := map[string]lotState{}
 		eligibleDimension := ""
 		mixedDimensions, unavailable := false, false
 		for rows.Next() {
@@ -246,7 +247,8 @@ func (s *Service) Consume(ctx context.Context, tx pgx.Tx, sid, mealID string, li
 			if eligibleDimension != "" && eligibleDimension != dimension {
 				mixedDimensions = true
 			}
-			unavailable = unavailable || lifecycle != "active" || lot.Available <= 0
+			states[lot.ID] = lotStateOf(lifecycle)
+			unavailable = unavailable || !states[lot.ID].InStock() || lot.Available <= 0
 			eligibleDimension = dimension
 			lots = append(lots, lot)
 			factors[lot.ID] = factor
@@ -298,10 +300,7 @@ func (s *Service) Consume(ctx context.Context, tx pgx.Tx, sid, mealID string, li
 				}
 				display = base
 			}
-			life := "active"
-			if display == 0 {
-				life = "consumed"
-			}
+			life := states[a.LotID].AfterRemainingChanged(display).Name()
 			if _, err = tx.Exec(ctx, `UPDATE pantry.food_lots SET remaining_qty=$3,base_remaining=$4,lifecycle=$5,version=version+1 WHERE id=$1 AND space_id=$2`, a.LotID, sid, display.String(), base.String(), life); err != nil {
 				return err
 			}

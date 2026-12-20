@@ -82,11 +82,21 @@ func (l *Lot) AdjustRemaining(amount kernel.Quantity) error {
 		return platform.Invalid("Lượng còn lại không hợp lệ")
 	}
 	l.RemainingQty = amount
-	if amount == 0 {
-		l.Lifecycle = "consumed"
-	} else {
-		l.Lifecycle = "active"
+	l.Lifecycle = lotStateOf(l.Lifecycle).AfterRemainingChanged(amount).Name()
+	return nil
+}
+
+// Discard bỏ một phần hoặc toàn bộ lượng còn lại; chỉ lô đang dùng mới bỏ được.
+func (l *Lot) Discard(quantity kernel.Quantity) error {
+	if quantity > l.RemainingQty {
+		return errDiscardTooMuch()
 	}
+	remaining := l.RemainingQty - quantity
+	state, err := lotStateOf(l.Lifecycle).AfterDiscard(remaining)
+	if err != nil {
+		return err
+	}
+	l.RemainingQty, l.Lifecycle = remaining, state.Name()
 	return nil
 }
 

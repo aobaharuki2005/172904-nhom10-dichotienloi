@@ -376,16 +376,15 @@ func (s *Service) discardLot(w http.ResponseWriter, r *http.Request) error {
 		if _, err := s.db.LockMember(r.Context(), tx, sid, uid); err != nil {
 			return err
 		}
-		var food string
+		var lot Lot
 		var factor kernel.Quantity
-		var state string
-		if err := tx.QueryRow(r.Context(), `SELECT food_id::text,remaining_qty::text,unit_factor::text,lifecycle FROM pantry.food_lots WHERE id=$1 AND space_id=$2 AND deleted_at IS NULL FOR UPDATE`, id, sid).Scan(&food, &remaining, &factor, &state); err != nil {
+		if err := tx.QueryRow(r.Context(), `SELECT food_id::text,remaining_qty::text,unit_factor::text,lifecycle FROM pantry.food_lots WHERE id=$1 AND space_id=$2 AND deleted_at IS NULL FOR UPDATE`, id, sid).Scan(&lot.FoodID, &lot.RemainingQty, &factor, &lot.Lifecycle); err != nil {
 			return err
 		}
-		if state != "active" || c.Quantity > remaining {
-			return platform.Err(422, 2003, "Lượng loại bỏ vượt lượng còn lại")
+		if err := lot.Discard(c.Quantity); err != nil {
+			return err
 		}
-		remaining -= c.Quantity
+		remaining = lot.RemainingQty
 		base, err := remaining.Mul(factor)
 		if err != nil {
 			return err
@@ -394,15 +393,11 @@ func (s *Service) discardLot(w http.ResponseWriter, r *http.Request) error {
 		if err != nil {
 			return err
 		}
-		life := "active"
-		if remaining == 0 {
-			life = "discarded"
-		}
 		if err = tx.QueryRow(r.Context(), `UPDATE pantry.food_lots SET remaining_qty=$3,base_remaining=$4,lifecycle=$5,version=version+1 WHERE id=$1 AND space_id=$2
-		 RETURNING round(total_cost*$6::numeric/(initial_qty*unit_factor))::bigint`, id, sid, remaining.String(), base.String(), life, delta.String()).Scan(&estimatedWasteCost); err != nil {
+		 RETURNING round(total_cost*$6::numeric/(initial_qty*unit_factor))::bigint`, id, sid, remaining.String(), base.String(), lot.Lifecycle, delta.String()).Scan(&estimatedWasteCost); err != nil {
 			return err
 		}
-		if _, err = tx.Exec(r.Context(), `INSERT INTO pantry.stock_movements(id,space_id,lot_id,food_id,kind,quantity,reason,actor_id,occurred_at) VALUES($1,$2,$3,$4,'discard',$5,$6,$7,$8)`, platform.ID(), sid, id, food, delta.String(), c.Reason, uid, s.db.Clock.Now()); err != nil {
+		if _, err = tx.Exec(r.Context(), `INSERT INTO pantry.stock_movements(id,space_id,lot_id,food_id,kind,quantity,reason,actor_id,occurred_at) VALUES($1,$2,$3,$4,'discard',$5,$6,$7,$8)`, platform.ID(), sid, id, lot.FoodID, delta.String(), c.Reason, uid, s.db.Clock.Now()); err != nil {
 			return err
 		}
 		return s.db.Activity(r.Context(), tx, sid, uid, "lot.discarded", id, c)
