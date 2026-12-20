@@ -15,6 +15,7 @@ import { failureMessage, MSG33 } from '@/features/shared/messages';
 import { useRefetchOnFocus } from '@/features/shared/useRefetchOnFocus';
 import { useToastStore } from '@/state/toast';
 import { colors } from '@/theme/colors';
+import { contentFrame, useContentLayout, contentLayout } from '@/theme/contentLayout';
 import { font } from '@/theme/typography';
 
 import { Button } from '@/components/Button';
@@ -35,6 +36,7 @@ const MODES = [
 
 /** UC17 Kế hoạch bữa ăn: chế độ tuần (lưới 7 × 3, kéo thả đổi ô) và chế độ ngày (thẻ món Sửa/Xóa); thêm món bằng "+" ở ô trống. */
 export function PlanTab() {
+  const { expanded } = useContentLayout();
   const today = todayVn();
   const [mode, setMode] = useState<Mode>('week');
   const [anchor, setAnchor] = useState(today);
@@ -108,14 +110,14 @@ export function PlanTab() {
   return (
     <View style={styles.root}>
       <TabHeader title="Kế hoạch" />
-      <ScrollView scrollEnabled={scrollEnabled} contentContainerStyle={styles.body}>
+      <ScrollView scrollEnabled={scrollEnabled} contentContainerStyle={[styles.body, contentFrame.base, expanded && contentFrame.expanded]}>
         <SegmentedControl options={MODES} value={mode} onChange={setMode} />
         <View style={styles.nav}>
-          <Pressable accessibilityRole="button" accessibilityLabel={mode === 'week' ? 'Tuần trước' : 'Ngày trước'} hitSlop={8} onPress={() => step(-1)}>
+          <Pressable accessibilityRole="button" accessibilityLabel={mode === 'week' ? 'Tuần trước' : 'Ngày trước'} style={styles.navButton} onPress={() => step(-1)}>
             <Icon name="chevronLeft" size={24} />
           </Pressable>
           <Text style={styles.navLabel}>{label}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={mode === 'week' ? 'Tuần sau' : 'Ngày sau'} hitSlop={8} onPress={() => step(1)}>
+          <Pressable accessibilityRole="button" accessibilityLabel={mode === 'week' ? 'Tuần sau' : 'Ngày sau'} style={styles.navButton} onPress={() => step(1)}>
             <Icon name="chevronRight" size={24} />
           </Pressable>
         </View>
@@ -156,7 +158,7 @@ export function PlanTab() {
           })
         )}
       </ScrollView>
-      <View style={styles.footer}>
+      <View style={[styles.footer, contentFrame.base, expanded && contentFrame.expanded]}>
         <Button label="Tạo danh sách mua sắm" onPress={() => setPicking(true)} />
       </View>
       <RangeSheet visible={picking} initial={range} onClose={() => setPicking(false)} onConfirm={(r) => { setPicking(false); router.push({ pathname: '/shopping-from-plan', params: r }); }} />
@@ -168,10 +170,11 @@ export function PlanTab() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.white },
-  body: { gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16 },
+  body: { gap: 16, paddingTop: 12, paddingBottom: 16 },
   footer: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.white },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  navLabel: { fontFamily: font.semibold, fontSize: 18, lineHeight: 26, color: colors.black },
+  navButton: { minWidth: contentLayout.touchTarget, minHeight: contentLayout.touchTarget, alignItems: 'center', justifyContent: 'center' },
+  navLabel: { fontFamily: font.semibold, fontSize: 18, lineHeight: 26, color: colors.black, textAlign: 'center', flexShrink: 1 },
   loading: { marginTop: 24 },
   error: { gap: 8, alignItems: 'flex-start' },
   legend: { fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: colors.gray.g04 },

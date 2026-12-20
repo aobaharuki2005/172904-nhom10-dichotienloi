@@ -118,6 +118,7 @@ func (s *Service) Suggest(ctx context.Context, user, sid string, in SuggestionIn
 			}
 			demands := []Demand{}
 			item := SuggestedRecipe{Recipe: r, Missing: []SuggestedFood{}, ExpiringUsed: []SuggestedFood{}}
+			costLines := make([]costLine, 0, len(c.Needs))
 			for _, need := range c.Needs {
 				amount, err := scaled(need.Quantity, in.Servings, r.Servings)
 				if err != nil {
@@ -126,9 +127,10 @@ func (s *Service) Suggest(ctx context.Context, user, sid string, in SuggestionIn
 				need.Quantity = amount
 				demands = append(demands, Demand{FoodID: need.FoodID, UnitID: need.UnitID, Dimension: need.Dimension, Quantity: need.Quantity, Optional: need.Optional, On: on})
 				name := need.Name
-				if in.IncludeNearMatches && len(item.IngredientNames) < 30 {
+				if len(item.IngredientNames) < 30 {
 					item.IngredientNames = append(item.IngredientNames, name)
 				}
+				costLines = append(costLines, costLine{Name: name, Dimension: need.Dimension, BaseQuantity: baseQuantity(amount, 1)})
 				var available kernel.Quantity
 				var soonest time.Time
 				for _, stock := range stocks {
@@ -149,6 +151,7 @@ func (s *Service) Suggest(ctx context.Context, user, sid string, in SuggestionIn
 					}
 				}
 			}
+			item.Recipe.EstimatedCost = estimateCost(costLines, in.Servings)
 			score, err := Score(demands, supply, on, reminder, c.Favorite, Weights{weights.R, weights.E, weights.F})
 			if err != nil {
 				return err

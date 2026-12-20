@@ -38,6 +38,7 @@ import { useActiveSpace } from '@/features/home/queries';
 import { formatDate, formatQuantity, formatVnd, todayVn } from '@/features/shared/format';
 import { useShoppingList } from '@/features/shopping/queries';
 import { useToastStore } from '@/state/toast';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -126,7 +127,7 @@ export default function StockItemsScreen() {
       ) : empty ? (
         <Text style={styles.empty}>Không có mặt hàng đã mua nào để cất vào tủ.</Text>
       ) : (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={[styles.content, contentFrame.form]} keyboardShouldPersistTaps="handled">
           {banner ? (
             <View>
               <Banner message={banner} />
@@ -264,7 +265,7 @@ function ResultView({ top, drafts, results, spaceLabel, unitLabel }: { top: numb
   return (
     <View style={styles.screen}>
       <Header top={top} title="Đã cất vào tủ lạnh" subtitle={resultSubtitle(results, spaceLabel)} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, contentFrame.form]}>
         {rows.map(({ r, d }) => {
           const state = (r.expiryState ?? 'fresh') as ExpiryState;
           const chip = r.outcome === 'already_stocked' ? { label: 'Đã có trong tủ', tone: 'gray' as const } : chipFor(state);

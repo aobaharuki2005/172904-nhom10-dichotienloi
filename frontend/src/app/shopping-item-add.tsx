@@ -20,6 +20,7 @@ import { formatQuantity, parseQuantity } from '@/features/shared/format';
 import { addItem, deleteItem, mergedMessage, patchItem, SHOPPING_MSG, validateItemDraft, wasMerged } from '@/features/shopping/shopping';
 import { useShoppingList } from '@/features/shopping/queries';
 import { useToastStore } from '@/state/toast';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -175,7 +176,7 @@ export default function ShoppingItemAdd() {
         </View>
       </View>
 
-      <KeyboardAwareScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView contentContainerStyle={[styles.content, contentFrame.form]} keyboardShouldPersistTaps="handled">
         {offline ? (
           <View style={styles.offline}>
             <Banner message={OFFLINE_MSG} />

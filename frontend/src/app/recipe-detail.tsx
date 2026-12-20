@@ -26,10 +26,11 @@ import { useMeals } from '@/features/plan/queries';
 import { cookableMeals, dayLabel, MEAL_SLOT_LABEL } from '@/features/plan/plan';
 import { useFavoriteIds, useInvalidateRecipes, useRecipe } from '@/features/recipes/queries';
 import { copyRecipe, deleteRecipe, ingredientViews, RECIPE_MSG, recipeSubtitle, setFavorite, type IngredientView } from '@/features/recipes/recipes';
-import { addDays, todayVn } from '@/features/shared/format';
+import { addDays, formatVnd, todayVn } from '@/features/shared/format';
 import { backOrReplace } from '@/features/shared/navigation';
 import { failureMessage, MSG33 } from '@/features/shared/messages';
 import { useToastStore } from '@/state/toast';
+import { contentFrame, useContentLayout } from '@/theme/contentLayout';
 import { colors, type Tone } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -42,6 +43,7 @@ const CHIP: Record<IngredientView['state'], { label: string; tone: Tone }> = {
 
 /** UC16 · 01 Chi tiết công thức: khẩu phần, đối chiếu nguyên liệu với tủ, các bước nấu, thêm vào lịch; menu Sửa/Xóa (UC15) hoặc Sao chép công thức mẫu. */
 export default function RecipeDetailScreen() {
+  const { expanded } = useContentLayout();
   const { top } = useSafeAreaInsets();
   const { id, guide } = useLocalSearchParams<{ id: string; guide?: string }>();
   const { spaceId } = useActiveSpace();
@@ -147,7 +149,7 @@ export default function RecipeDetailScreen() {
         <ActivityIndicator style={{ marginTop: top + 48 }} color={colors.green.primary} />
       ) : (
         <>
-          <ScrollView contentContainerStyle={styles.scroll}>
+          <ScrollView contentContainerStyle={[styles.scroll, contentFrame.form, expanded && contentFrame.expanded]}>
             <View>
               <MediaImage objectId={r.imageObjectId} iconSize={48} style={{ height: 200 + top }} />
               <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={[styles.round, { top: top + 12, left: 16 }]} onPress={() => backOrReplace('/(app)/recipes')}>
@@ -167,6 +169,12 @@ export default function RecipeDetailScreen() {
               <Text accessibilityRole="header" style={styles.title}>{r.name}</Text>
               <Text style={styles.subtitle}>{recipeSubtitle(r)}</Text>
               {isTemplate ? <StatusChip label="Công thức mẫu" tone="gray" /> : null}
+              {r.estimatedCost ? (
+                <View style={styles.cost}>
+                  <Text style={styles.costValue}>{`Ước tính ${formatVnd(r.estimatedCost.perServing)}/phần · ${formatVnd(r.estimatedCost.total)} cho ${servings ?? r.servings} khẩu phần`}</Text>
+                  <Text style={styles.costNote}>{`Giá tham khảo theo bảng giá nội bộ, không phải giá thực tế.${r.estimatedCost.pricedLines < r.estimatedCost.totalLines ? ` Đã tính ${r.estimatedCost.pricedLines}/${r.estimatedCost.totalLines} nguyên liệu có giá.` : ''}`}</Text>
+                </View>
+              ) : null}
               <View style={styles.servingRow}>
                 <Text style={styles.servingLabel}>Khẩu phần</Text>
                 <Stepper label="khẩu phần" value={servings ?? r.servings} onChange={setServings} />
@@ -268,6 +276,9 @@ const styles = StyleSheet.create({
   info: { gap: 12, paddingTop: 16, paddingHorizontal: 16 },
   title: { fontFamily: font.semibold, fontSize: 24, lineHeight: 32, color: colors.black },
   subtitle: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },
+  cost: { gap: 2 },
+  costValue: { fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: colors.green.dark },
+  costNote: { fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: colors.gray.g04 },
   servingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   servingLabel: { fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.black },
   section: { fontFamily: font.semibold, fontSize: 18, lineHeight: 26, color: colors.black },

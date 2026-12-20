@@ -16,6 +16,7 @@ import { useFoodLots } from '@/features/fridge/queries';
 import { LOCATION_LABEL, type StorageLocation } from '@/features/fridge/status';
 import { todayVn } from '@/features/shared/format';
 import { useRefetchOnFocus } from '@/features/shared/useRefetchOnFocus';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors, type Tone } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -62,7 +63,7 @@ export default function PantryFoodScreen() {
           <ActivityIndicator color={colors.green.secondary} />
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.body}>
+        <ScrollView contentContainerStyle={[styles.body, contentFrame.form]}>
           {query.isError ? (
             <View style={styles.gap}>
               <Banner message={OFFLINE} />

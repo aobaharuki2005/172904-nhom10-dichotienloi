@@ -9,6 +9,7 @@ import { SubHeader } from '@/components/SubHeader';
 import { AI_READY_TITLE, groupByDay, formatTime, inboxKind, inboxRoute } from '@/features/account/inbox';
 import { listNotifications, markNotificationsRead } from '@/features/account/account';
 import type { Schemas } from '@/api';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -91,7 +92,7 @@ export default function Inbox() {
   return (
     <View style={styles.root}>
       <SubHeader title="Thông báo" />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, contentFrame.form]}>
         {unreadCount > 0 ? (
           <Pressable accessibilityRole="button" style={styles.markAll} onPress={() => void markAllRead()}>
             <Text style={styles.markAllText}>Đánh dấu tất cả đã đọc</Text>

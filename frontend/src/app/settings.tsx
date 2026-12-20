@@ -5,6 +5,7 @@ import { Banner } from '@/components/Banner';
 import { Icon } from '@/components/Icon';
 import { SubHeader } from '@/components/SubHeader';
 import { accountErrorMessage, getSettings, isAdministrator, saveSettings } from '@/features/account/account';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -71,7 +72,7 @@ export default function SettingsScreen() {
   return (
     <View style={styles.screen}>
       <SubHeader title="Cài đặt thông báo" />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, contentFrame.form]}>
         {error ? <Banner message={error} actionLabel={settings ? undefined : 'Thử lại'} onAction={settings ? undefined : load} /> : null}
         {loading ? <Text style={styles.muted}>Đang tải cài đặt…</Text> : settings ? <>
           <View style={styles.card}>

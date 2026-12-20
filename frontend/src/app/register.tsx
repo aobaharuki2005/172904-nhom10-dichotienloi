@@ -18,6 +18,7 @@ import {
   type RegisterFailure,
   type RegisterForm,
 } from '@/features/auth/register';
+import { contentFrame } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 
 const EMPTY: RegisterForm = { fullName: '', email: '', password: '', confirm: '' };
@@ -81,7 +82,7 @@ export default function Register() {
   return (
     <KeyboardAvoidingView style={styles.root} behavior="padding">
       <SubHeader title="Tạo tài khoản" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, contentFrame.form]}>
         {banner ? <Banner message={banner} /> : null}
         <Field
           label="Họ và tên *"

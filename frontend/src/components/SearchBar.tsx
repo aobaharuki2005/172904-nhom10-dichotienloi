@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { contentLayout } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -16,7 +17,7 @@ export function SearchBar({ placeholder = 'Tìm thực phẩm, món ăn…', onP
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.gray.g01 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: contentLayout.touchTarget, paddingVertical: 8, paddingHorizontal: 14, borderRadius: contentLayout.controlRadius, backgroundColor: colors.gray.g01 },
   pressed: { opacity: 0.7 },
   text: { flex: 1, fontFamily: font.regular, fontSize: 15, lineHeight: 20, color: colors.gray.g04 },
 });

@@ -25,6 +25,7 @@ import { PurchaseSheet, type PurchaseInput } from '@/features/shopping/PurchaseS
 import { useShoppingList } from '@/features/shopping/queries';
 import { addItem, assignItems, assignResultMessage, classifyPurchase, deleteList, mergedMessage, needsOnBehalf, parseQuickAdd, progress, PURCHASE_MSG, purchaseItem, savePurchaseDetails, SHOPPING_MSG, undoPurchase, updateList, wasMerged, type ShoppingItem } from '@/features/shopping/shopping';
 import { useToastStore } from '@/state/toast';
+import { contentFrame, useContentLayout } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -35,6 +36,7 @@ const RELOAD = 'Tải lại';
 
 /** Chi tiết danh sách mua sắm (UC08 · 03, 04b): thêm nhanh, danh sách mặt hàng, menu ⋮ đổi tên, đổi ngày, xóa. */
 export default function ShoppingListScreen() {
+  const { expanded } = useContentLayout();
   const { id } = useLocalSearchParams<{ id: string }>();
   const listId = id;
   const { top } = useSafeAreaInsets();
@@ -354,7 +356,7 @@ export default function ShoppingListScreen() {
   return (
     <View style={styles.screen}>
       {header}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.content, contentFrame.form, expanded && contentFrame.expanded]} keyboardShouldPersistTaps="handled">
         {banner ? <Banner message={banner} /> : null}
         {query.isError ? (
           <View style={styles.inlineError}>

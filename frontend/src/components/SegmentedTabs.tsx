@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { contentLayout } from '@/theme/contentLayout';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -16,7 +17,7 @@ export function SegmentedTabs<T extends string>({ tabs, value, onChange }: { tab
         const selected = t.value === value;
         return (
           <Pressable key={t.value} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected }} style={[styles.item, selected && styles.selected]} onPress={() => onChange(t.value)}>
-            <Text style={selected ? styles.on : styles.off} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t.label}</Text>
+            <Text style={selected ? styles.on : styles.off}>{t.label}</Text>
           </Pressable>
         );
       })}
@@ -25,9 +26,9 @@ export function SegmentedTabs<T extends string>({ tabs, value, onChange }: { tab
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', height: 40, padding: 3, borderRadius: 12, backgroundColor: colors.gray.g01 },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  track: { flexDirection: 'row', minHeight: contentLayout.touchTarget + 6, padding: 3, borderRadius: contentLayout.controlRadius, backgroundColor: colors.gray.g01 },
+  item: { flex: 1, minWidth: 0, paddingVertical: 6, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   selected: { backgroundColor: colors.white, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
-  on: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.black },
-  off: { fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },
+  on: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, textAlign: 'center', color: colors.black },
+  off: { fontFamily: font.medium, fontSize: 14, lineHeight: 20, textAlign: 'center', color: colors.gray.g04 },
 });
