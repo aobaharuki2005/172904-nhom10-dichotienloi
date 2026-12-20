@@ -1,0 +1,65 @@
+@startuml
+title accounts (before)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+package accounts {
+  class Service {
+    -db : *platform.DB
+    -key : ed25519.PrivateKey
+    -pepper : []byte
+    -dummyHash : string
+    +InviteBaseURL : string
+    +ValidateMedia : func(...)
+    --
+    +Authenticate()
+    +Cleanup()
+    +ClonePrivateFoods()
+    +CreatePrivateFood()
+    +HandleAccountPurge()
+    +PurgeSpace()
+    +Register()
+    +RegisterAdmin()
+    +RegisterCatalog()
+    +RegisterGroups()
+    +RegisterPrivacy()
+    +RegisterProfile()
+    +ValidateFood()
+    -adminQuery()
+    -adminUser()
+    -adminUsers()
+    -audit()
+    -auditLogs()
+    -catalog()
+    -catalogAdmin()
+    -changePassword()
+    -configInt()
+    -createInvite()
+    -createSpace()
+    -currentInvite()
+    .. +35 method nữa (tổng 60) ..
+  }
+  class catalogInput {
+    +ID : string
+    +Name : string
+    +Dimension : string
+    +Factor : kernel.Quantity
+    +IsBase : bool
+    +CategoryID : string
+    +UnitID : string
+    +Status : string
+    +Active : *bool
+    +DefaultLocation : string
+    +ShelfLives : map[string]int
+  }
+  class claims {
+    +Subject : string
+    +Session : string
+    +Role : string
+    +Version : int64
+    +Expires : int64
+    +Issued : int64
+    +ID : string
+  }
+}
+@enduml

@@ -1,0 +1,192 @@
+@startuml
+title inventory (before)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+package inventory {
+  class Service {
+    -db : *platform.DB
+    -catalog : platform.CatalogPort
+    --
+    +AddItem()
+    +AddLots()
+    +Available()
+    +Compose()
+    +ComposePlanned()
+    +Consume()
+    +CopySpace()
+    +CreateList()
+    +CreateLot()
+    +HandleAssignmentDigest()
+    +MealDeductions()
+    +OnMemberLeave()
+    +Pending()
+    +PreviewCookStock()
+    +Purchase()
+    +PurgeSpace()
+    +Register()
+    +RemapFood()
+    +SearchLotsPage()
+    +StockItems()
+    .. +23 method nữa (tổng 43) ..
+  }
+  class AllocationLot {
+    +ID : string
+    +ExpiresOn : time.Time
+    +Available : kernel.Quantity
+  }
+  class Allocation {
+    +LotID : string
+    +Quantity : kernel.Quantity
+  }
+  class Movement {
+    +ID : string
+    +Kind : string
+    +Quantity : kernel.Quantity
+    +UnitID : string
+    +Reason : string
+    +MealID : *string
+    +OccurredAt : time.Time
+  }
+  class lotPatch {
+    +RemainingQuantity : *kernel.Quantity
+    +RemainingQty : *kernel.Quantity
+    +StorageLocation : *string
+    +ExpiresOn : *string
+    +Notes : *string
+  }
+  class lotFacet {
+    +Location : string
+    +Expiry : string
+    +CategoryID : string
+    +Count : int
+  }
+  class lotFacets <<map(string)map(string)int>> {
+    --
+    -add()
+  }
+  class ListSummary {
+    «embedded» : List
+    +ItemCount : int
+    +RemainingItemCount : int
+    +PurchasedBy : []string
+  }
+  class MonthSummary {
+    +Month : string
+    +TotalCost : int64
+    +ListCount : int
+  }
+  class pantryGroup {
+    +FoodID : string
+    +Name : string
+    +Dimension : string
+    +BaseQuantity : json.Number
+    +NearestExpiresOn : string
+    +LatestIntakeAt : time.Time
+    +ExpiryState : string
+    +LotCount : int
+    +Locations : []string
+  }
+  class LotInput {
+    +ID : string
+    +FoodID : string
+    +UnitID : string
+    +Quantity : kernel.Quantity
+    +StorageLocation : string
+    +PurchasedOn : string
+    +ExpiresOn : string
+    +Notes : string
+    +ConfirmExpired : bool
+    +NewFood : *struct{...}
+  }
+  class Lot {
+    +ID : string
+    +FoodID : string
+    +Name : string
+    +UnitID : string
+    +Dimension : string
+    +InitialQty : kernel.Quantity
+    +RemainingQty : kernel.Quantity
+    +StorageLocation : string
+    +PurchasedOn : string
+    +ExpiresOn : string
+    +ExpiryState : string
+    +Lifecycle : string
+    +Notes : string
+    +Version : int64
+    +TotalCost : *int64
+  }
+  class ListInput {
+    +ID : string
+    +Name : string
+    +PlannedDate : string
+    +Notes : string
+  }
+  class List {
+    +ID : string
+    +Name : string
+    +PlannedDate : string
+    +Status : string
+    +Notes : string
+    +Version : int64
+    +TotalCost : int64
+  }
+  class ItemInput {
+    +ID : string
+    +FoodID : string
+    +Name : string
+    +UnitID : string
+    +Quantity : kernel.Quantity
+    +Notes : string
+  }
+  class Item {
+    +ID : string
+    +ListID : string
+    +FoodID : *string
+    +Name : string
+    +UnitID : string
+    +Dimension : string
+    +Quantity : kernel.Quantity
+    +ActualQuantity : *kernel.Quantity
+    +UnitPrice : *int64
+    +Status : string
+    +AssigneeID : *string
+    +PurchasedBy : *string
+    +PurchasedAt : *time.Time
+    +LotID : *string
+    +Notes : string
+    +Version : int64
+    +UnitFactor : kernel.Quantity
+  }
+  class PurchaseInput {
+    +ItemID : string
+    +ActualQuantity : *kernel.Quantity
+    +UnitPrice : *int64
+    +OnBehalf : bool
+    +PurchasedAt : *time.Time
+  }
+  class PurchaseResult {
+    +ItemID : string
+    +Outcome : string
+    +Current : Item
+  }
+  class StockItemInput {
+    +ItemID : string
+    +FoodID : string
+    +StorageLocation : string
+    +Quantity : *kernel.Quantity
+    +UnitID : string
+    +PurchasedOn : string
+    +ExpiresOn : string
+  }
+  class StockResult {
+    +ItemID : string
+    +Outcome : string
+    +LotID : string
+    +ExpiresOn : string
+    +ExpiryState : string
+  }
+}
+ListSummary --> List
+PurchaseResult --> Item
+@enduml
