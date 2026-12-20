@@ -1151,8 +1151,8 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 ### DOCX báo cáo
 
 - Viết bộ chuyển LaTeX → Word bằng `python-docx` (dựng trực tiếp từ cây `main.tex`, dùng `build/main.aux` cho số tham chiếu): bìa, header/footer, heading nhiều cấp, bảng native (header lặp, không tách dòng, bảng ngắn giữ trọn trang), hình đơn/đôi, code block tự co cỡ chữ, công thức dạng bảng không viền, danh mục tham khảo và mục lục field.
-- Mở và lưu lại bằng Microsoft Word để cập nhật field TOC/LOF/LOT; kết quả `docs/report/bao-cao.docx` (12 MB, 262 trang khi xuất PDF kiểm tra), không còn placeholder “Đang cập nhật mục lục”. Đã kiểm trực quan các trang bìa, mục lục, danh mục, chương, bảng dài, code block, công thức, tài liệu tham khảo và phụ lục.
-- Dựng lại PDF báo cáo (`./run.sh --tectonic`, 303 trang) và slide (`bash build-slides.sh`, 24 trang) từ nguồn hiện tại.
+- Mở và lưu lại bằng Microsoft Word để cập nhật field TOC/LOF/LOT; kết quả `docs/report/bao-cao.docx` (9,3 MB, 216 trang khi xuất PDF kiểm tra), không còn placeholder “Đang cập nhật mục lục”. Đã kiểm trực quan các trang bìa, mục lục, danh mục, chương, bảng dài, code block, công thức, tài liệu tham khảo và phụ lục.
+- Hợp nhất `origin/docs/report-250-pages` (bản báo cáo rút gọn, `e435bbf`) vào nhánh tính năng (`02bdc58`), dựng lại PDF báo cáo (`./run.sh --tectonic`, 250 trang), DOCX (216 trang) và giữ slide 24 trang.
 
 ### Chưa kiểm
 
