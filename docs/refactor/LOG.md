@@ -14,7 +14,7 @@ Claude Code cập nhật bảng này sau mỗi bước (trong cùng commit của
 | R07 | DONE | (commit này) | unit 39, tích hợp 692 (5 gói), 0 lỗi | luật nhóm kiểm thử được không cần Postgres |
 | R08 | DONE | (commit này) | unit 43, tích hợp 696 (5 gói), 0 lỗi | test thay được bộ sinh mã và bộ thông báo |
 | R09 | DONE | (commit này) | unit 43, tích hợp 696 (5 gói), 0 lỗi | tách ba repository theo bảng thay vì một interface lớn (ISP) |
-| R10 | | | | |
+| R10 | DONE | (commit này) | unit 50, tích hợp 703 (5 gói), 0 lỗi | cấu hình đọc trễ qua groupSettings vì InviteBaseURL và ValidateMedia gán sau New |
 | R11 | | | | |
 | R12 | | | | |
 
