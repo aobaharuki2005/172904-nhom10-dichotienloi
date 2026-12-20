@@ -3,10 +3,10 @@
 \newcommand{\hinhhai}[6]{%
   \begin{figure}[H]
     \centering
-    \begin{minipage}[t]{0.38\textwidth}\centering
+    \begin{minipage}[t]{0.46\textwidth}\centering
       \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{#1}\\[3pt]{\small #2}
-    \end{minipage}\hspace{0.05\textwidth}%
-    \begin{minipage}[t]{0.38\textwidth}\centering
+    \end{minipage}\hspace{0.03\textwidth}%
+    \begin{minipage}[t]{0.46\textwidth}\centering
       \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{#3}\\[3pt]{\small #4}
     \end{minipage}
     \caption{#5}\label{#6}
@@ -29,12 +29,16 @@ Người dùng chuyển giữa năm khu vực: Trang chủ, Mua sắm, Tủ lạ
 \end{itemize}
 
 \section{Demo trên bản dựng ứng dụng}\label{sec:demo-ung-dung}
-Các hình demo được chụp từ bản dựng phát triển trên trình mô phỏng, với dữ liệu dùng để kiểm thử. Hình~\ref{fig:demo-plan} có thêm bản thiết kế Figma của bước xác nhận. Phạm vi và kết quả kiểm thử được trình bày ở Chương~\ref{chap:kiem-thu}.
+Các hình trong mục này được chụp ngày 20/12/2026 từ bản dựng iPhone, iPad và web kết nối staging. Dữ liệu demo gồm danh sách mua sắm của nhóm, công thức có ảnh và sáu nguyên liệu trong tủ cá nhân. Chương~\ref{chap:kiem-thu} trình bày kết quả kiểm thử.
 
-\hinhhai{demo/android-home}{Trang chủ trên Android}{demo/ios-home}{Trang chủ trên iOS}{Điểm vào các luồng mua sắm, tủ lạnh và kế hoạch}{fig:demo-home}
+\hinhhai{demo/ios-home}{Việc cần xử lý trong ngày}{demo/ios-shopping}{Ba mặt hàng và tiến độ mua}{Trang chủ và chi tiết danh sách mua sắm trên iPhone}{fig:demo-home}
 
-\hinhhai{demo/ipad-fridge}{Các lô và hạn dùng}{demo/ipad-recipes}{Danh sách công thức hai cột}{Theo dõi nguyên liệu và chọn công thức trên iPadOS}{fig:demo-inventory}
+\hinhhai{demo/ipad-fridge}{Tồn kho, số lượng và hạn dùng}{demo/ipad-recipes}{Công thức có ảnh và số khẩu phần}{Tủ lạnh và công thức trên iPad}{fig:demo-inventory}
 
-\hinhhai{demo/ipad-ai}{Ô nhập yêu cầu và công thức mẫu}{demo/ipad-cooking}{Hướng dẫn nấu Rau muống xào}{Gợi ý và hướng dẫn nấu trên iPadOS}{fig:demo-cooking}
+\hinhhai{demo/web-search}{Tìm “rau muong” và xem ảnh kết quả}{demo/web-ai-prompt}{Nhập yêu cầu cho món cần mua thêm}{Tìm nguyên liệu và gửi yêu cầu gợi ý trên web}{fig:demo-search-prompt}
 
-\hinhhai{demo/ipad-plan}{Lịch bữa ăn theo tuần}{hifi/uc19-02}{Thiết kế xác nhận lượng trừ}{Từ lịch bữa ăn trên iPadOS đến bước xác nhận đã nấu trong Figma}{fig:demo-plan}
+\hinhhai{demo/web-ai-results}{Gemini gợi ý Bún riêu cua và Bún bò xào}{demo/web-missing}{Bốn nguyên liệu thiếu cho Bún riêu cua}{Từ kết quả Gemini đến lượng nguyên liệu cần mua}{fig:demo-ai-missing}
+
+\hinhhai{demo/web-import}{Phiếu nhập điền sẵn Hành tím, 20 g}{demo/ipad-cooking}{Hoạt cảnh rửa và thái rau muống}{Nhập nguyên liệu đã mua và xem hướng dẫn nấu}{fig:demo-cooking}
+
+\hinhhai{demo/ipad-plan}{Lịch tuần có món đã lên kế hoạch}{demo/ipad-cook-confirm}{Xem trước lượng trừ theo lô}{Lập lịch và xác nhận đã nấu trên iPad}{fig:demo-plan}
