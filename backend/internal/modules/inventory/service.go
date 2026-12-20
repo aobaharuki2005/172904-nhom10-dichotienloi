@@ -212,8 +212,8 @@ func (s *Service) Consume(ctx context.Context, tx pgx.Tx, sid, mealID string, li
 		if line.Dimension != "" && line.Dimension != "mass" && line.Dimension != "volume" && line.Dimension != "count" {
 			return platform.Invalid("Nhóm đại lượng không hợp lệ")
 		}
-		selected, err := selectedLotIDs(line)
-		if err != nil {
+		var err error
+		if line.LotIDs, err = selectedLotIDs(line); err != nil {
 			return err
 		}
 		if line.LotID != "" {
@@ -222,7 +222,7 @@ func (s *Service) Consume(ctx context.Context, tx pgx.Tx, sid, mealID string, li
 				return err
 			}
 		}
-		chosen := selected
+		chosen := line.LotIDs
 		if line.LotID != "" {
 			chosen = []string{line.LotID}
 		}
@@ -270,12 +270,7 @@ func (s *Service) Consume(ctx context.Context, tx pgx.Tx, sid, mealID string, li
 		if line.LotID != "" && !line.AllowExpired && lots[0].ExpiresOn.Before(s.db.Today()) {
 			return platform.Rule("Cần xác nhận sử dụng lô đã hết hạn")
 		}
-		var allocations []Allocation
-		if len(selected) > 0 {
-			allocations, err = allocateSelectedLots(lots, line.Quantity)
-		} else {
-			allocations, err = Allocate(lots, line.Quantity, s.db.Today(), line.LotID)
-		}
+		allocations, err := newAllocationStrategy(line).Allocate(lots, line.Quantity, s.db.Today())
 		if err != nil {
 			return err
 		}

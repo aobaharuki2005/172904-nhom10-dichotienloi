@@ -61,7 +61,7 @@ func (s *Service) PreviewCookStock(ctx context.Context, tx pgx.Tx, sid string, t
 			}
 		}
 		if !ingredient.Optional {
-			allocations, short := allocateFEFO(candidates, ingredient.Quantity, today, "")
+			allocations, short := fefoStrategy{}.Plan(candidates, ingredient.Quantity, today)
 			line.ShortQuantity = short
 			for _, allocation := range allocations {
 				line.Deductions = append(line.Deductions, platform.CookPreviewLot{LotID: allocation.LotID, ExpiresOn: expiryByLot[allocation.LotID], Quantity: allocation.Quantity})

@@ -7,7 +7,7 @@ Claude Code cập nhật bảng này sau mỗi bước (trong cùng commit của
 | R00 | DONE | `8933ecb` | `measure.sh before`: unit 295 đạt; integration 862 đạt, 0 trượt, 0 bỏ qua (có `-race`) | Claude thực hiện theo `refactor-all.md`; xem "Môi trường chạy" |
 | R01 | DONE | (commit này) | gofmt, vet, unit 16 đạt, integration 669 đạt (5 package), 0 trượt | Thêm `lot_test.go` (không cần DB). `parseLotDate` tách thành hàm thuần. |
 | R02 | DONE | (commit này) | gofmt, vet, unit 19 đạt, integration 672 đạt (5 package), 0 trượt | Chuỗi `lifecycle` trong JSON và CSDL giữ nguyên. |
-| R03 | | | | |
+| R03 | DONE | (commit này) | gofmt, vet, unit 22 đạt, integration 675 đạt (5 package), 0 trượt | `cook_preview.go` đổi một dòng sang `fefoStrategy.Plan` vì hàm cờ cũ đã bỏ. |
 | R04 | | | | |
 | R05 | | | | |
 | R06 | | | | |

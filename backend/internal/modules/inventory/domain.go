@@ -4,56 +4,8 @@ import (
 	"dicho/internal/kernel"
 	"dicho/internal/platform"
 	"math/big"
-	"sort"
 	"time"
 )
-
-type AllocationLot struct {
-	ID        string
-	ExpiresOn time.Time
-	Available kernel.Quantity
-}
-type Allocation struct {
-	LotID    string
-	Quantity kernel.Quantity
-}
-
-func Allocate(lots []AllocationLot, needed kernel.Quantity, today time.Time, explicit string) ([]Allocation, error) {
-	if needed <= 0 {
-		return nil, platform.Invalid("Số lượng phải dương")
-	}
-	result, short := allocateFEFO(lots, needed, today, explicit)
-	if short != 0 {
-		return nil, platform.Err(422, 2003, "Số lượng vượt lượng còn lại")
-	}
-	return result, nil
-}
-
-func allocateFEFO(lots []AllocationLot, needed kernel.Quantity, today time.Time, explicit string) ([]Allocation, kernel.Quantity) {
-	sorted := append([]AllocationLot(nil), lots...)
-	sort.Slice(sorted, func(i, j int) bool {
-		if sorted[i].ExpiresOn.Equal(sorted[j].ExpiresOn) {
-			return sorted[i].ID < sorted[j].ID
-		}
-		return sorted[i].ExpiresOn.Before(sorted[j].ExpiresOn)
-	})
-	result := make([]Allocation, 0)
-	for _, lot := range sorted {
-		if lot.Available <= 0 || (explicit != "" && lot.ID != explicit) || (explicit == "" && lot.ExpiresOn.Before(today)) {
-			continue
-		}
-		take := lot.Available
-		if take > needed {
-			take = needed
-		}
-		result = append(result, Allocation{lot.ID, take})
-		needed -= take
-		if needed == 0 {
-			break
-		}
-	}
-	return result, needed
-}
 
 func ExpiryState(expires, today time.Time, n int) string {
 	if expires.Format("2006-01-02") < today.Format("2006-01-02") {

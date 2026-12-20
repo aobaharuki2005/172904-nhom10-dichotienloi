@@ -1,10 +1,8 @@
 package inventory
 
 import (
-	"dicho/internal/kernel"
 	"dicho/internal/platform"
 	"encoding/hex"
-	"sort"
 	"strings"
 )
 
@@ -36,27 +34,4 @@ func canonicalLotID(id string) (string, error) {
 		return "", platform.Invalid("Mã lô không hợp lệ")
 	}
 	return id, nil
-}
-
-func allocateSelectedLots(lots []AllocationLot, needed kernel.Quantity) ([]Allocation, error) {
-	sorted := append([]AllocationLot(nil), lots...)
-	sort.Slice(sorted, func(i, j int) bool {
-		if sorted[i].ExpiresOn.Equal(sorted[j].ExpiresOn) {
-			return sorted[i].ID < sorted[j].ID
-		}
-		return sorted[i].ExpiresOn.Before(sorted[j].ExpiresOn)
-	})
-	result := make([]Allocation, 0, len(sorted))
-	for _, lot := range sorted {
-		if lot.Available <= 0 {
-			continue
-		}
-		take := min(lot.Available, needed)
-		result = append(result, Allocation{LotID: lot.ID, Quantity: take})
-		needed -= take
-		if needed == 0 {
-			return result, nil
-		}
-	}
-	return nil, platform.Err(422, 2003, "Số lượng vượt lượng còn lại")
 }
