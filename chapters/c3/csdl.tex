@@ -28,7 +28,7 @@ Bản sao không gian, hàng đợi ngoại tuyến (mục tiêu, chưa hiện t
 
 \subsection{Mô hình dữ liệu quan hệ}\label{ssec:mo-hinh-quan-he}
 
-Lược đồ PostgreSQL~\cite{postgresql} theo các quy ước chung. Khóa chính là UUIDv7~\cite{rfc9562}: thiết bị sinh được khi ngoại tuyến (mục tiêu, \nfr{NFR11}) và tiền tố thời gian làm các lần chèn gần như tăng dần, ít phân mảnh chỉ mục hơn UUIDv4. Thời điểm dùng \texttt{timestamptz} (UTC); ngày nghiệp vụ dùng \texttt{date} theo giờ Asia/Ho\_Chi\_Minh, mọi câu SQL so sánh ngày nhận ngày hiện tại qua tham số \texttt{\$today} do \texttt{platform/clock} cấp thay vì \texttt{current\_date} của phiên chạy UTC, vì từ 00:00 đến 07:00 giờ Việt Nam hai giá trị này lệch nhau một ngày và làm sai \br{BR12}, \br{BR15}. Số lượng dùng \texttt{numeric(12,2)} (\br{BR14}), tiền dùng \texttt{bigint} (đồng), tập giá trị cố định dùng ENUM theo thiết kế đích (hiện thực dùng cột \texttt{text} kèm \texttt{CHECK}, không có kiểu ENUM của PostgreSQL). Thực thể đồng bộ có \texttt{version} cho khóa lạc quan (lệnh sửa kèm \texttt{If-Match} thêm điều kiện \texttt{version = \$v}; không dòng nào được cập nhật thì trả mã 4002) và \texttt{deleted\_at} cho xóa mềm, tạo bia mộ (tombstone) giữ 90 ngày. Theo thiết kế đích mỗi module sở hữu một schema cùng tên (hiện thực: module accounts sở hữu bốn schema \texttt{identity}, \texttt{household}, \texttt{catalog}, \texttt{admin}); khóa ngoại liên schema chỉ trỏ tới \texttt{identity.users}, \texttt{household.spaces}, \texttt{catalog.*}, còn tham chiếu giữa module ngang hàng (mặt hàng -- lô, bữa ăn -- công thức, biến động kho -- bữa ăn) là tham chiếu logic do giao dịch của module sở hữu giữ đúng, tránh chu trình khóa ngoại và giữ khả năng tách module. Riêng schema \texttt{report} là mô hình đọc (read model): ngoài bảng \texttt{exports} do report sở hữu, nó gồm các view \texttt{report.v\_*} chỉ \texttt{SELECT} trên shopping, pantry, catalog và một materialized view theo thiết kế đích (hiện thực chỉ có hai view \texttt{v\_spending}, \texttt{v\_movements}); đây là ngoại lệ có chủ đích của quy tắc “mỗi module chỉ đọc schema của mình”, chấp nhận được vì report không bao giờ ghi vào schema khác. Lược đồ đã hiện thực có 36 bảng trong 13 schema (không tính schema \texttt{river} do River quản lý, bảng \texttt{schema\_\allowbreak migrations} và hai view báo cáo); thiết kế đích ban đầu vẽ 29 bảng, kể cả materialized view và schema \texttt{sync}, nên các ERD dưới đây là sơ đồ thiết kế đích và khác lược đồ thật ở những điểm nêu ở mục~\ref{ssec:csdl-hien-trang}. Hình~\ref{fig:erd-tong-quan} là ERD tổng quan của chín schema chứa dữ liệu nghiệp vụ; ba schema hỗ trợ notification, media, admin chỉ tham chiếu \texttt{users} nên được vẽ riêng ở Hình~\ref{fig:erd-thong-bao-he-thong}.
+Lược đồ PostgreSQL~\cite{postgresql} theo các quy ước chung. Khóa chính là UUIDv7~\cite{rfc9562}: thiết bị sinh được khi ngoại tuyến (mục tiêu, \nfr{NFR11}) và tiền tố thời gian làm các lần chèn gần như tăng dần, ít phân mảnh chỉ mục hơn UUIDv4. Thời điểm dùng \texttt{timestamptz} (UTC); ngày nghiệp vụ dùng \texttt{date} theo giờ Asia/Ho\_Chi\_Minh, mọi câu SQL so sánh ngày nhận ngày hiện tại qua tham số \texttt{\$today} do \texttt{platform/clock} cấp thay vì \texttt{current\_date} của phiên chạy UTC, vì từ 00:00 đến 07:00 giờ Việt Nam hai giá trị này lệch nhau một ngày và làm sai \br{BR12}, \br{BR15}. Số lượng dùng \texttt{numeric(12,2)} (\br{BR14}), tiền dùng \texttt{bigint} (đồng), tập giá trị cố định dùng ENUM theo thiết kế đích (hiện thực dùng cột \texttt{text} kèm \texttt{CHECK}, không có kiểu ENUM của PostgreSQL). Thực thể đồng bộ có \texttt{version} cho khóa lạc quan (lệnh sửa kèm \texttt{If-Match} thêm điều kiện \texttt{version = \$v}; không dòng nào được cập nhật thì trả mã 4002) và \texttt{deleted\_at} cho xóa mềm, tạo bia mộ (tombstone) giữ 90 ngày. Theo thiết kế đích mỗi module sở hữu một schema cùng tên (hiện thực: module accounts sở hữu bốn schema \texttt{identity}, \texttt{household}, \texttt{catalog}, \texttt{admin}); khóa ngoại liên schema chỉ trỏ tới \texttt{identity.users}, \texttt{household.spaces}, \texttt{catalog.*}, còn tham chiếu giữa module ngang hàng (mặt hàng -- lô, bữa ăn -- công thức, biến động kho -- bữa ăn) là tham chiếu logic do giao dịch của module sở hữu giữ đúng, tránh chu trình khóa ngoại và giữ khả năng tách module. Riêng schema \texttt{report} là mô hình đọc (read model): ngoài bảng \texttt{exports} do report sở hữu, nó gồm các view \texttt{report.v\_*} chỉ \texttt{SELECT} trên shopping, pantry, catalog và một materialized view theo thiết kế đích (hiện thực chỉ có hai view \texttt{v\_spending}, \texttt{v\_movements}); đây là ngoại lệ có chủ đích của quy tắc “mỗi module chỉ đọc schema của mình”, chấp nhận được vì report không bao giờ ghi vào schema khác. Lược đồ đã hiện thực có 36 bảng trong 13 schema (không tính schema \texttt{river} do River quản lý, bảng \texttt{schema\_\allowbreak migrations} và hai view báo cáo); thiết kế đích ban đầu vẽ 29 bảng, kể cả materialized view và schema \texttt{sync}, nên các ERD dưới đây là sơ đồ thiết kế đích và khác lược đồ thật ở những điểm nêu ở mục~\ref{ssec:csdl-hien-trang}. Hình~\ref{fig:erd-tong-quan} là ERD tổng quan của chín schema chứa dữ liệu nghiệp vụ; ba schema hỗ trợ notification, media, admin chỉ tham chiếu \texttt{users} nên được vẽ riêng ở Sơ đồ \path{c3-24-erd-thong-bao-he-thong.puml}.
 
 \diagram[\textwidth]{c3-20-erd-tong-quan}{Sơ đồ thực thể -- liên kết tổng quan theo schema}{fig:erd-tong-quan}
 
@@ -36,7 +36,7 @@ Lược đồ có hai trục. Trục sở hữu đi từ \texttt{spaces}: điề
 
 \diagram[\textwidth]{c3-21-erd-tai-khoan-nhom}{ERD schema identity và household}{fig:erd-tai-khoan-nhom}
 
-Ba ghi chú dưới household là ba quy tắc “tối đa một” được cưỡng chế bằng chỉ mục duy nhất từng phần: mỗi không gian một trưởng nhóm (\br{BR05}), mỗi người một nhóm gia đình và một không gian cá nhân (\br{BR04}), mỗi nhóm một mã mời còn hiệu lực (\br{BR06}). Để chỉ mục về \texttt{space\_kind} không bị sai lệch, \texttt{space\_members} sao chép loại không gian và khóa ngoại ghép (\texttt{space\_id}, \texttt{space\_kind}) trỏ tới ràng buộc duy nhất (\texttt{id}, \texttt{kind}) của \texttt{spaces}, nên giá trị sao chép không thể khác bản gốc. \texttt{spaces.\allowbreak change\_\allowbreak seq} là bộ đếm thay đổi riêng từng không gian, được tăng cùng \texttt{platform.\allowbreak activities}; dùng nó cho đồng bộ ngoại tuyến (Hình~\ref{fig:seq-dong-bo-ngoai-tuyen}) là mục tiêu. Trong identity, email tối đa 100 ký tự theo Phụ lục~\ref{pl:tu-dien}; \texttt{last\_login\_at} và \texttt{lock\_reason} phục vụ màn hình quản lý tài khoản của \uc{UC24}, trong đó khóa tạm do đăng nhập sai (\br{BR03}) không phải một giá trị của \texttt{status} mà được biểu diễn bằng \texttt{locked\_until} (\texttt{status} chỉ nhận \texttt{pending}, \texttt{active}, \texttt{disabled}), còn \texttt{disabled} là khóa của quản trị viên. Khi xác minh OTP đặt lại mật khẩu (\uc{UC03}), máy chủ ghi băm của mã đặt lại 256 bit vào \texttt{otp\_\allowbreak challenges.\allowbreak reset\_\allowbreak token\_\allowbreak hash} với hạn 10 phút; A08 tiêu thụ mã bằng một câu \texttt{UPDATE ... SET reset\_token\_hash = NULL ... RETURNING} có điều kiện còn hạn, nên mã chỉ dùng được một lần kể cả khi hai yêu cầu đến cùng lúc. Hình~\ref{fig:erd-mua-sam-tu-lanh} thể hiện schema shopping và pantry.
+Ba ghi chú dưới household là ba quy tắc “tối đa một” được cưỡng chế bằng chỉ mục duy nhất từng phần: mỗi không gian một trưởng nhóm (\br{BR05}), mỗi người một nhóm gia đình và một không gian cá nhân (\br{BR04}), mỗi nhóm một mã mời còn hiệu lực (\br{BR06}). Để chỉ mục về \texttt{space\_kind} không bị sai lệch, \texttt{space\_members} sao chép loại không gian và khóa ngoại ghép (\texttt{space\_id}, \texttt{space\_kind}) trỏ tới ràng buộc duy nhất (\texttt{id}, \texttt{kind}) của \texttt{spaces}, nên giá trị sao chép không thể khác bản gốc. \texttt{spaces.\allowbreak change\_\allowbreak seq} là bộ đếm thay đổi riêng từng không gian, được tăng cùng \texttt{platform.\allowbreak activities}; dùng nó cho đồng bộ ngoại tuyến (Sơ đồ \path{c3-16-seq-dong-bo-ngoai-tuyen.puml}) là mục tiêu. Trong identity, email tối đa 100 ký tự theo Phụ lục~\ref{pl:tu-dien}; \texttt{last\_login\_at} và \texttt{lock\_reason} phục vụ màn hình quản lý tài khoản của \uc{UC24}, trong đó khóa tạm do đăng nhập sai (\br{BR03}) không phải một giá trị của \texttt{status} mà được biểu diễn bằng \texttt{locked\_until} (\texttt{status} chỉ nhận \texttt{pending}, \texttt{active}, \texttt{disabled}), còn \texttt{disabled} là khóa của quản trị viên. Khi xác minh OTP đặt lại mật khẩu (\uc{UC03}), máy chủ ghi băm của mã đặt lại 256 bit vào \texttt{otp\_\allowbreak challenges.\allowbreak reset\_\allowbreak token\_\allowbreak hash} với hạn 10 phút; A08 tiêu thụ mã bằng một câu \texttt{UPDATE ... SET reset\_token\_hash = NULL ... RETURNING} có điều kiện còn hạn, nên mã chỉ dùng được một lần kể cả khi hai yêu cầu đến cùng lúc. Hình~\ref{fig:erd-mua-sam-tu-lanh} thể hiện schema shopping và pantry.
 
 \diagram[\textwidth]{c3-22-erd-mua-sam-tu-lanh}{ERD schema shopping và pantry}{fig:erd-mua-sam-tu-lanh}
 
@@ -44,9 +44,7 @@ Liên kết “tạo ra” giữa mặt hàng và lô là quan hệ không -- ho
 
 \diagram[\textwidth]{c3-23-erd-cong-thuc-ke-hoach}{ERD schema catalog, recipe và mealplan}{fig:erd-cong-thuc-ke-hoach}
 
-\texttt{foods} chứa cả thực phẩm chung lẫn thực phẩm riêng của không gian (\uc{UC11}), nên tính duy nhất của tên trong cùng loại được xét theo từng phạm vi (dấu «UQ*»), vì hai gia đình có thể cùng tự tạo một thực phẩm trước khi quản trị viên chuẩn hóa. Hai vòng tự tham chiếu thể hiện hai thao tác của quản trị và người dùng. \texttt{foods.\allowbreak merged\_\allowbreak into} ghi kết quả duyệt thực phẩm riêng (\uc{UC23}): duyệt thì bản ghi thành \texttt{global}; gộp thì bản ghi chuyển \texttt{inactive} và trỏ tới bản chuẩn, sự kiện \texttt{food.merged} sinh các tác vụ River lũy đẳng đổi \texttt{food\_id} trong pantry, shopping và recipe. Thực phẩm riêng có tên trùng một bản chung trong cùng loại chỉ được gộp, vì duyệt sẽ vi phạm chỉ mục duy nhất của phạm vi chung. \texttt{recipes.\allowbreak origin\_\allowbreak recipe\_\allowbreak id} ghi nguồn khi R09 sao chép công thức mẫu thành bản của không gian (\uc{UC15}, \uc{UC23}). Công thức thuộc không gian (\texttt{kind = space}) chứ không thuộc cá nhân; Chương~\ref{chap:dac-ta} gọi đó là bộ sưu tập cá nhân vì xét từ không gian cá nhân. Công thức mẫu dùng đủ ba trạng thái \texttt{draft}, \texttt{published}, \texttt{hidden} của \uc{UC23}, còn công thức không gian luôn \texttt{published}; R01 và M05 chỉ đọc công thức \texttt{published}. Với \texttt{units}, cờ \texttt{is\_base} cùng chỉ mục duy nhất từng phần bảo đảm mỗi nhóm đại lượng có đúng một đơn vị cơ sở hệ số 1 (\br{BR16}). Đổi nhóm đại lượng của một đơn vị đã được tham chiếu sẽ làm sai mọi lượng đang lưu, nên bị hai trigger \texttt{BEFORE UPDATE OF dimension} của \texttt{catalog.units} (một cho pantry và shopping, một cho recipe) từ chối bằng SQLSTATE 23514, được ánh xạ thành 422, mã 4004; kiểm tra đặt trong CSDL vì phải nhìn các bảng tham chiếu ở schema khác, điều module catalog không được phép truy vấn. Hình~\ref{fig:erd-thong-bao-he-thong} gồm các schema hỗ trợ.
-
-\diagram[\textwidth]{c3-24-erd-thong-bao-he-thong}{ERD các schema notification, sync, media, admin và report}{fig:erd-thong-bao-he-thong}
+\texttt{foods} chứa cả thực phẩm chung lẫn thực phẩm riêng của không gian (\uc{UC11}), nên tính duy nhất của tên trong cùng loại được xét theo từng phạm vi (dấu «UQ*»), vì hai gia đình có thể cùng tự tạo một thực phẩm trước khi quản trị viên chuẩn hóa. Hai vòng tự tham chiếu thể hiện hai thao tác của quản trị và người dùng. \texttt{foods.\allowbreak merged\_\allowbreak into} ghi kết quả duyệt thực phẩm riêng (\uc{UC23}): duyệt thì bản ghi thành \texttt{global}; gộp thì bản ghi chuyển \texttt{inactive} và trỏ tới bản chuẩn, sự kiện \texttt{food.merged} sinh các tác vụ River lũy đẳng đổi \texttt{food\_id} trong pantry, shopping và recipe. Thực phẩm riêng có tên trùng một bản chung trong cùng loại chỉ được gộp, vì duyệt sẽ vi phạm chỉ mục duy nhất của phạm vi chung. \texttt{recipes.\allowbreak origin\_\allowbreak recipe\_\allowbreak id} ghi nguồn khi R09 sao chép công thức mẫu thành bản của không gian (\uc{UC15}, \uc{UC23}). Công thức thuộc không gian (\texttt{kind = space}) chứ không thuộc cá nhân; Chương~\ref{chap:dac-ta} gọi đó là bộ sưu tập cá nhân vì xét từ không gian cá nhân. Công thức mẫu dùng đủ ba trạng thái \texttt{draft}, \texttt{published}, \texttt{hidden} của \uc{UC23}, còn công thức không gian luôn \texttt{published}; R01 và M05 chỉ đọc công thức \texttt{published}. Với \texttt{units}, cờ \texttt{is\_base} cùng chỉ mục duy nhất từng phần bảo đảm mỗi nhóm đại lượng có đúng một đơn vị cơ sở hệ số 1 (\br{BR16}). Đổi nhóm đại lượng của một đơn vị đã được tham chiếu sẽ làm sai mọi lượng đang lưu, nên bị hai trigger \texttt{BEFORE UPDATE OF dimension} của \texttt{catalog.units} (một cho pantry và shopping, một cho recipe) từ chối bằng SQLSTATE 23514, được ánh xạ thành 422, mã 4004; kiểm tra đặt trong CSDL vì phải nhìn các bảng tham chiếu ở schema khác, điều module catalog không được phép truy vấn. Sơ đồ \path{c3-24-erd-thong-bao-he-thong.puml} gồm các schema hỗ trợ.
 
 \texttt{notifications.\allowbreak dedupe\_\allowbreak key} là chốt chống trùng cuối cùng của thông báo: \texttt{userId:ngày} với nhắc hạn dùng (\br{BR13}, mỗi người tối đa một thông báo mỗi ngày gộp mọi không gian) và khóa kèm mốc đợt giao với thông báo phân công. \texttt{deliveries.\allowbreak device\_\allowbreak id} là tham chiếu logic vì thiết bị có mã FCM không còn hợp lệ bị xóa khỏi \texttt{devices} nhưng lịch sử gửi vẫn giữ. \texttt{platform.\allowbreak idempotency\_\allowbreak keys} (khóa chính \texttt{(user\_id, key)}) lưu \texttt{request\_hash}, \texttt{status} là mã HTTP đã lưu (rỗng khi chưa có phản hồi), \texttt{response} và \texttt{headers}; dòng được chèn bằng câu đầu tiên của giao dịch ghi và chỉ ghi phản hồi ngay trước commit, nên lỗi làm giao dịch rollback thì khóa cũng biến mất và chỉ kết quả thành công được phát lại (thiết kế đích dùng hai trạng thái \texttt{in\_progress}, \texttt{completed}). \texttt{media.objects} chỉ còn theo dõi ảnh, với \texttt{purpose} (ảnh đại diện, không gian, công thức, thực phẩm) và \texttt{target\_id} để Y04 kiểm tra quyền trên đối tượng đích. Tệp báo cáo xuất có bảng riêng \texttt{report.exports} (\uc{UC22}) lưu loại báo cáo, khoảng ngày, định dạng PDF hoặc CSV, trạng thái \texttt{pending}, \texttt{ready}, \texttt{failed}, khóa đối tượng, lỗi và hạn 7 ngày; B05 lọc theo cả \texttt{space\_id} và \texttt{requested\_by} sau khi kiểm tra thành viên. \texttt{daily\_\allowbreak space\_\allowbreak stats} được vẽ nét đứt vì là materialized view, không có khóa ngoại; đây là mục tiêu, báo cáo hiện thực đọc trực tiếp hai view \texttt{report.\allowbreak v\_\allowbreak spending}, \texttt{report.\allowbreak v\_\allowbreak movements}. Hai cột người thực hiện của admin (\texttt{updated\_by}, \texttt{actor\_id}) trỏ tới \texttt{users}; \texttt{updated\_by} rỗng với giá trị mặc định do di trú nạp.
 
@@ -86,39 +84,14 @@ Mười khóa trùng mười dòng của Bảng~\ref{tab:tham-so-he-thong}. Theo
 
 Chỉ mục được thiết kế từ truy vấn thực tế: B-tree phức hợp theo thứ tự lọc rồi sắp xếp, chỉ mục từng phần (partial index) và ràng buộc duy nhất từng phần cho quy tắc “tối đa một” (Bảng~\ref{tab:c3-chi-muc}, không liệt kê B-tree thông thường). Chỉ mục trigram dùng hàm bọc \texttt{f\_unaccent} khai báo \texttt{IMMUTABLE} vì \texttt{unaccent} gốc không dùng được (mục tiêu: migration 001 chỉ bật extension \texttt{pg\_trgm}, \texttt{unaccent}, chưa tạo hàm bọc hay chỉ mục GIN). Mã nguồn~\ref{code:c3-ddl-food-lots} là định nghĩa bảng \texttt{pantry.\allowbreak food\_\allowbreak lots}, nơi tập trung nhiều quy tắc nhất.
 
-\codecaption{Định nghĩa bảng \texttt{pantry.\allowbreak food\_\allowbreak lots} và các chỉ mục từng phần (rút gọn theo \texttt{020\_\allowbreak inventory.\allowbreak sql}, \texttt{043\_\allowbreak versioned\_\allowbreak fields.\allowbreak sql})}{code:c3-ddl-food-lots}
-\nopagebreak[4]
+\codecaption{Ràng buộc số lượng và chỉ mục FEFO của lô thực phẩm}{code:c3-ddl-food-lots}
 \begin{Verbatim}
-CREATE TABLE pantry.food_lots (
-  id               uuid PRIMARY KEY,
-  space_id         uuid NOT NULL REFERENCES household.spaces (id),
-  food_id          uuid NOT NULL REFERENCES catalog.foods (id),
-  unit_id          uuid NOT NULL REFERENCES catalog.units (id),
-  unit_factor      numeric(12,4) NOT NULL CHECK (unit_factor > 0),
-  dimension        text NOT NULL,
-  initial_qty      numeric(12,2) NOT NULL CHECK (initial_qty > 0),
-  remaining_qty    numeric(12,2) NOT NULL CHECK                 -- BR14
-                     (remaining_qty >= 0 AND remaining_qty <= initial_qty),
-  base_remaining   numeric(20,6) NOT NULL CHECK (base_remaining >= 0),
-  purchased_on     date NOT NULL,
-  expires_on       date NOT NULL CHECK (expires_on >= purchased_on),  -- BR11
-  storage_location text NOT NULL CHECK (storage_location IN
-    ('chill','freezer','crisper','door','pantry_shelf')),
-  total_cost       bigint CHECK (total_cost >= 0),      -- BR21, S14
-  source_item_id   uuid UNIQUE,       -- tham chiếu logic sang shopping
-  lifecycle        text NOT NULL DEFAULT 'active'
-                     CHECK (lifecycle IN ('active','consumed','discarded')),
-  version          bigint NOT NULL DEFAULT 1,
-  notes            text NOT NULL DEFAULT '' CHECK (char_length(notes) <= 200),
-  deleted_at       timestamptz,
-  created_at       timestamptz NOT NULL DEFAULT now(),
-  field_versions   jsonb NOT NULL DEFAULT '{}',   -- 043, merge theo trường
-  CHECK ((lifecycle = 'active') = (remaining_qty > 0)));       -- BR14
-CREATE INDEX ix_lots_fefo ON pantry.food_lots       -- FEFO (BR15)
+-- Ràng buộc của pantry.food_lots trong migration 020.
+CHECK (remaining_qty >= 0 AND remaining_qty <= initial_qty)
+CHECK ((lifecycle = 'active') = (remaining_qty > 0))
+CREATE INDEX ix_lots_fefo ON pantry.food_lots
   (space_id, food_id, expires_on, id)
   WHERE lifecycle = 'active' AND deleted_at IS NULL;
-CREATE INDEX ix_lots_expiry ON pantry.food_lots (space_id, expires_on)
-  WHERE lifecycle = 'active' AND deleted_at IS NULL;      -- UC14
 \end{Verbatim}
 
 Ràng buộc \texttt{CHECK} cuối bảng diễn đạt bất biến của \br{BR14}: lô \texttt{active} khi và chỉ khi còn lượng, nên P04 đặt lượng còn bằng 0 phải đồng thời chuyển lô sang \texttt{consumed}. (Các ràng buộc trong mã hiện thực không được đặt tên tường minh như ở thiết kế đích, nên ánh xạ lỗi dựa chủ yếu vào SQLSTATE.) \texttt{ix\_lots\_fefo} có thứ tự cột trùng điều kiện lọc và \texttt{ORDER BY expires\_on, id}, nên câu \texttt{SELECT ... WHERE expires\_on >= \$today ... FOR UPDATE} của FEFO duyệt chỉ mục đúng thứ tự khóa dòng mà không sắp xếp (Hình~\ref{fig:seq-xac-nhan-nau}). \texttt{ix\_lots\_expiry} phục vụ bộ điều phối nhắc hạn dùng (chỉ mục thật có tiền tố \texttt{space\_id}): lọc lô có \texttt{expires\_on} $\le$ \texttt{\$today} + 7 (ngưỡng $N$ lớn nhất) rồi nối \texttt{space\_members} để ra danh sách người cần nhắc.
@@ -155,61 +128,11 @@ Các ràng buộc khai báo tạo phòng thủ nhiều lớp (defense in depth) 
 
 \subsection{Thiết kế dữ liệu Redis, Elasticsearch và MinIO}\label{ssec:du-lieu-phu}
 
-Kho phụ không được thành nguồn sự thật thứ hai. Mục này là thiết kế đích; hiện thực chỉ dùng Redis cho giới hạn tần suất GCRA với khóa \texttt{dicho:rl:<sha256>}, các mẫu còn lại trong Bảng~\ref{tab:c3-khoa-redis} là mục tiêu, chưa hiện thực. Khóa Redis~\cite{redis} mang tiền tố môi trường (ví dụ \texttt{prod:}) và có thời hạn sống (Bảng~\ref{tab:c3-khoa-redis}). Bộ đệm luôn bị xóa bởi móc sau commit của giao dịch làm thay đổi dữ liệu nguồn, còn TTL chỉ giới hạn thời gian sai lệch nếu một lần xóa bị bỏ lỡ.
+\textbf{Redis.} Bản nộp dùng khóa GCRA \path{dicho:rl:<sha256>} có TTL để giới hạn tần suất. Cache và Pub/Sub là thiết kế mở rộng.
 
-{\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.1}
-\begin{longtable}{|L{5.2cm}|L{2.3cm}|L{1.7cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-5.2cm-2.3cm-1.7cm\relax}|}
-\caption{Các mẫu khóa Redis}\label{tab:c3-khoa-redis}\\
-\hline
-\hd{Mẫu khóa} & \hd{Kiểu Redis} & \hd{TTL} & \hd{Mục đích}\\ \hline
-\endfirsthead
-\multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
-\hd{Mẫu khóa} & \hd{Kiểu Redis} & \hd{TTL} & \hd{Mục đích}\\ \hline
-\endhead
-\texttt{rl:<luật>:<chủ thể>} & string (GCRA) & Theo luật & Giới hạn tần suất, ví dụ \path{rl:login:<ip>}, \path{rl:join:<userId>}; ngưỡng ở mục~\ref{sec:bao-mat}\\ \hline
-\path{otp:cooldown:<email>:<purpose>}; \path{otp:hourly:<email>} & string, \texttt{SET NX}, \texttt{INCR} & 60 s; 1 giờ & Chờ 60 s; tối đa 5 lần mỗi giờ (\br{BR02})\\ \hline
-\path{auth:ver:<userId>} & string & 30 phút & Bộ đệm \texttt{token\_version} (\br{BR03})\\ \hline
-\path{member:<spaceId>:<userId>} & string & 60 s & Vai trò thành viên; xóa khi đổi thành viên, vai trò\\ \hline
-\path{suggest:<spaceId>} & hash (trường theo người, bữa, khẩu phần) & 10 phút & Gợi ý món (\uc{UC18}); xóa khi \texttt{lot.changed}, \texttt{recipe.changed}, \texttt{config.changed} khóa \texttt{suggest.*}, khi A13 đổi $N$\\ \hline
-\path{cfg:all} & hash & 5 phút & Cấu hình hệ thống; xóa ngay khi có thông điệp kênh \texttt{cfg}\\ \hline
-\path{catalog:snapshot:<etag>} & string (JSON) & 24 giờ & Danh mục kèm ETag (Q03)\\ \hline
-\path{space:<id>}, \path{user:<id>}, \path{cfg} & Kênh Pub/Sub & -- & Gợi ý thay đổi; sự kiện cá nhân, đóng socket; xóa bộ đệm cấu hình\\ \hline
-\end{longtable}
-}
+\textbf{Tìm kiếm.} PostgreSQL xử lý dữ liệu danh mục và công thức. Thiết kế Elasticsearch dự kiến lập chỉ mục tên, tên chuẩn hóa, từ đồng nghĩa và mã không gian; PostgreSQL vẫn là nguồn dữ liệu gốc.
 
-Elasticsearch (mục tiêu, chưa hiện thực; tìm kiếm hiện dùng PostgreSQL với \texttt{strpos} trên \texttt{unaccent(lower(...))})~\cite{elasticsearch} giữ \texttt{foods\_v1}, \texttt{recipes\_v1} sau bí danh, cập nhật bởi hàng đợi \texttt{index} (Hình~\ref{fig:seq-tim-kiem-chi-muc}); ánh xạ đầy đủ ở mục~\ref{ssec:ky-thuat}, các trường ở Bảng~\ref{tab:c3-truong-es}. Hai chỉ mục chứa cả danh mục chung lẫn thực phẩm và công thức riêng của các không gian, nên các trường phạm vi \texttt{scope}, \texttt{owner\_space\_id}, \texttt{kind}, \texttt{status}, \texttt{space\_id} là bắt buộc trong mọi tài liệu và mọi truy vấn. Tài liệu của một không gian bị xóa khi nhóm giải tán (tác vụ \texttt{PurgeSpace}) hoặc khi tài khoản sở hữu không gian cá nhân bị xóa hẳn (\nfr{NFR18}); thực phẩm bị gộp được cập nhật cùng tác vụ xử lý \texttt{food.merged}.
-
-{\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.1}
-\begin{longtable}{|L{1.45cm}|L{5.6cm}|L{4.2cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-1.45cm-5.6cm-4.2cm\relax}|}
-\caption{Các trường của chỉ mục Elasticsearch}\label{tab:c3-truong-es}\\
-\hline
-\hd{Chỉ mục} & \hd{Trường} & \hd{Kiểu, analyzer} & \hd{Mục đích}\\ \hline
-\endfirsthead
-\multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
-\hd{Chỉ mục} & \hd{Trường} & \hd{Kiểu, analyzer} & \hd{Mục đích}\\ \hline
-\endhead
-\texttt{foods} & \path{name}, \path{aliases} (kèm \path{prefix}, \path{exact}) & text: \texttt{vi\_base} khi ghi, \texttt{vi\_fold} khi tìm; edge\_ngram 2--15; giữ dấu & Tìm không dấu, đồng nghĩa, lỗi gõ; gợi ý tên\\ \hline
-\texttt{foods} & \path{category_id}, \path{scope}, \path{owner_space_id}, \path{status}, \path{updated_at} & keyword; date & Lọc \texttt{scope = global} $\lor$ \texttt{owner\_space\_id = sid}, \texttt{status = active}; đối soát hằng tuần\\ \hline
-\texttt{recipes} & \path{name}, \path{ingredient_names}; \path{kind}, \path{status}, \path{space_id}, \path{food_ids} & text như \texttt{foods}; keyword & Tìm theo tên, nguyên liệu; mẫu đã công bố hoặc của không gian (\br{BR23})\\ \hline
-\end{longtable}
-}
-
-MinIO~\cite{minio} (mục tiêu; hiện thực dùng kho tương thích S3, SeaweedFS ở môi trường phát triển và staging, cấu hình qua biến \texttt{S3\_*}) dùng bucket riêng tư, khóa đối tượng chứa UUID nên nội dung không đổi và ảnh được lưu đệm theo khóa (Bảng~\ref{tab:c3-bucket}).
-
-{\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.1}
-\begin{longtable}{|L{1.8cm}|L{5.6cm}|L{4.2cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-1.8cm-5.6cm-4.2cm\relax}|}
-\caption{Các bucket MinIO}\label{tab:c3-bucket}\\
-\hline
-\hd{Bucket} & \hd{Mẫu khóa đối tượng} & \hd{Quyền truy cập} & \hd{Vòng đời}\\ \hline
-\endfirsthead
-\multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
-\hd{Bucket} & \hd{Mẫu khóa đối tượng} & \hd{Quyền truy cập} & \hd{Vòng đời}\\ \hline
-\endhead
-\texttt{media} & \path{<loại>/<ownerId>/<uuid>.jpg} (loại theo \texttt{purpose}: avatars, spaces, recipes, foods); biến thể \path{thumb.webp} & URL ký sẵn: PUT 5 phút, $\le$ 5 MB; GET ngắn hạn & \texttt{pending} quá 24 giờ bị dọn\\ \hline
-\texttt{exports} & \path{<spaceId>/<exportId>.pdf} hoặc \path{.csv}; \texttt{exportId} là \texttt{report.\allowbreak exports.\allowbreak id} & URL GET ký sẵn 15 phút, chỉ cho người yêu cầu (\uc{UC22}) & Xóa sau 7 ngày, trùng \texttt{expires\_at}\\ \hline
-Sao lưu & Kho pgBackRest; bản sao bucket \texttt{media} & Tài khoản sao lưu & 7 bản (\nfr{NFR13})\\ \hline
-\end{longtable}
-}
+\textbf{Kho tệp.} SeaweedFS cung cấp API S3 cho ảnh và bản xuất. Ảnh dùng mã đối tượng, còn bản xuất được cấp quyền tải có thời hạn. MinIO là phương án thay thế trong thiết kế.
 
 \subsection{Hiện trạng hiện thực lược đồ}\label{ssec:csdl-hien-trang}
 

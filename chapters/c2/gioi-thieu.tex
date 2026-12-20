@@ -5,7 +5,7 @@
 
 \subsection{Xác định các tác nhân của hệ thống}\label{ssec:tac-nhan}
 
-Trong UML, tác nhân là vai trò do con người hoặc hệ thống bên ngoài đảm nhận khi tương tác với hệ thống đang xét~\cite{cockburn}. Từ sơ đồ ngữ cảnh ở Hình~\ref{fig:ngu-canh}, nhóm xác định tám tác nhân thuộc hai loại. Năm tác nhân chính chủ động khởi tạo use case để đạt mục tiêu: Khách, Người dùng, Thành viên nhóm, Trưởng nhóm và Quản trị viên. Ba tác nhân phụ tham gia theo yêu cầu hoặc kích hoạt hệ thống theo lịch: Bộ lập lịch, Dịch vụ thông báo đẩy và Dịch vụ thư điện tử. Bộ lập lịch được mô hình hóa riêng để thể hiện tác vụ tự động gửi thông báo khi thực phẩm sắp hết hạn. Mô tả các tác nhân được trình bày trong Bảng~\ref{tab:tac-nhan}.
+Từ sơ đồ ngữ cảnh (\path{diagrams/c1-04-ngu-canh.puml}), nhóm xác định tám vai trò tương tác với hệ thống~\cite{cockburn}.
 
 {\small
 \begin{longtable}{|C{0.9cm}|L{3.3cm}|L{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth-0.9cm-3.3cm\relax}|}
@@ -29,54 +29,55 @@ Trong UML, tác nhân là vai trò do con người hoặc hệ thống bên ngo�
 
 \subsection{Quan hệ giữa các tác nhân}\label{ssec:quan-he-tac-nhan}
 
-Hình~\ref{fig:quan-he-tac-nhan} thể hiện hai nhóm tác nhân chính và phụ. Trong nhóm tác nhân chính, Thành viên nhóm là trường hợp chuyên biệt của Người dùng, còn Trưởng nhóm là trường hợp chuyên biệt của Thành viên nhóm. Theo quan hệ tổng quát hóa trong UML, tác nhân con kế thừa các use case của tác nhân cha; vì vậy, Trưởng nhóm kế thừa các use case của cả Thành viên nhóm lẫn Người dùng mà không cần lặp lại liên kết trên biểu đồ. Quản trị viên là tác nhân độc lập, không kế thừa từ Người dùng: nếu kế thừa, Quản trị viên sẽ thừa hưởng cả các use case mua sắm, tủ lạnh và kế hoạch bữa ăn, trái với \br{BR23}. Vì vậy Quản trị viên được liên kết trực tiếp với các use case tài khoản dùng chung (\uc{UC02} đăng nhập, đăng xuất; \uc{UC03} đổi mật khẩu; \uc{UC04} hồ sơ) và với các use case quản trị \uc{UC23}--\uc{UC25}.
+Thành viên nhóm chuyên biệt hóa Người dùng; Trưởng nhóm chuyên biệt hóa Thành viên (Hình~\ref{fig:quan-he-tac-nhan}).
 
 \diagram[0.95\textwidth]{c2-01-quan-he-tac-nhan}{Biểu đồ quan hệ giữa các tác nhân}{fig:quan-he-tac-nhan}
 
-Khách và Người dùng không có quan hệ kế thừa; đây là hai vai trò mà một người có thể lần lượt đảm nhận sau khi đăng ký, xác thực hoặc đăng nhập. Tương tự, vai trò Thành viên nhóm và Trưởng nhóm phụ thuộc vào trạng thái tham gia nhóm: khi trưởng nhóm chuyển quyền, người nhận trở thành Trưởng nhóm và người chuyển quyền trở lại vai trò Thành viên nhóm. Các tác nhân phụ hoạt động độc lập, không có quan hệ tổng quát hóa với nhau hoặc với tác nhân chính.
+
+Khách chuyển sang vai trò Người dùng sau đăng nhập. Quản trị viên có phạm vi độc lập với dữ liệu gia đình (\br{BR23}).
 
 \subsection{Xác định các ca sử dụng}\label{ssec:danh-sach-uc}
 
 Từ các nghiệp vụ con ở mục~\ref{sec:thong-tin-nghiep-vu}, nhóm xác định \textbf{25 use case}, tổ chức thành chín gói chức năng dựa trên tám phân hệ ở Hình~\ref{fig:phan-ra-chuc-nang}. Mỗi use case ứng với một mục tiêu người dùng và một nhóm màn hình, giao diện lập trình; các thao tác cùng mục tiêu hoặc cùng dữ liệu được gộp thành một use case thay vì tách riêng. Chẳng hạn, nhập thực phẩm vào tủ lạnh từ mặt hàng đã mua hay nhập tay chỉ là hai biến thể của một use case; sửa lô, ghi nhận sử dụng và loại bỏ là ba lý do điều chỉnh của cùng một lô; ba báo cáo là ba tab của một màn hình. Cách chia này loại bỏ các use case chỉ là điều hướng hoặc một nút bấm, và giảm khối lượng cài đặt vì nhiều thao tác dùng chung một thành phần. Mỗi use case có mã định danh \uc{UC01} đến \uc{UC25}; cột Gộp từ ở Bảng~\ref{tab:danh-sach-uc} nêu các thao tác thành phần, được thể hiện thành biến thể A, B, C trong bảng đặc tả.
 
-Ngoài mục tiêu, mỗi use case được gán một \emph{tầng} theo mức ưu tiên phát triển. \emph{Tầng 1 (ưu tiên)} gồm 8 use case hiện thực các chức năng mở rộng NV01.4, NV01.6, NV02.6, NV02.7, NV03.1, NV04.3, NV05.3, NV05.4, NV07.3 và NV07.4: đặc tả đầy đủ luồng chính, luồng ngoại lệ và kiểm thử đầy đủ. \emph{Tầng 2 (nền tảng)} gồm 12 use case mà tầng 1 phụ thuộc để vận hành, như tài khoản, nhóm, danh sách mua sắm, tủ lạnh, công thức và lịch bữa ăn: chỉ cài đặt luồng chính. \emph{Tầng 3 (tối giản)} gồm 5 use case chủ yếu hiện thực yêu cầu của đề bài gốc (đặt lại mật khẩu, tìm kiếm, quản trị): cài đặt ở mức tối giản và không đặc tả luồng ở chương này. Một thao tác thành phần có thể có tầng thấp hơn use case chứa nó; khi đó nó chỉ được cài đặt ở mức tối giản. Ký hiệu (*) đánh dấu chức năng mở rộng. Quét mã vạch và tra cứu cơ sở dữ liệu sản phẩm mở không thuộc phạm vi; thực phẩm luôn được nhập tay.
+Tầng 1 có 8 use case ưu tiên; tầng 2 có 12 use case nền tảng; tầng 3 có 5 use case hỗ trợ.
 
 Tám use case tầng 1 được đặc tả đầy đủ ở mục~\ref{ssec:uc-phan-ra}; \uc{UC09}, \uc{UC14} và \uc{UC17} (tầng 2) được đặc tả luồng chính tại cùng mục, các use case còn lại được mô tả ngắn trong gói tương ứng hoặc nằm ở Phụ lục~\ref{pl:dac-ta-bo-sung}.
 
 {\small
-\begin{longtable}{|C{1.1cm}|L{4.6cm}|L{3.6cm}|C{0.9cm}|L{\dimexpr\textwidth-10\tabcolsep-6\arrayrulewidth-1.1cm-4.6cm-3.6cm-0.9cm\relax}|}
+\begin{longtable}{|C{1.1cm}|L{6.0cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-8.1cm\relax}|C{1.0cm}|}
 \caption{Danh mục use case và tầng ưu tiên}\label{tab:danh-sach-uc}\\
 \hline
-\hd{Mã} & \hd{Use case} & \hd{Tác nhân} & \hd{Tầng} & \hd{Gộp từ}\\ \hline
+\hd{Mã} & \hd{Use case} & \hd{Tác nhân} & \hd{Tầng}\\ \hline
 \endfirsthead
-\multicolumn{5}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
-\hd{Mã} & \hd{Use case} & \hd{Tác nhân} & \hd{Tầng} & \hd{Gộp từ}\\ \hline
+\multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
+\hd{Mã} & \hd{Use case} & \hd{Tác nhân} & \hd{Tầng}\\ \hline
 \endhead
-UC01 & Đăng ký và xác thực tài khoản & Khách; Dịch vụ thư điện tử & 2 & đăng ký, xác thực OTP\\ \hline
-UC02 & Đăng nhập và đăng xuất & Khách, Người dùng, Quản trị viên & 2 & đăng nhập, đăng xuất\\ \hline
-UC03 & Đặt lại và đổi mật khẩu & Khách, Người dùng; Dịch vụ thư điện tử & 3 & khôi phục mật khẩu, đổi mật khẩu\\ \hline
-UC04 & Quản lý hồ sơ và thiết lập nhắc nhở (*) & Người dùng, Quản trị viên & 1 & sửa hồ sơ, thiết lập nhắc nhở\\ \hline
-UC05 & Tạo nhóm và xem thành viên & Người dùng, Thành viên nhóm & 2 & tạo nhóm, xem thành viên\\ \hline
-UC06 & Mời và tham gia nhóm bằng mã mời (*) & Trưởng nhóm, Người dùng & 1 & mời thành viên, tham gia nhóm\\ \hline
-UC07 & Rời nhóm, xóa thành viên và chuyển quyền & Thành viên nhóm, Trưởng nhóm & 2 & rời nhóm, xóa thành viên, chuyển quyền\\ \hline
-UC08 & Quản lý danh sách và mặt hàng mua sắm & Người dùng, Trưởng nhóm, Dịch vụ thông báo đẩy & 2 & tạo, cập nhật, sao chép danh sách; phân công; xem lịch sử\\ \hline
-UC09 & Đánh dấu mặt hàng đã mua & Người dùng & 2 & đánh dấu đã mua\\ \hline
-UC10 & Bổ sung nguyên liệu còn thiếu vào danh sách mua sắm (*) & Người dùng & 1 & bù phần thiếu từ lịch, từ công thức\\ \hline
-UC11 & Nhập thực phẩm vào tủ lạnh (*) & Người dùng & 1 & nhập từ mặt hàng đã mua, nhập tay\\ \hline
-UC12 & Xem và lọc thực phẩm trong tủ lạnh & Người dùng & 2 & xem tủ, xem sắp hết hạn\\ \hline
-UC13 & Điều chỉnh lô thực phẩm (sửa, sử dụng, loại bỏ) & Người dùng & 2 & sửa lô, ghi nhận sử dụng, loại bỏ\\ \hline
-UC14 & Nhắc thực phẩm sắp hết hạn & Bộ lập lịch, Dịch vụ thông báo đẩy & 2 & nhắc hạn dùng\\ \hline
-UC15 & Quản lý công thức nấu ăn & Người dùng & 2 & tạo, sửa, xóa, yêu thích công thức\\ \hline
-UC16 & Xem công thức và đối chiếu nguyên liệu & Người dùng & 2 & xem công thức, đối chiếu nguyên liệu\\ \hline
-UC17 & Quản lý lịch bữa ăn & Người dùng & 2 & lên lịch, xem lịch, cập nhật lịch\\ \hline
-UC18 & Gợi ý món ăn từ thực phẩm sẵn có (*) & Người dùng & 1 & gợi ý món có chấm điểm\\ \hline
-UC19 & Xác nhận đã nấu món ăn (*) & Người dùng & 1 & xác nhận đã nấu, trừ kho\\ \hline
-UC20 & Tìm kiếm và lọc thực phẩm, món ăn & Người dùng & 3 & tìm kiếm, lọc\\ \hline
-UC21 & Xem báo cáo mua sắm, tiêu thụ và lãng phí (*) & Người dùng & 1 & báo cáo mua sắm, tiêu thụ, lãng phí\\ \hline
-UC22 & Xuất báo cáo (*) & Người dùng & 1 & xuất PDF, CSV\\ \hline
-UC23 & Quản lý danh mục dùng chung & Quản trị viên & 3 & danh mục thực phẩm, loại, đơn vị, công thức mẫu\\ \hline
-UC24 & Quản lý tài khoản người dùng & Quản trị viên & 3 & khóa, mở tài khoản\\ \hline
-UC25 & Cấu hình tham số hệ thống & Quản trị viên & 3 & tham số hệ thống\\ \hline
+UC01 & Đăng ký và xác thực tài khoản & Khách; Dịch vụ thư điện tử & 2\\ \hline
+UC02 & Đăng nhập và đăng xuất & Khách, Người dùng, Quản trị viên & 2\\ \hline
+UC03 & Đặt lại và đổi mật khẩu & Khách, Người dùng; Dịch vụ thư điện tử & 3\\ \hline
+UC04 & Quản lý hồ sơ và thiết lập nhắc nhở (*) & Người dùng, Quản trị viên & 1\\ \hline
+UC05 & Tạo nhóm và xem thành viên & Người dùng, Thành viên nhóm & 2\\ \hline
+UC06 & Mời và tham gia nhóm bằng mã mời (*) & Trưởng nhóm, Người dùng & 1\\ \hline
+UC07 & Rời nhóm, xóa thành viên và chuyển quyền & Thành viên nhóm, Trưởng nhóm & 2\\ \hline
+UC08 & Quản lý danh sách và mặt hàng mua sắm & Người dùng, Trưởng nhóm, Dịch vụ thông báo đẩy & 2\\ \hline
+UC09 & Đánh dấu mặt hàng đã mua & Người dùng & 2\\ \hline
+UC10 & Bổ sung nguyên liệu còn thiếu vào danh sách mua sắm (*) & Người dùng & 1\\ \hline
+UC11 & Nhập thực phẩm vào tủ lạnh (*) & Người dùng & 1\\ \hline
+UC12 & Xem và lọc thực phẩm trong tủ lạnh & Người dùng & 2\\ \hline
+UC13 & Điều chỉnh lô thực phẩm (sửa, sử dụng, loại bỏ) & Người dùng & 2\\ \hline
+UC14 & Nhắc thực phẩm sắp hết hạn & Bộ lập lịch, Dịch vụ thông báo đẩy & 2\\ \hline
+UC15 & Quản lý công thức nấu ăn & Người dùng & 2\\ \hline
+UC16 & Xem công thức và đối chiếu nguyên liệu & Người dùng & 2\\ \hline
+UC17 & Quản lý lịch bữa ăn & Người dùng & 2\\ \hline
+UC18 & Gợi ý món ăn từ thực phẩm sẵn có (*) & Người dùng & 1\\ \hline
+UC19 & Xác nhận đã nấu món ăn (*) & Người dùng & 1\\ \hline
+UC20 & Tìm kiếm và lọc thực phẩm, món ăn & Người dùng & 3\\ \hline
+UC21 & Xem báo cáo mua sắm, tiêu thụ và lãng phí (*) & Người dùng & 1\\ \hline
+UC22 & Xuất báo cáo (*) & Người dùng & 1\\ \hline
+UC23 & Quản lý danh mục dùng chung & Quản trị viên & 3\\ \hline
+UC24 & Quản lý tài khoản người dùng & Quản trị viên & 3\\ \hline
+UC25 & Cấu hình tham số hệ thống & Quản trị viên & 3\\ \hline
 \end{longtable}
 }
 

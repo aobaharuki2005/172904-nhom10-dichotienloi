@@ -72,18 +72,18 @@ Use case Gợi ý món ăn áp dụng cơ chế chấm điểm tại mục~\ref{
 \ucstep{D1}{Người dùng}{Chọn ngày hoặc bữa và số khẩu phần. Nhập yêu cầu tiếng Việt tối đa 300 ký tự hoặc chọn gợi ý nhanh như “Nấu nhanh” hay “Có thể mua thêm”, rồi nhấn “Gợi ý bằng AI”.}
 \ucstep{D2}{Hệ thống}{Hiển thị hộp thoại đồng ý gửi dữ liệu \msg{MSG37}.}
 \ucstep{D3}{Người dùng}{Chọn “Đồng ý và gửi”.}
-\ucstep{D4}{Hệ thống}{Tạo công việc gợi ý bất đồng bộ (AI01) với bữa, số khẩu phần và tối đa 10 ứng viên; gửi yêu cầu văn bản nếu có, ngữ cảnh bữa ăn và dữ liệu công thức cần để xếp hạng. Hệ thống không đính kèm mã người dùng hoặc email tài khoản (\nfr{NFR18}).}
-\ucstep{D5}{Hệ thống}{Ứng dụng hiển thị trạng thái đang xử lý và đọc kết quả AI02 mỗi 2 giây. Tác vụ nền xếp hạng trong tối đa 10 công thức hợp lệ, mở rộng tập ứng viên khi có yêu cầu văn bản và kiểm tra kết quả theo danh sách đã gửi.}
+\ucstep{D4}{Hệ thống}{AI01 tạo tác vụ bất đồng bộ. Máy chủ gửi yêu cầu, khẩu phần, ứng viên, nguyên liệu tồn kho đã chuẩn hóa và ngữ cảnh liên quan. Dữ liệu không kèm email hoặc mã tài khoản.}
+\ucstep{D5}{Hệ thống}{Ứng dụng đọc AI02 định kỳ. Worker kiểm tra món xếp hạng và bản nháp mới (nếu Gemini đề xuất). Bản nháp hợp lệ có định lượng và các bước; người dùng có thể lưu vào công thức của không gian.}
 \ucstep{D6}{Hệ thống}{Hiển thị ngữ cảnh đã gửi, ảnh nếu có, thời gian nấu, lý do từ AI và tình trạng nguyên liệu bắt buộc theo tồn kho hiện tại.}
 \ucstep{D7}{Người dùng}{Chọn “Xem cách nấu” để mở công thức và hoạt cảnh theo bước (\uc{UC16}), hoặc “Thêm vào lịch” để mở phiếu với ngày, bữa và khẩu phần đã gửi (\uc{UC17}).}
 \ucstep{D8}{Người dùng}{Chọn “Kiểm tra nguyên liệu thiếu” để xem phần thiếu theo khẩu phần đã gửi. Thêm phần cần mua vào danh sách (\uc{UC10}) hoặc chọn “Nhập vào kho” trên nguyên liệu đã mua, kiểm tra số lượng và hạn dùng rồi lưu (\uc{UC11}).}
 \ucflow{Biến thể D – Gợi ý bằng AI (tùy chọn): luồng thực thi mở rộng}
 \ucstep{D2a}{Người dùng}{Chọn “Hủy”: không gửi dữ liệu, quay lại kết quả gợi ý.}
-\ucstep{D4a}{Hệ thống}{Đã dùng 10 lượt trong ngày UTC: hiển thị \msg{MSG38}.}
+\ucstep{D4a}{Hệ thống}{Yêu cầu gửi quá nhanh hoặc dịch vụ AI đang bận: hiển thị \msg{MSG38}.}
 \ucstep{D4b}{Hệ thống}{Dịch vụ AI chưa được cấu hình hoặc không khả dụng: hiển thị \msg{MSG39}.}
 \ucstep{D5a}{Hệ thống}{Công việc thất bại: hiển thị \msg{MSG40} và cho phép thử lại; công việc hết hạn sau 24 giờ hiển thị “Gợi ý AI đã hết hạn.”}
 \ucstep{D5b}{Người dùng}{Rời màn hình khi công việc đang chạy: khi hoàn tất, hộp thư nhận thông báo “Gợi ý món ăn đã sẵn sàng”; chạm để mở lại kết quả với ngữ cảnh ban đầu và các hành động ở D7–D8. Chỉ người tạo công việc còn là thành viên của không gian mới xem được; ngược lại hiển thị “Gợi ý AI đã hết hạn hoặc bạn không còn quyền xem.”}
-\ucfield{Điều kiện sau}{Biến thể D lưu công việc, hạn mức ngày và kết quả trong 24 giờ. Tồn kho, lịch và danh sách mua sắm chỉ thay đổi sau khi người dùng xác nhận trong use case tương ứng.}
+\ucfield{Điều kiện sau}{Biến thể D lưu công việc và kết quả trong 24 giờ. Tồn kho, lịch và danh sách mua sắm chỉ thay đổi sau khi người dùng xác nhận trong use case tương ứng.}
 \ucfield{Quy tắc nghiệp vụ}{\br{BR12}, \br{BR16}, \br{BR19}}
 \end{ucspec}
 
