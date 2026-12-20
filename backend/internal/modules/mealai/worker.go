@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
+	"dicho/internal/modules/planning"
 	"dicho/internal/platform"
 	"github.com/jackc/pgx/v5"
 	"github.com/riverqueue/river"
@@ -125,16 +127,7 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	}
 	prompt := Prompt{Preferences: w.in.Preferences, Date: w.in.Date, MealSlot: w.in.MealSlot, Servings: w.in.Servings, Limit: w.in.Limit, Candidates: []Candidate{}}
 	candidates := make(map[string]string)
-	seenNames := make(map[string]bool)
-	for _, item := range local.Items {
-		if len(prompt.Candidates) >= 10 {
-			break
-		}
-		name := strings.ToLower(strings.TrimSpace(item.Recipe.Name))
-		if seenNames[name] {
-			continue
-		}
-		seenNames[name] = true
+	for _, item := range recommendationCandidates(local.Items, w.in.Preferences != "") {
 		key := fmt.Sprintf("r%02d", len(prompt.Candidates)+1)
 		c := Candidate{Key: key, Name: item.Recipe.Name, Ingredients: item.IngredientNames, CookMinutes: item.Recipe.CookMinutes, Coverage: item.R, Missing: []string{}, Expiring: []string{}}
 		for _, food := range item.Missing {
@@ -205,6 +198,49 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	}
 	return nil
 }
+
+// Keep the pantry ranking and reserve part of the provider's shortlist for dishes
+// that use a few extra ingredients when the user supplies a preference.
+func recommendationCandidates(items []planning.SuggestedRecipe, hasPreferences bool) []planning.SuggestedRecipe {
+	const capacity = 10
+	var unique []planning.SuggestedRecipe
+	seen := make(map[string]bool)
+	for _, item := range items {
+		name := strings.ToLower(strings.TrimSpace(item.Recipe.Name))
+		if !seen[name] {
+			seen[name] = true
+			unique = append(unique, item)
+		}
+	}
+	if !hasPreferences || len(unique) <= capacity {
+		return unique[:min(capacity, len(unique))]
+	}
+	selected := append([]planning.SuggestedRecipe(nil), unique[:6]...)
+	var withShopping []planning.SuggestedRecipe
+	for _, item := range unique[6:] {
+		if len(item.Missing) > 0 && len(item.Missing) <= 4 {
+			withShopping = append(withShopping, item)
+		}
+	}
+	sort.SliceStable(withShopping, func(i, j int) bool {
+		return len(withShopping[i].IngredientNames) > len(withShopping[j].IngredientNames)
+	})
+	chosen := make(map[string]bool)
+	for _, item := range withShopping[:min(4, len(withShopping))] {
+		selected = append(selected, item)
+		chosen[item.Recipe.ID] = true
+	}
+	for _, item := range unique[6:] {
+		if len(selected) == capacity {
+			break
+		}
+		if !chosen[item.Recipe.ID] {
+			selected = append(selected, item)
+		}
+	}
+	return selected
+}
+
 func guidanceQuery(in Input, candidates []Candidate) string {
 	parts := []string{}
 	switch in.MealSlot {

@@ -149,6 +149,9 @@ it('chỉ gửi yêu cầu AI sau khi đồng ý và mở công thức được 
     await setup();
     expect(request).not.toHaveBeenCalled();
     await fireEvent.changeText(screen.getByLabelText('Bạn muốn ăn món gì?'), '  Món ít cay, ưu tiên cà chua.  ');
+    await fireEvent.press(screen.getByRole('button', { name: 'Nấu nhanh' }));
+    expect(screen.getByLabelText('Bạn muốn ăn món gì?').props.value).toBe('Món ít cay, ưu tiên cà chua.; Gợi ý món nấu trong 20 phút');
+    await fireEvent.press(screen.getByRole('button', { name: 'Nấu nhanh' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Gợi ý bằng AI' }));
     expect(request).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Đồng ý và gửi' }));
@@ -163,6 +166,8 @@ it('chỉ gửi yêu cầu AI sau khi đồng ý và mở công thức được 
     expect(router.push).toHaveBeenCalledWith({ pathname: '/recipe-detail', params: { id: 'r2' } });
     await fireEvent.press(screen.getByRole('button', { name: 'Xem cách nấu: Trứng xào cà chua' }));
     expect(router.push).toHaveBeenLastCalledWith({ pathname: '/recipe-detail', params: { id: 'r2', guide: '1' } });
+    await fireEvent.press(screen.getByRole('button', { name: 'Thêm món AI vào lịch: Trứng xào cà chua' }));
+    expect(screen.getByText('PLAN:Trứng xào cà chua')).toBeTruthy();
   } finally {
     request.mockRestore();
   }

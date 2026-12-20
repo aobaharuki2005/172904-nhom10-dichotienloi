@@ -196,7 +196,7 @@ func (s *Service) Suggest(ctx context.Context, user, sid string, in SuggestionIn
 				eligible = eligible[:3]
 			}
 		}
-		if len(eligible) > in.Limit {
+		if !in.IncludeNearMatches && len(eligible) > in.Limit {
 			eligible = eligible[:in.Limit]
 		}
 		out.Items = eligible
