@@ -192,6 +192,9 @@ func TestAIWorkerUsesAliasesRevalidatesRecipesAndReplaysCompletion(t *testing.T)
 	if out.Status != "ready" || len(out.Items) != 2 || out.Items[0].Recipe.ID != ids[1] || calls.Load() != 1 {
 		t.Fatalf("result %+v calls%d", out, calls.Load())
 	}
+	if len(out.Items[0].Recipe.Comparison) == 0 {
+		t.Fatal("ready AI result omitted the current ingredient comparison")
+	}
 	if job.Context == nil || out.Context == nil || *job.Context != *out.Context || out.Context.Servings != in.Servings || out.Context.Preferences != "uu tien ca" {
 		t.Fatalf("job context changed across request and retrieval: create=%+v get=%+v", job.Context, out.Context)
 	}

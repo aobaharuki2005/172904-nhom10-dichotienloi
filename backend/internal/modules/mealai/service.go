@@ -16,6 +16,7 @@ import (
 type Planner interface {
 	Suggest(context.Context, string, string, planning.SuggestionInput) (planning.SuggestionResult, error)
 	GetRecipe(context.Context, string, string, string, int) (planning.Recipe, error)
+	Compare(context.Context, string, string, string, int) ([]planning.Comparison, error)
 }
 
 // GuidanceProvider supplies bounded reference passages for meal prompts.
@@ -179,13 +180,18 @@ func (s *Service) Get(ctx context.Context, user, sid, id string) (Job, error) {
 		if err = json.Unmarshal(result, &saved); err != nil {
 			return err
 		}
+		txContext := platform.WithTransaction(ctx, tx)
 		for _, choice := range saved {
-			recipe, err := s.planner.GetRecipe(platform.WithTransaction(ctx, tx), user, sid, choice.RecipeID, in.Servings)
+			recipe, err := s.planner.GetRecipe(txContext, user, sid, choice.RecipeID, in.Servings)
 			if err != nil {
 				var e *platform.Error
 				if errors.As(err, &e) && e.Status == 404 {
 					continue
 				}
+				return err
+			}
+			recipe.Comparison, err = s.planner.Compare(txContext, user, sid, choice.RecipeID, in.Servings)
+			if err != nil {
 				return err
 			}
 			out.Items = append(out.Items, Item{Recipe: recipe, Reason: choice.Reason})
