@@ -1134,3 +1134,27 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 - Frontend: `npx tsc --noEmit` sạch; `npx jest --runInBand --forceExit` đạt 89 suites / 749 tests. Dùng `--forceExit` vì Jest còn cảnh báo open handle sẵn có; chạy riêng các tệp mới cũng đạt.
 - Staging: đồng bộ source vào `~/dicho-stage/backend` (giữ `.env`, `.local`, `compose.override.yaml`), build `dicho-backend:local` bằng rootless Docker, chạy `backend/deploy/staging/deploy.sh --no-trust-simulators`; migration v1, API/worker/Traefik v1 running, `/readyz` 200. Kiểm HTTPS (không in token): gợi ý `servings=3` trả “Thịt kho trứng” với `estimatedCost.total=93300`, `perServing=31100`, 3/3 dòng có giá; chi tiết công thức cùng chi phí; tạo job AI với `budgetPerServing=50000` → pending trả đúng ngân sách, `ready` với `servings=3`, 3 món có `missing`/`expiringUsed`/chi phí (“Trứng xào cà chua” 6.000 ₫/phần, “Đậu Hà Lan xào thịt” 24.000 ₫/phần, “Bắp cải xào thịt” 16.000 ₫/phần).
 - **Chưa kiểm**: giao diện ngân sách/thẻ AI/chi phí trên simulator hoặc thiết bị thật; bảng giá mới chỉ là tham khảo, chưa đối chiếu giá thị trường từng vùng; chưa có nguồn giá live.
+## 20/12/2026 · Hợp nhất cuối, kiểm thử lại và tạo DOCX gốc Word
+
+### Hợp nhất nhánh
+
+- Merge `origin/release/app-store-readiness` vào `feat/ai-pantry-context-diversity` (`f9670de`), giải quyết xung đột ở API build, `mealai/provider.go`, `service.go`, `worker.go`, `planning/suggestions.go`, `AIRecommendations.tsx`, `recipe-suggestions.tsx` và test. Sau merge, ba commit tiếp theo trên nhánh: `30ed6e1` bỏ giới hạn 10 yêu cầu AI/ngày, `3bda80e` làm mới biểu tượng ứng dụng, `5af58f0` cấu hình SMTP staging qua Consul.
+- Sửa fallback khẩu phần của thẻ AI (`job.servings ?? context?.servings ?? recipe.servings`) và phân biệt nhãn trợ năng “Thêm món AI …” / “Thêm phần thiếu của món AI …”.
+- Backend giữ đủ hai nhánh tính năng: `CostEstimate`/`budgetPerServing` (chi phí tham khảo, hiển thị không bắt buộc) và prompt tồn kho + bản nháp công thức (`draft`, `context`). OpenAPI tái sinh: 79 paths, 107 operations, 223 schemas.
+
+### Kiểm chứng
+
+- Frontend: `npx tsc --noEmit` sạch; `npx jest --runInBand --forceExit` đạt 89 suites / 753 tests (chạy sau các commit cuối).
+- Backend: `gofmt -l .` sạch; `go test ./... -count=1` đạt toàn bộ các gói.
+- Staging: Nomad `dicho-api`/`dicho-worker` version 2 running, deployment `successful`; `GET https://api.dicho.localhost/readyz` trả 200; OpenAPI staging có `CostEstimate`, `budgetPerServing`, `draft`, `context` và các schema AI; PostgreSQL/Redis/SeaweedFS/Mailpit healthy. Cấu hình SMTP staging đọc từ Consul (`dicho/runtime/smtp_*`).
+
+### DOCX báo cáo
+
+- Viết bộ chuyển LaTeX → Word bằng `python-docx` (dựng trực tiếp từ cây `main.tex`, dùng `build/main.aux` cho số tham chiếu): bìa, header/footer, heading nhiều cấp, bảng native (header lặp, không tách dòng, bảng ngắn giữ trọn trang), hình đơn/đôi, code block tự co cỡ chữ, công thức dạng bảng không viền, danh mục tham khảo và mục lục field.
+- Mở và lưu lại bằng Microsoft Word để cập nhật field TOC/LOF/LOT; kết quả `docs/report/bao-cao.docx` (12 MB, 262 trang khi xuất PDF kiểm tra), không còn placeholder “Đang cập nhật mục lục”. Đã kiểm trực quan các trang bìa, mục lục, danh mục, chương, bảng dài, code block, công thức, tài liệu tham khảo và phụ lục.
+- Dựng lại PDF báo cáo (`./run.sh --tectonic`, 303 trang) và slide (`bash build-slides.sh`, 24 trang) từ nguồn hiện tại.
+
+### Chưa kiểm
+
+- Giao diện ngân sách/thẻ AI và luồng “Bắt đầu nấu” mới trên simulator/thiết bị thật.
+- Mở lại kết quả AI từ Hộp thư sau khi công việc nền hoàn tất; gợi ý AI trên thiết bị thật.

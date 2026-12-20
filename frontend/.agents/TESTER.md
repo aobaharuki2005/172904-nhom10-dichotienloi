@@ -152,3 +152,11 @@ Phạm vi: commit `e402016` (126 hoạt cảnh pixel, `CookingCoach`, kiểm th�
 | AI-B03 | Thêm phần thiếu và thêm vào lịch từ thẻ AI | Bấm “Thêm phần thiếu vào danh sách” trên món thiếu, kiểm sheet UC10 với đúng khẩu phần của job; đóng rồi bấm “Thêm vào lịch”, kiểm sheet UC18 · 03. | Mở đúng sheet, nguyên liệu/khẩu phần đúng, lưu được vào danh sách/lịch; lỗi mạng hiện MSG33 và không mất thẻ AI. |
 | AI-B04 | Deep link AI từ Hộp thư | Mở thông báo “Gợi ý món ăn đã sẵn sàng”, kiểm thẻ AI và hai thao tác thêm phần thiếu/lịch; bấm “Xem cách nấu”. | Không tạo job mới, hiện đúng job cũ; các thao tác hoạt động như trên màn Gợi ý. |
 | RD-C01 | Chi phí trong chi tiết công thức | Mở công thức có `estimatedCost`, đổi khẩu phần; kiểm dòng “Ước tính …/phần · … cho N khẩu phần” và ghi chú “giá tham khảo…”, kể cả trường hợp chỉ một phần nguyên liệu có giá. | Số tiền/khẩu phần cập nhật đúng sau khi đổi khẩu phần; công thức không có ước tính thì không hiện khối chi phí. |
+## 20/12/2026 · Kiểm tra cuối bản hợp nhất
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| AI-C01 | Mở lại kết quả AI từ Hộp thư | Tạo job AI trên staging, chờ trạng thái sẵn sàng, mở thông báo trong Hộp thư khi ứng dụng đang mở và sau khi khởi động lại. | Mở đúng job cũ, không tạo job mới; thẻ hiển thị đúng khẩu phần/ngân sách đã lưu, chi phí tham khảo và nguyên liệu thiếu/sắp hết hạn. (Chưa kiểm thủ công.) |
+| AI-C02 | Gợi ý AI trên thiết bị thật | Đăng nhập staging trên iPhone/Android thật, gửi yêu cầu AI có ngân sách và yêu cầu rau nấu nhanh; mở công thức đầu tiên và bắt đầu nấu. | Job trả về món phù hợp tồn kho, không lặp lại món gần đây; thẻ không tràn chữ; nút “Bắt đầu nấu” mở hướng dẫn với công thức đã chọn. (Chưa kiểm thủ công.) |
+| AI-C03 | Bản nháp công thức AI | Yêu cầu một món không có trong danh sách; kiểm tra bản nháp chỉ xuất hiện sau khi xác nhận và lưu được vào công thức. | Không tự động thêm món; bản nháp hợp lệ được lưu rõ ràng và mở lại được. (Chưa kiểm thủ công.) |
+| DOC-01 | Mở DOCX trên Microsoft Word | Mở `docs/report/bao-cao.docx`, cập nhật field nếu Word hỏi, kiểm tra mục lục/danh mục hình–bảng, bảng dài, hình, code block và in thử. | Bố cục sạch, không còn khung/text-box lỗi; mục lục có số trang đúng; bảng và hình không tràn lề. (Đã kiểm bằng Word trên máy này; chưa kiểm trên Word phiên bản khác/LibreOffice.) |
