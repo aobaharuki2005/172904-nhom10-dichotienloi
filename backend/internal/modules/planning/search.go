@@ -123,6 +123,9 @@ func (s *Service) SearchPage(ctx context.Context, user, sid string, in SearchInp
 	if err != nil {
 		return out, err
 	}
+	if in.FoodsOnly {
+		return out, nil
+	}
 	sort.Slice(out.Items, func(i, j int) bool {
 		a, b := out.Items[i], out.Items[j]
 		for _, key := range []string{"name", "type", "id"} {
@@ -145,13 +148,30 @@ func (s *Service) searchFoods(ctx context.Context, tx pgx.Tx, sid string, in Sea
 	categories := map[string]int{}
 	var raw, facet []byte
 	var total int
-	err := tx.QueryRow(ctx, `WITH matches AS MATERIALIZED (
- SELECT f.id,f.name,f.category_id,f.default_unit_id,f.default_location FROM catalog.foods f WHERE f.status IN ('active','pending_review') AND (f.scope='global' OR f.owner_space_id=$1)
- AND ($2='' OR strpos(replace(unaccent(lower(f.name)),'đ','d'),replace(unaccent(lower($2)),'đ','d'))>0)
+	err := tx.QueryRow(ctx, `WITH query AS (
+ SELECT replace(unaccent(lower(normalize($2::text))), 'đ', 'd') AS folded
+ ), matches AS MATERIALIZED (
+ SELECT f.id,f.name,f.category_id,f.default_unit_id,f.default_location,
+ CASE WHEN NOT $8 THEN 0 WHEN normalized.name=q.folded THEN 0
+      WHEN starts_with(normalized.name,q.folded) THEN 1 ELSE 2 END AS rank
+ FROM catalog.foods f CROSS JOIN query q
+ CROSS JOIN LATERAL (SELECT replace(unaccent(lower(normalize(f.name))), 'đ', 'd') AS name) normalized
+ WHERE f.status IN ('active','pending_review') AND (f.scope='global' OR f.owner_space_id=$1)
+ AND ($2='' OR strpos(normalized.name,q.folded)>0)
  AND (COALESCE(cardinality($3::uuid[]),0)=0 OR f.category_id=ANY($3))
- ),page AS (SELECT * FROM matches WHERE ($6='' OR (name COLLATE "C",'food'::text COLLATE "C",id)>($4 COLLATE "C",$5 COLLATE "C",NULLIF($6,'')::uuid)) ORDER BY name COLLATE "C",id LIMIT $7)
- SELECT COALESCE((SELECT jsonb_agg(jsonb_build_object('id',p.id::text,'name',p.name,'type','food','categoryId',p.category_id::text,'unitId',p.default_unit_id::text,'defaultLocation',p.default_location,'shelfLives',COALESCE((SELECT jsonb_object_agg(storage_location,days) FROM catalog.food_shelf_lives WHERE food_id=p.id),'{}'::jsonb)) ORDER BY p.name COLLATE "C",p.id) FROM page p),'[]'::jsonb),
- (SELECT count(*) FROM matches),COALESCE((SELECT jsonb_object_agg(category,n) FROM (SELECT category_id::text AS category,count(*) AS n FROM matches GROUP BY category_id)x),'{}'::jsonb)`, sid, in.Query, in.CategoryIDs, in.After.Name, in.After.Type, in.After.ID, take).Scan(&raw, &total, &facet)
+ ), page AS (
+ SELECT * FROM matches
+ WHERE ($6='' OR (name COLLATE "C",'food'::text COLLATE "C",id)>($4 COLLATE "C",$5 COLLATE "C",NULLIF($6,'')::uuid))
+ ORDER BY rank,name COLLATE "C",id LIMIT $7
+ )
+ SELECT COALESCE((SELECT jsonb_agg(jsonb_build_object(
+ 'id',p.id::text,'name',p.name,'type','food','categoryId',p.category_id::text,
+ 'unitId',p.default_unit_id::text,'defaultLocation',p.default_location,
+ 'shelfLives',COALESCE((SELECT jsonb_object_agg(storage_location,days) FROM catalog.food_shelf_lives WHERE food_id=p.id),'{}'::jsonb),
+ 'imageObjectId',(SELECT o.id FROM media.objects o WHERE o.purpose='food' AND o.target_id=p.id AND o.status='ready' ORDER BY o.completed_at DESC,o.id DESC LIMIT 1)
+ ) ORDER BY p.rank,p.name COLLATE "C",p.id) FROM page p),'[]'::jsonb),
+ (SELECT count(*) FROM matches),COALESCE((SELECT jsonb_object_agg(category,n) FROM (SELECT category_id::text AS category,count(*) AS n FROM matches GROUP BY category_id)x),'{}'::jsonb)`,
+		sid, in.Query, in.CategoryIDs, in.After.Name, in.After.Type, in.After.ID, take, in.FoodsOnly).Scan(&raw, &total, &facet)
 	if err != nil {
 		return nil, 0, nil, err
 	}

@@ -116,7 +116,7 @@ put('Export',obj({'exportId':uuid,'status':enum('pending','ready','failed'),'dow
 put('MediaInput',obj({'purpose':enum('avatar','space','recipe','food'),'targetId':uuid,'contentType':enum('image/png','image/jpeg'),'size':integer(minimum=1,maximum=5242880)}))
 put('MediaGrant',obj({'objectId':uuid,'uploadUrl':st(format='uri'),'headers':{'type':'object','additionalProperties':text},'expiresAt':timestamp}))
 put('Download',obj({'downloadUrl':st(format='uri'),'expiresAt':timestamp}))
-put('SearchFood',obj({'id':uuid,'name':text,'type':{'const':'food'},'categoryId':nullable(uuid),'unitId':uuid,'defaultLocation':location,'shelfLives':{'type':'object','additionalProperties':integer(minimum=1)}}))
+put('SearchFood',obj({'id':uuid,'name':text,'type':{'const':'food'},'categoryId':nullable(uuid),'unitId':uuid,'defaultLocation':location,'shelfLives':{'type':'object','additionalProperties':integer(minimum=1)},'imageObjectId':nullable(uuid)},['id','name','type','categoryId','unitId','defaultLocation','shelfLives']))
 put('SearchRecipe',obj({'id':uuid,'name':text,'type':{'const':'recipe'}}))
 put('SearchLot',obj({'id':uuid,'name':text,'foodId':uuid,'type':{'const':'lot'},'quantity':st(pattern=r'^[0-9]+(?:\.[0-9]{1,6})?$'),'unitId':uuid,'location':location,'expiresOn':date}))
 put('Search',obj({'items':array({'oneOf':[ref('SearchFood'),ref('SearchRecipe'),ref('SearchLot')]}),'facets':{'type':'object','additionalProperties':integer(minimum=0)}}))

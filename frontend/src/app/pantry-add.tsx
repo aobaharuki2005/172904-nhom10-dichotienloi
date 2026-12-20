@@ -20,6 +20,7 @@ import { LOCATION_LABEL, LOCATIONS, type StorageLocation } from '@/features/frid
 import { useActiveSpace } from '@/features/home/queries';
 import { formatDate, todayVn } from '@/features/shared/format';
 import { useToastStore } from '@/state/toast';
+import { FoodSearchOption } from '@/features/catalog/FoodSearchOption';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -194,14 +195,12 @@ export default function PantryAddScreen() {
         ) : null}
 
         <View style={styles.nameBlock}>
-          <Field label="Thực phẩm *" value={form.name} onChangeText={onNameChange} error={errors.food} placeholder="Ví dụ: Sữa tươi" maxLength={100} />
+          <Field label="Thực phẩm *" value={form.name} onChangeText={onNameChange} error={errors.food} placeholder="Ví dụ: Sữa tươi" autoCorrect={false} spellCheck={false} autoCapitalize="none" maxLength={100} />
           {showSuggest ? (
             <View style={styles.suggestCard}>
+              {suggest.isLoading ? <Text accessibilityLiveRegion="polite" style={styles.suggestStatus}>Đang tìm thực phẩm…</Text> : null}
               {(suggest.data ?? []).map((s) => (
-                <Pressable key={s.id} accessibilityRole="button" accessibilityLabel={s.name} style={styles.suggestRow} onPress={() => pickFood(s)}>
-                  <Text style={styles.suggestName}>{s.name}</Text>
-                  <Text style={styles.suggestMeta}>{suggestionMeta(s, catalog.data)}</Text>
-                </Pressable>
+                <FoodSearchOption key={s.id} food={s} subtitle={suggestionMeta(s, catalog.data)} onPress={() => pickFood(s)} />
               ))}
               <Pressable accessibilityRole="button" accessibilityLabel={`Thêm thực phẩm mới “${form.name.trim()}”`} style={styles.suggestRow} onPress={startNewFood}>
                 <Text style={styles.newFood}>+ Thêm thực phẩm mới “{form.name.trim()}”</Text>
@@ -327,8 +326,7 @@ const styles = StyleSheet.create({
   nameBlock: { gap: 8 },
   suggestCard: { borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 12, backgroundColor: colors.white, overflow: 'hidden' },
   suggestRow: { paddingHorizontal: 16, paddingVertical: 12, gap: 2, borderBottomWidth: 1, borderBottomColor: colors.gray.g02 },
-  suggestName: { fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.black },
-  suggestMeta: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
+  suggestStatus: { padding: 12, fontFamily: font.regular, fontSize: 13, color: colors.gray.g04 },
   newFood: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.green.secondary },
   info: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: 12, backgroundColor: colors.gray.g01 },
   infoText: { flex: 1, fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },

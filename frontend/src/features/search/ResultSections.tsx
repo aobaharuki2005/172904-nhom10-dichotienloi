@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import type { Catalog } from '@/features/catalog/queries';
 import { FoodRow } from '@/features/fridge/FoodRow';
+import { FoodSearchOption } from '@/features/catalog/FoodSearchOption';
 import { colors } from '@/theme/colors';
 import { font } from '@/theme/typography';
 
@@ -54,10 +55,7 @@ export function FoodSection({ foods, catalog, onPress }: { foods: SearchFood[]; 
     <View style={styles.section}>
       <GroupTitle label={SEARCH_TEXT.foods} count={foods.length} />
       {foods.map((f) => (
-        <Pressable key={f.id} accessibilityRole="button" accessibilityLabel={f.name} style={({ pressed }) => [styles.option, pressed && styles.pressed]} onPress={() => onPress(f)}>
-          <Text style={styles.optionName} numberOfLines={1}>{f.name}</Text>
-          <Text style={styles.optionSub} numberOfLines={1}>{foodRowSubtitle(f, catalog)}</Text>
-        </Pressable>
+        <FoodSearchOption key={f.id} food={f} subtitle={foodRowSubtitle(f, catalog)} onPress={() => onPress(f)} />
       ))}
     </View>
   );
@@ -71,7 +69,4 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.gray.g01 },
   thumb: { width: 56, height: 56, borderRadius: 12, backgroundColor: colors.gray.g02, alignItems: 'center', justifyContent: 'center' },
   cardName: { flex: 1, fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },
-  option: { gap: 2, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.gray.g02, backgroundColor: colors.white },
-  optionName: { fontFamily: font.medium, fontSize: 16, lineHeight: 22, color: colors.black },
-  optionSub: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
 });
