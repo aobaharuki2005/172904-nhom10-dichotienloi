@@ -1,6 +1,7 @@
 import { api, isApiError } from '@/api';
 import type { Recipe } from '@/features/recipes/recipes';
 import { expiryPhrase } from '@/features/fridge/fridge';
+import { formatVnd } from '@/features/shared/format';
 
 import type { MealSlot } from './plan';
 
@@ -94,6 +95,39 @@ export function expiringChip(f: SuggestedFood): string {
 export function missingLabel(item: Pick<SuggestedRecipe, 'missing'>): string {
   const base = suggestionLabel(item);
   return item.missing.length === 1 ? `${base}: ${item.missing[0].name}` : base;
+}
+
+/** Giới hạn ký tự backend chấp nhận cho yêu cầu AI. */
+export const AI_PREFERENCE_LIMIT = 300;
+
+/** Ngân sách mỗi phần gợi ý sẵn (VND); 0 là không giới hạn. */
+export const AI_BUDGET_OPTIONS = [
+  { value: 0, label: 'Không giới hạn' },
+  { value: 30000, label: '30.000 ₫' },
+  { value: 50000, label: '50.000 ₫' },
+  { value: 80000, label: '80.000 ₫' },
+  { value: 100000, label: '100.000 ₫' },
+] as const;
+
+/** Câu ngân sách ghép vào yêu cầu người dùng gửi AI (rỗng nếu không giới hạn). */
+export function aiBudgetSuffix(budget: number): string {
+  return budget > 0 ? `Ngân sách khoảng ${formatVnd(budget)} mỗi phần.` : '';
+}
+
+/** Số ký tự còn lại cho ô nhập yêu cầu khi đã chọn ngân sách. */
+export function aiTextLimit(budget: number): number {
+  const suffix = aiBudgetSuffix(budget);
+  return suffix ? AI_PREFERENCE_LIMIT - suffix.length - 1 : AI_PREFERENCE_LIMIT;
+}
+
+/** Ghép yêu cầu người dùng và ngân sách thành `preferences` gửi AI, không vượt 300 ký tự. */
+export function aiRequestText(text: string, budget: number): string {
+  const trimmed = text.trim();
+  const suffix = aiBudgetSuffix(budget);
+  if (!suffix) return trimmed.slice(0, AI_PREFERENCE_LIMIT).trim();
+  const room = Math.max(0, AI_PREFERENCE_LIMIT - suffix.length - 1);
+  const head = trimmed.slice(0, room).trimEnd();
+  return head ? `${head} ${suffix}` : suffix;
 }
 
 /** Lỗi khẩu phần không tính được chính xác (400 mã 2002) để báo chữ riêng thay vì lỗi chung. */

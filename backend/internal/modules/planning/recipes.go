@@ -38,6 +38,7 @@ type Recipe struct {
 	Version       int64             `json:"version"`
 	Ingredients   []IngredientInput `json:"ingredients"`
 	Comparison    []Comparison      `json:"comparison,omitempty"`
+	EstimatedCost *CostEstimate     `json:"estimatedCost,omitempty"`
 	CreatedBy     string            `json:"-"`
 }
 type Comparison struct {
@@ -145,19 +146,24 @@ func (s *Service) readRecipe(ctx context.Context, q platform.Querier, sid, rid s
 	if servings < 1 || servings > 20 {
 		return out, platform.Invalid("Khẩu phần từ 1–20")
 	}
-	rows, err := q.Query(ctx, "SELECT food_id::text,unit_id::text,quantity::text,optional FROM recipe.recipe_ingredients WHERE recipe_id=$1 ORDER BY food_id", rid)
+	rows, err := q.Query(ctx, "SELECT i.food_id::text,i.unit_id::text,i.quantity::text,i.optional,f.name,i.dimension,i.unit_factor::text FROM recipe.recipe_ingredients i JOIN catalog.foods f ON f.id=i.food_id WHERE i.recipe_id=$1 ORDER BY i.food_id", rid)
 	if err != nil {
 		return out, err
 	}
 	defer rows.Close()
 	out.Ingredients = []IngredientInput{}
+	costLines := []costLine{}
 	for rows.Next() {
 		var line IngredientInput
-		var amount string
-		if err = rows.Scan(&line.FoodID, &line.UnitID, &amount, &line.Optional); err != nil {
+		var amount, foodName, dimension, factorText string
+		if err = rows.Scan(&line.FoodID, &line.UnitID, &amount, &line.Optional, &foodName, &dimension, &factorText); err != nil {
 			return out, err
 		}
 		raw, e := kernel.ParseQuantity(amount)
+		if e != nil {
+			return out, e
+		}
+		factor, e := kernel.ParseQuantity(factorText)
 		if e != nil {
 			return out, e
 		}
@@ -166,8 +172,14 @@ func (s *Service) readRecipe(ctx context.Context, q platform.Querier, sid, rid s
 			return out, e
 		}
 		out.Ingredients = append(out.Ingredients, line)
+		base := float64(raw) / float64(kernel.Scale) * float64(factor) / float64(kernel.Scale) * float64(servings) / float64(out.Servings)
+		costLines = append(costLines, costLine{Name: foodName, Dimension: dimension, BaseQuantity: base})
 	}
-	return out, rows.Err()
+	if err = rows.Err(); err != nil {
+		return out, err
+	}
+	out.EstimatedCost = estimateCost(costLines, servings)
+	return out, nil
 }
 func (s *Service) GetRecipe(ctx context.Context, user, sid, rid string, servings int) (Recipe, error) {
 	var out Recipe

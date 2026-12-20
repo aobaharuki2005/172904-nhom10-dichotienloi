@@ -893,3 +893,10 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 ### F34 · Tên người thao tác trong nhật ký quản trị (15/12/2026)
 
 D10 bổ sung trường tùy chọn `actorName` từ hồ sơ hiện tại. Bản ghi và ID vẫn được trả khi hồ sơ đã xóa. Test tích hợp đối chiếu tên, ID, thứ tự cursor và dữ liệu công khai trong nhật ký; test quản trị danh mục kiểm tra phạm vi quyền hiện tại.
+
+### UC18, F23, F27 · Chi phí tham khảo và trợ lý bữa ăn AI có ngân sách — 20/12/2026
+
+- `Recipe.estimatedCost` (tùy chọn) do backend tính từ bảng giá tham khảo nội bộ `reference-vn-market` cho 150 thực phẩm seed, quy đổi theo đơn vị cơ sở g/ml/cái và khẩu phần gọi; trả `total`, `perServing`, `pricedLines`, `totalLines`, `source`. Dòng không có giá bị bỏ qua; không tính được đồng nào thì trường vắng mặt. Gợi ý (`Suggest`) luôn điền `ingredientNames` và `estimatedCost`.
+- AI nhận thêm chi phí từng ứng viên, luôn xếp hạng trên tập ứng viên rộng nhất (tối đa 10) trong khi giữ `limit` người dùng; prompt yêu cầu dùng chi phí như ước tính tham khảo. `AIRecommendationJob.servings` và `AIRecommendationItem.missing`/`expiringUsed` được lưu và trả; job cũ thiếu hai mảng được `Get` bổ sung từ truy vấn gợi ý hiện tại.
+- Không có API giá bán lẻ chính thức ổn định theo từng sản phẩm Việt Nam; bảng giá là ước tính tham khảo, không phải giá thị trường. OpenAPI thêm `CostEstimate` và các trường tùy chọn/bắt buộc tương ứng (79 đường dẫn, 107 thao tác, 222 schema).
+- `cost_test.go`, `cost_integration_test.go`, `ai_enrichment_integration_test.go` phủ quy đổi/làm tròn, thiếu giá một phần, đổi khẩu phần, sinh nhật prompt, lưu dữ kiện và job cũ. `gofmt -l`, `go vet ./...`, `go test ./...` và `go test -tags integration ./...` đạt; staging triển khai lại và kiểm HTTPS gợi ý/chi tiết/job AI ngân sách 50.000 ₫ mỗi phần.

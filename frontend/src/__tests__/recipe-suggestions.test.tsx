@@ -227,6 +227,91 @@ it('máy chủ thiếu cấu hình AI vẫn hiển thị các món gợi ý theo
   }
 });
 
+it('ngân sách gửi kèm yêu cầu, thẻ AI hiện chi phí tham khảo và thao tác thêm phần thiếu/lịch', async () => {
+  pq.useSuggestions.mockReturnValue(result('none', [normal[1]]));
+  const ready = {
+    jobId: 'j1',
+    status: 'ready',
+    servings: 3,
+    items: [
+      {
+        recipe: { ...rec('r1', 'Canh chua cá lóc'), estimatedCost: { total: 105000, perServing: 35000, pricedLines: 4, totalLines: 5, source: 'reference-vn-market' } },
+        reason: 'Tận dụng cá lóc sắp hết hạn.',
+        missing: [{ foodId: 'me', name: 'Me' }],
+        expiringUsed: [{ foodId: 'c', name: 'Cá lóc', daysLeft: 1 }],
+      },
+      {
+        recipe: { ...rec('r2', 'Trứng xào cà chua', 15), estimatedCost: { total: 45000, perServing: 15000, pricedLines: 2, totalLines: 2, source: 'reference-vn-market' } },
+        reason: 'Đủ nguyên liệu, nấu nhanh.',
+        missing: [],
+        expiringUsed: [],
+      },
+    ],
+  };
+  const { api } = jest.requireActual('@/api');
+  const request = jest.spyOn(api, 'request').mockResolvedValue({ data: ready });
+  rc.fetchRecipe.mockResolvedValue({ ...rec('r1', 'Canh chua cá lóc'), comparison: [] });
+  try {
+    await setup();
+    await fireEvent.changeText(screen.getByLabelText('Bạn muốn ăn món gì?'), 'Món chay');
+    await fireEvent.press(screen.getByRole('button', { name: '50.000 ₫' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Gợi ý bằng AI' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Đồng ý và gửi' }));
+    expect(request).toHaveBeenCalledWith({
+      method: 'POST', path: '/spaces/s1/ai-recommendations',
+      body: { servings: 3, limit: 5, preferences: 'Món chay Ngân sách khoảng 50.000 ₫ mỗi phần.' }, idempotencyKey: expect.any(String),
+    });
+    await screen.findByText('Tận dụng cá lóc sắp hết hạn.');
+    expect(screen.getByText('Theo yêu cầu đã gửi · Món chay Ngân sách khoảng 50.000 ₫ mỗi phần.')).toBeTruthy();
+    expect(screen.getByText('Chi phí là giá tham khảo theo bảng giá nội bộ, không phải giá thực tế.')).toBeTruthy();
+    expect(screen.getByText('Thiếu 1 nguyên liệu')).toBeTruthy();
+    expect(screen.getByText('Thiếu Me')).toBeTruthy();
+    expect(screen.getByText('Cá lóc · Còn 1 ngày')).toBeTruthy();
+    expect(screen.getAllByText('Đủ nguyên liệu')).toHaveLength(2);
+    expect(screen.getByText('Chi phí tham khảo: 35.000 ₫/phần · 4/5 nguyên liệu có giá')).toBeTruthy();
+    expect(screen.getByText('Chi phí tham khảo: 15.000 ₫/phần')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Thêm phần thiếu của Trứng xào cà chua vào danh sách' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Thêm phần thiếu của Canh chua cá lóc vào danh sách' }));
+    await screen.findByText('MISSING:Canh chua cá lóc:3');
+    expect(rc.fetchRecipe).toHaveBeenCalledWith('s1', 'r1', 3);
+    await fireEvent.press(screen.getByRole('button', { name: 'Thêm Canh chua cá lóc vào lịch' }));
+    expect(screen.getByText('PLAN:Canh chua cá lóc')).toBeTruthy();
+  } finally {
+    request.mockRestore();
+  }
+});
+
+it('liên kết hộp thư hiển thị đầy đủ thẻ AI và mở được thêm phần thiếu/lịch', async () => {
+  useLocalSearchParams.mockReturnValue({ spaceId: 's1', jobId: 'j1' });
+  const ready = {
+    jobId: 'j1',
+    status: 'ready',
+    servings: 3,
+    items: [{
+      recipe: { ...rec('r1', 'Canh chua cá lóc'), estimatedCost: { total: 84000, perServing: 28000, pricedLines: 3, totalLines: 4, source: 'reference-vn-market' } },
+      reason: 'Ưu tiên nguyên liệu sắp hết hạn.',
+      missing: [{ foodId: 'me', name: 'Me' }],
+      expiringUsed: [{ foodId: 'c', name: 'Cá lóc', daysLeft: 1 }],
+    }],
+  };
+  const { api } = jest.requireActual('@/api');
+  const request = jest.spyOn(api, 'request').mockResolvedValue({ data: ready });
+  rc.fetchRecipe.mockResolvedValue({ ...rec('r1', 'Canh chua cá lóc'), comparison: [] });
+  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  try {
+    await render(<SafeAreaProvider initialMetrics={metrics}><QueryClientProvider client={client}><AIRecommendationScreen /></QueryClientProvider></SafeAreaProvider>);
+    await screen.findByText('Ưu tiên nguyên liệu sắp hết hạn.');
+    expect(screen.getByText('Chi phí tham khảo: 28.000 ₫/phần · 3/4 nguyên liệu có giá')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Thêm phần thiếu của Canh chua cá lóc vào danh sách' }));
+    await screen.findByText('MISSING:Canh chua cá lóc:3');
+    expect(rc.fetchRecipe).toHaveBeenCalledWith('s1', 'r1', 3);
+    await fireEvent.press(screen.getByRole('button', { name: 'Thêm Canh chua cá lóc vào lịch' }));
+    expect(screen.getByText('PLAN:Canh chua cá lóc')).toBeTruthy();
+  } finally {
+    request.mockRestore();
+  }
+});
+
 it('đọc lại job AI từ liên kết hộp thư mà không tạo job mới', async () => {
   useLocalSearchParams.mockReturnValue({ spaceId: 's1', jobId: 'j1' });
   const { api } = jest.requireActual('@/api');

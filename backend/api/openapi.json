@@ -14230,6 +14230,41 @@
           "dimension"
         ]
       },
+      "CostEstimate": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "perServing": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "pricedLines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalLines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Ước tính chi phí nguyên liệu theo bảng giá bán lẻ tham khảo tại Việt Nam (không phải giá trực tiếp từ cửa hàng). pricedLines/totalLines cho biết số dòng nguyên liệu có giá trong bảng.",
+        "required": [
+          "total",
+          "perServing",
+          "pricedLines",
+          "totalLines",
+          "source"
+        ]
+      },
       "Recipe": {
         "type": "object",
         "properties": {
@@ -14321,6 +14356,9 @@
             "items": {
               "$ref": "#/components/schemas/Comparison"
             }
+          },
+          "estimatedCost": {
+            "$ref": "#/components/schemas/CostEstimate"
           }
         },
         "additionalProperties": false,
@@ -15455,12 +15493,26 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 500
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedFood"
+            }
+          },
+          "expiringUsed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedFood"
+            }
           }
         },
         "additionalProperties": false,
         "required": [
           "recipe",
-          "reason"
+          "reason",
+          "missing",
+          "expiringUsed"
         ]
       },
       "AIRecommendationJob": {
@@ -15481,6 +15533,11 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "servings": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
           },
           "items": {
             "type": "array",
@@ -15506,6 +15563,7 @@
           "jobId",
           "status",
           "expiresAt",
+          "servings",
           "items"
         ]
       },

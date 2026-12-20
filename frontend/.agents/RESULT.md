@@ -241,3 +241,10 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 - Hoạt cảnh nấu chính và cảnh cắt rau củ chuyển sang 128×128 có chi tiết gốc 1px; kiểm tự động mọi frame không tràn khung (0 lỗi). `tsc --noEmit` sạch; Jest 88 suites / 739 tests đạt.
 - Trên máy: đã dừng stack Docker Desktop cũ `dicho-dev-*`; VM staging vẫn chạy rootless Docker cho PostgreSQL/Redis/SeaweedFS/Mailpit (dịch vụ dữ liệu, cố ý) còn app chạy bằng Nomad `raw_exec`.
 - Staging đã nạp lại ảnh: 128/128 công thức mẫu có `image_object_id`, 150/150 thực phẩm dùng chung có ảnh ready (media `food` 151 gồm thêm 1 thực phẩm riêng `Rau cải`); `/readyz` 200. Chưa kiểm giao diện ảnh mới trên simulator/thiết bị.
+
+## 20/12/2026 · Trợ lý bữa ăn AI có ngân sách
+
+- **Chi phí tham khảo do backend tính**: bảng giá nội bộ 150 thực phẩm (VND/kg, VND/l hoặc VND/cái) trong `planning/cost.go`; `Recipe.estimatedCost` và `SuggestedRecipe.recipe.estimatedCost` trả `total`, `perServing`, `pricedLines`, `totalLines`, `source=reference-vn-market`. Không có API giá bán lẻ chính thức/ổn định cho từng sản phẩm Việt Nam nên UI luôn ghi rõ “giá tham khảo theo bảng giá nội bộ, không phải giá thực tế”.
+- **AI trả thêm dữ kiện**: mỗi kết quả có `missing`/`expiringUsed`; job có `servings`; prompt nhận chi phí từng ứng viên và luôn xếp hạng từ tập ứng viên rộng nhất (tối đa 10) để áp dụng ngân sách/sở thích. Job cũ thiếu hai mảng được backend bổ sung từ truy vấn gợi ý hiện tại.
+- **Giao diện**: chip ngân sách mỗi phần (Không giới hạn / 30k / 50k / 80k / 100k), thẻ AI có ảnh, thời gian nấu, chip thiếu/sắp hết hạn, chi phí mỗi phần và nút “Thêm phần thiếu vào danh sách”, “Thêm vào lịch”, “Xem cách nấu”; chi tiết công thức hiện chi phí tham khảo và ghi chú khi chỉ tính được một phần nguyên liệu.
+- **Kiểm chứng**: backend `gofmt`/`go vet` sạch, unit và toàn bộ integration `go test -tags integration ./...` đạt; frontend `tsc --noEmit` sạch, Jest 89 suites / 747 tests đạt. Staging đã deploy bản mới: `/readyz` 200; gợi ý trả chi phí, AI job với ngân sách 50k trả 3 món kèm `missing`/`expiringUsed`/chi phí. **Chưa kiểm giao diện mới trên thiết bị/simulator** và chưa có nguồn giá trực tiếp.
