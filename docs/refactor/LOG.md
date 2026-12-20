@@ -15,7 +15,7 @@ Claude Code cập nhật bảng này sau mỗi bước (trong cùng commit của
 | R08 | DONE | (commit này) | unit 43, tích hợp 696 (5 gói), 0 lỗi | test thay được bộ sinh mã và bộ thông báo |
 | R09 | DONE | (commit này) | unit 43, tích hợp 696 (5 gói), 0 lỗi | tách ba repository theo bảng thay vì một interface lớn (ISP) |
 | R10 | DONE | (commit này) | unit 50, tích hợp 703 (5 gói), 0 lỗi | cấu hình đọc trễ qua groupSettings vì InviteBaseURL và ValidateMedia gán sau New |
-| R11 | | | | |
+| R11 | DONE | (commit này) | unit: pass=50 fail=0 skip=0;integration full: pass=900 fail=0 skip=0 | toàn bộ backend; phần nhóm không còn hàm trộn tầng |
 | R12 | | | | |
 
 Trạng thái: `TODO` · `DOING` · `DONE` (test đạt, đã commit) · `SKIPPED` (ghi lý do) · `BLOCKED` (ghi điều kiện thiếu).
