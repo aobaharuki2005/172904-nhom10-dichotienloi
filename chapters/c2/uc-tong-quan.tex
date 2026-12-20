@@ -5,17 +5,17 @@
 
 \subsection{Biểu đồ use case tổng quan}\label{ssec:uc-tong-quan}
 
-Hình~\ref{fig:uc-tong-quan} thể hiện các chức năng của hệ thống và tác nhân tương ứng. Để biểu đồ dễ đọc, mỗi gói được biểu diễn bằng một use case tổng hợp, kèm mã các use case mục tiêu sẽ được phân rã tại mục~\ref{ssec:uc-phan-ra}. Quan hệ tổng quát hóa giữa các tác nhân đã trình bày ở Hình~\ref{fig:quan-he-tac-nhan} nên không lặp lại. Thành viên nhóm và Trưởng nhóm được đặt bên phải, gần các gói có liên kết riêng, để hạn chế giao cắt đường nối.
+Hình~\ref{fig:uc-tong-quan} liên kết các tác nhân với chín gói chức năng. Mục~\ref{ssec:uc-phan-ra} phân rã các gói theo mã use case.
 
 \diagram[0.82\textwidth]{c2-02-uc-tong-quan}{Biểu đồ use case tổng quan của hệ thống}{fig:uc-tong-quan}
 
-Người dùng là tác nhân trung tâm, tham gia tám trong chín gói chức năng; ngoại lệ là gói Quản trị hệ thống, chỉ dành cho Quản trị viên. Thành viên nhóm và Trưởng nhóm kế thừa các liên kết của Người dùng, đồng thời có liên kết riêng với gói Quản lý nhóm gia đình. Trưởng nhóm còn tham gia gói Quản lý danh sách mua sắm để phân công công việc. Khách chỉ truy cập gói Xác thực và quản lý tài khoản. Quản trị viên là tác nhân độc lập, sử dụng gói Quản trị hệ thống và các use case tài khoản dùng chung (\uc{UC02}--\uc{UC04}), nhưng không kế thừa Người dùng để không truy cập dữ liệu của các nhóm (\br{BR23}). Trong số các tác nhân phụ, Dịch vụ thư điện tử hỗ trợ các chức năng tài khoản; Dịch vụ thông báo đẩy gửi thông báo hoạt động nhóm và nhắc hạn dùng. Bộ lập lịch khởi chạy tác vụ nhắc hạn dùng hằng ngày mà không cần người dùng thao tác.
+Người dùng tham gia tám gói nghiệp vụ. Khách thực hiện xác thực; Trưởng nhóm điều phối nhóm và mua sắm. Quản trị viên truy cập chức năng quản trị và tài khoản dùng chung (\uc{UC02}--\uc{UC04}, \br{BR23}). Email, thông báo đẩy và bộ lập lịch hỗ trợ các luồng tương ứng.
 
-Ngoài các liên kết trên biểu đồ, các gói còn phụ thuộc nhau về dữ liệu. Gói danh sách mua sắm, tủ lạnh và kế hoạch bữa ăn cùng sử dụng dữ liệu của không gian hiện hành; gói công thức và tìm kiếm cung cấp dữ liệu tham chiếu cho các gói này. Gói thống kê chỉ đọc dữ liệu do các gói khác tạo ra, không làm thay đổi trạng thái hệ thống.
+Mua sắm, tủ lạnh và lịch ăn dùng chung không gian. Công thức và tìm kiếm cung cấp dữ liệu tham chiếu; thống kê đọc kết quả nghiệp vụ.
 
 \subsection{Biểu đồ use case phân rã mức 2}\label{ssec:uc-phan-ra}
 
-Mục này giữ chín gói để bao phủ phạm vi và để mỗi biểu đồ phân rã đủ nhỏ để đọc; mỗi gói chứa từ một đến bốn use case (Bảng~\ref{tab:danh-sach-uc}). Độ sâu đặc tả không chia đều theo gói mà theo ba tầng ưu tiên. Các use case tầng 1 nằm rải rác ở nhiều gói vì chúng thuộc cùng một dòng giá trị: gia đình cùng tham gia, mua sắm và cất thực phẩm, lập kế hoạch và bù phần thiếu, nấu từ thực phẩm sẵn có, rồi nhìn lại lãng phí. Bảng~\ref{tab:kich-ban-gia-tri} nhóm use case theo năm kịch bản này, gồm cả các use case tầng 2 mà mỗi kịch bản cần để chạy được.
+Chín gói bao phủ 25 use case (Bảng~\ref{tab:danh-sach-uc}). Bảng~\ref{tab:kich-ban-gia-tri} nhóm chúng theo năm kịch bản chính.
 
 {\small
 \begin{longtable}{|L{3.3cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-3.3cm-3.3cm-3.7cm\relax}|L{3.3cm}|L{3.7cm}|}
@@ -34,6 +34,6 @@ K5. Nhìn lại lãng phí & Biết thực phẩm nào bị bỏ, giá trị bao
 \end{longtable}
 }
 
-Tám use case tầng 1 được đặc tả đầy đủ trong các gói tương ứng. Năm use case tầng 1 gộp nhiều thao tác: \uc{UC04} (hồ sơ và thiết lập nhắc), \uc{UC06} (mời và tham gia bằng mã mời), \uc{UC10} (bù phần thiếu từ công thức hoặc từ lịch), \uc{UC11} (nhập từ đơn mua hoặc nhập tay) và \uc{UC21} (ba tab báo cáo); mỗi biến thể được ghi thành luồng riêng trong cùng bảng đặc tả. Trong tầng 2, \uc{UC09} cung cấp đơn giá và nguồn gốc lô cho \uc{UC11} và \uc{UC21}; \uc{UC17} tạo bữa ăn cho \uc{UC10} và \uc{UC19}; \uc{UC14} biến thiết lập của \uc{UC04} thành thông báo. Các use case tầng 2 còn lại được mô tả gọn hoặc ở Phụ lục~\ref{pl:dac-ta-bo-sung}. Use case tầng 3 chỉ có mô tả ngắn, không có luồng thực thi; các bản đặc tả đã có được giữ ở phụ lục để tham khảo. Các bước giao diện lặp lại như mở biểu mẫu, nhấn lưu hay hiển thị thành công không tách thành bảng riêng. Biểu đồ hoạt động và tuần tự chỉ dùng cho luồng cần làm rõ quyết định hoặc tương tác.
+Tám use case tầng 1 có đặc tả chi tiết theo biến thể. Tầng 2 có luồng chính hoặc đặc tả tại Phụ lục~\ref{pl:dac-ta-bo-sung}. Tầng 3 được tóm tắt theo mục tiêu.
 
-Hoạt động ngoại tuyến và đồng bộ thời gian thực (MR10, \nfr{NFR10}, \nfr{NFR11}) không thuộc tiêu chí chấp nhận của tầng 1, và quét mã vạch không thuộc phạm vi. Gợi ý bằng AI là biến thể tùy chọn của \uc{UC18} (cần dịch vụ AI bên ngoài và sự đồng ý của người dùng), không thay thế cơ chế chấm điểm; nhận diện thực phẩm bằng hình ảnh không thuộc phạm vi. Hướng dẫn nấu bằng hình pixel là tính năng phụ trợ nằm ngoài 25 use case. Các luồng ở mục này giả định thiết bị có kết nối mạng; khi mất kết nối, ứng dụng chỉ cần báo lỗi và cho phép thử lại.
+Ngoại tuyến và đồng bộ thời gian thực (\nfr{NFR10}, \nfr{NFR11}) thuộc định hướng. AI là biến thể có đồng ý của \uc{UC18}; hướng dẫn bằng hình là tính năng bổ trợ.

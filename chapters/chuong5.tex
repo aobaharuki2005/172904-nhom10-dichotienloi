@@ -249,9 +249,9 @@ Hi-fi chỉ có tiếng Việt và chỉ có giao diện sáng nên ứng dụng
 
 \subsection{Gợi ý xếp hạng món bằng AI (tùy chọn của UC18)}\label{ssec:ai-uc18}
 
-\uc{UC18} gợi ý món theo tồn kho và có tùy chọn xếp hạng bằng OpenAI hoặc Gemini. Người dùng có thể nhập yêu cầu tối đa 300 ký tự, ví dụ “ít cay, ưu tiên rau sắp hết hạn”. Sau khi người dùng đồng ý gửi dữ liệu, AI01 tạo công việc và AI02 trả trạng thái hoặc danh sách món kèm lý do. Máy chủ giới hạn 10 công việc mỗi ngày UTC cho mỗi người và chỉ cho chủ công việc còn là thành viên đọc kết quả.
+\uc{UC18} gợi ý món theo tồn kho và có tùy chọn xếp hạng bằng OpenAI hoặc Gemini. Người dùng có thể nhập yêu cầu tối đa 300 ký tự, ví dụ “ít cay, ưu tiên rau sắp hết hạn”. Sau khi người dùng đồng ý gửi dữ liệu, AI01 tạo công việc và AI02 trả trạng thái hoặc danh sách món kèm lý do. Máy chủ chỉ cho chủ công việc còn là thành viên đọc kết quả.
 
-Mô hình nhận bộ ứng viên đã được máy chủ chọn cùng thông tin cần để xếp hạng. Khi có cấu hình kho tri thức, máy chủ có thể bổ sung đoạn tham chiếu đã biên tập. Máy chủ kiểm tra kết quả theo danh sách ứng viên trước khi trả về ứng dụng. Gợi ý theo tồn kho vẫn dùng được khi AI hết lượt hoặc chưa được cấu hình. Kết quả kiểm thử Gemini trên staging được ghi ở mục~\ref{ssec:kt-ai}.
+Máy chủ chuẩn hóa tồn kho thành danh sách nguyên liệu có đơn vị, lượng và ngày còn hạn, sau đó ghép với ứng viên có điểm phù hợp và lịch sử gợi ý gần đây để giảm lặp. Gemini có thể trả thêm một bản nháp công thức phù hợp với yêu cầu. Trước khi hiển thị, backend kiểm tra nguyên liệu, lượng khả dụng và cấu trúc các bước. Người dùng xem định lượng theo khẩu phần rồi chọn lưu. Gợi ý theo tồn kho vẫn hoạt động khi dịch vụ AI gián đoạn. Mục~\ref{ssec:kt-ai} ghi kết quả kiểm thử.
 
 \subsection{Hướng dẫn nấu bằng hình (ngoài 25 use case)}\label{ssec:huong-dan-nau}
 

@@ -75,7 +75,7 @@ Khi một thành viên mua thay người được giao (bước 2a của \uc{UC0
 
 Sau khóa lũy đẳng, \texttt{ShoppingService.MarkPurchased} khóa danh sách trước rồi lần lượt từng mặt hàng theo \texttt{id}, đúng bậc 4 của Bảng~\ref{tab:c3-thu-tu-khoa}. Mỗi mặt hàng được chuyển bằng một câu \texttt{UPDATE} có điều kiện \texttt{status IN ('to\_buy', 'assigned')} kèm \texttt{RETURNING} (bước 3): khi hai thiết bị cùng đánh dấu, câu của giao dịch đến sau phải chờ, đánh giá lại điều kiện trên dòng mới và không cập nhật được dòng nào. Đây là cách hiện thực quy tắc “giữ bản ghi sớm hơn” ở bước 6a của \uc{UC09}: lệnh được máy chủ ghi nhận trước thắng, vì đồng hồ thiết bị không đáng tin, còn \texttt{purchasedAt} do ứng dụng gửi chỉ dùng để hiển thị và báo cáo. Với yêu cầu chỉ có một mặt hàng, trường hợp của thao tác chạm ô đánh dấu và của phát lại ngoại tuyến, lệnh thua nhận 409 mã 4002 kèm \texttt{current.purchasedBy} để ứng dụng báo \msg{MSG35} (bước 4--5); với yêu cầu nhiều mặt hàng, mặt hàng đó nhận \texttt{outcome = already\_purchased} kèm \texttt{current} trong phản hồi 200 và các mặt hàng khác vẫn được ghi. Mặt hàng đang giao cho người khác mà thiếu cờ \texttt{onBehalf} lại là lỗi dữ liệu vào: cả yêu cầu bị hủy với 422 mã 4004 (\br{BR10}, \msg{MSG12}) để ứng dụng hỏi xác nhận mua thay (bước 6--7), vì mọi lỗi nhóm 2xxx và 4004 đều theo nguyên tắc tất cả hoặc không. Trạng thái danh sách theo \br{BR08} được tính lại trong cùng giao dịch (bước 9).
 
-\texttt{InsertTx} ở bước 8 dùng chính \texttt{pgx.Tx} của giao dịch nghiệp vụ, nên tác vụ \texttt{PushNotification} tồn tại khi và chỉ khi mặt hàng đã sang \texttt{purchased}; \texttt{PUBLISH} nằm ngoài giao dịch vì chỉ là gợi ý thời gian thực (mục~\ref{sssec:kt-thoi-gian-thuc}). \texttt{NotifyWorker} lấy tác vụ bằng \texttt{SKIP LOCKED} nên nhiều goroutine cùng quét hàng đợi \texttt{notify} mà không lấy trùng; nó đọc \texttt{assignment\_notify\_on} của người nhận, nếu người này tắt loại thông báo thì tác vụ hoàn tất mà không gửi, rồi đọc danh sách thiết bị (bước 12). Đánh đổi của mẫu là giao nhận \emph{ít nhất một lần} (at-least-once): worker có thể gửi xong rồi dừng trước khi đánh dấu \texttt{completed}, và River chạy lại tác vụ theo vòng đời ở Hình~\ref{fig:trang-thai-tac-vu}. Vì vậy \texttt{dedupe\_key} duy nhất biến lần chèn thông báo thứ hai thành thao tác rỗng (bước 13), bảng \texttt{deliveries} chỉ cho gửi lại thiết bị chưa \texttt{sent} (bước 14--15), và mã thông báo được đặt vào khóa gộp (\texttt{collapse\_key} và \texttt{tag} trên Android, \texttt{apns-collapse-id} trên iOS) để bản gửi trùng thay thế bản cũ trên khay thông báo. Đổi lại, hệ thống không phải vận hành thêm message broker.
+\texttt{InsertTx} ở bước 8 dùng chính \texttt{pgx.Tx} của giao dịch nghiệp vụ, nên tác vụ \texttt{PushNotification} tồn tại khi và chỉ khi mặt hàng đã sang \texttt{purchased}; \texttt{PUBLISH} nằm ngoài giao dịch vì chỉ là gợi ý thời gian thực (mục~\ref{sssec:kt-thoi-gian-thuc}). \texttt{NotifyWorker} lấy tác vụ bằng \texttt{SKIP LOCKED} nên nhiều goroutine cùng quét hàng đợi \texttt{notify} mà không lấy trùng; nó đọc \texttt{assignment\_notify\_on} của người nhận, nếu người này tắt loại thông báo thì tác vụ hoàn tất mà không gửi, rồi đọc danh sách thiết bị (bước 12). Đánh đổi của mẫu là giao nhận \emph{ít nhất một lần} (at-least-once): worker có thể gửi xong rồi dừng trước khi đánh dấu \texttt{completed}, và River chạy lại tác vụ theo vòng đời ở Sơ đồ \path{c3-13-trang-thai-tac-vu.puml}. Vì vậy \texttt{dedupe\_key} duy nhất biến lần chèn thông báo thứ hai thành thao tác rỗng (bước 13), bảng \texttt{deliveries} chỉ cho gửi lại thiết bị chưa \texttt{sent} (bước 14--15), và mã thông báo được đặt vào khóa gộp (\texttt{collapse\_key} và \texttt{tag} trên Android, \texttt{apns-collapse-id} trên iOS) để bản gửi trùng thay thế bản cũ trên khay thông báo. Đổi lại, hệ thống không phải vận hành thêm message broker.
 
 Nhập tủ (\uc{UC11}) dùng cùng khuôn giao dịch nhưng đi qua cổng \texttt{StockIn} của module pantry, như Hình~\ref{fig:seq-nhap-tu}.
 
@@ -86,84 +86,12 @@ Nhập tủ (\uc{UC11}) dùng cùng khuôn giao dịch nhưng đi qua cổng \te
 % ---------------------------------------------------------------------
 \subsubsection{Đồng bộ ngoại tuyến và giải quyết xung đột}\label{sssec:kt-ngoai-tuyen}
 
-\emph{Phạm vi:} nội dung dưới đây là \emph{thiết kế đích} cho định hướng phát triển (\nfr{NFR10}, \nfr{NFR11}), không thuộc tiêu chí chấp nhận và \emph{chưa hiện thực}: backend chưa có \texttt{GET /changes}, \texttt{GET /ws}, ứng dụng chưa có SQLite hay hàng đợi ngoại tuyến (mục~\ref{sssec:kt-hien-trang}).
+Thiết kế đích sử dụng SQLite làm bản sao cục bộ, hàng đợi giữ khóa lũy đẳng và phiên bản để phát lại. Trùng khóa trả kết quả cũ; xung đột phiên bản yêu cầu tải lại hoặc xác nhận thay đổi. Các lượt cập nhật dùng token để kéo phần dữ liệu thay đổi (\nfr{NFR10}, \nfr{NFR11}). Hiện ứng dụng giữ bộ đệm TanStack Query và thử lại qua API. Sơ đồ \path{c3-16-seq-dong-bo-ngoai-tuyen.puml} mô tả luồng mục tiêu.
 
-\nfr{NFR11} yêu cầu bốn nhóm thao tác dùng được khi mất mạng mà không mất hay ghi trùng dữ liệu. Ứng dụng theo hướng ưu tiên ngoại tuyến (offline-first): mỗi thao tác ghi cập nhật bản sao SQLite (expo-sqlite) và chèn vào hàng đợi \texttt{pending\_ops} trong cùng một giao dịch cục bộ, kèm \texttt{Idempotency-Key}, phiên bản gốc, ảnh chụp các trường trước khi sửa và thời điểm thao tác, đồng thời hiển thị \msg{MSG20}. Khi có mạng, bộ đồng bộ của ứng dụng phát lại hàng đợi bằng đúng các API REST thông thường, nên quy tắc nghiệp vụ và phân quyền chỉ cài đặt một nơi (Hình~\ref{fig:seq-dong-bo-ngoai-tuyen}); phía máy chủ không có thành phần đồng bộ riêng ngoài nhật ký thay đổi và bảng khóa lũy đẳng.
-
-\diagram[\textwidth]{c3-16-seq-dong-bo-ngoai-tuyen}{Biểu đồ tuần tự đồng bộ ngoại tuyến với phát lại lũy đẳng}{fig:seq-dong-bo-ngoai-tuyen}
-
-Câu đầu tiên của mọi giao dịch ghi có \texttt{Idempotency-Key} chèn \texttt{(user\_id, key)} cùng băm SHA-256 của yêu cầu vào \path{platform.idempotency_keys} với \texttt{status = 'in\_progress'} và \texttt{ON CONFLICT DO NOTHING}~\cite{idempotencykey} (bước 5). Nếu không chèn được dòng nào thì khóa đã tồn tại: cùng băm và đã \texttt{completed}, máy chủ phát lại phản hồi đã lưu kèm header \texttt{Idempotent-Replayed: true} (bước 6); khác băm nghĩa là ứng dụng dùng lại khóa cho một yêu cầu khác và bị từ chối với 400 mã 2002 (bước 7). Ngay trước \texttt{COMMIT}, dòng khóa được cập nhật thành \texttt{completed} cùng mã trạng thái và thân phản hồi; khi có lỗi, \texttt{ROLLBACK} xóa luôn dòng khóa, nên bảng chỉ lưu kết quả thành công và một lệnh bị từ chối có thể gửi lại sau khi sửa. Hai bản phát lại đồng thời tự xếp hàng ở chỉ mục khóa chính: bản sau chờ bản đầu kết thúc rồi thấy dòng \texttt{completed}, hoặc chèn được nếu bản đầu đã rollback. Vì dòng \texttt{in\_progress} chưa commit là vô hình với giao dịch khác, bản sau không đọc được trạng thái này mà chỉ có thể chờ quá \texttt{lock\_timeout}; khi đó máy chủ trả 409 mã 4002 để ứng dụng thử lại sau. Các API công khai A01--A05, A07, A08 không dùng khóa lũy đẳng vì đã được bảo vệ bằng giới hạn tần suất và OTP. Xung đột nghiệp vụ được xử lý theo Bảng~\ref{tab:c3-xung-dot}.
-
-{\small
-\begin{longtable}{|L{2.4cm}|L{4.3cm}|L{3.3cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-2.4cm-4.3cm-3.3cm\relax}|}
-\caption{Quy tắc giải quyết xung đột khi đồng bộ}\label{tab:c3-xung-dot}\\
-\hline
-\hd{Loại thao tác} & \hd{Quy tắc giải quyết} & \hd{Phản hồi máy chủ} & \hd{Ứng dụng xử lý}\\ \hline
-\endfirsthead
-\multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
-\hd{Loại thao tác} & \hd{Quy tắc giải quyết} & \hd{Phản hồi máy chủ} & \hd{Ứng dụng xử lý}\\ \hline
-\endhead
-Tạo danh sách, mặt hàng, lô & Id UUIDv7 do thiết bị sinh; mặt hàng trùng thực phẩm được gộp theo \br{BR09} & 201, hoặc phản hồi đã lưu khi phát lại & Thay bản cục bộ bằng bản máy chủ, báo \msg{MSG11} nếu đã gộp\\ \hline
-Đánh dấu đã mua & Lệnh được máy chủ ghi nhận trước thắng, không dựa vào đồng hồ thiết bị; \texttt{purchasedAt} của thiết bị chỉ để hiển thị và báo cáo & 409, mã 4002 (\msg{MSG35}) kèm \texttt{current.}\-\texttt{purchasedBy}; trong yêu cầu nhiều mặt hàng: 200, \texttt{already\_}\-\texttt{purchased} & Áp trạng thái máy chủ, bỏ lệnh cục bộ, báo người đã mua\\ \hline
-Sửa thuộc tính (kể cả vị trí, ngày hết hạn, ghi chú của lô) & Hợp nhất theo trường; trường bị sửa ở cả hai phía thì lệnh đến sau thắng (LWW) & 200 kèm \texttt{overwritten}\-\texttt{Fields} & So với ảnh chụp gốc, báo trường đã ghi đè lên thay đổi của người khác\\ \hline
-Sửa lượng còn lại của lô (P04) & Không áp LWW: \texttt{If-Match} phải khớp; chênh lệch được ghi thành biến động \texttt{adjust}, lượng bằng 0 thì lô chuyển \texttt{consumed} & 409, mã 4002 (\msg{MSG35}) khi lệch phiên bản; 400, mã 2002 khi vượt lượng ban đầu & Tải lô mới nhất, mở lại ô nhập để người dùng nhập theo tồn kho mới\\ \hline
-Sửa mặt hàng đã xóa, đã nhập tủ hoặc thuộc danh sách Hoàn tất & Xóa mềm và trạng thái \texttt{stocked} là trạng thái cuối, luôn thắng; danh sách Hoàn tất chỉ nhận S08 (lượng thực tế, đơn giá), S13 và S14 (\br{BR08}) & 404 mã 4001, hoặc 422 mã 4004 (\msg{MSG32}) & Áp tombstone hoặc trạng thái máy chủ, báo người dùng\\ \hline
-Lệnh có quy tắc theo ngày (\br{BR08}, \br{BR11}, \br{BR18}) & Kiểm theo ngày của \texttt{X-Client-Time} nếu thời điểm này trong vòng 7 ngày và không vượt giờ máy chủ; ngoài khoảng đó dùng ngày máy chủ & 422, mã 4004 khi vi phạm & Giữ bản nháp, mở lại biểu mẫu cho người dùng sửa\\ \hline
-\end{longtable}
-}
-
-Với sửa thuộc tính, \texttt{PATCH} chỉ chứa các trường đã sửa; khi \texttt{If-Match} không khớp, máy chủ vẫn ghi và trả giá trị trước khi ghi của các trường đó, còn ứng dụng so với ảnh chụp gốc để chỉ báo những trường thực sự bị người khác sửa. Lượng còn lại của lô là ngoại lệ có chủ đích: nó bị \uc{UC13} và \uc{UC19} thay đổi liên tục, nên một giá trị tuyệt đối tính từ bản cũ sẽ xóa mất lần tiêu thụ của người khác; P04 vì vậy đòi phiên bản khớp và ghi chênh lệch vào \texttt{stock\_movements} để báo cáo tiêu thụ luôn khớp nhật ký. Lệnh phát lại mang header \texttt{X-Client-Time} là thời điểm thao tác trên thiết bị, để danh sách tạo ngoại tuyến tối qua cho ngày hôm qua vẫn hợp lệ khi đồng bộ sáng nay; giới hạn 7 ngày và điều kiện không vượt giờ máy chủ ngăn việc chỉnh đồng hồ thiết bị để lách quy tắc (bước 10--11). Khi hàng đợi rỗng, ứng dụng kéo \texttt{GET .../changes?since=<seq>} lặp lại đến khi \texttt{hasMore} bằng \texttt{false}, tối đa 500 phần tử mỗi lần, với phản hồi như Mã nguồn~\ref{code:c3-json-changes}; mỗi phần tử mang trạng thái thực thể thay vì thao tác nên áp lại nhiều lần vẫn cho cùng kết quả.
-
-\codecaption{Phản hồi mẫu của API kéo thay đổi (ảnh chụp thực thể đã rút gọn)}{code:c3-json-changes}
-\begin{Verbatim}
-{ "code": 1000, "message": "Thành công",
-  "data": { "nextSince": 1845, "hasMore": false, "changes": [
-    { "seq": 1843, "entityType": "shopping_item", "op": "upsert",
-      "entityId": "01929f4e-6c1a-7d3e-9b2f-4a5c8e7d1f20", "version": 4,
-      "entity": { "status": "purchased", "actualQuantity": 1.5 } },
-    { "seq": 1844, "entityType": "food_lot", "op": "upsert",
-      "entityId": "01929f4e-7d02-7a11-8c3e-0b6d2f9a4e51", "version": 1,
-      "entity": { "remainingQty": 1.5, "expiresOn": "2026-10-28" } },
-    { "seq": 1845, "entityType": "shopping_item", "op": "delete",
-      "entityId": "01929f4e-80b4-7f62-a1d7-5e3c9b0f2a88" } ] },
-  "meta": { "serverTime": "2026-10-25T03:15:03Z" } }
-\end{Verbatim}
-
-Số \texttt{seq} là bộ đếm riêng từng không gian, không phải sequence toàn cục. Sequence được cấp lúc chèn nhưng dòng chỉ hiện ra lúc commit: nếu giao dịch T1 nhận số 101, T2 nhận 102 và commit trước, thiết bị kéo đúng lúc đó lưu \texttt{since = 102} và bỏ sót vĩnh viễn thay đổi 101. Bộ đếm \texttt{change\_seq} tăng bằng \texttt{UPDATE ... RETURNING} ở cuối giao dịch (bậc 6 của Bảng~\ref{tab:c3-thu-tu-khoa}) nên T2 phải chờ T1 commit mới được cấp số, và thứ tự số trùng thứ tự commit; bộ đếm phải riêng từng không gian để không tuần tự hóa mọi giao dịch của hệ thống. Con trỏ cũ hơn 90 ngày nhận 410 mã 4100 và ứng dụng tải lại toàn bộ. Khóa chính UUIDv7~\cite{rfc9562} cho phép tạo thực thể khi ngoại tuyến với id không đổi sau đồng bộ, và nhờ tiền tố thời gian, bản ghi mới được chèn vào cuối chỉ mục B-tree; máy chủ chỉ nhận id đúng phiên bản 7 và trả mã 4003 khi trùng. Cái giá là ứng dụng phức tạp hơn và LWW có thể ghi đè một chỉnh sửa có chủ ý, được chấp nhận vì người dùng luôn được báo.
-
-% ---------------------------------------------------------------------
 \subsubsection{Đồng bộ thời gian thực đa thiết bị trên Android và iOS}\label{sssec:kt-thoi-gian-thuc}
 
-\emph{Phạm vi:} nội dung dưới đây là \emph{thiết kế đích} cho định hướng phát triển (\nfr{NFR10}, \nfr{NFR11}), không thuộc tiêu chí chấp nhận và \emph{chưa hiện thực}: backend chưa có \texttt{GET /changes}, \texttt{GET /ws}, ứng dụng chưa có SQLite hay hàng đợi ngoại tuyến (mục~\ref{sssec:kt-hien-trang}).
+Thiết kế đích dùng WebSocket ở tiền cảnh, Redis Pub/Sub để phát tán giữa các API, và FCM/APNs khi ở nền. Thiết bị mất kết nối lấy thay đổi còn thiếu sau khi nối lại. Bản nộp tải lại dữ liệu qua API. Sơ đồ \path{c3-17-seq-thoi-gian-thuc.puml} trình bày thiết kế.
 
-\nfr{NFR10} yêu cầu thay đổi hiển thị trên thiết bị khác trong 3 giây. Hỏi vòng (polling) tốn pin; iOS đóng kết nối vài giây sau khi ứng dụng vào nền, Android áp dụng chế độ Doze; thiết bị ghi và thiết bị nhận lại thường gắn với hai bản API khác nhau. Thiết kế dùng WebSocket~\cite{rfc6455} khi ứng dụng ở tiền cảnh, FCM khi chạy nền và Redis Pub/Sub làm cầu nối giữa các bản API. Hình~\ref{fig:seq-thoi-gian-thuc} minh họa trưởng nhóm phân công trên thiết bị A, thiết bị B đang mở ứng dụng, còn thiết bị C của người được giao đang chạy nền.
-
-\diagram[\textwidth]{c3-17-seq-thoi-gian-thuc}{Biểu đồ tuần tự đồng bộ thời gian thực qua WebSocket, Redis Pub/Sub và FCM}{fig:seq-thoi-gian-thuc}
-
-Khi mở socket, bản API xác thực JWT, nạp các không gian mà người dùng là thành viên rồi đăng ký các kênh \texttt{space:\{sid\}} tương ứng cùng kênh riêng \texttt{user:\{uid\}} (bước 1--3). Giao dịch phân công không tạo thông báo trực tiếp mà chèn tác vụ \texttt{AssignmentDigest} của module shopping (bước 6), duy nhất theo cặp (người được giao, danh sách) với lịch chạy lùi 5 giây, nên các phân công liên tiếp cho cùng người trong cùng danh sách chỉ sinh một tác vụ. Khi chạy, tác vụ này đếm $k$ mặt hàng đang giao trong bảng của chính shopping rồi chèn \texttt{PushNotification} mang sự kiện \texttt{item.assigned} gồm $k$ và mốc đợt giao trong cùng giao dịch (bước 14); nhờ vậy module notification không phải đọc bảng của shopping. \texttt{NotifyWorker} tôn trọng thiết lập \texttt{assignment\_notify\_on} của người nhận và dùng \texttt{dedupe\_key} chứa mốc đợt, nên mỗi đợt chỉ sinh một thông báo “Bạn được giao mua $k$ mặt hàng” dù tác vụ bị chạy lại (bước 15--16).
-
-WebSocket chỉ mang \emph{gợi ý thay đổi}, dữ liệu luôn được kéo qua \texttt{/changes}. Nhờ vậy thời gian thực và bắt kịp sau ngoại tuyến dùng chung một đường dữ liệu, quyền được kiểm tra lại ở mỗi lần kéo, và việc Redis Pub/Sub có thể mất thông điệp trở nên vô hại vì lần kéo sau sẽ bù theo \texttt{seq}. Máy chủ gửi \texttt{ping} mỗi 25 giây và đóng kết nối nếu không có \texttt{pong} sau 10 giây; ứng dụng nối lại với độ trễ tăng theo hàm mũ có nhiễu ngẫu nhiên (1–30 giây). Sau mỗi lần làm mới access token, ứng dụng gửi token mới trên socket, quá hạn thì máy chủ đóng với mã 4401; khi người dùng đăng xuất hoặc bị xóa khỏi nhóm, sự kiện trên kênh \texttt{user:\{userId\}} khiến bản API đóng socket hoặc hủy theo dõi không gian, giữ \br{BR23} cả trên kênh thời gian thực. Thiết kế không dựa vào thông báo nền im lặng vì iOS có thể trì hoãn hoặc bỏ qua chúng~\cite{apns}; chỉ sự kiện cần biết ngay (phân công, nhắc hạn dùng, hoạt động nhóm) được gửi thành thông báo hiển thị qua FCM, chuyển tiếp qua APNs với iOS. Bảng~\ref{tab:c3-ngan-sach-do-tre} phân bổ ngân sách 3 giây cho từng chặng; các con số là mục tiêu thiết kế, không phải số đo.
-
-{\small
-\begin{longtable}{|L{4.4cm}|L{2.9cm}|C{1.6cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-4.4cm-2.9cm-1.6cm\relax}|}
-\caption{Phân bổ ngân sách độ trễ đồng bộ thời gian thực (mục tiêu thiết kế)}\label{tab:c3-ngan-sach-do-tre}\\
-\hline
-\hd{Chặng} & \hd{Thành phần} & \hd{Mục tiêu} & \hd{Biện pháp giữ ngân sách}\\ \hline
-\endfirsthead
-\multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
-\hd{Chặng} & \hd{Thành phần} & \hd{Mục tiêu} & \hd{Biện pháp giữ ngân sách}\\ \hline
-\endhead
-Thiết bị A gửi yêu cầu ghi & Mạng 4G, Caddy & 400 ms & HTTP/2 giữ kết nối, không bắt tay TLS lại\\ \hline
-Xử lý và commit giao dịch & API, PostgreSQL & 250 ms & Truy vấn theo chỉ mục, khóa ngắn\\ \hline
-Phát tán tới bản API giữ socket & Redis Pub/Sub & 50 ms & Cùng mạng Docker nội bộ\\ \hline
-Gửi gợi ý xuống thiết bị B & WebSocket & 300 ms & Socket mở sẵn, khung dữ liệu nhỏ\\ \hline
-Gom gợi ý và kéo \texttt{/changes} & Thiết bị B, API & 800 ms & Gom 200 ms; truy vấn theo khóa \texttt{(space\_id, seq)}\\ \hline
-Áp vào SQLite, vẽ lại giao diện & expo-sqlite, TanStack Query & 300 ms & Áp theo lô trong một giao dịch SQLite\\ \hline
-\textbf{Tổng} & & \textbf{2,1 s} & Dự trữ 0,9 s cho dao động mạng di động\\ \hline
-\end{longtable}
-}
-
-% ---------------------------------------------------------------------
 \subsubsection{Nhắc hạn dùng bảo đảm không gửi trùng}\label{sssec:kt-nhac-han}
 
 \uc{UC14} và \br{BR13} yêu cầu mỗi người nhận tối đa một thông báo tổng hợp mỗi ngày, gộp các lô sắp hoặc vừa hết hạn trong mọi không gian mà người đó là thành viên; \nfr{NFR12} yêu cầu lỗi tạm thời được thử lại ba lần và ít nhất 99\% thông báo được tạo trong 15 phút kể từ giờ chạy. Hình~\ref{fig:seq-nhac-nho} ở Chương~\ref{chap:dac-ta} là góc nhìn nghiệp vụ; Hình~\ref{fig:seq-nhac-han-dung-be} là góc nhìn bên trong backend, gồm ba tác vụ River nối tiếp nhau.
@@ -214,49 +142,12 @@ func Suggest(inv map[FoodKey]Stock, cands []Recipe, fav map[ID]bool,
 Sinh danh sách (\uc{UC10}, \br{BR20}) là bài toán ghép nhu cầu với nguồn cung có khoảng hiệu lực: nhu cầu là cặp (ngày nấu, thực phẩm) đã quy về đơn vị cơ sở; lô còn hạn dùng được đến \texttt{expires\_on}, mặt hàng chờ mua dùng được từ \texttt{planned\_date}. Thuật toán duyệt nhu cầu theo ngày nấu tăng dần, lấy từ nguồn hợp lệ có hạn kết thúc sớm nhất trước (lô theo FEFO, hàng chờ mua sau cùng), phần còn lại là lượng thiếu. Chiến lược tham lam “kết thúc sớm nhất trước” này cho tổng lượng thiếu nhỏ nhất, không tính một lượng hai lần và tái tạo đúng kết quả 0,3 kg trong ví dụ ở Chương~\ref{chap:dac-ta}; với hàng đợi ưu tiên theo từng thực phẩm, độ phức tạp là $O((D + L + P)\log(L + P))$ cho $D$ nhu cầu, $L$ lô và $P$ mặt hàng chờ mua.
 
 % ---------------------------------------------------------------------
-\paragraph{Mở rộng tùy chọn: gợi ý bằng AI.} Ngoài thuật toán xếp hạng xác định ở trên, \uc{UC18} có một biến thể tùy chọn gọi nhà cung cấp AI (Gemini hoặc OpenAI) qua hai API bất đồng bộ: AI01 tạo yêu cầu (trả 202) và AI02 đọc kết quả. Máy chủ vẫn chọn trước tối đa 10 ứng viên theo tồn kho; nhà cung cấp chỉ xếp hạng và nêu lý do trong số ứng viên đó, đầu ra bị ép theo JSON schema rồi kiểm tra (\texttt{ValidateChoices}), nên không bịa món, không đổi tồn kho hay lịch. Tác vụ chạy qua River với thời hạn gọi 20 giây, tối đa 2 lần thử, hết hạn sau 24 giờ và bị giới hạn 10 yêu cầu mỗi người mỗi ngày; dữ liệu gửi đi và điều kiện đồng ý nêu ở mục~\ref{ssec:bao-ve-du-lieu}. Nhánh thành công đã kiểm với Gemini trên staging: ba khẩu phần qua giao diện iOS simulator ngày 17/12/2026; hai và bốn khẩu phần qua API staging ngày 18/12/2026 sau bản sửa làm tròn lượng nguyên liệu, và yêu cầu “Ưu tiên món rau có thể nấu trong 20 phút” với hai khẩu phần ngày 20/12/2026 trả ba món, mở công thức đứng đầu có bốn bước. Còn hạn chế: chưa kiểm việc mở lại kết quả từ Hộp thư sau khi công việc nền hoàn tất và chưa kiểm trên thiết bị thật.
+\paragraph{Mở rộng tùy chọn: gợi ý bằng AI.} AI01 tạo công việc River và trả HTTP 202; AI02 đọc kết quả. Máy chủ gửi tập ứng viên đa dạng, cụm nguyên liệu trong kho theo đơn vị và hạn dùng, cùng danh sách món gợi ý gần đây. Gemini có thể đề xuất một công thức mới dưới dạng bản nháp có khẩu phần, định lượng và các bước nấu. Backend kiểm tra mã nguyên liệu, đơn vị và lượng có sẵn trước khi trả bản nháp. Công việc sống 24 giờ. Kết quả kiểm thử ở mục~\ref{ssec:kt-ai}.
 
 \subsubsection{Tìm kiếm tiếng Việt: Elasticsearch (thiết kế đích) và PostgreSQL (hiện thực)}\label{sssec:kt-tim-kiem}
 
-\emph{Phạm vi:} \uc{UC20} thuộc tầng 3 và chỉ cần tìm theo tên không dấu trên PostgreSQL; Elasticsearch là thiết kế đích, phương án nâng cấp khi dữ liệu lớn, \emph{chưa hiện thực}. Hiện thực so khớp bằng \texttt{strpos(replace(unaccent(lower(...)),'đ','d'),...)} trong \path{planning/search.go} và \path{inventory/search.go}, với extension \texttt{pg\_trgm}, \texttt{unaccent} bật ở migration 001; phần dự phòng trigram mô tả dưới đây là con đường duy nhất đang chạy.
+Bản nộp chuẩn hóa chữ thường, bỏ dấu và ánh xạ \texttt{đ} thành \texttt{d}; PostgreSQL dùng \texttt{strpos} để tìm tên và từ đồng nghĩa. Truy vấn giới hạn kết quả và lọc theo quyền của không gian. Thiết kế đích dự kiến chỉ mục Elasticsearch với tiền tố và từ đồng nghĩa, đồng bộ từ sự kiện nghiệp vụ và đọc dự phòng từ PostgreSQL. Sơ đồ \path{c3-37-seq-tim-kiem-chi-muc.puml} trình bày phương án.
 
-Người dùng thường gõ không dấu (“thit ba chi”), dùng từ địa phương (heo và lợn), gõ sai và chờ gợi ý trong 500 ms (\nfr{NFR09}), điều truy vấn \texttt{LIKE} không đáp ứng được. Elasticsearch~\cite{elasticsearch} vì vậy phục vụ \uc{UC20} cho hai loại dữ liệu: danh mục thực phẩm chung cùng thực phẩm riêng của các không gian, và công thức mẫu cùng công thức của các không gian. Lô trong tủ và mặt hàng chỉ vài trăm bản ghi mỗi không gian nên được tìm trực tiếp bằng PostgreSQL qua cổng \texttt{StockQuery.SearchLots} của pantry. Mã nguồn~\ref{code:c3-es-mapping} là thiết lập của chỉ mục \texttt{foods\_v1}.
-
-\codecaption{Bộ phân tích và ánh xạ của chỉ mục thực phẩm}{code:c3-es-mapping}
-\begin{Verbatim}
-PUT /foods_v1
-{ "settings": { "analysis": {
-    "filter": {
-      "vi_syn": { "type": "synonym_graph", "updateable": true,
-                  "synonyms": ["heo, lợn", "ngô, bắp", "dứa, thơm"] },
-      "pfx": { "type": "edge_ngram", "min_gram": 2, "max_gram": 15 } },
-    "analyzer": {
-      "vi_base": { "tokenizer": "standard",
-        "filter": ["lowercase", "asciifolding"] },
-      "vi_fold": { "tokenizer": "standard",
-        "filter": ["lowercase", "asciifolding", "vi_syn"] },
-      "vi_pfx": { "tokenizer": "standard",
-        "filter": ["lowercase", "asciifolding", "pfx"] } } } },
-  "mappings": { "properties": {
-    "name": { "type": "text", "analyzer": "vi_base",
-      "search_analyzer": "vi_fold", "fields": {
-        "prefix": { "type": "text", "analyzer": "vi_pfx",
-                    "search_analyzer": "vi_base" },
-        "exact": { "type": "text", "analyzer": "standard" } } },
-    "aliases": { "type": "text", "analyzer": "vi_base",
-                 "search_analyzer": "vi_fold" },
-    "scope": { "type": "keyword" }, "status": { "type": "keyword" },
-    "owner_space_id": { "type": "keyword" },
-    "category_id": { "type": "keyword" } } } }
-\end{Verbatim}
-
-\texttt{asciifolding} bỏ dấu và chuyển “đ” thành “d”, nên “thịt” và “thit” cho cùng từ tố. \texttt{vi\_fold} thêm \texttt{synonym\_graph} và chỉ dùng lúc truy vấn, đúng phạm vi thiết kế của bộ lọc đồng nghĩa dạng đồ thị; nhờ cờ \texttt{updateable}, danh sách đồng nghĩa được nạp lại mà không đánh lại chỉ mục. Trường \texttt{name.prefix} với \texttt{edge\_ngram} 2–15 phục vụ gợi ý khi gõ; vì bỏ dấu làm “cá” và “cà” trùng nhau, trường \texttt{name.exact} giữ dấu để cộng điểm khi người dùng gõ có dấu. Vì một chỉ mục chứa dữ liệu của nhiều không gian, mọi truy vấn bắt buộc kèm bộ lọc phạm vi (\br{BR23}): với thực phẩm là \texttt{scope = global} $\lor$ \texttt{owner\_space\_id = sid}, với công thức là (\texttt{kind = template} $\land$ \texttt{status = published}) $\lor$ \texttt{space\_id = sid}. Bộ lọc được thêm trong một hàm dựng truy vấn duy nhất của adapter search, không để từng handler tự ghép, và có kiểm thử riêng. Hình~\ref{fig:seq-tim-kiem-chi-muc} thể hiện hai luồng của module search: đánh chỉ mục và truy vấn.
-
-\diagram[\textwidth]{c3-37-seq-tim-kiem-chi-muc}{Biểu đồ tuần tự đánh chỉ mục và truy vấn tìm kiếm có dự phòng}{fig:seq-tim-kiem-chi-muc}
-
-Ở luồng đánh chỉ mục, mọi API ghi thực phẩm hoặc công thức (D04, P02 khi tạo thực phẩm riêng, R02, R04...) chèn tác vụ \texttt{IndexFood} hoặc \texttt{IndexRecipe} vào hàng đợi \texttt{index} trong cùng giao dịch (bước 2), nên chỉ mục không bao giờ bỏ sót một lần ghi đã commit. \texttt{IndexWorker} không dùng dữ liệu trong payload mà đọc bản ghi hiện tại từ PostgreSQL rồi ghi bằng \texttt{\_bulk} với \texttt{version\_type = external} theo cột \texttt{version} (bước 3--4), nên tác vụ đến muộn không ghi đè tài liệu mới hơn. Bản ghi đã xóa, thực phẩm đã gộp vào bản chung, dữ liệu của nhóm đã giải tán hoặc của tài khoản đã xóa đều dẫn tới xóa tài liệu, giữ đúng yêu cầu xóa dữ liệu của \nfr{NFR18}; đối soát hằng tuần so cặp \texttt{id} và \texttt{version} giữa hai kho để nạp lại phần lệch (bước 5). Đổi ánh xạ bằng cách nạp \texttt{foods\_v2} rồi chuyển alias \texttt{foods} trong một lệnh nguyên tử. Ở luồng truy vấn, gợi ý tên Q02 bị giới hạn 20 yêu cầu mỗi giây cho mỗi người dùng bằng khóa \texttt{rl:suggest:\{uid\}}, vượt thì nhận 429 mã 4290 (\msg{MSG36}); truy vấn \texttt{multi\_match} trên \texttt{name} và \texttt{name.prefix} dùng \texttt{fuzziness: AUTO}, lọc \texttt{status = active} cùng bộ lọc phạm vi và đặt thời hạn 300 ms (bước 9). Khi Elasticsearch lỗi hoặc quá hạn, truy vấn chuyển sang so khớp trigram của PostgreSQL trên hàm bao \texttt{f\_unaccent} khai báo \texttt{IMMUTABLE}, vì hàm \texttt{unaccent} gốc chỉ là \texttt{STABLE} nên không dùng được trong chỉ mục (bước 11); chế độ suy giảm này mất đồng nghĩa nhưng vẫn trả kết quả với cùng bộ lọc phạm vi. Q01 còn tìm lô trong tủ qua \texttt{StockQuery.SearchLots} (bước 12) và trả kết quả theo nhóm tủ lạnh, công thức, danh mục; không có kết quả thì ứng dụng hiển thị \msg{MSG18}.
-
-% ---------------------------------------------------------------------
 \subsubsection{Hiện trạng hiện thực của các kỹ thuật}\label{sssec:kt-hien-trang}
 
 Bảng~\ref{tab:c3-hien-trang-ky-thuat} cho biết kỹ thuật nào trong mục này đã có mã, tính đến ngày 20/12/2026.
