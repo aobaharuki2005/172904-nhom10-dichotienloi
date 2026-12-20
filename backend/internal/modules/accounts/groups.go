@@ -10,7 +10,6 @@ import (
 	"strings"
 	"time"
 	"unicode"
-	"unicode/utf8"
 
 	"dicho/internal/platform"
 	"github.com/jackc/pgx/v5"
@@ -31,13 +30,6 @@ func (s *Service) RegisterGroups(mux *http.ServeMux) {
 func groupUser(r *http.Request) error {
 	if platform.Current(r).SystemRole == "admin" {
 		return platform.NotFound()
-	}
-	return nil
-}
-func groupName(name string) error {
-	n := utf8.RuneCountInString(strings.TrimSpace(name))
-	if n < 3 || n > 50 {
-		return platform.Invalid("Tên nhóm phải có 3–50 ký tự")
 	}
 	return nil
 }
@@ -74,7 +66,7 @@ func (s *Service) createSpace(w http.ResponseWriter, r *http.Request) error {
 	if err := platform.Decode(r, &in); err != nil {
 		return err
 	}
-	if err := groupName(in.Name); err != nil {
+	if err := validateGroupName(in.Name); err != nil {
 		return err
 	}
 	uid := platform.Current(r).UserID
@@ -146,22 +138,19 @@ func (s *Service) getSpace(w http.ResponseWriter, r *http.Request) error {
 	platform.Write(w, 200, map[string]any{"version": revision, "id": sid, "name": name, "kind": kind, "changeSeq": seq, "members": members, "recentActivity": recent})
 	return nil
 }
-func (s *Service) lockFamily(ctx context.Context, tx pgx.Tx, sid, uid string) (string, error) {
+func (s *Service) lockFamily(ctx context.Context, tx pgx.Tx, sid, uid string) (membership, error) {
 	if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", sid); err != nil {
-		return "", err
+		return membership{}, err
 	}
 	role, err := s.db.LockMember(ctx, tx, sid, uid)
 	if err != nil {
-		return "", err
+		return membership{}, err
 	}
-	var kind string
-	if err = tx.QueryRow(ctx, "SELECT kind FROM household.spaces WHERE id=$1 AND dissolved_at IS NULL", sid).Scan(&kind); err != nil {
-		return "", err
+	m := membership{role: MemberRole(role)}
+	if err = tx.QueryRow(ctx, "SELECT kind FROM household.spaces WHERE id=$1 AND dissolved_at IS NULL", sid).Scan(&m.kind); err != nil {
+		return membership{}, err
 	}
-	if kind != "family" {
-		return "", platform.Rule("Thao tác không áp dụng cho không gian cá nhân")
-	}
-	return role, nil
+	return m, m.RequireFamily()
 }
 func (s *Service) updateSpace(w http.ResponseWriter, r *http.Request) error {
 	if err := groupUser(r); err != nil {
@@ -175,7 +164,7 @@ func (s *Service) updateSpace(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	if in.Name != nil {
-		if err := groupName(*in.Name); err != nil {
+		if err := validateGroupName(*in.Name); err != nil {
 			return err
 		}
 	}
@@ -187,12 +176,12 @@ func (s *Service) updateSpace(w http.ResponseWriter, r *http.Request) error {
 	var revision int64
 	overwritten := []string{}
 	err = s.db.Tx(r.Context(), func(tx pgx.Tx) error {
-		role, err := s.lockFamily(r.Context(), tx, sid, uid)
+		actor, err := s.lockFamily(r.Context(), tx, sid, uid)
 		if err != nil {
 			return err
 		}
-		if role != "leader" {
-			return platform.Forbidden()
+		if err = actor.RequireLeader(); err != nil {
+			return err
 		}
 		var name string
 		var avatar *string
@@ -260,16 +249,13 @@ func (s *Service) inviteLink(code string) string {
 	}
 	return base + "/join/" + code
 }
-func (s *Service) inviteCapacity(ctx context.Context, tx pgx.Tx, sid string) (int, int, error) {
-	var count int
-	if err := tx.QueryRow(ctx, "SELECT count(*) FROM household.space_members WHERE space_id=$1", sid).Scan(&count); err != nil {
-		return 0, 0, err
+func (s *Service) inviteCapacity(ctx context.Context, tx pgx.Tx, sid string) (groupCapacity, error) {
+	var capacity groupCapacity
+	if err := tx.QueryRow(ctx, "SELECT count(*) FROM household.space_members WHERE space_id=$1", sid).Scan(&capacity.Count); err != nil {
+		return capacity, err
 	}
-	maximum := s.configInt(ctx, tx, "group.maxMembers", 10)
-	if count >= maximum {
-		return count, maximum, platform.Rule("Nhóm đã đủ thành viên")
-	}
-	return count, maximum, nil
+	capacity.Maximum = s.configInt(ctx, tx, "group.maxMembers", 10)
+	return capacity, capacity.CheckRoom()
 }
 func (s *Service) currentInvite(w http.ResponseWriter, r *http.Request) error {
 	if err := groupUser(r); err != nil {
@@ -278,18 +264,18 @@ func (s *Service) currentInvite(w http.ResponseWriter, r *http.Request) error {
 	sid, uid := r.PathValue("sid"), platform.Current(r).UserID
 	out := map[string]any{"status": "none", "code": nil, "expiresAt": nil, "link": nil}
 	err := s.db.Tx(r.Context(), func(tx pgx.Tx) error {
-		role, err := s.lockFamily(r.Context(), tx, sid, uid)
+		actor, err := s.lockFamily(r.Context(), tx, sid, uid)
 		if err != nil {
 			return err
 		}
-		if role != "leader" {
-			return platform.Forbidden()
+		if err = actor.RequireLeader(); err != nil {
+			return err
 		}
-		count, maximum, err := s.inviteCapacity(r.Context(), tx, sid)
+		capacity, err := s.inviteCapacity(r.Context(), tx, sid)
 		if err != nil {
 			return err
 		}
-		out["memberCount"], out["maxMembers"] = count, maximum
+		out["memberCount"], out["maxMembers"] = capacity.Count, capacity.Maximum
 		var code string
 		var expires time.Time
 		err = tx.QueryRow(r.Context(), "SELECT code,expires_at FROM household.invite_codes WHERE space_id=$1 AND revoked_at IS NULL", sid).Scan(&code, &expires)
@@ -322,14 +308,14 @@ func (s *Service) createInvite(w http.ResponseWriter, r *http.Request) error {
 	}
 	expires := s.db.Clock.Now()
 	err = s.db.Tx(r.Context(), func(tx pgx.Tx) error {
-		role, err := s.lockFamily(r.Context(), tx, sid, uid)
+		actor, err := s.lockFamily(r.Context(), tx, sid, uid)
 		if err != nil {
 			return err
 		}
-		if role != "leader" {
-			return platform.Forbidden()
+		if err = actor.RequireLeader(); err != nil {
+			return err
 		}
-		if _, _, err = s.inviteCapacity(r.Context(), tx, sid); err != nil {
+		if _, err = s.inviteCapacity(r.Context(), tx, sid); err != nil {
 			return err
 		}
 		expires = s.db.Clock.Now().Add(time.Duration(s.configInt(r.Context(), tx, "invite.ttlHours", 48)) * time.Hour)
@@ -351,12 +337,12 @@ func (s *Service) revokeInvite(w http.ResponseWriter, r *http.Request) error {
 	}
 	sid, uid := r.PathValue("sid"), platform.Current(r).UserID
 	err := s.db.Tx(r.Context(), func(tx pgx.Tx) error {
-		role, err := s.lockFamily(r.Context(), tx, sid, uid)
+		actor, err := s.lockFamily(r.Context(), tx, sid, uid)
 		if err != nil {
 			return err
 		}
-		if role != "leader" {
-			return platform.Forbidden()
+		if err = actor.RequireLeader(); err != nil {
+			return err
 		}
 		_, err = tx.Exec(r.Context(), "UPDATE household.invite_codes SET revoked_at=$2 WHERE space_id=$1 AND revoked_at IS NULL", sid, s.db.Clock.Now())
 		return err
@@ -475,15 +461,17 @@ func (s *Service) joinSpace(w http.ResponseWriter, r *http.Request) error {
 		if currentSpace != "" && currentSpace != sid {
 			return platform.Rule("Bạn đã tham gia một nhóm gia đình")
 		}
-		maximum := s.configInt(r.Context(), tx, "group.maxMembers", 10)
-		if currentSpace == "" && count >= maximum {
-			return platform.Rule("Nhóm đã đủ thành viên")
+		capacity := groupCapacity{Count: count, Maximum: s.configInt(r.Context(), tx, "group.maxMembers", 10)}
+		if currentSpace == "" {
+			if err = capacity.CheckRoom(); err != nil {
+				return err
+			}
 		}
 		var leader, leaderName string
 		if err = tx.QueryRow(r.Context(), "SELECT m.user_id::text,u.full_name FROM household.space_members m JOIN identity.users u ON u.id=m.user_id WHERE m.space_id=$1 AND m.role='leader'", sid).Scan(&leader, &leaderName); err != nil {
 			return err
 		}
-		result = map[string]any{"id": sid, "name": name, "leaderName": leaderName, "memberCount": count, "maxMembers": maximum, "dryRun": in.DryRun, "role": "", "joinedAt": nil}
+		result = map[string]any{"id": sid, "name": name, "leaderName": leaderName, "memberCount": count, "maxMembers": capacity.Maximum, "dryRun": in.DryRun, "role": "", "joinedAt": nil}
 		if currentSpace == sid {
 			result["role"], result["joinedAt"] = memberRole, joined
 			return nil
@@ -512,7 +500,7 @@ func (s *Service) leaveSpace(w http.ResponseWriter, r *http.Request) error {
 	}
 	sid, uid := r.PathValue("sid"), platform.Current(r).UserID
 	err := s.db.Tx(r.Context(), func(tx pgx.Tx) error {
-		role, err := s.lockFamily(r.Context(), tx, sid, uid)
+		actor, err := s.lockFamily(r.Context(), tx, sid, uid)
 		if err != nil {
 			return err
 		}
@@ -520,8 +508,8 @@ func (s *Service) leaveSpace(w http.ResponseWriter, r *http.Request) error {
 		if err = tx.QueryRow(r.Context(), "SELECT count(*) FROM household.space_members WHERE space_id=$1", sid).Scan(&n); err != nil {
 			return err
 		}
-		if role == "leader" && n > 1 {
-			return platform.Rule("Hãy chuyển quyền trưởng nhóm trước khi rời nhóm")
+		if err = actor.CanLeave(n); err != nil {
+			return err
 		}
 		if _, err = tx.Exec(r.Context(), "DELETE FROM household.space_members WHERE space_id=$1 AND user_id=$2", sid, uid); err != nil {
 			return err
@@ -531,7 +519,7 @@ func (s *Service) leaveSpace(w http.ResponseWriter, r *http.Request) error {
 				return err
 			}
 		}
-		if role == "leader" {
+		if actor.IsLeader() {
 			if _, err = tx.Exec(r.Context(), "UPDATE household.invite_codes SET revoked_at=$2 WHERE space_id=$1 AND revoked_at IS NULL", sid, s.db.Clock.Now()); err != nil {
 				return err
 			}
@@ -542,7 +530,7 @@ func (s *Service) leaveSpace(w http.ResponseWriter, r *http.Request) error {
 				return err
 			}
 		}
-		return s.db.Activity(r.Context(), tx, sid, uid, "member.left", uid, map[string]any{"dissolved": role == "leader"})
+		return s.db.Activity(r.Context(), tx, sid, uid, "member.left", uid, map[string]any{"dissolved": actor.IsLeader()})
 	})
 	if err != nil {
 		return err
@@ -559,12 +547,12 @@ func (s *Service) removeMember(w http.ResponseWriter, r *http.Request) error {
 		return platform.Rule("Dùng chức năng rời nhóm để rời nhóm")
 	}
 	err := s.db.Tx(r.Context(), func(tx pgx.Tx) error {
-		role, err := s.lockFamily(r.Context(), tx, sid, uid)
+		actor, err := s.lockFamily(r.Context(), tx, sid, uid)
 		if err != nil {
 			return err
 		}
-		if role != "leader" {
-			return platform.Forbidden()
+		if err = actor.RequireLeader(); err != nil {
+			return err
 		}
 		tag, err := tx.Exec(r.Context(), "DELETE FROM household.space_members WHERE space_id=$1 AND user_id=$2 AND role='member'", sid, target)
 		if err != nil {
@@ -609,26 +597,23 @@ func (s *Service) transferLeader(w http.ResponseWriter, r *http.Request) error {
 		}
 		users := []string{uid, in.UserID}
 		sort.Strings(users)
-		roles := map[string]string{}
+		roles := map[string]MemberRole{}
 		for _, u := range users {
 			role, err := s.db.LockMember(r.Context(), tx, sid, u)
 			if err != nil {
 				return err
 			}
-			roles[u] = role
+			roles[u] = MemberRole(role)
 		}
-		if roles[uid] != "leader" {
-			return platform.Forbidden()
+		if err := (membership{role: roles[uid]}).CanTransferTo(roles[in.UserID]); err != nil {
+			return err
 		}
-		if roles[in.UserID] != "member" {
-			return platform.Rule("Người nhận phải là thành viên trong nhóm")
-		}
-		var kind string
+		var kind SpaceKind
 		if err := tx.QueryRow(r.Context(), "SELECT kind FROM household.spaces WHERE id=$1 AND dissolved_at IS NULL", sid).Scan(&kind); err != nil {
 			return err
 		}
-		if kind != "family" {
-			return platform.Rule("Không thể chuyển quyền không gian cá nhân")
+		if err := kind.CanChangeLeader(); err != nil {
+			return err
 		}
 		if _, err := tx.Exec(r.Context(), "UPDATE household.space_members SET role='member' WHERE space_id=$1 AND user_id=$2", sid, uid); err != nil {
 			return err
