@@ -7,14 +7,6 @@
 \documentclass[a4paper,12pt,oneside]{report}
 \input{config/preamble}
 
-% Chương 5, 6 và phần kết luận đã hoàn thiện nên được biên dịch; đặt \showpendingfalse để ẩn lại.
-\newif\ifshowpending
-\showpendingtrue
-
-\newcommand{\pending}{%
-  \par\noindent{\color{rulegray}\itshape Nhóm sẽ hoàn thiện nội dung mục này
-  trong giai đoạn tiếp theo.}\par}
-
 \begin{document}
 
 \input{frontmatter/cover}
@@ -40,11 +32,9 @@
 \input{chapters/chuong3}
 \input{chapters/chuong4}
 
-\ifshowpending
-  \input{chapters/chuong5}
-  \input{chapters/chuong6}
-  \input{backmatter/ket-luan}
-\fi
+\input{chapters/chuong5}
+\input{chapters/chuong6}
+\input{backmatter/ket-luan}
 
 \input{backmatter/tai-lieu-tham-khao}
 \input{backmatter/phu-luc}
