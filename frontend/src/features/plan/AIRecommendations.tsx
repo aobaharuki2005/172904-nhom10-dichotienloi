@@ -48,8 +48,7 @@ const preferences = [
 function requestMessage(error: Error) {
   if (error instanceof ApiError) {
     if (error.status === 503) return 'Gợi ý AI hiện chưa khả dụng.';
-    if (error.status === 429 && error.code === 2003) return 'Đã hết lượt gợi ý AI hôm nay. Bạn vẫn có thể xem gợi ý từ tủ lạnh.';
-    if (error.status === 429) return 'Đã đạt giới hạn yêu cầu AI. Vui lòng thử lại sau.';
+    if (error.status === 429) return 'Bạn vừa gửi nhiều yêu cầu liên tiếp. Thử lại sau ít phút.';
   }
   return failureMessage(error);
 }

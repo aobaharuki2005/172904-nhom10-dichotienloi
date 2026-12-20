@@ -140,14 +140,6 @@ func (s *Service) Request(ctx context.Context, user, sid string, in Input) (Job,
 			return err
 		}
 		now := s.db.Clock.Now()
-		var accepted int
-		err := tx.QueryRow(ctx, "INSERT INTO mealplan.ai_daily_quotas(user_id,day,accepted) VALUES($1,$2,1) ON CONFLICT(user_id,day) DO UPDATE SET accepted=mealplan.ai_daily_quotas.accepted+1 WHERE mealplan.ai_daily_quotas.accepted<10 RETURNING accepted", user, now.UTC().Format("2006-01-02")).Scan(&accepted)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return platform.Err(429, 2003, "Đã hết lượt gợi ý AI trong ngày")
-		}
-		if err != nil {
-			return err
-		}
 		raw, err := json.Marshal(in)
 		if err != nil {
 			return err

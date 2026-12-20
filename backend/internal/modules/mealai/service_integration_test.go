@@ -55,7 +55,7 @@ func TestRequestRollsBackQuotaJobAndEncryptedEventWhenQueueFails(t *testing.T) {
 	if job.Status != "pending" || len(job.Items) != 0 || job.ExpiresAt.Sub(db.Clock.Now()) > 24*time.Hour {
 		t.Fatalf("bad job %+v", job)
 	}
-	assertAICounts(t, db, 1, 1, 1)
+	assertAICounts(t, db, 1, 0, 1)
 	event := aiEvent(t, db, job.ID)
 	if event.Event != "ai.suggest" || !strings.Contains(string(event.Payload), job.ID) {
 		t.Fatalf("wrong event %+v", event)
@@ -82,7 +82,7 @@ func TestAIHTTPIdempotencyReplaysOneJobAndQuota(t *testing.T) {
 	if a.Code != 202 || b.Code != 202 || a.Body.String() != b.Body.String() || b.Header().Get("Idempotent-Replayed") != "true" {
 		t.Fatalf("replay %d/%d %s/%s", a.Code, b.Code, a.Body, b.Body)
 	}
-	assertAICounts(t, db, 1, 1, 1)
+	assertAICounts(t, db, 1, 0, 1)
 	var envelope struct {
 		Data Job `json:"data"`
 	}
@@ -111,33 +111,18 @@ func TestAIHTTPIdempotencyReplaysOneJobAndQuota(t *testing.T) {
 	}
 }
 
-func TestAIQuotaLastSlotAcceptsOnlyOneConcurrentRequest(t *testing.T) {
+func TestAIRequestsAreAcceptedAfterPreviousDailyLimit(t *testing.T) {
 	s, db, user, sid, _ := setupAI(t, providerFunc(defaultChoices))
 	ctx := context.Background()
-	if _, err := db.Pool.Exec(ctx, "INSERT INTO mealplan.ai_daily_quotas(user_id,day,accepted) VALUES($1,$2,9)", user, db.Clock.Now().UTC().Format("2006-01-02")); err != nil {
+	if _, err := db.Pool.Exec(ctx, "INSERT INTO mealplan.ai_daily_quotas(user_id,day,accepted) VALUES($1,$2,10)", user, db.Clock.Now().UTC().Format("2006-01-02")); err != nil {
 		t.Fatal(err)
 	}
-	start := make(chan struct{})
-	results := make(chan error, 2)
-	for i := 0; i < 2; i++ {
-		go func() { <-start; _, err := s.Request(ctx, user, sid, aiInput(db)); results <- err }()
-	}
-	close(start)
-	passed, limited := 0, 0
-	for i := 0; i < 2; i++ {
-		err := <-results
-		if err == nil {
-			passed++
-		} else if statusOf(err) == 429 {
-			limited++
-		} else {
-			t.Fatal(err)
+	for i := 0; i < 12; i++ {
+		if _, err := s.Request(ctx, user, sid, aiInput(db)); err != nil {
+			t.Fatalf("request %d: %v", i+1, err)
 		}
 	}
-	if passed != 1 || limited != 1 {
-		t.Fatalf("accepted=%d limited=%d", passed, limited)
-	}
-	assertAICounts(t, db, 1, 10, 1)
+	assertAICounts(t, db, 12, 10, 12)
 }
 
 func TestAIRejectsInvalidInputAndProtectsDisabledProvider(t *testing.T) {
@@ -527,7 +512,7 @@ func TestAIBackgroundJobContinuesAfterLogoutButCapturedSessionCannotRequestOrRea
 	if err != nil || out.Status != "ready" {
 		t.Fatalf("logout cancelled authorized background job %+v %v", out, err)
 	}
-	assertAICounts(t, db, 1, 1, 1)
+	assertAICounts(t, db, 1, 0, 1)
 }
 
 func TestAICleanupPreservesTodaysQuotaAndPurgeRespectsOwnerAndSpace(t *testing.T) {
@@ -547,7 +532,7 @@ func TestAICleanupPreservesTodaysQuotaAndPurgeRespectsOwnerAndSpace(t *testing.T
 	if err = s.Cleanup(ctx); err != nil {
 		t.Fatal(err)
 	}
-	assertAICounts(t, db, 1, 2, 2)
+	assertAICounts(t, db, 1, 0, 2)
 	if _, err = s.Get(ctx, user, sid, first.ID); statusOf(err) != 404 {
 		t.Fatalf("expired job survived %v", err)
 	}
@@ -572,11 +557,11 @@ func TestAICleanupPreservesTodaysQuotaAndPurgeRespectsOwnerAndSpace(t *testing.T
 	if _, err = s.Get(ctx, other, otherSpace, otherJob.ID); err != nil {
 		t.Fatalf("space purge deleted foreign job %v", err)
 	}
-	assertAICounts(t, db, 1, 3, 3)
+	assertAICounts(t, db, 1, 0, 3)
 	if err = db.Tx(ctx, func(tx pgx.Tx) error { return s.PurgeUser(ctx, tx, other) }); err != nil {
 		t.Fatal(err)
 	}
-	assertAICounts(t, db, 0, 2, 3)
+	assertAICounts(t, db, 0, 0, 3)
 }
 
 func TestAIEmptyCandidateSetDoesNotCallProviderOrInventRecipe(t *testing.T) {
@@ -726,7 +711,7 @@ func TestAITransientFailureRecoversOnSecondAttemptWithoutExtraQuotaOrBusinessWri
 	if err != nil || ready.Status != "ready" || ready.ErrorCode != "" || calls.Load() != 2 {
 		t.Fatalf("recovery %+v %v", ready, err)
 	}
-	assertAICounts(t, db, 1, 1, 1)
+	assertAICounts(t, db, 1, 0, 1)
 	var writes int
 	if err = db.Pool.QueryRow(ctx, "SELECT (SELECT count(*) FROM pantry.stock_movements)+(SELECT count(*) FROM mealplan.meal_entries)+(SELECT count(*) FROM shopping.shopping_lists)").Scan(&writes); err != nil {
 		t.Fatal(err)
