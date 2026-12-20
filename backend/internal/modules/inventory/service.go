@@ -8,7 +8,6 @@ import (
 	"github.com/jackc/pgx/v5"
 	"sort"
 	"time"
-	"unicode/utf8"
 )
 
 type Service struct {
@@ -35,23 +34,6 @@ type LotInput struct {
 		CategoryID string `json:"categoryId"`
 	} `json:"newFood,omitempty"`
 }
-type Lot struct {
-	ID              string          `json:"id"`
-	FoodID          string          `json:"foodId"`
-	Name            string          `json:"name"`
-	UnitID          string          `json:"unitId"`
-	Dimension       string          `json:"dimension"`
-	InitialQty      kernel.Quantity `json:"initialQuantity"`
-	RemainingQty    kernel.Quantity `json:"remainingQuantity"`
-	StorageLocation string          `json:"storageLocation"`
-	PurchasedOn     string          `json:"purchasedOn"`
-	ExpiresOn       string          `json:"expiresOn"`
-	ExpiryState     string          `json:"expiryState"`
-	Lifecycle       string          `json:"lifecycle"`
-	Notes           string          `json:"notes"`
-	Version         int64           `json:"version"`
-	TotalCost       *int64          `json:"totalCost,omitempty"`
-}
 
 const lotColumns = `l.id::text,l.food_id::text,f.name,l.unit_id::text,l.dimension,l.initial_qty::text,l.remaining_qty::text,l.storage_location,to_char(l.purchased_on,'YYYY-MM-DD'),to_char(l.expires_on,'YYYY-MM-DD'),l.lifecycle,l.notes,l.version,l.total_cost`
 
@@ -60,16 +42,7 @@ func scanLot(row pgx.Row) (Lot, error) {
 	err := row.Scan(&l.ID, &l.FoodID, &l.Name, &l.UnitID, &l.Dimension, &l.InitialQty, &l.RemainingQty, &l.StorageLocation, &l.PurchasedOn, &l.ExpiresOn, &l.Lifecycle, &l.Notes, &l.Version, &l.TotalCost)
 	return l, err
 }
-func (s *Service) date(value string) (time.Time, error) {
-	if value == "" {
-		return s.db.Today(), nil
-	}
-	d, err := time.ParseInLocation("2006-01-02", value, s.db.Today().Location())
-	if err != nil {
-		return time.Time{}, platform.Invalid("Ngày không hợp lệ")
-	}
-	return d, nil
-}
+func (s *Service) date(value string) (time.Time, error) { return parseLotDate(value, s.db.Today()) }
 func (s *Service) expiry(ctx context.Context, q platform.Querier, food, location string, purchased time.Time, value string) (time.Time, error) {
 	if value != "" {
 		return s.date(value)
@@ -97,7 +70,7 @@ func (s *Service) CreateLot(ctx context.Context, sid, uid string, c LotInput) (L
 	if err := validQuantity(c.Quantity); err != nil {
 		return out, err
 	}
-	if !validLocation(c.StorageLocation) || utf8.RuneCountInString(c.Notes) > 200 {
+	if !StorageLocation(c.StorageLocation).Valid() || !validNotes(c.Notes) {
 		return out, platform.Invalid("Vị trí hoặc ghi chú không hợp lệ")
 	}
 	purchased, err := s.date(c.PurchasedOn)
@@ -155,7 +128,7 @@ func (s *Service) AddLots(ctx context.Context, tx pgx.Tx, sid, uid string, input
 		if err := validQuantity(in.Quantity); err != nil {
 			return nil, err
 		}
-		if !validLocation(in.Location) {
+		if !StorageLocation(in.Location).Valid() {
 			return nil, platform.Invalid("Vị trí không hợp lệ")
 		}
 		purchased := in.PurchasedOn

@@ -5,7 +5,7 @@ Claude Code cập nhật bảng này sau mỗi bước (trong cùng commit của
 | Bước | Trạng thái | Commit | Test đã chạy (lệnh, kết quả) | Ghi chú / lệch so với PLAN |
 |---|---|---|---|---|
 | R00 | DONE | `8933ecb` | `measure.sh before`: unit 295 đạt; integration 862 đạt, 0 trượt, 0 bỏ qua (có `-race`) | Claude thực hiện theo `refactor-all.md`; xem "Môi trường chạy" |
-| R01 | | | | |
+| R01 | DONE | (commit này) | gofmt, vet, unit 16 đạt, integration 669 đạt (5 package), 0 trượt | Thêm `lot_test.go` (không cần DB). `parseLotDate` tách thành hàm thuần. |
 | R02 | | | | |
 | R03 | | | | |
 | R04 | | | | |

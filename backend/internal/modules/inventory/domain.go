@@ -84,10 +84,3 @@ func validQuantity(q kernel.Quantity) error {
 	}
 	return nil
 }
-func validLocation(s string) bool {
-	switch s {
-	case "chill", "freezer", "crisper", "door", "pantry_shelf":
-		return true
-	}
-	return false
-}

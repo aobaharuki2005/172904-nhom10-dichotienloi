@@ -243,35 +243,24 @@ func (s *Service) patchLot(w http.ResponseWriter, r *http.Request) error {
 			if base != lot.Version {
 				return platform.Conflict()
 			}
-			amount := *c.RemainingQuantity
-			if amount < 0 || !amount.TwoDecimals() || amount > lot.InitialQty {
-				return platform.Invalid("Lượng còn lại không hợp lệ")
-			}
-			lot.RemainingQty = amount
-			if amount == 0 {
-				lot.Lifecycle = "consumed"
-			} else {
-				lot.Lifecycle = "active"
+			if err = lot.AdjustRemaining(*c.RemainingQuantity); err != nil {
+				return err
 			}
 		}
 		if c.StorageLocation != nil {
-			if !validLocation(*c.StorageLocation) {
-				return platform.Invalid("Vị trí không hợp lệ")
+			if err = lot.ChangeLocation(StorageLocation(*c.StorageLocation)); err != nil {
+				return err
 			}
-			lot.StorageLocation = *c.StorageLocation
 		}
 		if c.ExpiresOn != nil {
-			expiry, err := s.date(*c.ExpiresOn)
-			if err != nil || expiry.Format("2006-01-02") < lot.PurchasedOn {
-				return platform.Invalid("Ngày hết hạn không hợp lệ")
+			if err = lot.ChangeExpiry(*c.ExpiresOn, s.db.Today()); err != nil {
+				return err
 			}
-			lot.ExpiresOn = *c.ExpiresOn
 		}
 		if c.Notes != nil {
-			if utf8.RuneCountInString(*c.Notes) > 200 {
-				return platform.Invalid("Ghi chú quá dài")
+			if err = lot.ChangeNotes(*c.Notes); err != nil {
+				return err
 			}
-			lot.Notes = *c.Notes
 		}
 		var oldBase kernel.Quantity
 		if err := tx.QueryRow(r.Context(), `SELECT unit_factor::text,base_remaining::text FROM pantry.food_lots WHERE id=$1 AND space_id=$2`, id, sid).Scan(&factor, &oldBase); err != nil {
