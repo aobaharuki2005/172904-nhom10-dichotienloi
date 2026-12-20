@@ -10,7 +10,7 @@ Claude Code cập nhật bảng này sau mỗi bước (trong cùng commit của
 | R03 | DONE | (commit này) | gofmt, vet, unit 22 đạt, integration 675 đạt (5 package), 0 trượt | `cook_preview.go` đổi một dòng sang `fefoStrategy.Plan` vì hàm cờ cũ đã bỏ. |
 | R04 | DONE | (commit này) | gofmt, vet, unit 22 đạt, integration 675 đạt (5 package), 0 trượt | Bốn interface thay vì một (ISP). Bốn câu INSERT biến động gộp một, dữ liệu lưu không đổi. |
 | R05 | DONE | (commit này) | gofmt, vet, unit 33 đạt, integration 686 đạt (5 package), 0 trượt | Thêm `lot_service_test.go`: kiểm thử `Consume` bằng repository giả, không cần Postgres. |
-| R06 | | | | |
+| R06 | DONE | (commit này) | gofmt, vet, unit 33 đạt, integration **toàn bộ backend** 883 đạt, 0 trượt | Hàm trộn tầng của inventory 17 → 13; phần còn lại là shopping và UC12 (ngoài phạm vi). Bỏ một tham số bool phát sinh ở R05. |
 | R07 | | | | |
 | R08 | | | | |
 | R09 | | | | |

@@ -17,25 +17,10 @@ import (
 
 func (s *Service) Register(m *http.ServeMux) {
 	base := "/it4788/v1/spaces/{sid}"
-	m.HandleFunc("POST "+base+"/lots", platform.Handle(func(w http.ResponseWriter, r *http.Request) error {
-		var c LotInput
-		if err := platform.Decode(r, &c); err != nil {
-			return err
-		}
-		out, err := s.CreateLot(r.Context(), r.PathValue("sid"), platform.Current(r).UserID, c)
-		if err != nil {
-			return err
-		}
-		platform.Write(w, 201, out)
-		return nil
-	}))
+	lotHandler{s.lots}.register(m, base)
 	m.HandleFunc("GET "+base+"/lots", platform.Handle(s.listLots))
 	m.HandleFunc("GET "+base+"/lots/expiring", platform.Handle(s.listLots))
 	m.HandleFunc("GET "+base+"/lots/summary", platform.Handle(s.summarizeLots))
-	m.HandleFunc("GET "+base+"/lots/{lotId}", platform.Handle(s.getLot))
-	m.HandleFunc("PATCH "+base+"/lots/{lotId}", platform.Handle(s.patchLot))
-	m.HandleFunc("POST "+base+"/lots/{lotId}/consume", platform.Handle(s.consumeLot))
-	m.HandleFunc("POST "+base+"/lots/{lotId}/discard", platform.Handle(s.discardLot))
 	m.HandleFunc("POST "+base+"/shopping-lists", platform.Handle(func(w http.ResponseWriter, r *http.Request) error {
 		var c ListInput
 		if err := platform.Decode(r, &c); err != nil {
@@ -103,8 +88,10 @@ func (s *Service) Register(m *http.ServeMux) {
 func (s *Service) member(r *http.Request) error {
 	return requireMember(r.Context(), s.db, platform.Current(r), r.PathValue("sid"))
 }
-func version(r *http.Request) (int64, error) {
-	text := r.Header.Get("If-Match")
+func version(r *http.Request) (int64, error) { return parseIfMatch(r.Header.Get("If-Match")) }
+
+// parseIfMatch đọc số phiên bản từ giá trị header If-Match.
+func parseIfMatch(text string) (int64, error) {
 	if len(text) >= 2 && text[0] == '"' && text[len(text)-1] == '"' {
 		text = text[1 : len(text)-1]
 	}
@@ -127,70 +114,6 @@ func filters(r *http.Request, key string) map[string]bool {
 		}
 	}
 	return out
-}
-
-func (s *Service) getLot(w http.ResponseWriter, r *http.Request) error {
-	page, err := platform.ReadPage(r, platform.PageTime, platform.PageUUID)
-	if err != nil {
-		return err
-	}
-	detail, err := s.lots.GetLot(r.Context(), platform.Current(r), r.PathValue("sid"), r.PathValue("lotId"), page)
-	if err != nil {
-		return err
-	}
-	w.Header().Set("ETag", fmt.Sprintf("\"%d\"", detail.Lot.Version))
-	platform.WritePage(w, struct {
-		Lot
-		Movements []Movement `json:"movements"`
-	}{detail.Lot, detail.Movements}, detail.Next, s.db.Clock.Now())
-	return nil
-}
-func (s *Service) patchLot(w http.ResponseWriter, r *http.Request) error {
-	var c lotPatch
-	if err := platform.Decode(r, &c); err != nil {
-		return err
-	}
-	if err := c.normalize(); err != nil {
-		return err
-	}
-	base, err := version(r)
-	if err != nil {
-		return err
-	}
-	lot, overwritten, err := s.lots.UpdateLot(r.Context(), r.PathValue("sid"), platform.Current(r).UserID, r.PathValue("lotId"), base, c)
-	if err != nil {
-		return err
-	}
-	w.Header().Set("ETag", fmt.Sprintf("\"%d\"", lot.Version))
-	platform.Write(w, 200, struct {
-		Lot
-		OverwrittenFields []string `json:"overwrittenFields"`
-	}{lot, overwritten})
-	return nil
-}
-func (s *Service) consumeLot(w http.ResponseWriter, r *http.Request) error {
-	var c consumeCommand
-	if err := platform.Decode(r, &c); err != nil {
-		return err
-	}
-	food, err := s.lots.ConsumeLot(r.Context(), r.PathValue("sid"), platform.Current(r).UserID, r.PathValue("lotId"), c)
-	if err != nil {
-		return err
-	}
-	platform.Write(w, 200, map[string]any{"foodId": food})
-	return nil
-}
-func (s *Service) discardLot(w http.ResponseWriter, r *http.Request) error {
-	var c discardCommand
-	if err := platform.Decode(r, &c); err != nil {
-		return err
-	}
-	remaining, wasteCost, err := s.lots.DiscardLot(r.Context(), r.PathValue("sid"), platform.Current(r).UserID, r.PathValue("lotId"), c)
-	if err != nil {
-		return err
-	}
-	platform.Write(w, 200, map[string]any{"remainingQuantity": remaining, "estimatedWasteCost": wasteCost})
-	return nil
 }
 
 func (s *Service) getList(w http.ResponseWriter, r *http.Request) error {

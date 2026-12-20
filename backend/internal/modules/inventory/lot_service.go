@@ -313,8 +313,14 @@ func (s *lotService) UpdateLot(ctx context.Context, sid, uid, id string, version
 		if err = c.applyTo(&lot, version, s.db.Today()); err != nil {
 			return err
 		}
-		if err = s.saveAdjusted(ctx, tx, sid, uid, lot, c.RemainingQuantity != nil); err != nil {
+		change, err := s.saveInBaseUnit(ctx, tx, sid, lot)
+		if err != nil {
 			return err
+		}
+		if c.RemainingQuantity != nil && change != 0 {
+			if err = s.movements.Append(ctx, tx, sid, lotMovement{LotID: id, FoodID: lot.FoodID, Kind: "adjust", Quantity: change, ActorID: uid, At: s.db.Clock.Now()}); err != nil {
+				return err
+			}
 		}
 		lot.Version++
 		lot.ExpiryState = ExpiryState(mustDate(lot.ExpiresOn), s.db.Today(), s.defaults.ReminderDays(ctx, tx, uid))
@@ -324,23 +330,17 @@ func (s *lotService) UpdateLot(ctx context.Context, sid, uid, id string, version
 	return out, overwritten, err
 }
 
-// saveAdjusted ghi lô và thêm biến động "adjust" khi lượng tồn thật sự đổi.
-func (s *lotService) saveAdjusted(ctx context.Context, tx pgx.Tx, sid, uid string, lot Lot, quantityChanged bool) error {
+// saveInBaseUnit ghi lô theo đơn vị cơ sở và trả về mức thay đổi tồn kho.
+func (s *lotService) saveInBaseUnit(ctx context.Context, tx pgx.Tx, sid string, lot Lot) (kernel.Quantity, error) {
 	factor, oldBase, err := s.lots.BaseStock(ctx, tx, sid, lot.ID)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	base, err := lot.RemainingQty.Mul(factor)
 	if err != nil {
-		return platform.Invalid("Lượng không biểu diễn chính xác")
+		return 0, platform.Invalid("Lượng không biểu diễn chính xác")
 	}
-	if err = s.lots.Save(ctx, tx, sid, lot, base); err != nil {
-		return err
-	}
-	if !quantityChanged || base == oldBase {
-		return nil
-	}
-	return s.movements.Append(ctx, tx, sid, lotMovement{LotID: lot.ID, FoodID: lot.FoodID, Kind: "adjust", Quantity: base - oldBase, ActorID: uid, At: s.db.Clock.Now()})
+	return base - oldBase, s.lots.Save(ctx, tx, sid, lot, base)
 }
 
 func mustDate(s string) time.Time { d, _ := time.Parse(dateLayout, s); return d }
