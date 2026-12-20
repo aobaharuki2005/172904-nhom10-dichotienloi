@@ -37,7 +37,7 @@ Gợi ý chia bốn người: trang 1–13 (kiến trúc và kỹ thuật backen
 
 ## Lời dẫn và điểm nhấn
 
-**Trang 1. Đề tài và thành viên.** Giới thiệu nhóm 10, học phần Thiết kế xây dựng phần mềm (IT4490), lớp 172904, đề tài “Đi chợ tiện lợi” và bốn thành viên: Nguyễn Thị Bạch Tuyết, Trần Gia Bảo, Nguyễn Ngọc Tùng, Trương Quang Mạnh. Nêu phạm vi phần trình bày: thiết kế backend (Chương 3), mẫu thiết kế và SOLID, xây dựng ứng dụng (Chương 5), kiểm thử (Chương 6) và kết luận.
+**Trang 1. Đề tài và thành viên.** Giới thiệu nhóm 10, học phần Thiết kế xây dựng phần mềm (IT4490), lớp 172904, đề tài “Hệ thống đi chợ tiện lợi” và bốn thành viên: Nguyễn Thị Bạch Tuyết, Trần Gia Bảo, Nguyễn Ngọc Tùng, Trương Quang Mạnh. Nêu phạm vi phần trình bày: thiết kế backend (Chương 3), mẫu thiết kế và SOLID, xây dựng ứng dụng (Chương 5), kiểm thử (Chương 6) và kết luận.
 
 **Trang 2. Yêu cầu kiến trúc và quy mô.** Từ 23 yêu cầu phi chức năng, nhóm rút ra 10 kịch bản chất lượng; ba kịch bản quyết định kiến trúc là thời gian thực, ngoại tuyến và toàn vẹn kho. Nguyên tắc: PostgreSQL là nguồn sự thật duy nhất, máy chủ quyết định quyền, mọi thao tác ghi lũy đẳng. Bảng bên phải là giả định để định cỡ: 5.000 tài khoản dẫn đến đỉnh 5 yêu cầu/giây, nhân hệ số an toàn 10 thành 50 yêu cầu/giây. Nhấn mạnh đây là giả định thiết kế, không phải số đo.
 

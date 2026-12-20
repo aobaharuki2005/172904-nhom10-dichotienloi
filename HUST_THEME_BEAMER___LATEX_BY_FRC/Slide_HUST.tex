@@ -25,7 +25,7 @@
 \newcommand{\gap}{\par\vspace{0.10cm}}
 \newcommand{\fig}[2]{\includegraphics[width=\linewidth,height=#2,keepaspectratio]{#1.png}}
 \newcommand{\talk}[1]{\note{#1}}
-\title{Xây dựng ứng dụng di động đa nền tảng “Đi chợ tiện lợi”}
+\title{Hệ thống đi chợ tiện lợi}
 \author{Nhóm 10 - IT4490}
 \hypersetup{pdftitle={Đi chợ tiện lợi - Chương 3, 5, 6},pdfauthor={Nhóm 10 - IT4490}}
 \begin{document}
@@ -36,13 +36,13 @@
 \node[anchor=north west,text width=11.4cm,inner sep=0,align=left] at ([xshift=0.8cm,yshift=-1.95cm]current page.north west) {
 {\fontsize{10}{12}\selectfont\bfseries\color{hustprimary} BÁO CÁO CHƯƠNG 3, 5, 6 VÀ KẾT LUẬN\quad NHÓM 10\par}
 \vspace{0.18cm}
-{\fontsize{25}{29}\selectfont\bfseries\color{hustprimary} ĐI CHỢ TIỆN LỢI\par}
+{\fontsize{22}{27}\selectfont\bfseries\color{hustprimary} HỆ THỐNG ĐI CHỢ TIỆN LỢI\par}
 \vspace{0.10cm}
-{\fontsize{12}{15}\selectfont Xây dựng ứng dụng di động đa nền tảng\par}
+{\fontsize{12}{15}\selectfont Báo cáo bài tập lớn\par}
 };
 \node[anchor=north west,text width=11.4cm,inner sep=0,align=left,font=\fontsize{9.5}{12}\selectfont] at ([xshift=0.8cm,yshift=-4.55cm]current page.north west) {
 Thiết kế xây dựng phần mềm (IT4490)\quad Lớp 172904\par
-Học kỳ 20261\quad GVHD: Thầy Nguyễn Quốc Tuấn\par
+Học kỳ 20261\quad GVHD: Thầy Nguyễn Mạnh Tuấn\par
 };
 \node[anchor=north west,text width=5.7cm,inner sep=0,align=left,font=\fontsize{8.5}{12}\selectfont] at ([xshift=0.8cm,yshift=-5.8cm]current page.north west) {
 \textbf{Nguyễn Thị Bạch Tuyết}\quad{\color{black!60}20204621}\par
@@ -530,11 +530,11 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \end{frame}
 % 33
 \begin{frame}{Mẫu thiết kế đã áp dụng trong dự án}
-\fontsize{8.3}{10.2}\selectfont
+\fontsize{7.1}{8.5}\selectfont
 \begin{columns}[T,onlytextwidth]
 \column{0.49\textwidth}
 \key{Backend (Go)}
-\begin{itemize}\setlength\itemsep{1.5pt}
+\begin{itemize}\setlength\itemsep{0.5pt}
 \item \textbf{Strategy + Adapter:} \texttt{mealai.Provider} với \texttt{NewOpenAI}, \texttt{NewGemini}; chọn theo \texttt{AI\_PROVIDER}. \texttt{EmailSender}, \texttt{PushSender} (SMTP, FCM), \texttt{Store} (\texttt{S3Store}).
 \item \textbf{Cổng và bộ chuyển đổi:} \texttt{StockPort}, \texttt{StockInPort}, \texttt{CatalogPort}, \texttt{RecipePort}, \texttt{ListComposer} trong \texttt{platform/contracts.go}.
 \item \textbf{Chain of Responsibility:} chuỗi middleware \texttt{Auth} $\to$ \texttt{scopeGuard} $\to$ \texttt{rate} $\to$ \texttt{Idempotency} trong \texttt{app/http.go}.
@@ -544,7 +544,7 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \end{itemize}
 \column{0.49\textwidth}
 \key{Ứng dụng (React Native, TypeScript)}
-\begin{itemize}\setlength\itemsep{1.5pt}
+\begin{itemize}\setlength\itemsep{0.5pt}
 \item \textbf{Adapter:} \texttt{createApiClient} và \texttt{TokenStore}; mọi màn dùng chung một client HTTP.
 \item \textbf{Factory, Builder:} \texttt{buildCookingScript}, \texttt{buildCookingScene} dựng kịch bản và hoạt cảnh từ dữ liệu công thức.
 \item \textbf{Strategy theo dữ liệu:} 100 thao tác nấu = 17 chuyển động nền + 83 biến thể trong \texttt{variants.ts}.
@@ -553,12 +553,12 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \item \textbf{Hàm thuần tách khỏi UI:} \texttt{actions.ts}, \texttt{scene.ts} so với \texttt{CookingCoach.tsx}.
 \end{itemize}
 \end{columns}
-\gap\noteinfo{Mức áp dụng vừa đủ: không vi dịch vụ, không khung DI nặng, không Redux; ưu tiên dễ đọc và kiểm thử được.}
+\par\vspace{0.05cm}{\fontsize{7}{8.4}\selectfont\color{black!60}Mức áp dụng vừa đủ: không vi dịch vụ, không khung DI nặng, không Redux; ưu tiên dễ đọc và kiểm thử được.\par}
 \source{Chương 3, mục mẫu thiết kế và nguyên lý SOLID.}
 \end{frame}
 % 34
 \begin{frame}{Nguyên lý SOLID trong dự án}
-\fontsize{9}{11.3}\selectfont\renewcommand{\arraystretch}{1.25}
+\fontsize{7.6}{9.1}\selectfont\renewcommand{\arraystretch}{1.12}
 \begin{tabular}{@{}P{0.9cm}P{12.9cm}@{}}\toprule
 \textbf{Nguyên lý} & \textbf{Dẫn chứng trong mã nguồn}\\\midrule
 \textbf{S} & \texttt{kernel.Quantity} chỉ làm số học đơn vị; \texttt{platform.Handle} chỉ chuyển lỗi; \texttt{mealai.Provider} chỉ là hợp đồng gọi AI còn \texttt{Service}, worker lo hàng đợi và khóa; phía ứng dụng tách \texttt{actions.ts}, \texttt{scene.ts} và \texttt{CookingCoach.tsx}.\\
@@ -568,18 +568,18 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \textbf{D} & Service nhận giao diện qua hàm khởi tạo (\texttt{New}, \texttt{NewSystem}); \texttt{NewHandler} nhận hàm xác thực; màn hình phụ thuộc hook và \texttt{api}; client nhận \texttt{TokenStore} và \texttt{fetch} tiêm từ ngoài.\\
 \bottomrule
 \end{tabular}
-\gap\noteinfo{Giới hạn ghi nhận: service backend vẫn nhận \texttt{*platform.DB} và cổng còn dùng \texttt{pgx.Tx}; ứng dụng chưa có ESLint chặn phụ thuộc vòng \texttt{plan}--\texttt{recipes}.}
-\source{Chương 3, mục mẫu thiết kế và nguyên lý SOLID (SOLID).}
+\par\vspace{0.05cm}{\fontsize{7.2}{8.6}\selectfont\color{black!60}Giới hạn ghi nhận: service backend vẫn nhận \texttt{*platform.DB} và cổng còn dùng \texttt{pgx.Tx}; ứng dụng chưa có ESLint chặn phụ thuộc vòng \texttt{plan}--\texttt{recipes}.\par}
+\source{Chương 3, mục mẫu thiết kế và nguyên lý SOLID.}
 \end{frame}
 % 33
 \begin{frame}{Tổ chức gói và quy mô mã nguồn}
 \begin{columns}[T,onlytextwidth]
-\column{0.56\textwidth}\centering\fig{c5-02-phu-thuoc-goi}{3.5cm}
-\column{0.41\textwidth}\small
+\column{0.56\textwidth}\centering\fig{c5-02-phu-thuoc-goi}{2.9cm}
+\column{0.41\textwidth}\fontsize{8.5}{10.2}\selectfont
 \key{Quy mô}\par 56 tệp route, 28 thành phần dùng chung; khoảng 21\,000 dòng mã và 9\,300 dòng kiểm thử (18/12/2026).
 \gap\key{Bao phủ 25 use case}\par Kể cả trang Quản trị riêng, không có thanh tab (BR23); \texttt{routeAccess} chặn màn theo vai trò.
 \end{columns}
-\gap\fontsize{8}{9.5}\selectfont\renewcommand{\arraystretch}{1.1}
+\gap\fontsize{7.3}{8.6}\selectfont\renewcommand{\arraystretch}{1.0}
 \begin{tabular}{@{}P{3.1cm}P{6.2cm}P{4.4cm}@{}}\toprule
 \textbf{Gói} & \textbf{Trách nhiệm} & \textbf{Use case}\\\midrule
 \texttt{features/fridge} & Tủ lạnh, lô, nhập tủ, hạn dùng & UC11--UC14\\
@@ -640,7 +640,7 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \end{frame}
 % 37
 \begin{frame}{Điểm khác giữa thiết kế và hiện thực}
-\fontsize{9.5}{11.5}\selectfont\renewcommand{\arraystretch}{1.25}
+\fontsize{8}{9.6}\selectfont\renewcommand{\arraystretch}{1.12}
 \begin{tabular}{@{}P{3.4cm}P{4.4cm}P{5.9cm}@{}}\toprule
 \textbf{Nội dung} & \textbf{Thiết kế (Chương 3)} & \textbf{Hiện thực}\\\midrule
 Ngoại tuyến & SQLite, hàng đợi lệnh & Chưa làm. Mất mạng hiện MSG33, giữ dữ liệu để thử lại\\

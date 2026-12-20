@@ -1,4 +1,4 @@
-# Báo cáo LaTeX – Ứng dụng “Đi chợ tiện lợi” (IT4490)
+# Báo cáo LaTeX – Hệ thống đi chợ tiện lợi (IT4490)
 
 Báo cáo bài tập lớn môn Thiết kế xây dựng phần mềm của **Nhóm 10**, mục lục bám theo mẫu `dsds.docx`.
 Hiện đã hoàn thiện **Chương 1** (Khảo sát bài toán), **Chương 2** (Đặc tả yêu cầu bài toán), **Chương 3** (Thiết kế backend) và các phụ lục liên quan; Chương 4–6 và phần Kết luận đã hoàn thiện (Chương 5–6 và Kết luận nằm sau cờ `\showpending` trong `main.tex`, đang bật).
