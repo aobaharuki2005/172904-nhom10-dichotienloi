@@ -19,6 +19,8 @@ type Service struct {
 	key           ed25519.PrivateKey
 	pepper        []byte
 	dummyHash     string
+	inviteCodes   InviteCodeGenerator
+	groupEvents   groupNotifier
 	InviteBaseURL string
 	ValidateMedia func(context.Context, pgx.Tx, string, string, string, string) error
 }
@@ -26,7 +28,8 @@ type Service struct {
 func New(db *platform.DB, key ed25519.PrivateKey) *Service {
 	pepper := sha256.Sum256(append([]byte("otp-pepper:"), key...))
 	dummy, _ := hashPassword("DummyPassword1")
-	return &Service{db: db, key: key, pepper: pepper[:], dummyHash: dummy}
+	return &Service{db: db, key: key, pepper: pepper[:], dummyHash: dummy,
+		inviteCodes: randomInviteCodeGenerator{}, groupEvents: queueGroupNotifier{db}}
 }
 func (s *Service) Register(mux *http.ServeMux) {
 	for pattern, handler := range map[string]platform.Handler{

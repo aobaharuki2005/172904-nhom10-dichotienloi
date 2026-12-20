@@ -2,14 +2,11 @@ package accounts
 
 import (
 	"context"
-	"crypto/rand"
 	"errors"
-	"fmt"
 	"net/http"
 	"sort"
 	"strings"
 	"time"
-	"unicode"
 
 	"dicho/internal/platform"
 	"github.com/jackc/pgx/v5"
@@ -231,24 +228,6 @@ func (s *Service) updateSpace(w http.ResponseWriter, r *http.Request) error {
 	platform.Write(w, 200, map[string]any{"id": sid, "version": revision, "overwrittenFields": overwritten})
 	return nil
 }
-func randomInvite() (string, error) {
-	const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-	b := make([]byte, 8)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
-	}
-	for i := range b {
-		b[i] = alphabet[int(b[i])%len(alphabet)]
-	}
-	return string(b), nil
-}
-func (s *Service) inviteLink(code string) string {
-	base := s.InviteBaseURL
-	if base == "" {
-		base = "https://dicho.example"
-	}
-	return base + "/join/" + code
-}
 func (s *Service) inviteCapacity(ctx context.Context, tx pgx.Tx, sid string) (groupCapacity, error) {
 	var capacity groupCapacity
 	if err := tx.QueryRow(ctx, "SELECT count(*) FROM household.space_members WHERE space_id=$1", sid).Scan(&capacity.Count); err != nil {
@@ -285,7 +264,7 @@ func (s *Service) currentInvite(w http.ResponseWriter, r *http.Request) error {
 		if err != nil {
 			return err
 		}
-		out["status"], out["code"], out["expiresAt"], out["link"] = "active", code, expires, s.inviteLink(code)
+		out["status"], out["code"], out["expiresAt"], out["link"] = "active", code, expires, inviteLink(s.InviteBaseURL, code)
 		if !s.db.Clock.Now().Before(expires) {
 			out["status"] = "expired"
 		}
@@ -302,7 +281,7 @@ func (s *Service) createInvite(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	sid, uid := r.PathValue("sid"), platform.Current(r).UserID
-	code, err := randomInvite()
+	code, err := s.inviteCodes.Generate()
 	if err != nil {
 		return err
 	}
@@ -328,7 +307,7 @@ func (s *Service) createInvite(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	platform.Write(w, 201, map[string]any{"code": code, "expiresAt": expires, "link": s.inviteLink(code)})
+	platform.Write(w, 201, map[string]any{"code": code, "expiresAt": expires, "link": inviteLink(s.InviteBaseURL, code)})
 	return nil
 }
 func (s *Service) revokeInvite(w http.ResponseWriter, r *http.Request) error {
@@ -381,23 +360,6 @@ func (s *Service) joinAttempt(ctx context.Context, user string) error {
 		return platform.Err(429, 4290, "Chỉ được nhập mã mời tối đa 10 lần mỗi giờ")
 	}
 	return nil
-}
-func normalizeInvite(code string) (string, error) {
-	code = strings.Map(func(r rune) rune {
-		if unicode.IsSpace(r) {
-			return -1
-		}
-		return unicode.ToUpper(r)
-	}, code)
-	if len(code) != 8 {
-		return "", platform.Invalid("Mã mời phải có 8 ký tự hợp lệ")
-	}
-	for _, c := range code {
-		if !strings.ContainsRune("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c) {
-			return "", platform.Invalid("Mã mời phải có 8 ký tự hợp lệ")
-		}
-	}
-	return code, nil
 }
 func (s *Service) joinSpace(w http.ResponseWriter, r *http.Request) error {
 	if err := groupUser(r); err != nil {
@@ -483,7 +445,7 @@ func (s *Service) joinSpace(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 		result["role"], result["joinedAt"], result["memberCount"] = "member", joined, count+1
-		if err = s.db.Enqueue(r.Context(), tx, "notification", "join:"+sid+":"+uid, map[string]any{"userId": leader, "spaceId": sid, "title": "Thành viên mới", "body": "Một thành viên đã tham gia nhóm " + name, "type": "activity"}, s.db.Clock.Now()); err != nil {
+		if err = s.groupEvents.MemberJoined(r.Context(), tx, sid, name, leader, uid); err != nil {
 			return err
 		}
 		return s.db.Activity(r.Context(), tx, sid, uid, "member.joined", uid, map[string]any{"userId": uid})
@@ -566,7 +528,7 @@ func (s *Service) removeMember(w http.ResponseWriter, r *http.Request) error {
 				return err
 			}
 		}
-		if err = s.db.Enqueue(r.Context(), tx, "notification", "remove:"+sid+":"+target+":"+platform.ID(), map[string]any{"userId": target, "title": "Bạn đã rời nhóm", "body": "Trưởng nhóm đã xóa bạn khỏi nhóm", "type": "activity"}, s.db.Clock.Now()); err != nil {
+		if err = s.groupEvents.MemberRemoved(r.Context(), tx, sid, target); err != nil {
 			return err
 		}
 		return s.db.Activity(r.Context(), tx, sid, uid, "member.removed", target, map[string]any{"userId": target})
@@ -621,7 +583,7 @@ func (s *Service) transferLeader(w http.ResponseWriter, r *http.Request) error {
 		if _, err := tx.Exec(r.Context(), "UPDATE household.space_members SET role='leader' WHERE space_id=$1 AND user_id=$2", sid, in.UserID); err != nil {
 			return err
 		}
-		if err := s.db.Enqueue(r.Context(), tx, "notification", fmt.Sprintf("leader:%s:%s", sid, platform.ID()), map[string]any{"userId": in.UserID, "spaceId": sid, "title": "Quyền trưởng nhóm", "body": "Bạn đã trở thành trưởng nhóm", "type": "activity"}, s.db.Clock.Now()); err != nil {
+		if err := s.groupEvents.LeaderTransferred(r.Context(), tx, sid, in.UserID); err != nil {
 			return err
 		}
 		return s.db.Activity(r.Context(), tx, sid, uid, "leader.transferred", in.UserID, map[string]any{"userId": in.UserID})

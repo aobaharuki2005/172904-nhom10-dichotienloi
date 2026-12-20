@@ -12,7 +12,7 @@ Claude Code cập nhật bảng này sau mỗi bước (trong cùng commit của
 | R05 | DONE | (commit này) | gofmt, vet, unit 33 đạt, integration 686 đạt (5 package), 0 trượt | Thêm `lot_service_test.go`: kiểm thử `Consume` bằng repository giả, không cần Postgres. |
 | R06 | DONE | (commit này) | gofmt, vet, unit 33 đạt, integration **toàn bộ backend** 883 đạt, 0 trượt | Hàm trộn tầng của inventory 17 → 13; phần còn lại là shopping và UC12 (ngoài phạm vi). Bỏ một tham số bool phát sinh ở R05. |
 | R07 | DONE | (commit này) | unit 39, tích hợp 692 (5 gói), 0 lỗi | luật nhóm kiểm thử được không cần Postgres |
-| R08 | | | | |
+| R08 | DONE | (commit này) | unit 43, tích hợp 696 (5 gói), 0 lỗi | test thay được bộ sinh mã và bộ thông báo |
 | R09 | | | | |
 | R10 | | | | |
 | R11 | | | | |
