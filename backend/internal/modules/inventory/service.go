@@ -4,19 +4,22 @@ import (
 	"context"
 	"dicho/internal/kernel"
 	"dicho/internal/platform"
-	"errors"
 	"github.com/jackc/pgx/v5"
 	"sort"
 	"time"
 )
 
 type Service struct {
-	db      *platform.DB
-	catalog platform.CatalogPort
+	db        *platform.DB
+	catalog   platform.CatalogPort
+	lots      lotRepository
+	stock     stockRepository
+	movements movementRepository
+	defaults  lotDefaults
 }
 
 func New(db *platform.DB, catalog platform.CatalogPort) *Service {
-	return &Service{db: db, catalog: catalog}
+	return &Service{db: db, catalog: catalog, lots: pgLotRepository{}, stock: pgStockRepository{}, movements: pgMovementRepository{}, defaults: pgLotDefaults{}}
 }
 
 type LotInput struct {
@@ -35,32 +38,22 @@ type LotInput struct {
 	} `json:"newFood,omitempty"`
 }
 
-const lotColumns = `l.id::text,l.food_id::text,f.name,l.unit_id::text,l.dimension,l.initial_qty::text,l.remaining_qty::text,l.storage_location,to_char(l.purchased_on,'YYYY-MM-DD'),to_char(l.expires_on,'YYYY-MM-DD'),l.lifecycle,l.notes,l.version,l.total_cost`
-
-func scanLot(row pgx.Row) (Lot, error) {
-	var l Lot
-	err := row.Scan(&l.ID, &l.FoodID, &l.Name, &l.UnitID, &l.Dimension, &l.InitialQty, &l.RemainingQty, &l.StorageLocation, &l.PurchasedOn, &l.ExpiresOn, &l.Lifecycle, &l.Notes, &l.Version, &l.TotalCost)
-	return l, err
-}
 func (s *Service) date(value string) (time.Time, error) { return parseLotDate(value, s.db.Today()) }
 func (s *Service) expiry(ctx context.Context, q platform.Querier, food, location string, purchased time.Time, value string) (time.Time, error) {
 	if value != "" {
 		return s.date(value)
 	}
-	var days int
-	err := q.QueryRow(ctx, `SELECT days FROM catalog.food_shelf_lives WHERE food_id=$1 AND storage_location=$2`, food, location).Scan(&days)
-	if errors.Is(err, pgx.ErrNoRows) {
+	days, found, err := s.defaults.ShelfLifeDays(ctx, q, food, location)
+	if err != nil {
+		return time.Time{}, err
+	}
+	if !found {
 		return time.Time{}, platform.Invalid("Cần nhập ngày hết hạn cho vị trí này")
 	}
-	return purchased.AddDate(0, 0, days), err
+	return purchased.AddDate(0, 0, days), nil
 }
 func (s *Service) reminderDays(ctx context.Context, q platform.Querier, uid string) int {
-	var n int
-	err := q.QueryRow(ctx, `SELECT COALESCE((SELECT reminder_days FROM identity.user_settings WHERE user_id=$1),(SELECT (value::text)::int FROM admin.system_configs WHERE key='reminder.defaultDays'),3)`, uid).Scan(&n)
-	if err != nil {
-		return 3
-	}
-	return n
+	return s.defaults.ReminderDays(ctx, q, uid)
 }
 func (s *Service) CreateLot(ctx context.Context, sid, uid string, c LotInput) (Lot, error) {
 	var out Lot
@@ -109,11 +102,10 @@ func (s *Service) CreateLot(ctx context.Context, sid, uid string, c LotInput) (L
 		if err != nil {
 			return err
 		}
-		if _, err = tx.Exec(ctx, "UPDATE pantry.food_lots SET notes=$2 WHERE id=$1", ids[0], c.Notes); err != nil {
+		if err = s.lots.SaveNotes(ctx, tx, ids[0], c.Notes); err != nil {
 			return err
 		}
-		out, err = scanLot(tx.QueryRow(ctx, `SELECT `+lotColumns+` FROM pantry.food_lots l JOIN catalog.foods f ON f.id=l.food_id WHERE l.id=$1 AND l.space_id=$2`, ids[0], sid))
-		if err != nil {
+		if out, err = s.lots.Find(ctx, tx, sid, ids[0]); err != nil {
 			return err
 		}
 		out.ExpiryState = ExpiryState(expiry, s.db.Today(), s.reminderDays(ctx, tx, uid))
@@ -142,8 +134,6 @@ func (s *Service) AddLots(ctx context.Context, tx pgx.Tx, sid, uid string, input
 		if err != nil {
 			return nil, err
 		}
-		in.FoodID = food.FoodID
-		in.UnitID = food.UnitID
 		base, err := in.Quantity.Mul(food.Factor)
 		if err != nil {
 			return nil, platform.Invalid("Không thể quy đổi chính xác số lượng")
@@ -155,15 +145,11 @@ func (s *Service) AddLots(ctx context.Context, tx pgx.Tx, sid, uid string, input
 			}
 			id = in.ID
 		}
-		var source any
-		if in.ItemID != "" {
-			source = in.ItemID
-		}
-		_, err = tx.Exec(ctx, `INSERT INTO pantry.food_lots(id,space_id,food_id,unit_id,unit_factor,dimension,initial_qty,remaining_qty,base_remaining,purchased_on,expires_on,storage_location,total_cost,source_item_id) VALUES($1,$2,$3,$4,$5,$6,$7,$7,$8,$9,$10,$11,$12,$13)`, id, sid, in.FoodID, in.UnitID, food.Factor.String(), food.Dimension, in.Quantity.String(), base.String(), purchased, in.ExpiresOn, in.Location, in.TotalCost, source)
-		if err != nil {
+		lot := newLot{ID: id, SourceItemID: in.ItemID, Food: food, Quantity: in.Quantity, Base: base, PurchasedOn: purchased, ExpiresOn: in.ExpiresOn, Location: StorageLocation(in.Location), TotalCost: in.TotalCost}
+		if err = s.lots.Insert(ctx, tx, sid, lot); err != nil {
 			return nil, err
 		}
-		if _, err = tx.Exec(ctx, `INSERT INTO pantry.stock_movements(id,space_id,lot_id,food_id,kind,quantity,actor_id,occurred_at) VALUES($1,$2,$3,$4,'stock_in',$5,$6,$7)`, platform.ID(), sid, id, in.FoodID, base.String(), uid, s.db.Clock.Now()); err != nil {
+		if err = s.movements.Append(ctx, tx, sid, lotMovement{LotID: id, FoodID: food.FoodID, Kind: "stock_in", Quantity: base, ActorID: uid, At: s.db.Clock.Now()}); err != nil {
 			return nil, err
 		}
 		ids = append(ids, id)
@@ -172,20 +158,7 @@ func (s *Service) AddLots(ctx context.Context, tx pgx.Tx, sid, uid string, input
 }
 
 func (s *Service) Available(ctx context.Context, tx pgx.Tx, sid string, on time.Time) ([]platform.Stock, error) {
-	rows, err := tx.Query(ctx, `SELECT id::text,food_id::text,unit_id::text,dimension,base_remaining::text,expires_on,version FROM pantry.food_lots WHERE space_id=$1 AND lifecycle='active' AND deleted_at IS NULL AND expires_on>=$2 ORDER BY food_id,expires_on,id`, sid, on.Format("2006-01-02"))
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := make([]platform.Stock, 0)
-	for rows.Next() {
-		var stock platform.Stock
-		if err := rows.Scan(&stock.LotID, &stock.FoodID, &stock.UnitID, &stock.Dimension, &stock.Quantity, &stock.ExpiresOn, &stock.Version); err != nil {
-			return nil, err
-		}
-		out = append(out, stock)
-	}
-	return out, rows.Err()
+	return s.stock.Available(ctx, tx, sid, on)
 }
 
 func (s *Service) Consume(ctx context.Context, tx pgx.Tx, sid, mealID string, lines []platform.Consumption) error {
@@ -197,8 +170,8 @@ func (s *Service) Consume(ctx context.Context, tx pgx.Tx, sid, mealID string, li
 		return sorted[i].FoodID < sorted[j].FoodID
 	})
 	if mealID != "" {
-		var exists bool
-		if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM pantry.stock_movements WHERE space_id=$1 AND meal_id=$2 AND kind='consume')`, sid, mealID).Scan(&exists); err != nil {
+		exists, err := s.movements.MealConsumed(ctx, tx, sid, mealID)
+		if err != nil {
 			return err
 		}
 		if exists {
@@ -226,37 +199,18 @@ func (s *Service) Consume(ctx context.Context, tx pgx.Tx, sid, mealID string, li
 		if line.LotID != "" {
 			chosen = []string{line.LotID}
 		}
-		rows, err := tx.Query(ctx, `SELECT id::text,expires_on,base_remaining::text,unit_factor::text,dimension,lifecycle FROM pantry.food_lots WHERE space_id=$1 AND food_id=$2 AND deleted_at IS NULL AND ($5::text='' OR dimension=$5) AND CASE WHEN COALESCE(cardinality($4::uuid[]),0)>0 THEN id=ANY($4::uuid[]) ELSE lifecycle='active' AND expires_on>=$3::date END ORDER BY expires_on,id FOR UPDATE`, sid, line.FoodID, s.db.Today().Format("2006-01-02"), chosen, line.Dimension)
+		lots, err := s.stock.LoadAllocatable(ctx, tx, sid, line, chosen, s.db.Today())
 		if err != nil {
 			return err
 		}
-		lots := make([]AllocationLot, 0)
-		factors := map[string]kernel.Quantity{}
-		remaining := map[string]kernel.Quantity{}
-		states := map[string]lotState{}
-		eligibleDimension := ""
+		candidates := make([]AllocationLot, 0, len(lots))
+		byID := map[string]stockLot{}
 		mixedDimensions, unavailable := false, false
-		for rows.Next() {
-			var lot AllocationLot
-			var factor kernel.Quantity
-			var dimension, lifecycle string
-			if err = rows.Scan(&lot.ID, &lot.ExpiresOn, &lot.Available, &factor, &dimension, &lifecycle); err != nil {
-				rows.Close()
-				return err
-			}
-			if eligibleDimension != "" && eligibleDimension != dimension {
-				mixedDimensions = true
-			}
-			states[lot.ID] = lotStateOf(lifecycle)
-			unavailable = unavailable || !states[lot.ID].InStock() || lot.Available <= 0
-			eligibleDimension = dimension
-			lots = append(lots, lot)
-			factors[lot.ID] = factor
-			remaining[lot.ID] = lot.Available
-		}
-		rows.Close()
-		if err = rows.Err(); err != nil {
-			return err
+		for _, lot := range lots {
+			mixedDimensions = mixedDimensions || lot.Dimension != lots[0].Dimension
+			unavailable = unavailable || !lotStateOf(lot.Lifecycle).InStock() || lot.Available <= 0
+			candidates = append(candidates, lot.AllocationLot)
+			byID[lot.ID] = lot
 		}
 		if len(chosen) > 0 && len(lots) != len(chosen) {
 			return platform.NotFound()
@@ -270,40 +224,36 @@ func (s *Service) Consume(ctx context.Context, tx pgx.Tx, sid, mealID string, li
 		if line.LotID != "" && !line.AllowExpired && lots[0].ExpiresOn.Before(s.db.Today()) {
 			return platform.Rule("Cần xác nhận sử dụng lô đã hết hạn")
 		}
-		allocations, err := newAllocationStrategy(line).Allocate(lots, line.Quantity, s.db.Today())
+		allocations, err := newAllocationStrategy(line).Allocate(candidates, line.Quantity, s.db.Today())
 		if err != nil {
 			return err
 		}
 		for _, a := range allocations {
-			base := remaining[a.LotID] - a.Quantity
-			display, err := base.Div(factors[a.LotID])
+			lot := byID[a.LotID]
+			base := lot.Available - a.Quantity
+			display, err := base.Div(lot.Factor)
 			if err != nil || !display.TwoDecimals() {
-				var dimension string
-				var initial kernel.Quantity
-				if err = tx.QueryRow(ctx, `SELECT dimension,(initial_qty*unit_factor)::text FROM pantry.food_lots WHERE id=$1 AND space_id=$2`, a.LotID, sid).Scan(&dimension, &initial); err != nil {
+				dimension, initial, err := s.stock.InitialInBaseUnit(ctx, tx, sid, a.LotID)
+				if err != nil {
 					return err
 				}
 				if !base.TwoDecimals() || validQuantity(initial) != nil {
 					return platform.Rule("Đơn vị lô không biểu diễn chính xác lượng còn lại")
 				}
-				var unit string
-				if err = tx.QueryRow(ctx, `SELECT id::text FROM catalog.units WHERE dimension=$1 AND is_base AND active`, dimension).Scan(&unit); err != nil {
+				unit, err := s.stock.BaseUnit(ctx, tx, dimension)
+				if err != nil {
 					return err
 				}
-				if _, err = tx.Exec(ctx, `UPDATE pantry.food_lots SET unit_id=$3,unit_factor=1,initial_qty=$4 WHERE id=$1 AND space_id=$2`, a.LotID, sid, unit, initial.String()); err != nil {
+				if err = s.stock.ConvertUnit(ctx, tx, sid, a.LotID, unit, initial); err != nil {
 					return err
 				}
 				display = base
 			}
-			life := states[a.LotID].AfterRemainingChanged(display).Name()
-			if _, err = tx.Exec(ctx, `UPDATE pantry.food_lots SET remaining_qty=$3,base_remaining=$4,lifecycle=$5,version=version+1 WHERE id=$1 AND space_id=$2`, a.LotID, sid, display.String(), base.String(), life); err != nil {
+			life := lotStateOf(lot.Lifecycle).AfterRemainingChanged(display).Name()
+			if err = s.stock.SaveConsumed(ctx, tx, sid, a.LotID, display, base, life); err != nil {
 				return err
 			}
-			var meal any
-			if mealID != "" {
-				meal = mealID
-			}
-			if _, err = tx.Exec(ctx, `INSERT INTO pantry.stock_movements(id,space_id,lot_id,food_id,kind,quantity,meal_id,occurred_at) VALUES($1,$2,$3,$4,'consume',$5,$6,$7)`, platform.ID(), sid, a.LotID, line.FoodID, a.Quantity.String(), meal, s.db.Clock.Now()); err != nil {
+			if err = s.movements.Append(ctx, tx, sid, lotMovement{LotID: a.LotID, FoodID: line.FoodID, Kind: "consume", Quantity: a.Quantity, MealID: mealID, At: s.db.Clock.Now()}); err != nil {
 				return err
 			}
 		}
@@ -312,23 +262,5 @@ func (s *Service) Consume(ctx context.Context, tx pgx.Tx, sid, mealID string, li
 }
 
 func (s *Service) MealDeductions(ctx context.Context, tx pgx.Tx, sid, mealID string) ([]platform.StockDeduction, error) {
-	rows, err := tx.Query(ctx, `SELECT m.food_id::text,m.lot_id::text,u.id::text,l.dimension,m.quantity::text FROM pantry.stock_movements m JOIN pantry.food_lots l ON l.id=m.lot_id AND l.space_id=m.space_id LEFT JOIN catalog.units u ON u.dimension=l.dimension AND u.is_base WHERE m.space_id=$1 AND m.meal_id=$2 AND m.kind='consume' ORDER BY m.food_id,m.lot_id`, sid, mealID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	out := []platform.StockDeduction{}
-	for rows.Next() {
-		var item platform.StockDeduction
-		var unit *string
-		if err := rows.Scan(&item.FoodID, &item.LotID, &unit, &item.Dimension, &item.Quantity); err != nil {
-			return nil, err
-		}
-		if unit == nil {
-			return nil, platform.Err(503, 5003, "Đơn vị cơ sở chưa sẵn sàng")
-		}
-		item.UnitID = *unit
-		out = append(out, item)
-	}
-	return out, rows.Err()
+	return s.movements.MealDeductions(ctx, tx, sid, mealID)
 }

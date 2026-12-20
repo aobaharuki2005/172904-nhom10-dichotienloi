@@ -8,7 +8,7 @@ Claude Code cập nhật bảng này sau mỗi bước (trong cùng commit của
 | R01 | DONE | (commit này) | gofmt, vet, unit 16 đạt, integration 669 đạt (5 package), 0 trượt | Thêm `lot_test.go` (không cần DB). `parseLotDate` tách thành hàm thuần. |
 | R02 | DONE | (commit này) | gofmt, vet, unit 19 đạt, integration 672 đạt (5 package), 0 trượt | Chuỗi `lifecycle` trong JSON và CSDL giữ nguyên. |
 | R03 | DONE | (commit này) | gofmt, vet, unit 22 đạt, integration 675 đạt (5 package), 0 trượt | `cook_preview.go` đổi một dòng sang `fefoStrategy.Plan` vì hàm cờ cũ đã bỏ. |
-| R04 | | | | |
+| R04 | DONE | (commit này) | gofmt, vet, unit 22 đạt, integration 675 đạt (5 package), 0 trượt | Bốn interface thay vì một (ISP). Bốn câu INSERT biến động gộp một, dữ liệu lưu không đổi. |
 | R05 | | | | |
 | R06 | | | | |
 | R07 | | | | |
