@@ -256,9 +256,17 @@ Mô hình nhận bộ ứng viên đã được máy chủ chọn cùng thông t
 
 Từ chi tiết công thức (\uc{UC16}) hoặc công thức được gợi ý (\uc{UC18}), người dùng mở danh sách bước nấu kèm hoạt cảnh pixel tự phát khi bước xuất hiện. Ứng dụng nhận diện thao tác và nguyên liệu từ câu hướng dẫn rồi dựng cảnh trên thiết bị. Cùng một thao tác thái có thể dùng cho rau cải hoặc rau muống bằng cách đổi lớp hình nguyên liệu. Phần chữ giữ định lượng, thời gian và mức lửa nếu công thức cung cấp. Bộ dữ liệu trong kho mã gồm 126 thao tác và 128 công thức mẫu. Hình~\ref{fig:demo-cooking} minh họa giao diện. Phạm vi kiểm thử nằm ở mục~\ref{ssec:kt-cooking}.
 
+\subsection{Tính sáng tạo và khả năng mở rộng}\label{ssec:sang-tao}
+
+\begin{itemize}[nosep]
+  \item \textbf{Gợi ý món theo tình huống thực tế.} Nhóm kết hợp dữ liệu tồn kho, hạn sử dụng và yêu cầu nhập bằng tiếng Việt để Gemini xếp hạng các công thức khả thi và giải thích lựa chọn. Kho tri thức nấu ăn bổ sung nội dung tham chiếu. Cổng nhà cung cấp AI cho phép đổi giữa Gemini và OpenAI bằng cấu hình, trong khi ứng dụng duy trì hợp đồng API bất đồng bộ. Kết quả thực nghiệm được ghi ở mục~\ref{ssec:kt-ai}.
+  \item \textbf{Một thao tác minh họa được nhiều món.} Nhóm tách động tác của nhân vật, dụng cụ và lớp hình nguyên liệu. Cùng một cảnh thái có thể minh họa rau cải hoặc rau muống bằng cách thay lớp nguyên liệu. Bộ 126 thao tác dùng được cho công thức mới có bước tương ứng. Ứng dụng dựng cảnh tại thiết bị và hiển thị ngay trong bước nấu (Hình~\ref{fig:demo-cooking}).
+  \item \textbf{Mở rộng trải nghiệm theo kích thước màn hình.} Nhóm tái sử dụng logic nghiệp vụ và thành phần giao diện trên Android, iOS và iPadOS. Công thức và hướng dẫn nấu tận dụng nhiều cột trên màn hình rộng, giữ thứ tự đọc theo chiều dọc trên điện thoại (Hình~\ref{fig:demo-inventory} và Hình~\ref{fig:demo-cooking}).
+\end{itemize}
+
 \subsection{Chuẩn bị phát hành iOS}\label{ssec:chuan-bi-ios}
 
-Phần mã và cấu hình đã chuẩn bị: \texttt{app.json} khai báo \texttt{ios.\allowbreak privacyManifests} (không theo dõi người dùng; thu thập có liên kết các loại tên, email, mã người dùng, mã thiết bị, ảnh và nội dung người dùng khác, chỉ cho chức năng ứng dụng) và \texttt{supportsTablet}; \texttt{eas.json} có một profile \texttt{production} cho EAS Build và Submit; \texttt{app.config.js} bắt buộc \texttt{EXPO\_\allowbreak PUBLIC\_\allowbreak API\_\allowbreak URL}, \texttt{EXPO\_\allowbreak PUBLIC\_\allowbreak PRIVACY\_\allowbreak POLICY\_\allowbreak URL} và \texttt{EXPO\_\allowbreak PUBLIC\_\allowbreak TERMS\_\allowbreak URL} là địa chỉ HTTPS khi dựng profile production (địa chỉ cục bộ chỉ được dùng ở chế độ phát triển); thành phần \texttt{AccountPolicyLinks} hiện liên kết chính sách và điều khoản ở màn Đăng ký và Hồ sơ khi các biến trên được đặt. Các hạng mục ưu tiên P0 trong \texttt{docs/\allowbreak frontend/\allowbreak app-\allowbreak store-\allowbreak release.\allowbreak md} \textbf{chưa làm}: triển khai backend production, URL chính sách và điều khoản công khai, chốt điều khoản xử lý dữ liệu với nhà cung cấp AI, kiểm bản TestFlight trên iPhone và iPad; Universal Links là mục P1. Nhóm \textbf{chưa nộp App Store}.
+Bản phát hành iOS sử dụng manifest quyền riêng tư và hỗ trợ iPad. Cấu hình production kiểm tra địa chỉ HTTPS cho API, chính sách quyền riêng tư và điều khoản sử dụng. Quy trình đóng gói và các điều kiện nộp App Store được lưu trong \path{docs/frontend/app-store-release.md}.
 
 \subsection{Đối chiếu với thiết kế ở Chương~\ref{chap:backend}}\label{ssec:doi-chieu-thiet-ke}
 
