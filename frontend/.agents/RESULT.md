@@ -232,3 +232,12 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 
 - Đồng bộ thanh tab, header, CTA, hộp thoại, ô nhập và bộ chọn. Nút chính dùng nền xanh đậm, nút phụ dễ phân biệt, và điều khiển chính có vùng chạm tối thiểu 48 điểm.
 - Trang chủ, Mua sắm, Tủ lạnh, Công thức, Kế hoạch và Quản trị dùng khung đọc theo kích thước. Danh sách công thức và mua sắm chuyển hai cột khi đủ rộng, form và sheet có chiều rộng tối đa.
+
+### 20/12/2026 · Ảnh thật cho toàn bộ món/nguyên liệu và hoạt cảnh nấu 128×128
+
+- Kho ảnh thật tăng lên **278/278** mục (128/128 công thức, 150/150 thực phẩm): 9 ảnh ImageGen cũ giữ nguyên, 87 ảnh Wikipedia, 181 ảnh tải từ tìm kiếm ảnh web (Bing Images), 1 ảnh Wikimedia Commons (Bánh tráng). Mỗi mục một ảnh JPEG 418×418, không trùng tệp; `photos.json` ghi nguồn/truy vấn cho từng ảnh.
+- Thêm `scripts/fetch-web-photos.ts` + `scripts/demo-food-images/web-queries.json`: tìm ảnh web theo tên món, ưu tiên tiêu đề khớp, tự thử biến thể `cách làm …`/`… món ngon`, tải và chuyển JPEG 418×418, ghi manifest ngay từng ảnh. Đã rà toàn bộ contact sheet 12 trang và thay các ảnh sai/chưa đẹp (gia vị, rau thơm, cá ngừ sốt cà, bánh tráng, trứng hấp, tôm rim, trà táo quế…).
+- `scripts/seed-cooking-content.mjs` đọc trực tiếp `photos.json` (không còn danh sách 9 ảnh); `DEMO_REFRESH_PHOTOS=1` để thay ảnh đã gắn. README kho ảnh đã cập nhật.
+- Hoạt cảnh nấu chính và cảnh cắt rau củ chuyển sang 128×128 có chi tiết gốc 1px; kiểm tự động mọi frame không tràn khung (0 lỗi). `tsc --noEmit` sạch; Jest 88 suites / 739 tests đạt.
+- Trên máy: đã dừng stack Docker Desktop cũ `dicho-dev-*`; VM staging vẫn chạy rootless Docker cho PostgreSQL/Redis/SeaweedFS/Mailpit (dịch vụ dữ liệu, cố ý) còn app chạy bằng Nomad `raw_exec`.
+- Staging đã nạp lại ảnh: 128/128 công thức mẫu có `image_object_id`, 150/150 thực phẩm dùng chung có ảnh ready (media `food` 151 gồm thêm 1 thực phẩm riêng `Rau cải`); `/readyz` 200. Chưa kiểm giao diện ảnh mới trên simulator/thiết bị.

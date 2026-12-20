@@ -122,7 +122,7 @@ it('uses the detailed cut timeline for either leafy vegetable', () => {
   const spinach = detailedLeafyCut('chop', 'Rau muống');
   const a = buildCookingScene('chop', 4, undefined, undefined, mustard);
   const b = buildCookingScene('chop', 4, undefined, undefined, spinach);
-  expect(a).toMatchObject({ width: 192, height: 112 });
+  expect(a).toMatchObject({ width: 128, height: 128 });
   expect(a.runs).not.toEqual(b.runs);
   const blade = (scene: typeof a) => scene.runs.filter(({ color }) => color === '#F7F8DF');
   expect(blade(a)).toEqual(blade(b));

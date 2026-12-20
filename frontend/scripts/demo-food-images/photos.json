@@ -1,0 +1,1758 @@
+{
+  "Cà chua": {
+    "file": "ca-chua.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Rau cải": {
+    "file": "rau-cai.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Trứng gà": {
+    "file": "trung-ga.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Hành lá": {
+    "file": "hanh-la.jpg",
+    "source": "https://suckhoephapluat.nguoiduatin.vn/truong-dai-hoc-ngoai-thuong-thay-gi-tu-cong-tac-dau-thau-a81377.html",
+    "query": "hành lá",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn-i.doisongphapluat.com.vn/resize/th/upload/2024/11/25/hanh-la-thom-ngon-nhung-lai-dai-ky-voi-5-thuc-pham-nay-dspl-2-10522609.jpg"
+  },
+  "Đậu phụ": {
+    "file": "dau-phu.jpg",
+    "source": "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%ADu%20ph%E1%BB%A5"
+  },
+  "Giá đỗ": {
+    "file": "gia-do.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Gi%C3%A1%20%C4%91%E1%BB%97"
+  },
+  "Rau muống": {
+    "file": "rau-muong.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Cà rốt": {
+    "file": "ca-rot.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Gạo": {
+    "file": "gao.jpg",
+    "source": "https://tvfood.com.vn/vn/gao-trang-cao-cap.html",
+    "query": "gạo trắng",
+    "provider": "BingImages",
+    "imageUrl": "https://tvfood.com.vn/vnt_upload/product/01_2021/long_grain_white_rice_TVFood.jpg"
+  },
+  "Thịt ba chỉ": {
+    "file": "thit-ba-chi.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Rau muống xào": {
+    "file": "rau-muong-xao.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Canh rau cải": {
+    "file": "canh-rau-cai.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Trứng xào cà chua": {
+    "file": "trung-xao-ca-chua.jpg",
+    "source": "ImageGen (mẫu gốc)"
+  },
+  "Bún riêu cua": {
+    "file": "bun-rieu-cua.jpg",
+    "source": "https://vi.wikipedia.org/wiki/B%C3%BAn_ri%C3%AAu_cua",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Sườn xào chua ngọt": {
+    "file": "suon-xao-chua-ngot.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Heo_x%C3%A0o_chua_ng%E1%BB%8Dt",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Thịt kho trứng": {
+    "file": "thit-kho-trung.jpg",
+    "source": "https://www.bachhoaxanh.com/kinh-nghiem-hay/cach-lam-thit-kho-trung-ngon-tuyet-965845",
+    "query": "thịt kho trứng",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/Files/2017/03/28/965845/cach-lam-thit-kho-trung-5_760x450.jpg"
+  },
+  "Sữa đậu nành": {
+    "file": "sua-dau-nanh.jpg",
+    "source": "https://vi.wikipedia.org/wiki/S%E1%BB%AFa_%C4%91%E1%BA%ADu_n%C3%A0nh",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Chè đậu trắng": {
+    "file": "che-dau-trang.jpg",
+    "source": "https://vietnamnet.vn/cach-nau-che-dau-trang-thom-ngon-bo-duong-746820.html",
+    "query": "chè đậu trắng",
+    "provider": "BingImages",
+    "imageUrl": "https://static-images.vnncdn.net/files/publish/cach-nau-che-dau-trang-thom-ngon-bo-duong-ec947108fe7d49e683b00c9c921f7bc1.jpg"
+  },
+  "Bún bò xào": {
+    "file": "bun-bo-xao.jpg",
+    "source": "https://vi.wikipedia.org/wiki/B%C3%BAn_b%C3%B2_Nam_B%E1%BB%99",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Khoai lang nướng": {
+    "file": "khoai-lang-nuong.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Khoai_lang_n%C6%B0%E1%BB%9Bng",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Cà ri gà": {
+    "file": "ca-ri-ga.jpg",
+    "source": "https://vi.wikipedia.org/wiki/C%C3%A0_ri_g%C3%A0",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Cá basa": {
+    "file": "ca-basa.jpg",
+    "source": "https://vi.wikipedia.org/wiki/C%C3%A1_ba_sa",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Dứa": {
+    "file": "dua-trai.jpg",
+    "source": "https://nguyenlieubotthiennhien.vn/san-pham/bot-trai-dua-thom/",
+    "query": "trái dứa",
+    "provider": "BingImages",
+    "imageUrl": "https://nguyenlieubotthiennhien.vn/wp-content/uploads/2020/02/trai-dua.jpg"
+  },
+  "Bánh mì": {
+    "file": "banh-mi.jpg",
+    "source": "https://vi.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Bánh mì bơ tỏi": {
+    "file": "banh-mi-bo-toi.jpg",
+    "source": "https://vi.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC_b%C6%A1_t%E1%BB%8Fi",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Cá lóc": {
+    "file": "ca-loc.jpg",
+    "source": "https://www.vuyenfoods.com/nguon-cung-cap-ca-loc-tuoi-chat-luong",
+    "query": "cá lóc tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://www.vuyenfoods.com/upload/baiviet/nguon-cung-cap-ca-loc-tuoi-chat-luong-9460.jpg"
+  },
+  "Đậu bắp": {
+    "file": "dau-bap.jpg",
+    "source": "https://www.bachhoaxanh.com/kinh-nghiem-hay/tong-hop-12-mon-ngon-dau-bap-don-gian-an-ngon-kho-cuong-1482976",
+    "query": "đậu bắp",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/Files/2022/11/03/1482976/tong-hop-12-mon-ngon-dau-bap-don-gian-an-ngon-kho-cuong-202211030644556219.jpg"
+  },
+  "Bánh tráng nướng": {
+    "file": "banh-trang-nuong.jpg",
+    "source": "https://bepxua.vn/4-cach-lam-banh-trang-nuong-an-vat-ngon-say-me-cuc-hut/",
+    "query": "bánh tráng nướng",
+    "provider": "BingImages",
+    "imageUrl": "https://bepxua.vn/wp-content/uploads/2022/08/lam-banh-trang-nuong.jpg"
+  },
+  "Nước mắm": {
+    "file": "nuoc-mam.jpg",
+    "source": "https://vi.wikipedia.org/wiki/N%C6%B0%E1%BB%9Bc_m%E1%BA%AFm",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Me": {
+    "file": "me.jpg",
+    "source": "https://ingreda.vn/bot-qua-me/",
+    "query": "quả me",
+    "provider": "BingImages",
+    "imageUrl": "https://ingreda.vn/wp-content/uploads/2022/06/huong-me-3.png"
+  },
+  "Hành tím": {
+    "file": "hanh-tim.jpg",
+    "source": "https://www.medigoapp.com/bai-viet/hanh-tim-va-hanh-tay.html",
+    "query": "hành tím",
+    "provider": "BingImages",
+    "imageUrl": "https://www.medigoapp.com/uploads/hanh_tim_va_hanh_tay_2_93b156f9a2.jpg"
+  },
+  "Bắp bò": {
+    "file": "bap-bo.jpg",
+    "source": "https://toplist.vn/top-list/mon-an-ngon-nhat-duoc-che-bien-tu-bap-bo-ma-ban-nen-biet-48891.htm",
+    "query": "bắp bò",
+    "provider": "BingImages",
+    "imageUrl": "https://toplist.vn/images/800px/bap-bo-ngam-mam-730118.jpg"
+  },
+  "Đùi gà": {
+    "file": "dui-ga.jpg",
+    "source": "https://farmersmarket.vn/products/dui-ga-toi-3f-500g-i0008742",
+    "query": "đùi gà tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://product.hstatic.net/1000141988/product/11_0e620d9e4a864efeb78e83add670996d.jpg"
+  },
+  "Tỏi": {
+    "file": "toi.jpg",
+    "source": "https://phunuvietnam.vn/10-tac-dung-cua-cu-toi-voi-suc-khoe-5120201121553859.htm",
+    "query": "củ tỏi",
+    "provider": "BingImages",
+    "imageUrl": "https://phunuvietnam.mediacdn.vn/2020/2/11/10-tac-dung-cua-cu-toi-voi-suc-khoe-da-duoc-kiem-chung-toi-1581410844-950-width1200height900-1581417141215-1581417141845169855312.jpg"
+  },
+  "Ớt": {
+    "file": "ot.jpg",
+    "source": "https://vi.wikipedia.org/wiki/%E1%BB%9At",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Gừng": {
+    "file": "gung.jpg",
+    "source": "https://vietmartjp.com/gung-tuoi/",
+    "query": "gừng tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://vietmartjp.com/wp-content/uploads/2022/12/gung-tuoi-vietmart.jpg"
+  },
+  "Tôm": {
+    "file": "tom.jpg",
+    "source": "https://vi.wikipedia.org/wiki/T%C3%B4m",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Hành tây": {
+    "file": "hanh-tay.jpg",
+    "source": "https://vi.wikipedia.org/wiki/H%C3%A0nh_t%C3%A2y",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Mực": {
+    "file": "muc.jpg",
+    "source": "https://en.wikipedia.org/wiki/Squid",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Chanh": {
+    "file": "chanh.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Chanh",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Nghêu": {
+    "file": "ngheu.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Ngh%C3%AAu",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Cần tây": {
+    "file": "can-tay.jpg",
+    "source": "https://baogialai.com.vn/can-tay-co-nhieu-loi-ich-nhung-can-luu-y-gi-khi-su-dung-post254579.html",
+    "query": "cần tây",
+    "provider": "BingImages",
+    "imageUrl": "https://images2.thanhnien.vn/528068263637045248/2023/11/2/1can-tay-1698935832854738499350.jpg"
+  },
+  "Sả": {
+    "file": "sa.jpg",
+    "source": "https://ultv.edu.vn/cu-sa-gia-vi-quen-thuoc-mang-lai-nhieu-cong-dung-chua-benh-d11608.html",
+    "query": "củ sả",
+    "provider": "BingImages",
+    "imageUrl": "https://t.cmx-cdn.com/ultv.edu.vn/files/dohoang160901/2025/10/20/cu-sa-154359.webp"
+  },
+  "Cua": {
+    "file": "cua.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Ph%C3%A2n_th%E1%BB%A9_b%E1%BB%99_Cua",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Dầu ăn": {
+    "file": "dau-an.jpg",
+    "source": "https://vi.wikipedia.org/wiki/D%E1%BA%A7u_%C4%83n",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Cá hồi": {
+    "file": "ca-hoi.jpg",
+    "source": "https://laodongdongnai.vn/top-3-phi-le-ca-hoi-lam-gi-ngon-moi-nhat-nam-2022-1676905427/",
+    "query": "cá hồi phi lê",
+    "provider": "BingImages",
+    "imageUrl": "http://file.hstatic.net/1000030244/article/phi-le-ca-hoi-lam-mon-gi-1_4ab08c181d25468b9a700a939fe032bf.jpg"
+  },
+  "Rau mồng tơi": {
+    "file": "rau-mong-toi.jpg",
+    "source": "https://en.wikipedia.org/wiki/Basella_alba",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Bí xanh": {
+    "file": "bi-xanh.jpg",
+    "source": "https://unityfitness.vn/bi-xanh-bao-nhieu-calo-an-bi-xanh-co-giam-can/",
+    "query": "bí xanh",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.unityfitness.vn/2024/07/bi-xanh-bao-nhieu-calo-an-bi-xanh-co-giam-can-1.jpg"
+  },
+  "Bắp cải": {
+    "file": "bap-cai.jpg",
+    "source": "https://vi.wikipedia.org/wiki/C%E1%BA%A3i_b%E1%BA%AFp",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Cải thìa": {
+    "file": "cai-thia.jpg",
+    "source": "https://vi.wikipedia.org/wiki/C%E1%BA%A3i_th%C3%ACa",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Đậu que": {
+    "file": "dau-que.jpg",
+    "source": "https://en.wikipedia.org/wiki/Green_bean",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Bí đỏ": {
+    "file": "bi-do.jpg",
+    "source": "https://vi.wikipedia.org/wiki/B%C3%AD_ng%C3%B4",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Cà tím": {
+    "file": "ca-tim.jpg",
+    "source": "https://bnc-medipharm.com/cong-dung-cua-qua-ca-tim-voi-suc-khoe-con-nguoi-nhu-the-nao",
+    "query": "cà tím quả",
+    "provider": "BingImages",
+    "imageUrl": "https://bizweb.dktcdn.net/100/164/964/files/cong-dung-cua-qua-ca-tim-voi-suc-khoe-con-nguoi-nhu-the-nao.jpg?v=1534740397799"
+  },
+  "Nấm hương": {
+    "file": "nam-huong.jpg",
+    "source": "https://vi.wikipedia.org/wiki/N%E1%BA%A5m_h%C6%B0%C6%A1ng",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Miến": {
+    "file": "mien.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Mi%E1%BA%BFn",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Bún": {
+    "file": "bun.jpg",
+    "source": "https://vi.wikipedia.org/wiki/B%C3%BAn",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Sườn heo": {
+    "file": "suon-heo.jpg",
+    "source": "https://vi.wikipedia.org/wiki/S%C6%B0%E1%BB%9Dn_l%E1%BB%A3n",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Xoài": {
+    "file": "xoai.jpg",
+    "source": "https://soha.vn/qua-xoai-duc-hay-qua-xoai-cai-ngon-hon-198240228104450895.htm",
+    "query": "quả xoài",
+    "provider": "BingImages",
+    "imageUrl": "https://sohanews.sohacdn.com/160588918557773824/2024/2/28/anh-cat-dan-nghe-thuat-lich-ghi-nho-hinh-nen-may-tinh-11-15375553-1709091751960-17090917523872123539759.png"
+  },
+  "Sữa tươi": {
+    "file": "sua-tuoi.jpg",
+    "source": "https://vi.wikipedia.org/wiki/S%E1%BB%AFa_t%C6%B0%C6%A1i",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Bông cải trắng": {
+    "file": "bong-cai-trang.jpg",
+    "source": "https://vi.wikipedia.org/wiki/B%C3%B4ng_c%E1%BA%A3i_tr%E1%BA%AFng",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Su su": {
+    "file": "su-su.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Su_su",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Mật ong": {
+    "file": "mat-ong.jpg",
+    "source": "https://vi.wikipedia.org/wiki/M%E1%BA%ADt_ong",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Chả lụa": {
+    "file": "cha-lua.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Gi%C3%B2_l%E1%BB%A5a",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Mướp đắng": {
+    "file": "muop-dang.jpg",
+    "source": "https://phapluat.suckhoedoisong.vn/ai-khong-nen-dung-muop-dang-227161.html",
+    "query": "mướp đắng",
+    "provider": "BingImages",
+    "imageUrl": "https://skds.1cdn.vn/thumbs/1200x630/2025/05/10/suckhoedoisong.qltns.mediacdn.vn-zoom-600_315-324455921873985536-2025-5-7-_0751cb9b84da6d8434cbfzyoxrtd-1746630232777575630869-0-0-416-665-crop-17466302480192082367332.jpg"
+  },
+  "Mướp hương": {
+    "file": "muop-huong.jpg",
+    "source": "https://hatgiongthegioi.com/hat-giong-rau-cu/muop-kho-qua/hat-giong-muop-huong-luffa-cylindrica.htm",
+    "query": "mướp hương",
+    "provider": "BingImages",
+    "imageUrl": "https://hatgiongthegioi.com/uploads/sanpham/hat-giong-muop-huong-luffa-cylindrica-2-jpg-20170927130745ksHoIyWnet.jpg"
+  },
+  "Cá chẽm": {
+    "file": "ca-chem.jpg",
+    "source": "https://hieuhaisan.com/ca-chem.html",
+    "query": "cá chẽm tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://hieuhaisan.com/datafiles/setone/16897647759661_ca-chem-song-hieu-hai-san.jpg"
+  },
+  "Măng tươi": {
+    "file": "mang-tuoi.jpg",
+    "source": "https://en.wikipedia.org/wiki/Bamboo_shoot",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Nui": {
+    "file": "nui.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Nui",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Măng tây": {
+    "file": "mang-tay.jpg",
+    "source": "https://gofood.vn/san-pham-khac/rau-cu-trai-cay/rau-tuoi/mang-tay-tuoi.html",
+    "query": "măng tây tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://gofood.vn/uploads/san-pham/rau-tuoi-Gofood/mang-tay-tuoi-da-lat-04.jpg"
+  },
+  "Nấm bào ngư": {
+    "file": "nam-bao-ngu.jpg",
+    "source": "https://vi.wikipedia.org/wiki/N%E1%BA%A5m_s%C3%B2",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Cải xoong": {
+    "file": "cai-xoong.jpg",
+    "source": "https://vi.wikipedia.org/wiki/C%E1%BA%A3i_xoong",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Thịt xay": {
+    "file": "thit-xay.jpg",
+    "source": "https://www.maythucphamxanh.vn/thit-xay-lam-mon-gi-ngon/",
+    "query": "thịt xay",
+    "provider": "BingImages",
+    "imageUrl": "https://www.maythucphamxanh.vn/storage/7e/7l/7e7lsq1wbc29wxjje09762uyqyze_thit-xay-lam-mon-gi-ngon-11.webp"
+  },
+  "Cá nục": {
+    "file": "ca-nuc.jpg",
+    "source": "https://tuyhoafoods.vn/products/ca-nuc-tuoi-nguyen-con-1kg/",
+    "query": "cá nục tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://tuyhoafoods.vn/wp-content/uploads/2021/10/CA-NUC-TUOI.jpg"
+  },
+  "Cá rô đồng": {
+    "file": "ca-ro-dong.jpg",
+    "source": "https://vi.wikipedia.org/wiki/C%C3%A1_r%C3%B4_%C4%91%E1%BB%93ng",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Rau ngót": {
+    "file": "rau-ngot.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Rau_ng%C3%B3t",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Gạo nếp": {
+    "file": "gao-nep.jpg",
+    "source": "https://vi.wikipedia.org/wiki/G%E1%BA%A1o_n%E1%BA%BFp",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Ếch": {
+    "file": "ech.jpg",
+    "source": "https://suckhoedoisong.vn/thit-ech-hoat-huyet-giai-doc-16921082810273761.htm",
+    "query": "thịt ếch",
+    "provider": "BingImages",
+    "imageUrl": "https://suckhoedoisong.qltns.mediacdn.vn/324455921873985536/2021/8/28/thit-ech1-16301203640362129929557.jpg"
+  },
+  "Rau dền": {
+    "file": "rau-den.jpg",
+    "source": "https://hachi.com.vn/hat-giong-rau-den-do/",
+    "query": "rau dền đỏ",
+    "provider": "BingImages",
+    "imageUrl": "https://hachi.com.vn/wp-content/uploads/2025/01/thu-hoach-rau-den-do.jpg"
+  },
+  "Dâu tây": {
+    "file": "dau-tay.jpg",
+    "source": "https://vi.wikipedia.org/wiki/D%C3%A2u_t%C3%A2y",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Yến mạch": {
+    "file": "yen-mach.jpg",
+    "source": "https://pams.vn/san-pham/yen-mach-nguyen-chat-can-det-pams-500g/",
+    "query": "yến mạch cán dẹt",
+    "provider": "BingImages",
+    "imageUrl": "https://pams.vn/wp-content/uploads/2023/09/yen-mach-pams-01.jpg"
+  },
+  "Chuối": {
+    "file": "chuoi.jpg",
+    "source": "https://xaydungso.vn/blog/danh-gia-1-qua-chuoi-xanh-bao-nhieu-calo-va-nhung-thong-tin-lien-quan-vi-cb.html",
+    "query": "quả chuối",
+    "provider": "BingImages",
+    "imageUrl": "http://www.aia.com.vn/vi/song-khoe/loi-khuyen/dinh-duong/mot-qua-chuoi-bao-nhieu-calo.thumb.800.480.png?ck=1678712067"
+  },
+  "Bột gạo": {
+    "file": "bot-gao.jpg",
+    "source": "https://zarvita.com/product/bot-gao-trang-thai-lan",
+    "query": "bột gạo trắng",
+    "provider": "BingImages",
+    "imageUrl": "https://zarvita.com/public/uploads/all/HjpJex93OYYg3pVZJjPzwRQLPYukC3jXSAqFbNFA.jpg"
+  },
+  "Đậu xanh": {
+    "file": "dau-xanh.jpg",
+    "source": "https://www.studytienganh.vn/news/5126/andquotdau-xanhandquot-trong-tieng-anh-la-gi-dinh-nghia-vi-du-anh-viet",
+    "query": "đậu xanh",
+    "provider": "BingImages",
+    "imageUrl": "https://www.studytienganh.vn/upload/2021/07/107809.png"
+  },
+  "Hẹ": {
+    "file": "he.jpg",
+    "source": "https://www.goodprice.vn/vi/san-pham/rau-he-272",
+    "query": "rau hẹ tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://goodprice.vn/files/common/rau-he-slmk8.jpg"
+  },
+  "Nghệ": {
+    "file": "nghe.jpg",
+    "source": "https://monngonmoingay.com/loi-ich-tu-cu-nghe-phan-loai-va-cach-che-bien-mon-ngon-tu-nghe/",
+    "query": "củ nghệ",
+    "provider": "BingImages",
+    "imageUrl": "https://monngonmoingay.com/wp-content/uploads/2024/05/Loi-ich-tu-cu-nghe-phan-loai-va-cach-che-bien-mon-ngon-tu-nghe-MNMN-1.jpg"
+  },
+  "Sữa chua": {
+    "file": "sua-chua.jpg",
+    "source": "https://vi.wikipedia.org/wiki/S%E1%BB%AFa_chua",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Cá ngừ": {
+    "file": "ca-ngu.jpg",
+    "source": "https://haisansaigon.com.vn/ca-ngu-dai-duong-lam-mon-gi-ngon/",
+    "query": "cá ngừ tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://haisansaigon.com.vn/wp-content/uploads/2020/10/cá-ngừ-1.jpg"
+  },
+  "Giấm": {
+    "file": "giam.jpg",
+    "source": "https://www.bachhoaxanh.com/kinh-nghiem-hay/giam-gao-la-gi-cach-lam-giam-gao-ngon-don-gian-tai-nha-1315589",
+    "query": "giấm gạo",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/Files/2020/12/23/1315589/giam-gao-la-gi-cach-lam-giam-gao-ngon-don-gian-tai-nha-202012231226009884.jpg"
+  },
+  "Riềng": {
+    "file": "rieng.jpg",
+    "source": "https://www.marrybaby.vn/gia-dinh/suc-khoe-gia-dinh/cu-rieng-co-tac-dung-gi/",
+    "query": "củ riềng",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.marrybaby.vn/wp-content/uploads/2022/03/cu-rieng-co-tac-dung-gi-1.jpg"
+  },
+  "Bạch tuộc": {
+    "file": "bach-tuoc.jpg",
+    "source": "https://24hseamart.vn/bach-tuoc-tuoi-lam-mon-gi-ngon",
+    "query": "bạch tuộc tươi",
+    "provider": "BingImages",
+    "imageUrl": "http://bizweb.dktcdn.net/thumb/grande/100/308/217/articles/ok.jpg?v=1623205757733"
+  },
+  "Sa tế": {
+    "file": "sa-te.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Sa_t%E1%BA%BF",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Lươn": {
+    "file": "luon.jpg",
+    "source": "https://newfreshmart.com.vn/luon-nuong-nhat-nissi",
+    "query": "con lươn",
+    "provider": "BingImages",
+    "imageUrl": "https://newfreshmart.com.vn/contents_images/images/CẬP NHẬT MỚI/CAC LOẠI CA KHAC/luon-nuong-nhat-mon-an-noi-tieng-tai-nhat-ban.jpg"
+  },
+  "Rau răm": {
+    "file": "rau-ram.jpg",
+    "source": "https://giadinh.suckhoedoisong.vn/bat-ngo-voi-cong-dung-cua-loai-rau-gia-vi-thuong-dung-trong-bua-an-172251227120831892.htm",
+    "query": "rau răm",
+    "provider": "BingImages",
+    "imageUrl": "https://giadinh.mediacdn.vn/296230595582509056/2025/12/29/cong-dung-chua-benh-it-nguoi-biet-cua-rau-ram-1766992709030-1766992709839418526236.jpg"
+  },
+  "Sò huyết": {
+    "file": "so-huyet.jpg",
+    "source": "https://daohaisan.vn/blogs/mon-ngon/so-huyet-lam-gi-ngon-tong-hop-cach-che-bien-so-huyet",
+    "query": "sò huyết",
+    "provider": "BingImages",
+    "imageUrl": "https://file.hstatic.net/1000030244/file/so-huyet-lam-gi-ngon1_0f69a427dede46cbafff9cb1e3fb7791_1024x1024.jpg"
+  },
+  "Dừa": {
+    "file": "dua.jpg",
+    "source": "https://toplist.vn/top/qua-dua-73567.htm",
+    "query": "quả dừa",
+    "provider": "BingImages",
+    "imageUrl": "https://toplist.vn/images/800px/qua-dua-862949.jpg"
+  },
+  "Cá trắm": {
+    "file": "ca-tram.jpg",
+    "source": "https://nongsandungha.com/thuc-pham/ca-tram-1-7kg/",
+    "query": "cá trắm tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://nongsandungha.com/wp-content/uploads/2024/07/cach-chon-ca-tram-ngon.jpg"
+  },
+  "Sò điệp": {
+    "file": "so-diep.jpg",
+    "source": "https://minos.com.vn/blogs/news/nhung-mon-ngon-va-bo-duong-duoc-lam-tu-so-diep",
+    "query": "sò điệp",
+    "provider": "BingImages",
+    "imageUrl": "https://file.hstatic.net/1000357278/file/so_diep2_b1cdfa0b2e4749dcbc771c2143efb275_grande.jpg"
+  },
+  "Bơ lạt": {
+    "file": "bo-lat.jpg",
+    "source": "https://en.wikipedia.org/wiki/Butter",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Chả cá": {
+    "file": "cha-ca.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Ch%E1%BA%A3_c%C3%A1",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Tiêu": {
+    "file": "tieu.jpg",
+    "source": "https://noomfood.com/cong-dung-cua-hat-tieu-den/",
+    "query": "hạt tiêu đen",
+    "provider": "BingImages",
+    "imageUrl": "https://noomfood.com/wp-content/uploads/2022/11/309425870_1332875110788545_8725764885480299602_n.jpg"
+  },
+  "Thịt vai": {
+    "file": "thit-vai.jpg",
+    "source": "https://thucphamnhanh.com/thit-vai-heo-loai-1kg/",
+    "query": "thịt vai heo tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://thucphamnhanh.com/wp-content/uploads/2020/10/thit-vai-heo-loai-1kg-8-550x400.jpg"
+  },
+  "Phô mai": {
+    "file": "pho-mai.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Pho_m%C3%A1t",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Đường": {
+    "file": "duong.jpg",
+    "source": "https://en.wikipedia.org/wiki/Sugar",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Trứng muối": {
+    "file": "trung-muoi.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Tr%E1%BB%A9ng_v%E1%BB%8Bt_mu%E1%BB%91i",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Tôm hùm": {
+    "file": "tom-hum.jpg",
+    "source": "https://gachthamcnc.com/tom-hum-hap-bia.html",
+    "query": "tôm hùm",
+    "provider": "BingImages",
+    "imageUrl": "https://gachthamcnc.com/wp-content/uploads/2023/08/tom-hum-hap-bia.jpg"
+  },
+  "Thịt cừu": {
+    "file": "thit-cuu.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Th%E1%BB%8Bt_c%E1%BB%ABu",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Đậu trắng": {
+    "file": "dau-trang.jpg",
+    "source": "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%ADu_d%E1%BA%A3i_tr%E1%BA%AFng_r%E1%BB%91n_n%C3%A2u",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Cánh gà": {
+    "file": "canh-ga.jpg",
+    "source": "https://www.bachhoaxanh.com/thit-ga/canh-ga-tuoi-emivest-500g",
+    "query": "cánh gà tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/Products/Images/8790/321673/bhx/-202407251017105055.jpg"
+  },
+  "Đậu nành": {
+    "file": "dau-nanh.jpg",
+    "source": "https://hailongfood.com/lam-the-nao-de-phat-huy-het-cong-dung-cua-hat-dau-nanh-say",
+    "query": "hạt đậu nành",
+    "provider": "BingImages",
+    "imageUrl": "https://hailongfood.com/image/cache/catalog/tin-tuc/loi-ich-khong-ngo-cua-dau-nanh-voi-co-the-va-lan-da-the-va-lan-da-2-1400x875.jpg"
+  },
+  "Muối": {
+    "file": "muoi.jpg",
+    "source": "https://en.wikipedia.org/wiki/Salt",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Lạc": {
+    "file": "lac.jpg",
+    "source": "https://sanpham.vuonnhien.vn/thu-hoach/dau-phong-lac/",
+    "query": "đậu phộng",
+    "provider": "BingImages",
+    "imageUrl": "https://sanpham.vuonnhien.vn/wp-content/uploads/2023/10/dau-phong-dau-lac.jpg"
+  },
+  "Hạt sen": {
+    "file": "hat-sen.jpg",
+    "source": "https://vi.wikipedia.org/wiki/H%E1%BA%A1t_sen",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Thịt xông khói": {
+    "file": "thit-xong-khoi.jpg",
+    "source": "https://www.bluestone.com.vn/blogs/vao-bep/cach-lam-thit-xong-khoi",
+    "query": "thịt xông khói",
+    "provider": "BingImages",
+    "imageUrl": "https://file.hstatic.net/200000700229/article/cach-lam-thit-xong-khoi_a5fa59a6fd8a4f199b3d62becad2b2ed.jpg"
+  },
+  "Đậu đen": {
+    "file": "dau-den.jpg",
+    "source": "https://www.pharmacity.vn/nuoc-dau-den-va-7-cong-dung-tuyet-voi.htm",
+    "query": "đậu đen",
+    "provider": "BingImages",
+    "imageUrl": "https://data-service.pharmacity.io/pmc-upload-media/production/pmc-ecm-asm/posts/nuoc-dau-den.webp"
+  },
+  "Đậu gà": {
+    "file": "dau-ga.jpg",
+    "source": "https://www.bachhoaxanh.com/kinh-nghiem-hay/dau-ga-chickpeas-nhung-loi-ich-ma-ban-chua-biet-1091133",
+    "query": "đậu gà",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/Files/2018/05/26/1091133/dau-ga-chickpeas-la-gi-nhung-loi-ich-cua-dau-ga-voi-suc-khoe-202202141344179878.jpg"
+  },
+  "Nhãn": {
+    "file": "nhan.jpg",
+    "source": "https://goodheart.vn/2024/04/22/qua-nhan-va-5-cach-pha-che-ngon/",
+    "query": "quả nhãn",
+    "provider": "BingImages",
+    "imageUrl": "https://goodheart.vn/wp-content/uploads/2024/04/qua-nhan-1.jpg"
+  },
+  "Hạt mè": {
+    "file": "hat-me.jpg",
+    "source": "https://badammarket.com/blogs/thuoc-tu-thuc-an/hat-me-den-hat-dinh-duong-giau-vitamin-canxi-kem-chat-xo-co-lo",
+    "query": "hạt mè",
+    "provider": "BingImages",
+    "imageUrl": "https://file.hstatic.net/200000118845/article/me_den_88e634ad534e417ea47ea05019ddbbec.jpg"
+  },
+  "Đậu lăng": {
+    "file": "dau-lang.jpg",
+    "source": "https://thegioiskinfood.com/blogs/tap-chi-lam-dep/dau-lang-la-gi",
+    "query": "đậu lăng",
+    "provider": "BingImages",
+    "imageUrl": "https://file.hstatic.net/1000006063/file/dau_lang_xanh_4fa0caecdd654729928d1e4de4e5f9ae_grande.jpg"
+  },
+  "Kem tươi": {
+    "file": "kem-tuoi.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Kem_t%C6%B0%C6%A1i",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Bánh tráng": {
+    "file": "banh-trang.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Nems_wafer_DSC04723.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "David Monniaux",
+    "query": "bánh tráng",
+    "provider": "WikimediaCommons"
+  },
+  "Táo": {
+    "file": "tao.jpg",
+    "source": "https://vanhoahoc.vn/p/hinh-nen-qua-tao.html",
+    "query": "quả táo",
+    "provider": "BingImages",
+    "imageUrl": "https://img2.thuthuatphanmem.vn/uploads/2019/03/14/qua-tao-do-cuc-dep_095353312.jpg"
+  },
+  "Việt quất": {
+    "file": "viet-quat.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Vi%E1%BB%87t_qu%E1%BA%A5t",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Quế": {
+    "file": "que.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Qu%E1%BA%BF",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Hoa hồi": {
+    "file": "hoa-hoi.jpg",
+    "source": "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%A1i_h%E1%BB%93i",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Đinh hương": {
+    "file": "dinh-huong.jpg",
+    "source": "https://huyenhashop.com/san-pham/dinh-huong-kho/",
+    "query": "đinh hương khô",
+    "provider": "BingImages",
+    "imageUrl": "https://huyenhashop.com/wp-content/uploads/2024/10/nu-dinh-huong-kho.jpg"
+  },
+  "Khoai tây": {
+    "file": "khoai-tay.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Khoai_t%C3%A2y",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Mì gói": {
+    "file": "mi-goi.jpg",
+    "source": "https://vi.wikipedia.org/wiki/M%C3%AC_%C4%83n_li%E1%BB%81n",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Bột cà ri": {
+    "file": "bot-ca-ri.jpg",
+    "source": "https://vi.wikipedia.org/wiki/B%E1%BB%99t_c%C3%A0_ri",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Sốt BBQ": {
+    "file": "sot-bbq.jpg",
+    "source": "https://atuankhang.vn/cach-lam/sot-bbq/",
+    "query": "sốt BBQ",
+    "provider": "BingImages",
+    "imageUrl": "https://atuankhang.vn/wp-content/uploads/2020/06/sot-bbq.jpg"
+  },
+  "Rau má": {
+    "file": "rau-ma.jpg",
+    "source": "https://www.pharmacity.vn/cong-dung-cua-rau-ma.htm",
+    "query": "rau má",
+    "provider": "BingImages",
+    "imageUrl": "https://prod-cdn.pharmacity.io/blog/rau-ma-1.jpg"
+  },
+  "Ớt bột": {
+    "file": "ot-bot.jpg",
+    "source": "https://vi.wikipedia.org/wiki/B%E1%BB%99t_%E1%BB%9Bt",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Mù tạt": {
+    "file": "mu-tat.jpg",
+    "source": "https://www.averiecooks.com/5-easy-mustard-sauces-dips-and-marinades/",
+    "query": "mustard sauce",
+    "provider": "BingImages",
+    "imageUrl": "https://www.averiecooks.com/wp-content/uploads/2018/05/mustard-42.jpg"
+  },
+  "Thịt vịt": {
+    "file": "thit-vit.jpg",
+    "source": "https://seoulacademy.edu.vn/thit-vit-luoc-roi-lam-mon-gi-ngon",
+    "query": "thịt vịt",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.diemnhangroup.com/seoulacademy/2024/02/thit-vit-luoc-roi-lam-mon-gi-ngon-1.jpeg"
+  },
+  "Tỏi tây": {
+    "file": "toi-tay.jpg",
+    "source": "https://www.bachhoaxanh.com/kinh-nghiem-hay/toi-tay-hanh-ba-ro-la-gi-tac-dung-cua-toi-tay-doi-voi-suc-khoe-1555084",
+    "query": "tỏi tây",
+    "provider": "BingImages",
+    "imageUrl": "https://img.tgdd.vn/imgt/f_webp,fit_outside,quality_75,s_1920x1920/https://cdn.tgdd.vn/Files/2023/11/15/1555084/toi-tay-hanh-ba-ro-la-gi-tac-dung-cua-toi-tay-doi-voi-suc-khoe-202311152330148508.jpg"
+  },
+  "Củ sen": {
+    "file": "cu-sen.jpg",
+    "source": "https://vuonnhien.vn/cu-sen-la-gi-ma-tot-hon-ca-nhan-sam/",
+    "query": "củ sen",
+    "provider": "BingImages",
+    "imageUrl": "https://vuonnhien.vn/wp-content/uploads/2021/08/cu-sen-la-gi.jpg"
+  },
+  "Bắp non": {
+    "file": "bap-non.jpg",
+    "source": "https://en.wikipedia.org/wiki/Baby_corn",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Khoai từ": {
+    "file": "khoai-tu.jpg",
+    "source": "https://fptshop.com.vn/tin-tuc/dien-may/khoai-tu-164302",
+    "query": "khoai từ",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn2.fptshop.com.vn/unsafe/Khoai_tu_8_505de51fe4.png"
+  },
+  "Cà pháo": {
+    "file": "ca-phao.jpg",
+    "source": "https://www.lorca.vn/ca-phao-lam-mon-gi-ngon-goi-y-5-mon-ngon-voi-ca-cuc-hao-com/",
+    "query": "cà pháo quả",
+    "provider": "BingImages",
+    "imageUrl": "https://www.lorca.vn/wp-content/uploads/2025/04/6-1.jpg"
+  },
+  "Lê": {
+    "file": "le.jpg",
+    "source": "https://en.wikipedia.org/wiki/Pear",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Tía tô": {
+    "file": "tia-to.jpg",
+    "source": "https://vi.wikipedia.org/wiki/T%C3%ADa_t%C3%B4",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Nho": {
+    "file": "nho.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Nho",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Mãng cầu": {
+    "file": "mang-cau.jpg",
+    "source": "https://khesafood.com/nhung-tac-dung-cua-qua-mang-cau-xiem/",
+    "query": "quả mãng cầu",
+    "provider": "BingImages",
+    "imageUrl": "https://khesafood.com/wp-content/uploads/2022/12/mang-cau-xiem.jpg"
+  },
+  "Sầu riêng": {
+    "file": "sau-rieng.jpg",
+    "source": "https://vi.wikipedia.org/wiki/S%E1%BA%A7u_ri%C3%AAng",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Kiwi": {
+    "file": "kiwi.jpg",
+    "source": "https://suckhoedoisong.vn/5-ly-do-nen-an-qua-kiwi-moi-ngay-169241114162501538.htm",
+    "query": "quả kiwi",
+    "provider": "BingImages",
+    "imageUrl": "https://suckhoedoisong.qltns.mediacdn.vn/324455921873985536/2024/11/14/kiwi-1-1731575853438166058223.jpg"
+  },
+  "Dưa hấu": {
+    "file": "dua-hau.jpg",
+    "source": "https://vi.wikipedia.org/wiki/D%C6%B0a_h%E1%BA%A5u",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Đậu đũa": {
+    "file": "dau-dua.jpg",
+    "source": "https://bloganchoi.com/loi-ich-cua-dau-dua/",
+    "query": "đậu đũa",
+    "provider": "BingImages",
+    "imageUrl": "https://bloganchoi.com/wp-content/uploads/2018/09/dau-dua-1.jpg"
+  },
+  "Húng lủi": {
+    "file": "hung-lui.jpg",
+    "source": "https://thucphamdongxanh.com/san-pham/hung-lui/",
+    "query": "húng lủi rau thơm",
+    "provider": "BingImages",
+    "imageUrl": "https://thucphamdongxanh.com/wp-content/uploads/2019/09/hung-lui-5460.png"
+  },
+  "Bí ngòi": {
+    "file": "bi-ngoi.jpg",
+    "source": "https://dalatberries.com/san-pham/bi-ngoi-xanh/",
+    "query": "bí ngòi xanh",
+    "provider": "BingImages",
+    "imageUrl": "https://dalatberries.com/wp-content/uploads/2023/12/Bi-Ngoi-Xanh-2.png"
+  },
+  "Khoai lang": {
+    "file": "khoai-lang.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Khoai_lang",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Kinh giới": {
+    "file": "kinh-gioi.jpg",
+    "source": "https://www.dienmayxanh.com/vao-bep/rau-kinh-gioi-la-gi-tac-dung-cua-kinh-gioi-phan-biet-tia-to-08626",
+    "query": "rau kinh giới",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/2021/03/CookProduct/Rau-kinh-gioi-la-gi-tac-dung-cua-rau-kinh-goi-phan-biet-tia-to-va-kinh-gioi-0-1200x676.jpg"
+  },
+  "Khoai môn": {
+    "file": "khoai-mon.jpg",
+    "source": "https://trangvangnongnghiep.net/khoai-mon-nau-gi-ngon-10-mon-an-ngon-tu-khoai-mon.html",
+    "query": "khoai môn",
+    "provider": "BingImages",
+    "imageUrl": "http://trangvangnongnghiep.net/wp-content/uploads/2023/01/khoai-mon-le-pho.jpg"
+  },
+  "Hàu": {
+    "file": "hau.jpg",
+    "source": "https://pxhere.com/vi/photo/1377310",
+    "query": "hàu biển",
+    "provider": "BingImages",
+    "imageUrl": "https://get.pxhere.com/photo/sea-food-oyster-seafood-recipe-clam-holidays-tradition-oysters-the-sea-clams-oysters-mussels-and-scallops-animal-source-foods-1377310.jpg"
+  },
+  "Dầu mè": {
+    "file": "dau-me.jpg",
+    "source": "https://vi.wikipedia.org/wiki/D%E1%BA%A7u_m%C3%A8",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Cá cơm": {
+    "file": "ca-com.jpg",
+    "source": "https://vi.wikipedia.org/wiki/H%E1%BB%8D_C%C3%A1_tr%E1%BB%95ng",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Cá thu": {
+    "file": "ca-thu.jpg",
+    "source": "https://phucfood.vn/san-pham/gia-ca-thu-tuoi/",
+    "query": "cá thu tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://phucfood.vn/wp-content/uploads/2023/10/Ca-thu-tuoi-15.jpg"
+  },
+  "Đậu Hà Lan": {
+    "file": "dau-ha-lan.jpg",
+    "source": "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%ADu_H%C3%A0_Lan",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Rau chân vịt": {
+    "file": "rau-chan-vit.jpg",
+    "source": "https://suckhoedoisong.vn/mon-an-thuoc-tu-rau-chan-vit-169133752.htm",
+    "query": "rau chân vịt tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://suckhoedoisong.qltns.mediacdn.vn/Images/nguyenkhanh/2017/07/06/Rau_chan_vt.jpg"
+  },
+  "Xà lách": {
+    "file": "xa-lach.jpg",
+    "source": "https://vi.wikipedia.org/wiki/X%C3%A0_l%C3%A1ch",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Tàu hũ ky": {
+    "file": "tau-hu-ky.jpg",
+    "source": "https://vi.wikipedia.org/wiki/T%C3%A0u_h%E1%BB%A7_ky",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Dưa leo": {
+    "file": "dua-leo.jpg",
+    "source": "https://unityfitness.vn/calo-dua-leo-thap-den-muc-nao-su-that-bat-ngo/",
+    "query": "dưa leo",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.unityfitness.vn/2025/09/calo-dua-leo.jpg"
+  },
+  "Cá diêu hồng": {
+    "file": "ca-dieu-hong.jpg",
+    "source": "https://vi.wikipedia.org/wiki/C%C3%A1_di%C3%AAu_h%E1%BB%93ng",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Nấm đùi gà": {
+    "file": "nam-dui-ga.jpg",
+    "source": "https://en.wikipedia.org/wiki/Pleurotus_eryngii",
+    "license": "Theo giấy phép tại trang Wikipedia"
+  },
+  "Thịt ba chỉ kho dứa": {
+    "file": "thit-ba-chi-kho-dua.jpg",
+    "source": "https://bloganchoi.com/chia-se-bi-quyet-lam-mon-thit-heo-kho-dua-thom-ngon-don-gian-tai-nha/",
+    "query": "thịt kho dứa",
+    "provider": "BingImages",
+    "imageUrl": "https://bloganchoi.com/wp-content/uploads/2022/07/mon-thit-kho-dua.jpg"
+  },
+  "Canh chua cá lóc": {
+    "file": "canh-chua-ca-loc.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Canh_chua",
+    "license": "Theo giấy phép tại trang Wikipedia",
+    "query": "Canh chua cá lóc"
+  },
+  "Cá lóc kho tộ": {
+    "file": "ca-loc-kho-to.jpg",
+    "source": "https://tohfish.com/blogs/toh-blog/cach-nau-mon-ca-loc-kho-to",
+    "query": "cá lóc kho tộ",
+    "provider": "BingImages",
+    "imageUrl": "https://file.hstatic.net/1000105320/file/thiet_ke_chua_co_ten__12__9ee9ee14489d4107b44ec2d709a349ec.jpg"
+  },
+  "Cá hồi áp chảo": {
+    "file": "ca-hoi-ap-chao.jpg",
+    "source": "https://kome88.com.vn/blogs/news/ca-hoi-ap-chao",
+    "query": "cá hồi áp chảo",
+    "provider": "BingImages",
+    "imageUrl": "https://file.hstatic.net/200000356095/file/cach_che_bien_ca_hoi_ap_chao_af67eed6ad6445f18a78c0adbd3bd451.jpg"
+  },
+  "Rau muống xào tỏi": {
+    "file": "rau-muong-xao-toi.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Rau_mu%E1%BB%91ng_x%C3%A0o",
+    "license": "Theo giấy phép tại trang Wikipedia",
+    "query": "Rau muống xào tỏi"
+  },
+  "Canh mồng tơi tôm": {
+    "file": "canh-mong-toi-tom.jpg",
+    "source": "https://www.youtube.com/watch?v=UXL-qaOlflo",
+    "query": "canh mồng tơi tôm",
+    "provider": "BingImages",
+    "imageUrl": "https://i.ytimg.com/vi/UXL-qaOlflo/maxresdefault.jpg"
+  },
+  "Cải thìa xào tỏi": {
+    "file": "cai-thia-xao-toi.jpg",
+    "source": "https://fptshop.com.vn/tin-tuc/dien-may/cai-thia-xao-toi-164834",
+    "query": "cải thìa xào tỏi",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn2.fptshop.com.vn/unsafe/cai_thia_xao_toi_8312bf4d26.jpg"
+  },
+  "Bắp cải xào thịt": {
+    "file": "bap-cai-xao-thit.jpg",
+    "source": "https://kimchibao.vn/cach-lam-bap-cai-xao-thit-bam-thom-ngon-cuc-nhanh-chong-tai-nha.html",
+    "query": "bắp cải xào thịt",
+    "provider": "BingImages",
+    "imageUrl": "https://kimchibao.vn/upload/images/cach-lam-bap-cai-xao-thit-bam-thom-ngon.jpg"
+  },
+  "Nghêu hấp sả": {
+    "file": "ngheu-hap-sa.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Ngh%C3%AAu_h%E1%BA%A5p",
+    "license": "Theo giấy phép tại trang Wikipedia",
+    "query": "Nghêu hấp sả"
+  },
+  "Cháo tôm bí đỏ": {
+    "file": "chao-tom-bi-do.jpg",
+    "source": "https://cachnaumonngon.com/cach-nau-cac-mon-chao-dinh-duong-cho-be-9-1197.html",
+    "query": "cháo tôm bí đỏ cho bé",
+    "provider": "BingImages",
+    "imageUrl": "https://cachnaumonngon.com/uploads/images/editor/chao-tom-bi-do-cho-be.jpg"
+  },
+  "Bánh mì chả lụa": {
+    "file": "banh-mi-cha-lua.jpg",
+    "source": "https://vi.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC_Vi%E1%BB%87t_Nam",
+    "license": "Theo giấy phép tại trang Wikipedia",
+    "query": "Bánh mì chả lụa"
+  },
+  "Sinh tố xoài": {
+    "file": "sinh-to-xoai.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Sinh_t%E1%BB%91_tr%C3%A1i_c%C3%A2y",
+    "license": "Theo giấy phép tại trang Wikipedia",
+    "query": "Sinh tố xoài"
+  },
+  "Trà gừng mật ong": {
+    "file": "tra-gung-mat-ong.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Tr%C3%A0_g%E1%BB%ABng",
+    "license": "Theo giấy phép tại trang Wikipedia",
+    "query": "Trà gừng"
+  },
+  "Rau củ luộc": {
+    "file": "rau-cu-luoc.jpg",
+    "source": "https://cooponline.vn/cong-thuc-nau-an/rau-cu-luoc-cham-chao-mon-luoc-thanh-mat-beo-bui-va-dam-da-huong-vi-chao/",
+    "query": "rau củ luộc",
+    "provider": "BingImages",
+    "imageUrl": "https://cooponline.vn/tin-tuc/wp-content/uploads/2025/10/Thiet-ke-chua-co-ten-2025-10-23T161726.382.png"
+  },
+  "Su su xào tỏi": {
+    "file": "su-su-xao-toi.jpg",
+    "source": "https://bepmina.vn/mon-viet/ngon-su-su-xao-toi/",
+    "query": "su su xào tỏi",
+    "provider": "BingImages",
+    "imageUrl": "https://bepmina.vn/wp-content/uploads/2023/04/su-su-xao-toi.jpeg"
+  },
+  "Mướp hương xào trứng": {
+    "file": "muop-huong-xao-trung.jpg",
+    "source": "https://osifood.vn/blogs/vao-bep-cung-osifood/cach-nau-mon-muop-xao-trung-don-gian-sieu-ngon",
+    "query": "mướp xào trứng",
+    "provider": "BingImages",
+    "imageUrl": "http://file.hstatic.net/200000459373/article/420130754_276102982154441_7262209162954597241_n_d6fa42d09e03400aa7bf96690fc46e97.jpg"
+  },
+  "Cá chẽm hấp gừng": {
+    "file": "ca-chem-hap-gung.jpg",
+    "source": "https://haithuycatering.com/menu/ca-chem-hap-hanh-gung.html",
+    "query": "cá chẽm hấp gừng",
+    "provider": "BingImages",
+    "imageUrl": "https://haithuycatering.com/image/5c66774be4a8d62860d13fc4/original.jpg"
+  },
+  "Thịt kho măng tươi": {
+    "file": "thit-kho-mang-tuoi.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Th%E1%BB%8Bt_l%E1%BB%A3n_kho",
+    "license": "Theo giấy phép tại trang Wikipedia",
+    "query": "Thịt kho măng tươi"
+  },
+  "Mướp đắng xào trứng": {
+    "file": "muop-dang-xao-trung.jpg",
+    "source": "https://eva.vn/meo-hay-nha-bep/lam-muop-dang-xao-trung-thi-cho-muop-hay-trung-vao-truoc-de-bot-dang-lam-sai-mon-khong-ngon-c279a481999.html",
+    "query": "mướp đắng xào trứng",
+    "provider": "BingImages",
+    "imageUrl": "https://image-us.eva.vn/upload/3-2021/images/2021-07-06/lam-muop-dang-xao-trung-thi-cho-muop-hay-trung-vao-truoc-de-bot-dang-lam-sai-mon-khong-ngon-025885a836e80a60a0fefc0119a1179f19ed0e66-1625538468-758-width1920height1088.jpg"
+  },
+  "Bò kho cà rốt": {
+    "file": "bo-kho-ca-rot.jpg",
+    "source": "https://kingfoodmart.com/bai-viet/cong-thuc-nau-an/bo-kho-ca-rot",
+    "query": "bò kho cà rốt",
+    "provider": "BingImages",
+    "imageUrl": "https://storage.googleapis.com/onelife-public/blog.onelife.vn/2026/03/3b2c3239-bo-kho-ca-rot-5.jpg"
+  },
+  "Cá nục kho tiêu": {
+    "file": "ca-nuc-kho-tieu.jpg",
+    "source": "https://yummyday.vn/ca-nuc-kho-tieu-742",
+    "query": "cá nục kho tiêu",
+    "provider": "BingImages",
+    "imageUrl": "https://yummyday.vn/uploads/images/ca-nuc-kho-tieu-ngon.jpg"
+  },
+  "Măng tây xào tôm": {
+    "file": "mang-tay-xao-tom.jpg",
+    "source": "https://bepxua.vn/mang-tay-xao-tom-mon-an-cho-ngay-luoi-nau/",
+    "query": "măng tây xào tôm",
+    "provider": "BingImages",
+    "imageUrl": "https://bepxua.vn/wp-content/uploads/2022/10/6.tom-non-xao-mang-tay.jpg"
+  },
+  "Cải xoong xào tỏi": {
+    "file": "cai-xoong-xao-toi.jpg",
+    "source": "https://kingfoodmart.com/bai-viet/cong-thuc-nau-an/cai-xoong-xao-toi",
+    "query": "cải xoong xào tỏi",
+    "provider": "BingImages",
+    "imageUrl": "https://storage.googleapis.com/onelife-public/blog.onelife.vn/2021/11/cach-lam-cai-xoong-xao-toi-mon-chinh-664151563530.jpg"
+  },
+  "Cá rô đồng kho tộ": {
+    "file": "ca-ro-dong-kho-to.jpg",
+    "source": "https://bakafood.com/ca-ro-dong-kho-to-hop/",
+    "query": "cá rô đồng kho tộ",
+    "provider": "BingImages",
+    "imageUrl": "https://bakafood.com/wp-content/uploads/2021/11/ca-ro-kho-to-bakafood-large-1.jpg"
+  },
+  "Xôi đậu xanh": {
+    "file": "xoi-dau-xanh.jpg",
+    "source": "https://vietnamnet.vn/cach-nau-xoi-dau-xanh-ngon-deo-thom-bang-noi-com-dien-815041.html",
+    "query": "xôi đậu xanh",
+    "provider": "BingImages",
+    "imageUrl": "https://static-images.vnncdn.net/files/publish/cach-nau-xoi-dau-xanh-deo-thom-bang-noi-com-dien-176c13fa776e4210a8c7822503c0b0ed.jpg"
+  },
+  "Sữa chua trái cây": {
+    "file": "sua-chua-trai-cay.jpg",
+    "source": "https://catamgiong.com/cach-lam-sua-chua-trai-cay/",
+    "query": "sữa chua trái cây",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn-www.vinid.net/0b3903ea-sua-chua-trai-cay-4.jpg"
+  },
+  "Bánh xèo tôm thịt": {
+    "file": "banh-xeo-tom-thit.jpg",
+    "source": "https://vi.wikipedia.org/wiki/B%C3%A1nh_x%C3%A8o",
+    "license": "Theo giấy phép tại trang Wikipedia",
+    "query": "Bánh xèo tôm thịt"
+  },
+  "Cá ngừ sốt cà": {
+    "file": "ca-ngu-sot-ca.jpg",
+    "source": "https://afamily.vn/cach-lam-mon-ca-ngu-sot-ca-chua-thom-ngon-dam-da-202406041915519.chn",
+    "query": "cá ngừ sốt cà chua",
+    "provider": "BingImages",
+    "imageUrl": "https://afamilycdn.com/150157425591193600/2024/6/4/cach-lam-mon-ca-ngu-sot-ca-chua-thom-ngon-dam-da1-15322880-1717503052047-1717503052174645938943.jpg"
+  },
+  "Cá trắm kho riềng": {
+    "file": "ca-tram-kho-rieng.jpg",
+    "source": "https://yummyday.vn/ca-tram-kho-rieng-628",
+    "query": "cá trắm kho riềng",
+    "provider": "BingImages",
+    "imageUrl": "https://yummyday.vn/uploads/images/cach-lam-ca-tram-kho-rieng.jpg"
+  },
+  "Chả cá nướng nghệ": {
+    "file": "cha-ca-nuong-nghe.jpg",
+    "source": "https://kingfoodmart.com/bai-viet/cong-thuc-nau-an/cha-ca-nuong-nghe",
+    "query": "chả cá nướng nghệ",
+    "provider": "BingImages",
+    "imageUrl": "https://storage.googleapis.com/onelife-public/blog.onelife.vn/2021/11/cach-lam-cha-ca-nuong-nghe-mon-chinh-549237066829.jpg"
+  },
+  "Cánh gà chiên mắm": {
+    "file": "canh-ga-chien-mam.jpg",
+    "source": "https://nuocmamtin.com/cach-lam-canh-ga-chien-nuoc-mam-mon-an-dam-da/",
+    "query": "cánh gà chiên nước mắm",
+    "provider": "BingImages",
+    "imageUrl": "https://i.ytimg.com/vi/S2bfZr2s-1g/maxresdefault.jpg"
+  },
+  "Thịt xông khói xào bắp cải": {
+    "file": "thit-xong-khoi-xao-bap-cai.jpg",
+    "source": "https://kingfoodmart.com/bai-viet/cong-thuc-nau-an/mi-y-xao-bap-cai-va-thit-xong-khoi",
+    "query": "thịt xông khói xào bắp cải",
+    "provider": "BingImages",
+    "imageUrl": "https://storage.googleapis.com/onelife-public/blog.onelife.vn/2021/11/cach-lam-mi-y-xao-bap-cai-va-thit-xong-khoi-mon-an-sang-198790442685.jpg"
+  },
+  "Thịt cừu áp chảo": {
+    "file": "thit-cuu-ap-chao.jpg",
+    "source": "https://www.caonghiemfoods.com.vn/blogs/kien-thuc/cach-lam-thit-cuu-ap-chao",
+    "query": "thịt cừu áp chảo",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.hstatic.net/200000688523/file/ap_chao_cuu_708b746d6d2246e4a3be92dbe8fa4254.png"
+  },
+  "Trứng muối chiên hành": {
+    "file": "trung-muoi-chien-hanh.jpg",
+    "source": "https://www.youtube.com/watch?v=ePs4_yOZgwk",
+    "query": "trứng muối chiên hành",
+    "provider": "BingImages",
+    "imageUrl": "https://i.ytimg.com/vi/ePs4_yOZgwk/maxresdefault.jpg"
+  },
+  "Chè đậu đen": {
+    "file": "che-dau-den.jpg",
+    "source": "https://www.dienmayxanh.com/vao-bep/2-cach-nau-che-dau-den-bang-noi-com-dien-thom-ngon-kho-cuong-01191",
+    "query": "chè đậu đen",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/2021/11/CookRecipe/Avatar/che-dau-den-nuoc-cot-dua-thumbnail.jpg"
+  },
+  "Muối mè": {
+    "file": "muoi-me.jpg",
+    "source": "https://www.youtube.com/watch?v=vDnIJeY2zLo",
+    "query": "muối mè đậu phộng",
+    "provider": "BingImages",
+    "imageUrl": "https://i.ytimg.com/vi/vDnIJeY2zLo/maxresdefault.jpg"
+  },
+  "Mì gói xào trứng": {
+    "file": "mi-goi-xao-trung.jpg",
+    "source": "https://vi.wikipedia.org/wiki/M%C3%AC_x%C3%A0o",
+    "license": "Theo giấy phép tại trang Wikipedia",
+    "query": "Mì gói xào trứng"
+  },
+  "Nộm rau muống": {
+    "file": "nom-rau-muong.jpg",
+    "source": "https://fptshop.com.vn/tin-tuc/dien-may/nom-rau-muong-162662",
+    "query": "nộm rau muống",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn2.fptshop.com.vn/unsafe/Uploads/images/tin-tuc/162662/Originals/nom-rau-muong-7.jpg"
+  },
+  "Thịt kho ngũ vị": {
+    "file": "thit-kho-ngu-vi.jpg",
+    "source": "https://vi.wikipedia.org/wiki/Th%E1%BB%8Bt_kho_tr%E1%BB%A9ng",
+    "license": "Theo giấy phép tại trang Wikipedia",
+    "query": "Thịt kho"
+  },
+  "Gà nướng đinh hương": {
+    "file": "ga-nuong-dinh-huong.jpg",
+    "source": "https://vi.wikipedia.org/wiki/G%C3%A0_n%C6%B0%E1%BB%9Bng_l%C3%B2_%C4%91%E1%BA%A5t_Tandoori",
+    "license": "Theo giấy phép tại trang Wikipedia",
+    "query": "Gà nướng đinh hương"
+  },
+  "Sườn nướng sốt BBQ": {
+    "file": "suon-nuong-sot-bbq.jpg",
+    "source": "https://vi.wikipedia.org/wiki/S%C6%B0%E1%BB%9Dn_n%C6%B0%E1%BB%9Bng",
+    "license": "Theo giấy phép tại trang Wikipedia",
+    "query": "Sườn nướng"
+  },
+  "Nước ép rau má": {
+    "file": "nuoc-ep-rau-ma.jpg",
+    "source": "https://truejuice.vn/articles/nuoc-ep-rau-ma/",
+    "query": "nước ép rau má",
+    "provider": "BingImages",
+    "imageUrl": "https://truejuice.vn/articles/wp-content/uploads/2021/04/tac-dung-nuoc-ep-rau-ma.jpg"
+  },
+  "Cà pháo muối chua": {
+    "file": "ca-phao-muoi-chua.jpg",
+    "source": "https://phunutoday.vn/cach-lam-ca-phao-muoi-chua-ngot-ngon-gion-tan-de-thoa-mai-chang-so-tham-den-d411792.html",
+    "query": "cà pháo muối chua",
+    "provider": "BingImages",
+    "imageUrl": "https://imgamp.phunutoday.vn/files/news/2024/04/28/cach-lam-ca-phao-muoi-chua-ngot-ngon-gion-tan-de-thoa-mai-chang-so-tham-den-183154.jpg"
+  },
+  "Canh khoai từ sườn": {
+    "file": "canh-khoai-tu-suon.jpg",
+    "source": "https://kingfoodmart.com/bai-viet/cong-thuc-nau-an/canh-khoai-tu-nau-suon",
+    "query": "canh khoai từ sườn",
+    "provider": "BingImages",
+    "imageUrl": "https://storage.googleapis.com/onelife-public/blog.onelife.vn/2021/10/cach-lam-canh-khoai-tu-nau-suon-mon-chinh-526387814476.jpg"
+  },
+  "Đậu đũa xào tỏi": {
+    "file": "dau-dua-xao-toi.jpg",
+    "source": "https://www.dienmayxanh.com/vao-bep/3-cach-lam-dau-dua-xao-toi-xao-dua-va-xao-thit-cay-thom-ngon-04994",
+    "query": "đậu đũa xào tỏi",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/2020/10/CookProduct/thum-1200x676-3.jpg"
+  },
+  "Sinh tố mãng cầu": {
+    "file": "sinh-to-mang-cau.jpg",
+    "source": "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-sinh-to-mang-cau-ta-163978",
+    "query": "sinh tố mãng cầu",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn2.fptshop.com.vn/unsafe/1920x0/filters:format(webp):quality(75)/cach_lam_sinh_to_mang_cau_ta_thumb_87b608a86c.JPG"
+  },
+  "Sinh tố sầu riêng": {
+    "file": "sinh-to-sau-rieng.jpg",
+    "source": "https://www.bachhoaxanh.com/kinh-nghiem-hay/6-cach-lam-sinh-to-sau-rieng-thom-beo-cuc-giai-khat-tai-nha-1428805",
+    "query": "sinh tố sầu riêng",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/Files/2022/04/27/1428805/6-cach-lam-sinh-to-sau-rieng-thom-beo-cuc-giai-khat-tai-nha-202204271414099633.jpg"
+  },
+  "Mứt dâu tây": {
+    "file": "mut-dau-tay.jpg",
+    "source": "https://mediamart.vn/vao-bep/cach-lam-mut-dau-tay",
+    "query": "mứt dâu tây",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.mediamart.vn/images/news/cach-lam-mut-dau-tay-tai-nha-sieu-ngon-cuc-de-lam_c103e7c4.png"
+  },
+  "Nước ép dưa hấu": {
+    "file": "nuoc-ep-dua-hau.jpg",
+    "source": "https://lypham.vn/nuoc-ep-dua-hau/",
+    "query": "nước ép dưa hấu",
+    "provider": "BingImages",
+    "imageUrl": "https://lypham.vn/wp-content/uploads/2025/09/cach-lam-nuoc-ep-dua-hau-768x672.jpg"
+  },
+  "Bí ngòi xào tỏi": {
+    "file": "bi-ngoi-xao-toi.jpg",
+    "source": "https://www.dienmayxanh.com/vao-bep/2-cach-lam-bi-ngoi-xao-toi-va-bi-ngoi-xao-thit-bo--02529",
+    "query": "bí ngòi xào tỏi",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/2020/07/CookRecipe/Avatar/bi-ngoi-xao-toi-thumbnail-1.jpg"
+  },
+  "Rau chân vịt xào tỏi": {
+    "file": "rau-chan-vit-xao-toi.jpg",
+    "source": "https://www.dienmayxanh.com/vao-bep/cach-lam-cai-bo-xoi-rau-chan-vit-xao-toi-thom-ngon-don-gian-10602",
+    "query": "cải bó xôi xào tỏi",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/2021/06/CookRecipe/GalleryStep/xao-cai-bo-xoi-voi-toi-1.jpg"
+  },
+  "Cá thu sốt cà": {
+    "file": "ca-thu-sot-ca.jpg",
+    "source": "https://vietnamnet.vn/3-cach-lam-ca-thu-sot-ca-chua-ngon-dam-da-tai-nha-2215085.html",
+    "query": "cá thu sốt cà",
+    "provider": "BingImages",
+    "imageUrl": "https://static-images.vnncdn.net/files/publish/2023/11/15/ca-thu-kho-sot-ca-chua-1318.jpg"
+  },
+  "Cá cơm chiên giòn": {
+    "file": "ca-com-chien-gion.jpg",
+    "source": "https://monngonmoingay.com/ca-com-chien-gion/",
+    "query": "cách làm cá cơm chiên giòn",
+    "provider": "BingImages",
+    "imageUrl": "https://monngonmoingay.com/wp-content/uploads/2022/01/ca-com-chien-gion-880.jpg"
+  },
+  "Cá diêu hồng hấp gừng": {
+    "file": "ca-dieu-hong-hap-gung.jpg",
+    "source": "https://baohaiphong.vn/ca-dieu-hong-hap-gung-511556.html",
+    "query": "cá diêu hồng hấp gừng",
+    "provider": "BingImages",
+    "imageUrl": "https://bhd.1cdn.vn/2025/03/30/baohaiphong.vn-files-ecm-source_files-2025-03-30-_eb0b4191-42e4-429e-a154-e9d4f3647c54-z6437515638745_6afa4a2cd1863032c68819f404c56bee.jpg"
+  },
+  "Đậu Hà Lan xào thịt": {
+    "file": "dau-ha-lan-xao-thit.jpg",
+    "source": "https://www.dienmayxanh.com/vao-bep/cach-lam-dau-ha-lan-xao-thit-bo-ngon-ngot-de-lam-doi-vi-cho-14710",
+    "query": "đậu Hà Lan xào thịt",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/2021/10/CookRecipe/GalleryStep/thanh-pham-2101.jpg"
+  },
+  "Tàu hũ ky xào nấm": {
+    "file": "tau-hu-ky-xao-nam.jpg",
+    "source": "https://loihaogia.vn/tau-hu-ky-xao-nam/",
+    "query": "tàu hũ ky xào nấm",
+    "provider": "BingImages",
+    "imageUrl": "https://loihaogia.vn/wp-content/uploads/2022/11/tau-hu-ky-xao-nam.jpg"
+  },
+  "Gan heo": {
+    "file": "gan-heo.jpg",
+    "source": "https://thucphamnhanh.com/gan-heo-loai-1kg/",
+    "query": "gan heo tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://thucphamnhanh.com/wp-content/uploads/2020/10/gan-heo-loai-1kg-7-550x400.jpg"
+  },
+  "Dưa leo trộn giấm": {
+    "file": "dua-leo-tron-giam.jpg",
+    "source": "https://www.youtube.com/shorts/OReBgFFghh0",
+    "query": "dưa leo trộn giấm",
+    "provider": "BingImages",
+    "imageUrl": "https://i.ytimg.com/vi/OReBgFFghh0/hq720.jpg?sqp=-oaymwEkCJUDENAFSFryq4qpAxYIARUAAAAAJQAAyEI9AICiQ3gB0AEB&rs=AOn4CLAmQ_NBNgaqrAGHCFlJ8ueULrwggQ"
+  },
+  "Giá đỗ xào cà rốt": {
+    "file": "gia-do-xao-ca-rot.jpg",
+    "source": "https://www.youtube.com/watch?v=et3EXV7B70Y",
+    "query": "giá đỗ xào cà rốt",
+    "provider": "BingImages",
+    "imageUrl": "https://i.ytimg.com/vi/et3EXV7B70Y/hqdefault.jpg"
+  },
+  "Đậu phụ sốt cà chua": {
+    "file": "dau-phu-sot-ca-chua.jpg",
+    "source": "https://abcfood.vn/bi-quyet-che-bien-dau-phu-sot-ca-chua-ngon-mieng-sieu-don-gian.html",
+    "query": "đậu phụ sốt cà chua",
+    "provider": "BingImages",
+    "imageUrl": "https://abcfood.vn/wp-content/uploads/2023/11/dau-phu-sot-ca-chua-2.png"
+  },
+  "Cháo cà rốt": {
+    "file": "chao-ca-rot.jpg",
+    "source": "https://eva.vn/nuoi-con/9-cach-nau-chao-ca-rot-cho-be-6-thang-an-dam-don-gian-nhat-c13a481230.html",
+    "query": "cháo cà rốt",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.eva.vn/upload/2-2021/images/2021-06-29/image1-1624953713-862-width640height480.png"
+  },
+  "Trứng hấp hành lá": {
+    "file": "trung-hap-hanh-la.jpg",
+    "source": "https://tunaucom.com.vn/trung-hap/",
+    "query": "trứng hấp thịt hành lá",
+    "provider": "BingImages",
+    "imageUrl": "https://tunaucom.com.vn/wp-content/uploads/2024/09/trung-hap-4.jpg"
+  },
+  "Cá basa hấp hành": {
+    "file": "ca-basa-hap-hanh.jpg",
+    "source": "https://cookpad.com/vn/cong-thuc/16951417",
+    "query": "cá basa hấp hành lá",
+    "provider": "BingImages",
+    "imageUrl": "https://img-global.cpcdn.com/recipes/715c84bf2f93c785/1200x630cq80/photo.jpg"
+  },
+  "Cá hồi sốt mù tạt": {
+    "file": "ca-hoi-sot-mu-tat.jpg",
+    "source": "https://cookpad.com/vn/cong-thuc/300490-file-ca-hồi-sốt-mu-tạt",
+    "query": "cá hồi sốt mù tạt",
+    "provider": "BingImages",
+    "imageUrl": "https://img-global.cpcdn.com/recipes/9a5b26fff56b02a7/1200x630cq70/photo.jpg"
+  },
+  "Cá basa sốt dứa": {
+    "file": "ca-basa-sot-dua.jpg",
+    "source": "https://handmadev.com/p/ca-basa-sot-tieu-den-thom-ngon-dam-vi-dua-com-cuc-pham",
+    "query": "cá basa sốt dứa",
+    "provider": "BingImages",
+    "imageUrl": "https://img.handmadev.com/photos/2025/10/ca-basa-sot-tieu-den-thom-ngon-dam-vi-dua-com-cuc-pham-0.jpg"
+  },
+  "Canh cà chua đậu phụ": {
+    "file": "canh-ca-chua-dau-phu.jpg",
+    "source": "https://saigonesebaguette.vn/cach-nau-canh-ca-chua-dau-phu-thom-ngon-bo-duong-cho-bua-com-gia-dinh/",
+    "query": "canh cà chua đậu phụ nấu",
+    "provider": "BingImages",
+    "imageUrl": "https://saigonesebaguette.vn/wp-content/uploads/2025/10/cach-nau-canh-ca-chua-voi-dau-phu-577d6f.webp"
+  },
+  "Bánh mì trứng áp chảo": {
+    "file": "banh-mi-trung-ap-chao.jpg",
+    "source": "https://cooponline.vn/cong-thuc-nau-an/cach-lam-banh-mi-trung-op-la-giau-nang-luong-tinh-tao-ca-ngay/",
+    "query": "bánh mì trứng ốp la",
+    "provider": "BingImages",
+    "imageUrl": "https://cooponline.vn/tin-tuc/wp-content/uploads/2025/10/Banh-mi-op-la-1.png"
+  },
+  "Gà kho gừng": {
+    "file": "ga-kho-gung.jpg",
+    "source": "https://daotaobeptruong.vn/ga-kho-gung",
+    "query": "gà kho gừng",
+    "provider": "BingImages",
+    "imageUrl": "https://daotaobeptruong.vn/wp-content/uploads/2021/01/ga-kho-gung.jpg"
+  },
+  "Thịt bò xào cần tây": {
+    "file": "thit-bo-xao-can-tay.jpg",
+    "source": "https://yummyday.vn/cach-xao-thit-bo-voi-can-tay-143",
+    "query": "thịt bò xào cần tây",
+    "provider": "BingImages",
+    "imageUrl": "https://yummyday.vn/uploads/images/cach-xao-thit-bo-voi-can-tay-1.jpg"
+  },
+  "Tôm xào tỏi": {
+    "file": "tom-xao-toi.jpg",
+    "source": "https://vuongquocruou.vn/tom-xao-toi/",
+    "query": "tôm xào tỏi",
+    "provider": "BingImages",
+    "imageUrl": "https://vuongquocruou.vn/wp-content/uploads/2024/11/tom-xao-toi-1.png"
+  },
+  "Mực xào chua ngọt": {
+    "file": "muc-xao-chua-ngot.jpg",
+    "source": "https://daotaobeptruong.vn/muc-xao-chua-ngot",
+    "query": "mực xào chua ngọt",
+    "provider": "BingImages",
+    "imageUrl": "https://daotaobeptruong.vn/wp-content/uploads/2021/01/muc-xao-chua-ngot.jpg"
+  },
+  "Cua xào me": {
+    "file": "cua-xao-me.jpg",
+    "source": "https://vietspices.blogspot.com/2016/05/cua-xao-me-dungeness-crab-sauteed-in.html",
+    "query": "cua xào me",
+    "provider": "BingImages",
+    "imageUrl": "https://4.bp.blogspot.com/-tE6909vQMmg/V0cgRo_SzhI/AAAAAAAAKFM/0UqWmp6QM5EDv_Ye9mzCi-DZn9pKQ7eBwCKgB/s1600/me32.jpg"
+  },
+  "Canh bí xanh sườn": {
+    "file": "canh-bi-xanh-suon.jpg",
+    "source": "https://vovankienthuc.com/blog/cach-nau-canh-bi-xanh-suon-heo-ngon-ngot.1774",
+    "query": "canh bí xanh sườn",
+    "provider": "BingImages",
+    "imageUrl": "http://vovankienthuc.com/storage/pagedata/100447/img/images/blog/1774_bi-xanh-suon.jpg"
+  },
+  "Cà tím nướng mỡ hành": {
+    "file": "ca-tim-nuong-mo-hanh.jpg",
+    "source": "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-ca-tim-nuong-mo-hanh-180913",
+    "query": "cà tím nướng mỡ hành",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn2.fptshop.com.vn/unsafe/1920x0/filters:format(webp):quality(75)/cach_lam_ca_tim_nuong_mo_hanh_1_f2d516d1b8.png"
+  },
+  "Đậu que xào tỏi": {
+    "file": "dau-que-xao-toi.jpg",
+    "source": "https://dungcubepphuongloan.com/huong-dan-cach-lam-mon-dau-que-xao-toi-thom-ngon-tai-nha/",
+    "query": "đậu que xào tỏi",
+    "provider": "BingImages",
+    "imageUrl": "https://dungcubepphuongloan.com/wp-content/uploads/2024/06/maxresdefault-1-1.jpg"
+  },
+  "Nấm hương kho tiêu": {
+    "file": "nam-huong-kho-tieu.jpg",
+    "source": "https://kingfoodmart.com/bai-viet/cong-thuc-nau-an/dau-bap-nam-huong-kho-tieu",
+    "query": "nấm hương kho tiêu",
+    "provider": "BingImages",
+    "imageUrl": "https://storage.googleapis.com/onelife-public/blog.onelife.vn/2021/11/cach-lam-djau-bap-nam-huong-kho-tieu-mon-chay-883587380903.jpg"
+  },
+  "Đậu hũ chiên sả ớt": {
+    "file": "dau-hu-chien-sa-ot.jpg",
+    "source": "https://primer.vn/cach-lam-dau-hu-chien-sa-ot/",
+    "query": "đậu hũ chiên sả ớt",
+    "provider": "BingImages",
+    "imageUrl": "https://primer.vn/wp-content/uploads/2023/08/cach-lam-dau-hu-chien-sa-ot-5.jpg"
+  },
+  "Cháo gà hành lá": {
+    "file": "chao-ga-hanh-la.jpg",
+    "source": "https://www.youtube.com/watch?v=LU7SpdO1rdw",
+    "query": "cháo gà hành lá",
+    "provider": "BingImages",
+    "imageUrl": "https://i.ytimg.com/vi/LU7SpdO1rdw/maxresdefault.jpg"
+  },
+  "Cơm rang trứng": {
+    "file": "com-rang-trung.jpg",
+    "source": "https://tunaucom.com.vn/com-rang-trung/",
+    "query": "cơm rang trứng",
+    "provider": "BingImages",
+    "imageUrl": "https://tunaucom.com.vn/wp-content/uploads/2024/04/com-rang-trung-2.jpg"
+  },
+  "Miến xào cua": {
+    "file": "mien-xao-cua.jpg",
+    "source": "https://cookbeo.com/recipes/mien-xao-cua",
+    "query": "miến xào cua",
+    "provider": "BingImages",
+    "imageUrl": "https://cookbeo.com/media/2021/05/mien-xao-cua/mien-xao-cua.jpg"
+  },
+  "Canh nghêu rau ngót": {
+    "file": "canh-ngheu-rau-ngot.jpg",
+    "source": "https://cookpad.com/vn/cong-thuc/10904148",
+    "query": "canh nghêu rau ngót",
+    "provider": "BingImages",
+    "imageUrl": "https://img-global.cpcdn.com/recipes/e7b82a7f7ce00ca4/1200x630cq80/photo.jpg"
+  },
+  "Tôm rang thịt ba chỉ": {
+    "file": "tom-rang-thit-ba-chi.jpg",
+    "source": "https://www.bluestone.com.vn/blogs/vao-bep/tom-rang-thit",
+    "query": "tôm rang thịt ba chỉ",
+    "provider": "BingImages",
+    "imageUrl": "https://file.hstatic.net/200000700229/article/tom-rang-thit_4b97f0b9c0e045ca9b9757e27372091f.jpg"
+  },
+  "Trứng chiên nấm hương": {
+    "file": "trung-chien-nam-huong.jpg",
+    "source": "https://afamily.vn/dung-chien-trung-kieu-cu-nua-lam-kieu-nay-ai-an-cung-me-toi-20210313180715256.chn",
+    "query": "trứng chiên nấm hương",
+    "provider": "BingImages",
+    "imageUrl": "https://afamilycdn.com/150157425591193600/2021/3/13/trung-chien-nam-1-16156332673631186509639.jpeg"
+  },
+  "Đậu hũ non sốt cà": {
+    "file": "dau-hu-non-sot-ca.jpg",
+    "source": "https://www.dienmayxanh.com/vao-bep/2-cach-lam-dau-hu-non-sot-ca-chua-va-sot-thit-cua-thom-ngon-04560",
+    "query": "đậu hũ non sốt cà chua",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/2020/09/CookRecipe/GalleryStep/thanh-pham-1048.jpg"
+  },
+  "Nui xào bò": {
+    "file": "nui-xao-bo.jpg",
+    "source": "https://thucthan.com/cach-lam-nui-xao-bo",
+    "query": "nui xào bò",
+    "provider": "BingImages",
+    "imageUrl": "https://thucthan.com/media/2019/05/nui-xao-bo/nui-xao-bo.jpg"
+  },
+  "Nấm bào ngư xào sả ớt": {
+    "file": "nam-bao-ngu-xao-sa-ot.jpg",
+    "source": "https://cookpad.com/vn/cong-thuc/4315683-nấm-bao-ngư-xao-sả-ớt-chay",
+    "query": "nấm bào ngư xào sả ớt",
+    "provider": "BingImages",
+    "imageUrl": "https://img-global.cpcdn.com/recipes/a75edf44c82a3edc/680x482cq70/nấm-bao-ngư-xao-sả-ớt-chay-recipe-main-photo.jpg"
+  },
+  "Canh rau dền thịt xay": {
+    "file": "canh-rau-den-thit-xay.jpg",
+    "source": "https://cookpad.com/vn/cong-thuc/22546098",
+    "query": "canh rau dền thịt xay",
+    "provider": "BingImages",
+    "imageUrl": "https://img-global.cpcdn.com/recipes/4c7a6ca9f88bc075/1200x630cq80/photo.jpg"
+  },
+  "Ếch xào sả ớt": {
+    "file": "ech-xao-sa-ot.jpg",
+    "source": "https://www.bachhoaxanh.com/kinh-nghiem-hay/cach-lam-ech-xao-sa-ot-tieu-diet-gon-noi-com-1156804",
+    "query": "ếch xào sả ớt",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/Files/2019/03/25/1156804/cach-lam-ech-xao-sa-ot-thom-ngon-don-gian-cuc-ngon-mieng-202201210130183183.jpeg"
+  },
+  "Cháo yến mạch sữa tươi": {
+    "file": "chao-yen-mach-sua-tuoi.jpg",
+    "source": "https://www.yuup.vn/chao-tuoi-yen-mach-sua-tuoi-va-loi-ich/",
+    "query": "cháo yến mạch sữa tươi",
+    "provider": "BingImages",
+    "imageUrl": "https://www.yuup.vn/wp-content/uploads/2023/04/2023_10_17_638331829554214295_7.jpg"
+  },
+  "Lươn xào nghệ": {
+    "file": "luon-xao-nghe.jpg",
+    "source": "https://amthucdalat.vn/san-pham/luon-xao-nghe/",
+    "query": "lươn xào nghệ",
+    "provider": "BingImages",
+    "imageUrl": "https://amthucdalat.vn/wp-content/uploads/2024/06/Luon-xao-nghe.jpg"
+  },
+  "Bạch tuộc nướng sa tế": {
+    "file": "bach-tuoc-nuong-sa-te.jpg",
+    "source": "https://bepmina.vn/mon-viet/cach-lam-bach-tuoc-nuong-sa-te/",
+    "query": "bạch tuộc nướng sa tế",
+    "provider": "BingImages",
+    "imageUrl": "https://bepmina.vn/wp-content/uploads/2021/09/cach-lam-bach-tuoc-nuong-sa-te-scaled.jpeg"
+  },
+  "Sò huyết xào rau răm": {
+    "file": "so-huyet-xao-rau-ram.jpg",
+    "source": "https://tepbac.com/tin-tuc/full/Dam-da-so-huyet-xao-rau-ram-14286.html",
+    "query": "sò huyết xào rau răm",
+    "provider": "BingImages",
+    "imageUrl": "https://tepbac.com/upload/news/ge_image/sohuyet.JPG"
+  },
+  "Sò điệp áp chảo bơ tỏi": {
+    "file": "so-diep-ap-chao-bo-toi.jpg",
+    "source": "https://handmadev.com/p/so-diep-ap-chao-bo-toi-chanh-sang-trong",
+    "query": "sò điệp áp chảo bơ tỏi",
+    "provider": "BingImages",
+    "imageUrl": "https://img.handmadev.com/photos/2026/02/so-diep-ap-chao-bo-toi-chanh-sang-trong.jpg"
+  },
+  "Tôm hùm nướng phô mai": {
+    "file": "tom-hum-nuong-pho-mai.jpg",
+    "source": "https://fptshop.com.vn/tin-tuc/dien-may/tom-hum-nuong-pho-mai-185325",
+    "query": "tôm hùm nướng phô mai",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn2.fptshop.com.vn/unsafe/1920x0/filters:format(webp):quality(75)/2024_5_14_638512809538634523_tom-hum-nuong-pho-mai.png"
+  },
+  "Thịt vai kho tiêu": {
+    "file": "thit-vai-kho-tieu.jpg",
+    "source": "https://cooponline.vn/cong-thuc-nau-an/thit-vai-kho-tieu-mon-kho-cay-thom-cho-moi-bua-com/",
+    "query": "thịt vai kho tiêu",
+    "provider": "BingImages",
+    "imageUrl": "https://cooponline.vn/tin-tuc/wp-content/uploads/2025/12/thit-vai-heo-kho-tieu-4.png"
+  },
+  "Gan heo xào hành tây": {
+    "file": "gan-heo-xao-hanh-tay.jpg",
+    "source": "https://www.youtube.com/watch?v=O-v_GIGG70Y",
+    "query": "gan heo xào hành tây",
+    "provider": "BingImages",
+    "imageUrl": "https://i.ytimg.com/vi/O-v_GIGG70Y/maxresdefault.jpg?sqp=-oaymwEmCIAKENAF8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGGUgVig8MA8=&rs=AOn4CLBS2hEcKRtDWu3VhjgEeUbnAHNVXg"
+  },
+  "Lạc rang muối": {
+    "file": "lac-rang-muoi.jpg",
+    "source": "https://cellphones.com.vn/sforum/cach-lam-lac-rang-muoi",
+    "query": "lạc rang muối",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn-media.sforum.vn/storage/app/media/wp-content/uploads/2023/12/cach-lam-lac-rang-muoi-thumb.jpg"
+  },
+  "Chè hạt sen nhãn": {
+    "file": "che-hat-sen-nhan.jpg",
+    "source": "https://nghebep.com/che-hat-sen-nhan-nhuc",
+    "query": "chè hạt sen nhãn",
+    "provider": "BingImages",
+    "imageUrl": "https://nghebep.com/wp-content/uploads/2020/01/che-hat-sen.jpg"
+  },
+  "Đậu lăng hầm cà rốt": {
+    "file": "dau-lang-ham-ca-rot.jpg",
+    "source": "https://vi.lasrecetascocina.com/đậu-lăng-hầm-với-cà-rốt-và-nấm/",
+    "query": "đậu lăng hầm cà rốt",
+    "provider": "BingImages",
+    "imageUrl": "https://www.lasrecetascocina.com/wp-content/uploads/2023/11/estofado-lentejas.jpg"
+  },
+  "Cháo đậu gà": {
+    "file": "chao-dau-ga.jpg",
+    "source": "https://nugafood.vn/chao-dau-ga/",
+    "query": "cháo đậu gà nấu",
+    "provider": "BingImages",
+    "imageUrl": "https://nugafood.vn/wp-content/uploads/2025/12/chao-dau-ga-2.jpg"
+  },
+  "Ly kem trái cây": {
+    "file": "ly-kem-trai-cay.jpg",
+    "source": "https://s99.vn/asset/ly-kem-trai-cay-png-chat-luong-cao-cho-thiet-ke-do-hoa_jsqyju6419.html",
+    "query": "ly kem trái cây",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.s99.vn/z0/833b639681e4a01026c63ca058c85869/p/jsqyju6419/1f6d741d721e116772807b6a63c69a09_ly_kem_trai_cay_png_chat_luong_cao_cho_thiet_ke_do_hoa.webp"
+  },
+  "Trà táo quế": {
+    "file": "tra-tao-que.jpg",
+    "source": "https://xaydungso.vn/blog/5-mon-tra-ngon-tu-tra-que-tao-do-thich-hop-cho-mua-dong-vi-cb.html",
+    "query": "cách làm trà quế táo đỏ",
+    "provider": "BingImages",
+    "imageUrl": "https://media-cdn-v2.laodong.vn/storage/newsportal/2022/2/16/1014818/Tra-Que-Tao.jpg?w=800&crop=auto&scale=both"
+  },
+  "Tôm rim ớt bột": {
+    "file": "tom-rim-ot-bot.jpg",
+    "source": "https://www.youtube.com/watch?v=mr_Q5q1ZLTo",
+    "query": "tôm rim nước mắm ớt",
+    "provider": "BingImages",
+    "imageUrl": "https://i.ytimg.com/vi/mr_Q5q1ZLTo/maxresdefault.jpg"
+  },
+  "Tỏi tây xào thịt bò": {
+    "file": "toi-tay-xao-thit-bo.jpg",
+    "source": "https://hapula.com/thit-bo-xao-can-tay-toi-tay-mon-an-bo-mau-am-da-day",
+    "query": "tỏi tây xào thịt bò",
+    "provider": "BingImages",
+    "imageUrl": "https://hapula.com/wp-content/uploads/2025/03/thit-bo-xao-can-tay-toi-tay.jpg"
+  },
+  "Trứng chiên tía tô": {
+    "file": "trung-chien-tia-to.jpg",
+    "source": "https://handmadev.com/p/cach-lam-mon-trung-tia-to-chien-gion-vang-uom-nguyen-lieu-don-gian-gom-trung-ga-va-la-tia-to-tuoi",
+    "query": "trứng chiên tía tô",
+    "provider": "BingImages",
+    "imageUrl": "https://img.handmadev.com/photos/2026/04/cach-lam-mon-trung-tia-to-chien-gion-vang-uom-nguyen-lieu-don-gian-gom-trung-ga-va-la-tia-to-tuoi-1.jpg"
+  },
+  "Vịt xào rau răm": {
+    "file": "vit-xao-rau-ram.jpg",
+    "source": "https://www.bluestone.com.vn/blogs/vao-bep/thit-vit-xao-rau-ram",
+    "query": "vịt xào rau răm",
+    "provider": "BingImages",
+    "imageUrl": "https://file.hstatic.net/200000700229/article/thit-vit-xao-rau-ram-thumb_1112a963d8a64c898204dee27cec0d8c.jpg"
+  },
+  "Canh củ sen sườn": {
+    "file": "canh-cu-sen-suon.jpg",
+    "source": "https://monngonmoingay.com/canh-suon-cu-sen-a-ti-so/",
+    "query": "canh củ sen sườn",
+    "provider": "BingImages",
+    "imageUrl": "https://monngonmoingay.com/wp-content/uploads/2023/07/canh-suon-cu-sen-atiso.jpg"
+  },
+  "Bắp non xào tôm": {
+    "file": "bap-non-xao-tom.jpg",
+    "source": "https://bienhaiquan.com.vn/s/tom-xao-bap-non.html",
+    "query": "bắp non xào tôm",
+    "provider": "BingImages",
+    "imageUrl": "https://bienhaiquan.com.vn/files/upload/san-pham/tom-xao-bap-non.jpg"
+  },
+  "Nước ép cà rốt táo": {
+    "file": "nuoc-ep-ca-rot-tao.jpg",
+    "source": "https://fptshop.com.vn/tin-tuc/dien-may/nuoc-ep-tao-ca-rot-155322",
+    "query": "nước ép cà rốt và táo",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn2.fptshop.com.vn/unsafe/1920x0/filters:format(webp):quality(75)/nuoc_ep_tao_ca_rot_cover_7a5c9f4886.jpg"
+  },
+  "Salad trái cây": {
+    "file": "salad-trai-cay.jpg",
+    "source": "https://iamsalad.com/salad-trai-cay-va-nhung-cach-lam-tot-cho-suc-khoe-gia-dinh/",
+    "query": "salad trái cây",
+    "provider": "BingImages",
+    "imageUrl": "https://iamsalad.com/wp-content/uploads/2021/07/1-5-cach-lam-salad-trai-cay-tot-cho-suc-khoe-gia-dinh.jpg"
+  },
+  "Canh hẹ đậu phụ": {
+    "file": "canh-he-dau-phu.jpg",
+    "source": "https://mmbonappetit.com/canh-he-dau-phu/",
+    "query": "canh hẹ đậu phụ",
+    "provider": "BingImages",
+    "imageUrl": "https://i0.wp.com/mmbonappetit.com/wp-content/uploads/2022/11/IMG_9328-scaled.jpg?fit=2560%2C1920&ssl=1"
+  },
+  "Bò xào kinh giới": {
+    "file": "bo-xao-kinh-gioi.jpg",
+    "source": "https://thucphamchayhathanh.com/bo-xao-chay",
+    "query": "bò xào kinh giới",
+    "provider": "BingImages",
+    "imageUrl": "https://bizweb.dktcdn.net/100/516/685/products/bo-xao-1.jpg?v=1722491445210"
+  },
+  "Canh húng lủi thịt xay": {
+    "file": "canh-hung-lui-thit-xay.jpg",
+    "source": "https://cookpad.com/vn/cong-thuc/17306836-canh-thịt-xay-nấu-rau-ma",
+    "query": "canh thịt xay rau thơm",
+    "provider": "BingImages",
+    "imageUrl": "https://img-global.cpcdn.com/recipes/45c1e707f17871d2/680x482cq70/canh-thịt-xay-nấu-rau-ma-recipe-main-photo.jpg"
+  },
+  "Canh khoai môn thịt xay": {
+    "file": "canh-khoai-mon-thit-xay.jpg",
+    "source": "https://thitsachnhapkhau.net/cong-thuc-ngon-tuyet-lam-mon-canh-khoai-mo-thit-bam/",
+    "query": "canh khoai môn thịt xay",
+    "provider": "BingImages",
+    "imageUrl": "https://thitsachnhapkhau.net/wp-content/uploads/2022/06/thit-xay-canh-khoai-moo.jpg"
+  },
+  "Xà lách trộn dầu mè": {
+    "file": "xa-lach-tron-dau-me.jpg",
+    "source": "https://www.dienmayxanh.com/vao-bep/cach-lam-xa-lach-salad-tron-dau-giam-vo-cung-don-gian-tai-nha-10752",
+    "query": "salad xà lách dầu mè",
+    "provider": "BingImages",
+    "imageUrl": "https://cdn.tgdd.vn/2022/09/CookDishThumb/cach-lam-sot-me-rang-sieu-ngon-cho-mon-salad-thumb-620x620.jpg"
+  },
+  "Hàu nướng mỡ hành": {
+    "file": "hau-nuong-mo-hanh.jpg",
+    "source": "https://daohaisan.vn/blogs/mon-ngon/hau-nuong-mo-hanh",
+    "query": "hàu nướng mỡ hành",
+    "provider": "BingImages",
+    "imageUrl": "http://file.hstatic.net/1000030244/article/hau-nuong-mo-hanh-1_49c2ae0e81b140ceb53313ed55261a0a.jpg"
+  }
+}

@@ -133,3 +133,11 @@ Phạm vi: commit `e402016` (126 hoạt cảnh pixel, `CookingCoach`, kiểm th�
 - Kiểm thêm trên thiết bị các món tiêu biểu: Bánh xèo tôm thịt, Bún riêu cua, Cà ri gà, Sườn nướng sốt BBQ, Salad trái cây, Cà pháo muối chua; xác nhận hiển thị đủ nguyên liệu/đơn vị mới (`gói`, `ml`, `g`, `quả`, `hộp`, `cái`, `bó`, `bìa`) và mở được hướng dẫn nấu.
 - Ghi chú: `tsc` và Jest toàn bộ hiện lỗi ở `change-password` do thay đổi song song trong worktree; cần chạy lại sau khi thay đổi đó hoàn tất.
 - **UI-COMMON:** năm tab người dùng đã kiểm trên iPad mini và Pixel 7. Còn kiểm trực tiếp các màn quản trị đã căn lại, thao tác kéo thả lịch tuần sau thay đổi kích thước ô và bố cục web trong trình duyệt. TypeScript, 739 test Jest và export web đã đạt.
+
+## 20/12/2026 · Ảnh thật món/nguyên liệu và hoạt cảnh 128×128
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| PH-01 | Ảnh thật mọi món/nguyên liệu | Đăng nhập staging, mở danh sách Công thức mẫu, chi tiết món và Tủ lạnh/Thêm thực phẩm; đối chiếu một số món mới (Đậu phụ sốt cà chua, Cơm rang trứng, Bò xào kinh giới, Hàu nướng mỡ hành, Chè hạt sen nhãn…). | Ảnh thật 418×418 đúng món/nguyên liệu, không còn ô chữ cái hay ảnh minh họa thực vật/bao bì sai món; mỗi mục một ảnh. |
+| PH-02 | Hoạt cảnh nấu 128×128 | Mở Hướng dẫn nấu các món có cảnh cắt rau củ (Rau muống xào tỏi, Canh rau cải) và món xào/kho trên iPhone/iPad; phóng to ảnh chụp màn hình. | Hoạt cảnh 128×128 sắc nét, chi tiết 1px, không lệch khung; cảnh cắt vẫn khớp từng bước. |
+| PH-03 | Ảnh mới trên thiết bị thật | Kiểm màn Tủ lạnh, Gợi ý món, Công thức và Hướng dẫn nấu trên Android/iOS thật sau khi nạp staging. | Ảnh tải đủ, không vỡ tỉ lệ, không trùng nhầm món; tốc độ tải ổn định. |

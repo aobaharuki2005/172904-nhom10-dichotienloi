@@ -1092,3 +1092,14 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 
 - Dùng Stringers Mobile UI Design và bộ token hiện có cho các thành phần chung. Dùng ảnh bìa lớn khi công thức có ảnh. Công thức chưa có ảnh hiển thị dạng hàng ngắn, giữ thao tác mở, yêu thích và sao chép riêng.
 - Đã đi qua năm tab trên iPad mini và Pixel 7. Trên iPad đã mở và đóng sheet tạo danh sách, mở Công thức mẫu và tới lịch tuần. Chụp Trang chủ trên iPhone với cỡ chữ trợ năng và khôi phục cỡ chữ sau khi kiểm.
+
+### 20/12/2026 · Ảnh thật 278 mục, hoạt cảnh nấu 128×128 và dọn Docker local
+
+- Viết lại `scripts/fetch-demo-photos.ts` (Wikipedia vi → en → search) và bổ sung `scripts/fetch-web-photos.ts` (Bing Images, cookie phiên `cc=vn&setlang=vi`, chọn ứng viên theo token tiêu đề, tải ảnh gốc, `sips` về JPEG 418×418, ghi `photos.json` sau mỗi lô).
+- Chạy tìm ảnh web: thêm 166 ảnh đầu, sửa 31 ảnh chưa đạt và tinh chỉnh thêm các mục còn lại; manifest cuối có 278 mục / 278 tệp JPEG (9 ImageGen cũ, 87 Wikipedia, 181 Bing, 1 Wikimedia Commons). Toàn bộ 128 công thức và 150 thực phẩm đều có ảnh; không còn tên nào thiếu.
+- Rà contact sheet (`/tmp/photo-sheet-1..12.png` và `/tmp/fix-sheet-*.png`): thay ảnh minh họa thực vật/bao bì/sai món của Wikipedia bằng ảnh món thật; các mục còn lại đã kiểm khớp tên. Một số ảnh còn chữ/banner hoặc bao bì sản phẩm nhưng vẫn là ảnh thật đúng mục (Bột gạo, Yến mạch, Cháo đậu gà, Bao bì Bánh tráng đã thay bằng ảnh Wikimedia Commons).
+- `photos.json` dùng làm nguồn duy nhất trong `seed-cooking-content.mjs`; thêm `DEMO_REFRESH_PHOTOS=1`. README mô tả hai script và nguồn Wikimedia Commons của Bánh tráng.
+- Kiểm mã: `npx tsc --noEmit` sạch; `npx jest src/__tests__/pixel-cooking.test.tsx` 8/8; `npx jest --silent` 88 suites / 739 tests đạt. Script kiểm `/tmp/check-scenes.ts`: 0 run tràn khung ở 800 frame hoạt cảnh chính và 72 frame cảnh cắt.
+- Docker: `cd backend && docker compose --profile app down` đã xóa các container local `dicho-dev-*` (app, postgres, s3, redis, mailpit). VM `dicho-stage` giữ 4 container rootless `dicho-stage-{postgres,redis,s3,mailpit}` phục vụ dữ liệu staging; app (`dicho-api`, `dicho-worker`, `dicho-traefik`) chạy bằng systemd/Nomad `raw_exec`, không nằm trong Docker.
+- Cập nhật README ghi chú `fetch-web-photos.ts` và cờ `allowRaw` trong `web-queries.json`.
+- Nạp staging: lần đầu lỗi 429 ở `bun.jpg` do giới hạn 120 yêu cầu/phút và `GET /media/{id}` không thử lại; đã cho `attachImage`/`list` dùng `callRetry` (chờ tăng dần, thử lại 429/5xx), thêm `DEMO_SKIP_FOODS=1` để chạy tiếp phần công thức. Chạy lại: 150 ảnh nguyên liệu + toàn bộ công thức mẫu; kiểm DB staging: 128/128 công thức mẫu có `image_object_id`, 150/150 thực phẩm dùng chung có ảnh ready (151 target `food` gồm thực phẩm riêng `Rau cải`), 139 media `recipe` ready (gồm bản sao công thức người dùng), `/readyz` 200.

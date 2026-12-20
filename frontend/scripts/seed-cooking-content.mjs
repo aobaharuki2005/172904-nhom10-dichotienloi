@@ -7,13 +7,10 @@ import { call, login } from './interactive/lib.mjs';
 
 const templatePath = '/admin/recipe-templates';
 const replaceImages = new Set((process.env.DEMO_REPLACE_IMAGE_IDS ?? '').split(',').filter(Boolean));
-const shouldAttach = (id) => !id || replaceImages.has(id);
-const photos = new Map([
-  ['Rau muống', 'rau-muong'], ['Rau cải', 'rau-cai'], ['Cà chua', 'ca-chua'],
-  ['Trứng gà', 'trung-ga'], ['Thịt ba chỉ', 'thit-ba-chi'], ['Cà rốt', 'ca-rot'],
-  ['Rau muống xào', 'rau-muong-xao'], ['Canh rau cải', 'canh-rau-cai'],
-  ['Trứng xào cà chua', 'trung-xao-ca-chua'],
-]);
+const refreshPhotos = process.env.DEMO_REFRESH_PHOTOS === '1';
+const shouldAttach = (id) => refreshPhotos || !id || replaceImages.has(id);
+const photoManifest = JSON.parse(await readFile(new URL('./demo-food-images/photos.json', import.meta.url), 'utf8'));
+const photos = new Map(Object.entries(photoManifest).map(([name, meta]) => [name, meta.file]));
 const recipes = [
   ['Rau muống xào', 'dinner', 12, [['Rau muống', 1, 'bó']], [
     'Rửa rau muống và để ráo.', 'Cắt rau muống thành khúc.', 'Xào rau muống trên lửa lớn đến khi vừa chín.']],
@@ -301,7 +298,7 @@ async function list(path, query = {}) {
   const items = [];
   let cursor;
   do {
-    const res = await call('GET', path, { query: { ...query, limit: '100', ...(cursor ? { cursor } : {}) } });
+    const res = await callRetry('GET', path, { query: { ...query, limit: '100', ...(cursor ? { cursor } : {}) } });
     if (res.status >= 300) throw new Error(`GET ${path}: ${res.status} ${JSON.stringify(res.json)}`);
     const page = res.json.data ?? {};
     items.push(...(Array.isArray(page) ? page : page.items ?? []));
@@ -311,20 +308,29 @@ async function list(path, query = {}) {
 }
 
 async function attachImage(purpose, target, file) {
-  const bytes = await readFile(new URL(`./demo-food-images/${file}.jpg`, import.meta.url));
+  const bytes = await readFile(new URL(`./demo-food-images/${file}`, import.meta.url));
   const key = stableKey('demo-food-image-v1:', purpose, target, bytes);
   const grant = await mustRetry('POST', '/media/upload-urls', {
     key, body: { purpose, targetId: target, contentType: 'image/jpeg', size: bytes.length },
   });
-  let download = await call('GET', `/media/${grant.objectId}`);
+  let download = await callRetry('GET', `/media/${grant.objectId}`);
   if (download.status !== 200) {
     const uploaded = await fetch(grant.uploadUrl, { method: 'PUT', headers: grant.headers, body: bytes });
     if (!uploaded.ok) throw new Error(`PUT ảnh ${file} HTTP ${uploaded.status}`);
     await mustRetry('POST', `/media/${grant.objectId}/complete`, { key: stableKey('complete:', grant.objectId) });
-    download = await call('GET', `/media/${grant.objectId}`);
+    download = await callRetry('GET', `/media/${grant.objectId}`);
   }
-  if (download.status !== 200) throw new Error(`Không mở được ảnh ${file}`);
-  const downloaded = await fetch(download.json.data.downloadUrl);
+  if (download.status !== 200) throw new Error(`Không mở được ảnh ${file} (HTTP ${download.status}: ${JSON.stringify(download.json)})`);
+  let downloaded;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      downloaded = await fetch(download.json.data.downloadUrl);
+      if (downloaded.ok || attempt >= 3) break;
+    } catch (err) {
+      if (attempt >= 3) throw err;
+    }
+    await sleep(1000 * 2 ** attempt);
+  }
   const data = new Uint8Array(await downloaded.arrayBuffer());
   if (!downloaded.ok || data[0] !== 0xff || data[1] !== 0xd8) throw new Error(`Ảnh ${file} chưa đọc được từ kho media`);
   return grant.objectId;
@@ -332,17 +338,19 @@ async function attachImage(purpose, target, file) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Gọi API có thử lại khi gặp giới hạn tần suất hoặc lỗi máy chủ tạm thời. */
-async function mustRetry(method, p, opts) {
+/** Gọi API, chờ tăng dần rồi thử lại khi bị giới hạn tần suất hoặc lỗi máy chủ tạm thời. */
+async function callRetry(method, p, opts) {
   for (let attempt = 0; ; attempt++) {
     const r = await call(method, p, opts);
-    if (r.status < 300) return r.json.data;
-    if ((r.status === 429 || r.status >= 500) && attempt < 8) {
-      await sleep(Math.min(15000, 1000 * 2 ** attempt));
-      continue;
-    }
-    throw new Error(`${method} ${p}: ${r.status} ${JSON.stringify(r.json)}`);
+    if ((r.status !== 429 && r.status < 500) || attempt >= 12) return r;
+    await sleep(Math.min(15000, 1500 * 2 ** attempt));
   }
+}
+
+async function mustRetry(method, p, opts) {
+  const r = await callRetry(method, p, opts);
+  if (r.status < 300) return r.json.data;
+  throw new Error(`${method} ${p}: ${r.status} ${JSON.stringify(r.json)}`);
 }
 
 function recipeInput(recipe, name, imageObjectId) {
@@ -384,6 +392,7 @@ for (const [name, unit] of foodHints) {
   console.log(`Thực phẩm mẫu ${name}`);
 }
 for (const [name, file] of photos) {
+  if (process.env.DEMO_SKIP_FOODS === '1') break;
   const food = foods.get(name);
   if (food) console.log(`Ảnh nguyên liệu ${name} · ${await attachImage('food', food.id, file)}`);
 }
