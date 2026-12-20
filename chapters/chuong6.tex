@@ -47,8 +47,8 @@ Công cụ & Jest 30, React Native Testing Library 14, \texttt{tsc}, \texttt{go 
 \hline
 \hd{Hạng mục} & \hd{Kết quả} & \hd{Thời điểm}\\ \hline
 Kiểm tra kiểu TypeScript & Đạt, \texttt{tsc --noEmit} & 20/12/2026\\ \hline
-Jest ứng dụng & 88 bộ kiểm thử, 739 ca, tất cả đạt & 20/12/2026\\ \hline
-Backend Go & 886 ca đạt, 0 lỗi, 0 bỏ qua. Bao phủ gộp 85,05\% qua \texttt{make integration} & 20/12/2026\\ \hline
+Jest ứng dụng & 88 bộ kiểm thử, 743 ca, tất cả đạt & 20/12/2026\\ \hline
+Backend Go & 889 ca đạt, 0 lỗi, 0 bỏ qua. Bao phủ gộp 85,11\% qua \texttt{make integration} & 20/12/2026\\ \hline
 Đo tải backend & 1\,500 yêu cầu GET trong 30 giây (50 yêu cầu/giây), 0 lỗi; p95 từ lúc lên lịch tới hết thân phản hồi: tủ lạnh 4,3 ms, công thức 12,2 ms, gợi ý món 35,6 ms, gợi ý tên 7,6 ms (500 công thức, 200 lô mỗi không gian) & 14/11/2026\\ \hline
 Fuzz backend & 5 chiến dịch $\times$ 15 giây, tổng hơn 3,2 triệu lần chạy, không phát hiện vi phạm bất biến & 13/11/2026\\ \hline
 Gợi ý món với Gemini & 3 khẩu phần qua giao diện iOS simulator. Hai khẩu phần qua API staging: trả ba món, mở công thức đầu có bốn bước & 17 và 20/12/2026\\ \hline
@@ -195,7 +195,7 @@ NFR16 & Một phần & Test truy cập chéo không gian ở backend; ứng dụ
 NFR17 & Đạt & Giới hạn tần suất và khóa tạm có test tích hợp; ứng dụng hiện \msg{MSG30} theo Jest\\ \hline
 NFR18 & Đạt & Ẩn danh, giải tán nhóm có test backend; xóa tài khoản trên máy (K1-08)\\ \hline
 NFR19 & Một phần & Chạy đủ trên Android 8.1 thật; iOS simulator (iPhone, iPad) chạy một số luồng (17--18/12/2026); iPhone 11 thật mở được ứng dụng nhưng chưa chạy từng luồng; đẩy chưa bật\\ \hline
-NFR20 & Đạt & Bao phủ gộp backend 85,05\% (cổng $\ge 85$\%); đổi tham số qua D09 có hiệu lực không cần triển khai lại (K7-15)\\ \hline
+NFR20 & Đạt & Bao phủ gộp backend 85,11\% (cổng $\ge 85$\%); đổi tham số qua D09 có hiệu lực không cần triển khai lại (K7-15)\\ \hline
 NFR21 & Đạt & Kiểm thử hợp đồng so khớp phản hồi HTTP thật với OpenAPI; kiểu ứng dụng sinh từ cùng tệp\\ \hline
 NFR22 & Một phần & PostgreSQL, S3, SMTP thật đạt; thư thật qua Mailjet đạt với Yahoo; FCM chưa\\ \hline
 \end{longtable}

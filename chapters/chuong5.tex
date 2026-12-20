@@ -81,11 +81,11 @@ frontend/
     |   `-- admin/            trang Quản trị riêng (UC23-UC25), gồm audit-logs; không có thanh tab
     |-- api/                  ApiClient, ApiError, session, jwt, ids, schema.d.ts (sinh tự động)
     |-- state/                space.ts, toast.ts (Zustand)
-    |-- theme/                colors.ts, typography.ts
+    |-- theme/                colors.ts, contentLayout.ts, typography.ts
     |-- components/           28 thành phần giao diện dùng chung (có AccountPolicyLinks)
-    |-- features/             account, admin, auth, catalog, cooking, fridge, groups, home,
-    |                         plan, recipes, reports, search, shared, shopping
-    `-- __tests__/            86 tệp kiểm thử Jest (thêm 2 tệp trong src/api/__tests__)
+    |-- features/             account, admin, auth, catalog, cooking, food-icons, fridge,
+    |                         groups, home, plan, recipes, reports, search, shared, shopping
+    `-- __tests__/            87 tệp kiểm thử Jest (thêm 2 tệp trong src/api/__tests__)
 \end{Verbatim}
 }
 
@@ -93,10 +93,10 @@ Quy ước đặt tên và ranh giới:
 \begin{itemize}
   \item Mã trong \texttt{src/app} chỉ là màn hình và bố cục; mọi mã khác đặt ngoài thư mục này, vì Expo Router coi mọi tệp trong đó là một route.
   \item Dùng bí danh \texttt{@/} cho đường dẫn tuyệt đối từ \texttt{src/}, tránh chuỗi \texttt{../../..}.
-  \item \texttt{schema.d.ts} (khoảng 8\,740 dòng) được sinh từ OpenAPI, không sửa tay; kiểu nghiệp vụ lấy bằng \texttt{Schemas['Tên']}.
+  \item \texttt{schema.d.ts} (8\,839 dòng) được sinh từ OpenAPI, không sửa tay; kiểu nghiệp vụ lấy bằng \texttt{Schemas['Tên']}.
   \item Chữ thông báo lấy nguyên văn Phụ lục~\ref{pl:thong-diep}; câu không có mã MSG là chữ giao diện giữ như hi-fi.
 \end{itemize}
-Tổng quy mô theo đếm tĩnh ngày 20/12/2026: khoảng 21\,000 dòng mã ứng dụng (không kể kiểu sinh tự động và kiểm thử) và khoảng 9\,300 dòng mã kiểm thử.
+Tổng quy mô theo đếm tĩnh ngày 20/12/2026: 28\,349 dòng mã ứng dụng (không kể kiểu sinh tự động và kiểm thử) và 9\,933 dòng mã kiểm thử.
 
 \section{Thiết kế chi tiết các gói}\label{sec:thiet-ke-goi}
 
@@ -113,25 +113,26 @@ Hình~\ref{fig:c5-goi} cho thấy quan hệ phụ thuộc giữa các gói. Bả
 \multicolumn{4}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
 \hd{Gói} & \hd{Trách nhiệm} & \hd{Tệp / dòng} & \hd{Use case}\\ \hline
 \endhead
-\texttt{app} & Màn hình, bố cục, bảo vệ lối vào theo vai trò (\texttt{routeAccess}) & 56 / 8\,409 & Toàn bộ\\ \hline
-\texttt{api} & Client HTTP, lỗi, phiên, đọc vai trò từ token, sinh mã lũy đẳng & 6 / 386 & Toàn bộ\\ \hline
+\texttt{app} & Màn hình, bố cục, bảo vệ lối vào theo vai trò (\texttt{routeAccess}) & 56 / 8\,495 & Toàn bộ\\ \hline
+\texttt{api} & Client HTTP, lỗi, phiên, đọc vai trò từ token, sinh mã lũy đẳng & 6 / 395 & Toàn bộ\\ \hline
 \texttt{state} & Không gian đang chọn, toast & 2 / 35 & Toàn bộ\\ \hline
-\texttt{theme} & Màu và kiểu chữ theo Figma & 2 / 26 & Toàn bộ\\ \hline
-\texttt{components} & Button, Field, BottomSheet, Dialog, StatusChip, Banner, Stepper, TabBar, OtpInput, Icon, AccountPolicyLinks\dots & 28 / 1\,185 & Toàn bộ\\ \hline
-\texttt{features/auth} & Đăng nhập, đăng ký, OTP, mật khẩu, đăng xuất, bảng quyền vào màn & 6 / 417 & \uc{UC01}--\uc{UC03}\\ \hline
+\texttt{theme} & Màu, kiểu chữ và bố cục nội dung theo Figma & 3 / 59 & Toàn bộ\\ \hline
+\texttt{components} & Button, Field, BottomSheet, Dialog, StatusChip, Banner, Stepper, TabBar, OtpInput, Icon, AccountPolicyLinks\dots & 28 / 1\,242 & Toàn bộ\\ \hline
+\texttt{features/auth} & Đăng nhập, đăng ký, OTP, mật khẩu, đăng xuất, bảng quyền vào màn & 6 / 420 & \uc{UC01}--\uc{UC03}\\ \hline
 \texttt{features/account} & Hồ sơ, thiết lập nhắc nhở, hộp thư, ảnh, đăng ký thiết bị đẩy & 4 / 177 & \uc{UC04}, \uc{UC14}\\ \hline
 \texttt{features/groups} & Nhóm, thành viên, mã mời, chuyển quyền, rời nhóm & 2 / 188 & \uc{UC05}--\uc{UC07}\\ \hline
-\texttt{features/home} & Trang chủ, bộ chọn không gian, menu tài khoản, nhớ không gian gần nhất & 7 / 385 & \uc{UC02}, \uc{UC04}\\ \hline
-\texttt{features/catalog} & Danh mục thực phẩm, đơn vị, loại dùng chung (nạp một lần, dùng lại) & 2 / 79 & \uc{UC11}, \uc{UC23}\\ \hline
-\texttt{features/\allowbreak shopping} & Danh sách, mặt hàng, phân công, đánh dấu đã mua, lịch sử & 9 / 967 & \uc{UC08}, \uc{UC09}\\ \hline
-\texttt{features/fridge} & Tủ lạnh, lô, nhập vào tủ, điều chỉnh lô, trạng thái hạn dùng & 11 / 1\,662 & \uc{UC11}--\uc{UC14}\\ \hline
-\texttt{features/recipes} & Công thức, đối chiếu nguyên liệu, bổ sung phần thiếu & 5 / 692 & \uc{UC10}, \uc{UC15}, \uc{UC16}\\ \hline
-\texttt{features/plan} & Lịch bữa ăn, gợi ý món, xác nhận đã nấu, gợi ý AI & 15 / 2\,075 & \uc{UC10}, \uc{UC17}--\uc{UC19}\\ \hline
-\texttt{features/cooking} & Hướng dẫn nấu bằng hình (\texttt{CookingCoach}): dựng kịch bản và hoạt cảnh pixel từ các bước công thức, chạy hoàn toàn trên máy & 8 / 1\,998 & \uc{UC16}, \uc{UC18}, \uc{UC19} (ngoài 25 UC)\\ \hline
+\texttt{features/home} & Trang chủ, bộ chọn không gian, menu tài khoản, nhớ không gian gần nhất & 8 / 456 & \uc{UC02}, \uc{UC04}\\ \hline
+\texttt{features/catalog} & Danh mục thực phẩm, đơn vị, loại dùng chung (nạp một lần, dùng lại) & 3 / 148 & \uc{UC11}, \uc{UC23}\\ \hline
+\texttt{features/\allowbreak shopping} & Danh sách, mặt hàng, phân công, đánh dấu đã mua, lịch sử & 9 / 987 & \uc{UC08}, \uc{UC09}\\ \hline
+\texttt{features/fridge} & Tủ lạnh, lô, nhập vào tủ, điều chỉnh lô, trạng thái hạn dùng & 11 / 1\,663 & \uc{UC11}--\uc{UC14}\\ \hline
+\texttt{features/recipes} & Công thức, đối chiếu nguyên liệu, bổ sung phần thiếu & 5 / 728 & \uc{UC10}, \uc{UC15}, \uc{UC16}\\ \hline
+\texttt{features/plan} & Lịch bữa ăn, gợi ý món, xác nhận đã nấu, gợi ý AI & 15 / 2\,225 & \uc{UC10}, \uc{UC17}--\uc{UC19}\\ \hline
+\texttt{features/cooking} & Hướng dẫn nấu bằng hình (\texttt{CookingCoach}): dựng kịch bản và hoạt cảnh pixel từ các bước công thức, chạy hoàn toàn trên máy & 8 / 5\,069 & \uc{UC16}, \uc{UC18}, \uc{UC19} (ngoài 25 UC)\\ \hline
+\texttt{features/food-icons} & Thư viện ảnh pixel-art 205 nguyên liệu, tra theo tên có dấu, không dấu và tên ghép; ảnh dự phòng khi chưa có mẫu & 16 / 3\,674 & \uc{UC11}, \uc{UC12}, \uc{UC23}\\ \hline
 \texttt{features/reports} & Thống kê, biểu đồ, xuất và chia sẻ báo cáo & 7 / 939 & \uc{UC21}, \uc{UC22}\\ \hline
-\texttt{features/search} & Tìm kiếm toàn cục, bộ lọc, gom nhóm kết quả & 4 / 281 & \uc{UC20}\\ \hline
-\texttt{features/admin} & Người dùng, cấu hình, danh mục dùng chung, công thức mẫu, nhật ký & 12 / 1\,026 & \uc{UC23}--\uc{UC25}\\ \hline
-\texttt{features/shared} & Định dạng ngày, số, tiền; chữ thông báo dùng chung; phân loại lỗi; làm mới khi focus & 3 / 135 & Toàn bộ\\ \hline
+\texttt{features/search} & Tìm kiếm toàn cục, bộ lọc, gom nhóm kết quả & 4 / 276 & \uc{UC20}\\ \hline
+\texttt{features/admin} & Người dùng, cấu hình, danh mục dùng chung, công thức mẫu, nhật ký & 12 / 1\,029 & \uc{UC23}--\uc{UC25}\\ \hline
+\texttt{features/shared} & Định dạng ngày, số, tiền; chữ thông báo dùng chung; phân loại lỗi; làm mới khi focus & 4 / 144 & Toàn bộ\\ \hline
 \end{longtable}
 }
 

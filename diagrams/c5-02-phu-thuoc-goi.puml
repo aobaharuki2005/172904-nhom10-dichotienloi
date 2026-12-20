@@ -21,6 +21,8 @@ package "src/features" as FEAT {
   [shopping] as shopping
   [fridge] as fridge
   [recipes] as recipes
+  [cooking] as cooking
+  [food-icons] as foodicons
   [plan] as plan
   [reports] as reports
   [search] as search
@@ -38,7 +40,7 @@ package "src/api" as API {
   [ApiClient, ApiError,\nsession, jwt, ids] as CL
 }
 package "src/theme" as THEME {
-  [colors, typography] as TH
+  [colors, typography,\ncontentLayout] as TH
 }
 
 ROOT --> auth
@@ -46,10 +48,13 @@ UAPP --> FEAT
 AAPP --> admin
 UAPP --> UI
 AAPP --> UI
+UAPP --> foodicons
 FEAT --> UI
 FEAT --> CL
 FEAT --> ST
 FEAT --> shared
+fridge --> foodicons
+catalog --> foodicons
 UI --> TH
 UI --> account : MediaImage, Avatar
 CL --> ST : hết phiên,\nthông báo ghi đè
