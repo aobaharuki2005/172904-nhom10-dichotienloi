@@ -4,7 +4,7 @@ Claude Code cập nhật bảng này sau mỗi bước (trong cùng commit của
 
 | Bước | Trạng thái | Commit | Test đã chạy (lệnh, kết quả) | Ghi chú / lệch so với PLAN |
 |---|---|---|---|---|
-| R00 | | | | Người dùng thực hiện |
+| R00 | DONE | `8933ecb` | `measure.sh before`: unit 295 đạt; integration 862 đạt, 0 trượt, 0 bỏ qua (có `-race`) | Claude thực hiện theo `refactor-all.md`; xem "Môi trường chạy" |
 | R01 | | | | |
 | R02 | | | | |
 | R03 | | | | |
@@ -24,6 +24,29 @@ Trạng thái: `TODO` · `DOING` · `DONE` (test đạt, đã commit) · `SKIPPE
 
 <!-- Ghi các lựa chọn khác PLAN và lý do -->
 
+### Môi trường chạy
+
+- Máy Windows chưa có Go và WSL Ubuntu. Mọi lệnh chạy trong container Linux (Go 1.26.11, gcc, pdftotext, plantuml) trên Docker Desktop; code là bản clone riêng dùng xuống dòng LF.
+- `check-env.sh` báo ❌ ở đúng một dòng: `claude` không có trong container. Claude Code điều khiển container từ bên ngoài, nên việc build, test và đo không bị ảnh hưởng. Các dòng bắt buộc khác đạt.
+- Lần đo "trước" đầu tiên trượt 1 test: `TestRedisRateLimitSharesAtomicQuotaAcrossInstances` (`degraded=true`). Nguyên nhân là cầu nối mạng `socat` quá chậm so với giới hạn 150 ms của limiter. Đã nối thẳng bằng `TEST_REDIS_URL` và `TEST_DATABASE_URL` (bộ test hỗ trợ sẵn), chạy riêng test này 10/10 lần đạt, rồi đo lại toàn bộ. Không sửa code để test đạt.
+- Postgres của container test tắt `fsync`, `synchronous_commit`, `full_page_writes` để chạy nhanh hơn, ở lần đo "trước" chính thức và mọi lần chạy sau đó.
+
+### Rà soát PLAN
+
+Đã đối chiếu S-01…S-15 với code: các smell đều đúng vị trí. Không có vấn đề chặn. Điều chỉnh nhỏ khi thực hiện:
+
+1. **Phạm vi A giữ đúng UC11, UC13 và `Consume`.** `getLot` chuyển theo vì nằm trong `http.go` và dùng chung `Movement`. Xem/lọc/tìm lô của UC12 (`listLots`, `summarizeLots`, `SearchLotsPage`) giữ nguyên, nên tiêu chí "không còn hàm lô nào trộn HTTP + SQL" của R06 chỉ áp dụng cho phần trong phạm vi.
+2. **Repository tách theo vai trò** (ISP): `lotRepository`, `stockRepository`, `movementRepository`, `lotDefaults` ở inventory; `groupRepository`, `memberRepository`, `inviteRepository` ở accounts. Một interface duy nhất sẽ có hơn 20 method.
+3. **`lotState` giữ lại** vì có quy tắc thật: chỉ lô `active` mới bỏ được; lô `consumed`/`discarded` mở lại được khi sửa lượng còn lại. CSDL cũng có ràng buộc `(lifecycle='active') = (remaining_qty>0)`.
+4. **Bốn câu `INSERT INTO pantry.stock_movements`** gộp thành một. Cột trước đây bỏ trống nay ghi đúng giá trị mặc định (`reason=''`, `actor_id`/`meal_id` NULL), nên dữ liệu lưu không đổi.
+5. **`CreateLot` đọc lại lô** bằng cùng câu SELECT với `getLot` (thêm `deleted_at IS NULL`). Lô vừa tạo luôn thỏa điều kiện này.
+6. `date`, `expiry`, `reminderDays`, `member`, `version` vẫn còn ở `Service` dưới dạng hàm ủy quyền, vì shopping và UC12 (ngoài phạm vi) đang gọi.
+7. `accounts.Service.InviteBaseURL` và `ValidateMedia` được gán sau `New`, nên `groupService` đọc trễ qua interface `groupSettings`.
+
 ## Đề xuất ngoài phạm vi
 
 <!-- Những chỗ thấy nên refactor nhưng không làm trong đợt này -->
+
+- UC12 (`pagination.go: listLots`, `pantry_summary.go: summarizeLots`): handler vẫn trộn HTTP và SQL; nên tách như phạm vi A.
+- Shopping (`http.go`, `shopping.go`) và phần còn lại của `accounts.Service` (auth, OTP, danh mục, quản trị) có cùng smell S-01, S-02, S-09.
+- `overwrittenFields` và hàm đọc `If-Match` bị lặp giữa inventory và accounts; nên đưa về `platform`.
