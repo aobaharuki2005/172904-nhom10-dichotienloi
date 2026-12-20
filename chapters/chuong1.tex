@@ -3,26 +3,24 @@
 % =====================================================================
 \chapter{KHẢO SÁT BÀI TOÁN}\label{chap:khao-sat}
 
-Chương này khảo sát bài toán “Đi chợ tiện lợi” qua hai nội dung. Trước hết, chương trình bày bối cảnh, thực trạng quản lý mua sắm và bảo quản thực phẩm theo phương thức thủ công, đồng thời đánh giá các giải pháp hiện có để nhận diện nhu cầu chưa được đáp ứng. Tiếp đó, bài toán được phân rã thành các nhóm nghiệp vụ; đầu vào, quy trình xử lý và đầu ra của từng nghiệp vụ con được phân tích để xây dựng mô hình khái niệm và các quy tắc nghiệp vụ, làm cơ sở cho phần đặc tả yêu cầu tại Chương~\ref{chap:dac-ta}.
+Chương này khảo sát quy trình mua sắm, bảo quản và sử dụng thực phẩm, đối chiếu các giải pháp hiện có và xác định quy tắc làm cơ sở đặc tả tại Chương~\ref{chap:dac-ta}.
 
 % ---------------------------------------------------------------------
 \section{Mô tả yêu cầu bài toán}\label{sec:mo-ta-yeu-cau}
 
 \subsection{Bối cảnh và thực trạng quy trình thủ công}\label{ssec:thuc-trang}
 
-Trong mỗi gia đình, việc lập danh sách mua sắm, đi chợ hoặc siêu thị, bảo quản thực phẩm, lên thực đơn và nấu ăn diễn ra thường xuyên. Tuy nhiên, nhiều gia đình vẫn quản lý các công việc này theo cách thủ công: người nội trợ ghi nhớ hoặc ghi chú riêng những mặt hàng cần mua, kiểm tra tủ lạnh rồi chọn món dựa trên thói quen. Khi nhiều thành viên cùng tham gia mua sắm, họ thường trao đổi qua lời nhắc trực tiếp, nhóm trò chuyện hoặc giấy ghi chú dán trên tủ lạnh.
+Các gia đình thường ghi nhu cầu mua sắm qua giấy, tin nhắn hoặc lời nhắc rồi kiểm tra tủ lạnh thủ công trước khi chọn món.
 
-Quy trình này được mô hình hóa ở Hình~\ref{fig:quy-trinh-thu-cong} và có ba điểm nghẽn chính. Thứ nhất, nhu cầu mua sắm đến từ nhiều kênh nhưng chưa được tập hợp vào một danh sách chung, khiến người đi chợ phải tự tổng hợp và có thể bỏ sót mặt hàng. Thứ hai, các thành viên không nắm được những mặt hàng người khác đã mua, dẫn đến thiếu hàng hoặc mua trùng. Thứ ba, thực phẩm được cất trữ mà không ghi nhận hạn sử dụng, còn thực đơn không dựa trên lượng thực phẩm sẵn có; vì vậy, một số thực phẩm có thể bị bỏ quên và hư hỏng.
+Sơ đồ \path{c1-01-quy-trinh-thu-cong.puml} cho thấy ba điểm nghẽn: nhu cầu phân tán, người mua thiếu thông tin về tiến độ, và hạn dùng không được theo dõi khi lập thực đơn.
 
-\diagram[0.86\textwidth]{c1-01-quy-trinh-thu-cong}{Quy trình đi chợ và sử dụng thực phẩm theo cách thủ công}{fig:quy-trinh-thu-cong}
+Ví dụ, hai người có thể cùng mua trứng vì chưa biết kết quả của nhau, trong khi lô trứng cũ vẫn còn trong tủ.
 
-Xét một tình huống minh họa trong gia đình có nhiều người cùng chuẩn bị bữa tối. Một thành viên nhắn cần mua trứng và rau, trong khi người khác đã mua trứng trên đường về nhưng chưa kịp báo lại. Người đang ở chợ chỉ nhìn thấy tin nhắn ban đầu nên tiếp tục mua cùng mặt hàng. Đến lúc nấu ăn, gia đình mới phát hiện lượng trứng còn từ lần mua trước chưa được dùng hết. Vấn đề xuất hiện ở cả ba thời điểm: lúc tổng hợp nhu cầu, lúc xác nhận kết quả mua và lúc kiểm tra thực phẩm trong nhà.
-
-Khi kế hoạch thay đổi, cách quản lý thủ công càng khó theo dõi. Một bữa ăn bị hủy hoặc có ít người ăn hơn làm nhu cầu nguyên liệu giảm, nhưng danh sách mua sắm có thể vẫn giữ số lượng cũ. Sau khi nấu, phần nguyên liệu còn lại thường không được ghi nhận nên người lập thực đơn cho ngày tiếp theo phải kiểm tra lại từ đầu. Nếu thực phẩm bị bỏ đi, gia đình cũng khó biết nguyên nhân là mua quá nhiều, thay đổi lịch ăn hay quên sử dụng. Do đó, bài toán cần theo dõi cả nhu cầu dự kiến, lượng mua thực tế và lượng đã dùng, đồng thời làm rõ trách nhiệm cập nhật của các thành viên.
+Khi đổi lịch hoặc khẩu phần, nhu cầu thay đổi theo. Hệ thống cần ghi nhận lượng dự kiến, lượng thực mua và lượng đã dùng, đồng thời xác định người cập nhật.
 
 \subsection{Khảo sát một số giải pháp hiện có}\label{ssec:giai-phap-hien-co}
 
-Trước khi xác định yêu cầu, nhóm khảo sát các cách thức và ứng dụng hỗ trợ mua sắm, quản lý thực phẩm. Các giải pháp được chia thành năm nhóm theo chức năng chính và đánh giá trong Bảng~\ref{tab:giai-phap-hien-co}. Đánh giá phản ánh kết quả khảo sát tại thời điểm thực hiện đề tài, xét theo nhu cầu của bài toán; tính năng của các sản phẩm thương mại có thể thay đổi theo phiên bản.
+Bảng~\ref{tab:giai-phap-hien-co} so sánh năm nhóm giải pháp theo chức năng và mức độ phù hợp tại thời điểm khảo sát.
 
 {\small
 \begin{longtable}{|L{3.0cm}|L{3.4cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-3.0cm-3.4cm-4.6cm\relax}|L{4.6cm}|}
@@ -41,7 +39,7 @@ Nhóm ứng dụng theo dõi hạn sử dụng thực phẩm & Lưu tồn kho, n
 \end{longtable}
 }
 
-Trong phạm vi khảo sát, các giải pháp hiện có chủ yếu đáp ứng từng khâu riêng lẻ. Nhóm chưa ghi nhận giải pháp phổ biến nào kết nối danh sách mua sắm, tủ lạnh và kế hoạch bữa ăn, đồng thời hỗ trợ phân vai trong gia đình và phù hợp với thói quen mua thực phẩm theo lạng, bó, mớ hoặc chuẩn bị ba bữa mỗi ngày. Khoảng trống này là cơ sở định hướng ứng dụng “Đi chợ tiện lợi”: liên kết dữ liệu giữa các khâu để thông tin được cập nhật và tái sử dụng xuyên suốt quá trình mua sắm, bảo quản và chế biến thực phẩm.
+Các giải pháp khảo sát tập trung từng khâu. Đề tài kết nối danh sách mua, tủ lạnh và lịch ăn, hỗ trợ phân vai gia đình và đơn vị quen dùng như lạng, bó, mớ.
 
 \subsection{Yêu cầu giải quyết vấn đề}\label{ssec:yeu-cau-giai-quyet}
 
@@ -75,7 +73,7 @@ MT06 & Bảo đảm hoạt động trên cả hai nền tảng di động phổ 
 \end{longtable}
 }
 
-Phạm vi đề tài được trình bày trong Bảng~\ref{tab:pham-vi}. Việc xác định rõ các nội dung ngoài phạm vi giúp tập trung nguồn lực vào những nghiệp vụ cốt lõi trong thời gian thực hiện bài tập lớn.
+Bảng~\ref{tab:pham-vi} xác định phạm vi triển khai.
 
 {\small
 \begin{longtable}{|L{0.5\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth\relax}|L{0.5\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth\relax}|}
@@ -101,7 +99,7 @@ Các chức năng ngoài nghiệp vụ ưu tiên, cài đặt ở mức tối gi
 
 \subsection{Các chức năng và mối liên hệ nghiệp vụ}\label{ssec:chuc-nang}
 
-Ứng dụng gồm tám phân hệ, được trình bày trong sơ đồ phân rã chức năng ở Hình~\ref{fig:phan-ra-chuc-nang}: tài khoản và nhóm gia đình, danh sách mua sắm, kế hoạch bữa ăn, thực phẩm trong tủ lạnh, công thức nấu ăn, tìm kiếm và phân loại thực phẩm, thống kê báo cáo, quản trị hệ thống. Phân hệ tài khoản và nhóm gia đình cung cấp nền tảng chia sẻ dữ liệu và phân quyền cho các phân hệ còn lại.
+Hình~\ref{fig:phan-ra-chuc-nang} trình bày tám phân hệ của ứng dụng.
 
 % Sơ đồ phân rã chức năng rộng 8 nhánh nên đặt trên trang khổ ngang
 \begin{figure}[H]
@@ -110,7 +108,7 @@ Các chức năng ngoài nghiệp vụ ưu tiên, cài đặt ở mức tối gi
   \caption{Sơ đồ phân rã chức năng của ứng dụng}\label{fig:phan-ra-chuc-nang}
 \end{figure}
 
-Các chức năng trong Bảng~\ref{tab:chuc-nang-mo-rong} hỗ trợ phối hợp thành viên và liên kết các khâu của quy trình. Mặt hàng đã mua được chuyển vào tủ lạnh cùng thông tin số lượng và hạn dùng gợi ý; nguyên liệu được trừ khỏi tồn kho khi người dùng xác nhận đã nấu; phần nguyên liệu còn thiếu được đưa vào danh sách mua sắm khi lập kế hoạch bữa ăn. Người dùng có thể bắt đầu từ danh sách cần mua hoặc từ món định nấu, nhưng các bước tiếp theo đều sử dụng chung dữ liệu thực phẩm và không gian gia đình.
+Bảng~\ref{tab:chuc-nang-mo-rong} tổng hợp các chức năng liên kết nghiệp vụ và phối hợp thành viên.
 
 {\small
 \begin{longtable}{|C{1.1cm}|L{3.7cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-1.1cm-3.7cm-2.1cm\relax}|C{2.1cm}|}
@@ -143,17 +141,13 @@ Hình~\ref{fig:chu-trinh} minh họa chu trình nghiệp vụ của hệ thống
 % ---------------------------------------------------------------------
 \section{Xác định thông tin cơ bản cho nghiệp vụ của bài toán}\label{sec:thong-tin-nghiep-vu}
 
-Phần này phân tích bài toán ở mức nghiệp vụ, độc lập với giải pháp công nghệ. Sơ đồ ngữ cảnh được dùng để xác định ranh giới hệ thống và các bên tương tác. Tiếp đó, bài toán được chia thành tám nhóm nghiệp vụ; các nghiệp vụ con trong từng nhóm được phân tích theo mô hình Đầu vào – Xử lý – Đầu ra (Input – Process – Output, IPO). Cuối cùng, các khái niệm và ràng buộc nghiệp vụ được tổng hợp thành mô hình khái niệm và bảng quy tắc nghiệp vụ.
+Phần này xác định đầu vào, xử lý và đầu ra của từng nghiệp vụ.
 
 \subsection{Ngữ cảnh hệ thống và các nhóm nghiệp vụ}\label{ssec:ngu-canh}
 
-Hình~\ref{fig:ngu-canh} xác định ranh giới hệ thống “Đi chợ tiện lợi”, gồm ứng dụng di động trên thiết bị người dùng và máy chủ lưu trữ dữ liệu tập trung. Các bên tương tác trực tiếp gồm khách chưa có tài khoản, người dùng, thành viên gia đình, trưởng nhóm và quản trị viên. Hệ thống sử dụng hai dịch vụ bên ngoài: dịch vụ thông báo đẩy và dịch vụ thư điện tử để gửi mã xác thực và thư khôi phục mật khẩu. Ngoài ra, bộ lập lịch kích hoạt tác vụ kiểm tra hạn sử dụng hằng ngày.
+Sơ đồ \path{c1-04-ngu-canh.puml} xác định ranh giới ứng dụng và máy chủ, năm vai trò người dùng, dịch vụ thông báo đẩy, thư điện tử và bộ lập lịch nhắc hạn.
 
-\diagram[0.95\textwidth]{c1-04-ngu-canh}{Sơ đồ ngữ cảnh của hệ thống}{fig:ngu-canh}
-
-Ở mức tổng quát, hệ thống tiếp nhận thông tin về người dùng, mặt hàng, thực phẩm, công thức và kế hoạch bữa ăn. Hệ thống xử lý dữ liệu bằng các cơ chế hợp nhất, phân công, theo dõi hạn dùng, chấm điểm gợi ý và tổng hợp số liệu; đầu ra gồm danh sách mua sắm có phân công, tồn kho kèm trạng thái hạn dùng, thông báo, lịch bữa ăn và báo cáo. Mô hình IPO được trình bày ở Hình~\ref{fig:ipo-tong-quat}.
-
-\diagram[\textwidth]{c1-05-ipo-tong-quat}{Mô hình Đầu vào – Xử lý – Đầu ra tổng quát của hệ thống}{fig:ipo-tong-quat}
+Sơ đồ \path{c1-05-ipo-tong-quat.puml} mô tả cách dữ liệu mặt hàng, tồn kho, công thức và kế hoạch được xử lý thành danh sách mua, lịch ăn, cảnh báo và báo cáo.
 
 Từ đề bài và chu trình nghiệp vụ ở Hình~\ref{fig:chu-trinh}, bài toán được chia thành tám nhóm nghiệp vụ như trình bày tại Bảng~\ref{tab:nhom-nghiep-vu}. Mã nhóm được sử dụng xuyên suốt báo cáo để truy vết tới các use case ở Chương~\ref{chap:dac-ta} và ma trận truy vết ở Phụ lục~\ref{pl:truy-vet}.
 
@@ -179,9 +173,9 @@ NV08 & Quản trị hệ thống & Quản lý tài khoản, dữ liệu danh m�
 
 \subsection{Nghiệp vụ quản lý tài khoản và nhóm gia đình}\label{ssec:nv01}
 
-NV01 quản lý tài khoản và quyền truy cập của người dùng. Người dùng đăng ký bằng email và xác thực địa chỉ này qua mã OTP. Sau khi tài khoản được kích hoạt, hệ thống tạo một \emph{không gian cá nhân} — một nhóm chỉ có một thành viên — để người dùng có thể sử dụng ứng dụng mà không cần tham gia nhóm gia đình. Khi muốn chia sẻ dữ liệu, người dùng có thể tạo nhóm gia đình, trở thành trưởng nhóm và mời thành viên khác bằng mã mời hoặc mã QR. Mọi danh sách mua sắm, tồn kho và kế hoạch bữa ăn đều gắn với một nhóm, dù là không gian cá nhân hay nhóm gia đình. Các nghiệp vụ con được trình bày trong Bảng~\ref{tab:nv01}.
+Người dùng xác thực email bằng OTP để được cấp không gian cá nhân. Người tạo nhóm gia đình trở thành trưởng nhóm và mời thành viên bằng mã hoặc QR. Bảng~\ref{tab:nv01} mô tả quy trình.
 
-Việc tách không gian cá nhân và nhóm giúp một người vừa quản lý đồ dùng riêng, vừa tham gia công việc chung. Khi chuyển sang nhóm gia đình, người dùng phải nhìn thấy danh sách, tồn kho và lịch ăn của đúng nhóm đó; dữ liệu cá nhân không tự động trở thành dữ liệu chung. Vai trò trưởng nhóm phục vụ điều phối, còn các thành viên vẫn có thể cập nhật nhu cầu và kết quả mua. Khi một người rời nhóm, quyền truy cập dữ liệu chung và các phân công chưa hoàn thành cần được xử lý đồng thời để không còn mặt hàng giao cho người không thuộc nhóm.
+Mỗi danh sách, lô thực phẩm và lịch ăn thuộc một không gian. Khi rời nhóm, quyền truy cập và phân công dở dang được thu hồi.
 
 \begin{nvtable}{Phân rã nghiệp vụ NV01 – Quản lý tài khoản và nhóm gia đình}{tab:nv01}
 \nvrow{NV01.1}{Đăng ký}{Họ tên, email, mật khẩu}{Kiểm tra \br{BR01}, tạo tài khoản chờ xác thực}{Tài khoản chờ, mã OTP}
@@ -195,11 +189,9 @@ Việc tách không gian cá nhân và nhóm giúp một người vừa quản l
 
 \subsection{Nghiệp vụ quản lý danh sách mua sắm}\label{ssec:nv02}
 
-NV02 quản lý danh sách mua sắm theo ngày dự kiến và không gian hiện hành của người dùng. Mỗi mặt hàng tham chiếu đến một thực phẩm trong danh mục, kèm số lượng, đơn vị và ghi chú. Nếu mặt hàng trùng thực phẩm và có cùng đơn vị hoặc đơn vị thuộc cùng nhóm đại lượng, hệ thống cộng dồn số lượng thay vì tạo dòng mới. Trưởng nhóm có thể giao mặt hàng cho một thành viên; người được giao nhận thông báo trên thiết bị. Quy trình này được mô tả ở Hình~\ref{fig:quy-trinh-mua-sam}.
+Danh sách mua thuộc một ngày và một không gian. Mặt hàng trùng thực phẩm và tương thích đơn vị được cộng dồn. Trưởng nhóm có thể phân công và hệ thống gửi thông báo (Sơ đồ \path{c1-06-quy-trinh-mua-sam-nhom.puml}).
 
-\diagram[0.72\textwidth]{c1-06-quy-trinh-mua-sam-nhom}{Quy trình mua sắm có phân công trong nhóm gia đình}{fig:quy-trinh-mua-sam}
-
-Vòng đời của mặt hàng được biểu diễn ở Hình~\ref{fig:trang-thai-mat-hang}. Mặt hàng bắt đầu ở trạng thái \emph{Cần mua}, chuyển sang \emph{Đã phân công} khi được giao cho thành viên và sang \emph{Đã mua} khi có người đánh dấu. Sau đó, mặt hàng chuyển sang \emph{Đã nhập tủ lạnh} nếu được đưa vào tủ, hoặc \emph{Đã bỏ qua} nếu gia đình quyết định không mua. Trước khi nhập tủ, người dùng có thể hoàn tác trạng thái \emph{Đã mua} về \emph{Cần mua} để sửa thao tác nhầm. Trạng thái danh sách được suy ra từ trạng thái các mặt hàng: \emph{Đang lập} nếu chưa có mặt hàng nào được mua, \emph{Đang mua} nếu có ít nhất một mặt hàng đã mua và \emph{Hoàn tất} khi mọi mặt hàng đã được xử lý.
+Hình~\ref{fig:trang-thai-mat-hang} thể hiện các trạng thái Cần mua, Đã phân công, Đã mua, Đã nhập tủ lạnh và Đã bỏ qua. Trước khi nhập tủ, có thể hoàn tác Đã mua. Trạng thái danh sách được suy ra từ các mặt hàng.
 
 \diagram[0.58\textwidth]{c1-07-trang-thai-mat-hang}{Vòng đời của một mặt hàng trong danh sách mua sắm}{fig:trang-thai-mat-hang}
 
@@ -219,7 +211,7 @@ Danh sách cũ có thể được tái sử dụng cho một lần đi chợ m�
 
 \subsection{Nghiệp vụ quản lý thực phẩm trong tủ lạnh}\label{ssec:nv03}
 
-NV03 theo dõi tồn kho thực phẩm trong tủ lạnh. Đơn vị quản lý là \emph{lô thực phẩm}: mỗi lần nhập thực phẩm — bằng cách nhập tay hoặc chuyển từ danh sách mua sắm — hệ thống tạo một lô riêng với số lượng, đơn vị, ngày mua, ngày hết hạn và vị trí lưu trữ. Quản lý theo lô giúp phân biệt các thực phẩm cùng loại nhưng có ngày hết hạn khác nhau, chẳng hạn hai hộp sữa mua vào những thời điểm khác nhau. Vị trí lưu trữ gồm năm giá trị chuẩn; mỗi vị trí ảnh hưởng đến hạn dùng gợi ý như trình bày tại Bảng~\ref{tab:vi-tri-luu-tru}.
+Mỗi lần nhập tạo một lô gồm số lượng, đơn vị, ngày mua, hạn dùng và vị trí. Năm vị trí lưu trữ cùng hạn gợi ý được nêu ở Bảng~\ref{tab:vi-tri-luu-tru}.
 
 {\small
 \begin{longtable}{|L{2.6cm}|L{3.2cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-2.6cm-3.2cm-4.8cm\relax}|L{4.8cm}|}
@@ -240,13 +232,13 @@ Kệ bếp, tủ khô & Nhiệt độ phòng, khô ráo & Gạo, mì khô, đồ
 
 Hạn dùng gợi ý trong Bảng~\ref{tab:vi-tri-luu-tru} hỗ trợ điền trước biểu mẫu~\cite{usdafoodkeeper}. Người dùng kiểm tra và sửa theo hạn ghi trên bao bì trước khi lưu lô. Một thực phẩm có thể có nhiều lô với hạn dùng khác nhau, nên hệ thống không được gộp toàn bộ thành một bản ghi chỉ có tổng số lượng. Ví dụ, khi hai lần mua tạo ra hai lô sữa, người dùng cần biết lượng còn lại của từng lô để chọn lô cần dùng trước và theo dõi đúng phần đã hết.
 
-Trạng thái hạn dùng được xác định theo số ngày còn lại $d$ và ngưỡng nhắc $N$ của người dùng (mặc định $N = 3$). Lô ở trạng thái \emph{Còn hạn} khi $d > N$, \emph{Sắp hết hạn} khi $0 \le d \le N$ và \emph{Đã hết hạn} khi $d < 0$. Ví dụ, thực phẩm hết hạn ngày 10 sẽ bắt đầu được nhắc từ ngày 7. Vòng đời của lô được thể hiện ở Hình~\ref{fig:trang-thai-thuc-pham}. Trạng thái có thể chuyển từ \emph{Sắp hết hạn} về \emph{Còn hạn} nếu người dùng cập nhật hạn dùng, chẳng hạn khi chuyển thịt từ ngăn mát sang ngăn đông.
+Với $d$ là số ngày còn lại và $N$ là ngưỡng nhắc (mặc định 3), lô còn hạn khi $d>N$, sắp hết hạn khi $0\le d\le N$ và hết hạn khi $d<0$. Cập nhật hạn dùng sẽ tính lại trạng thái (Hình~\ref{fig:trang-thai-thuc-pham}).
 
 \diagram[0.56\textwidth]{c1-08-trang-thai-thuc-pham}{Vòng đời của một lô thực phẩm trong tủ lạnh}{fig:trang-thai-thuc-pham}
 
-Mọi thay đổi về số lượng của lô được ghi vào \emph{nhật ký sử dụng}, gồm hai loại: \emph{tiêu thụ} khi thực phẩm được dùng để nấu ăn và \emph{loại bỏ} khi thực phẩm bị hỏng hoặc hết hạn. Nhật ký này cung cấp dữ liệu cho các báo cáo tiêu thụ và lãng phí trong NV07. Việc giảm số lượng không được thực hiện bằng cách xóa hẳn lô, vì khi đó hệ thống sẽ mất thông tin về nguyên nhân và thời điểm giảm. Lô đã dùng hết hoặc đã loại bỏ vẫn cần được nhận diện trong lịch sử, dù không còn xuất hiện trong danh sách thực phẩm khả dụng.
+Mỗi lần tiêu thụ hoặc loại bỏ cập nhật số lượng và ghi nhật ký làm nguồn cho NV07. Lô đã hết số lượng vẫn có trong lịch sử.
 
-Nhắc hạn dùng phải dựa trên lượng còn lại và thiết lập của người nhận. Một lô đã dùng hết không còn cần nhắc; cùng một lô có thể được nhắc cho các thành viên ở những thời điểm khác nhau do ngưỡng nhắc khác nhau. Thông báo cần dẫn về danh sách hiện tại để người dùng chọn sử dụng, cập nhật hoặc loại bỏ thực phẩm. Nếu chỉ hiển thị cảnh báo mà không liên kết tới thao tác tiếp theo, người dùng vẫn phải tự tìm lại lô trong tủ. Các nghiệp vụ con của NV03 được trình bày tại Bảng~\ref{tab:nv03}.
+Hệ thống nhắc theo lượng còn lại và ngưỡng riêng từng người. Thông báo dẫn về tồn kho để xử lý lô. Xem Bảng~\ref{tab:nv03}.
 
 \begin{nvtable}{Phân rã nghiệp vụ NV03 – Quản lý thực phẩm trong tủ lạnh}{tab:nv03}
 \nvrow{NV03.1}{Nhập thực phẩm vào tủ}{Thực phẩm, số lượng, đơn vị, ngày mua, ngày hết hạn, vị trí}{Tra cứu danh mục theo tên; đề xuất hạn dùng nếu bỏ trống; kiểm tra ngày hết hạn không trước ngày mua (\br{BR11}, \br{BR14})}{Lô thực phẩm mới ở trạng thái tương ứng}
@@ -271,9 +263,7 @@ Công thức và bữa ăn giữ hai loại thông tin khác nhau: công thức 
 
 \subsection{Nghiệp vụ lập kế hoạch bữa ăn và gợi ý món}\label{ssec:nv05}
 
-NV05 hỗ trợ lập kế hoạch bữa ăn theo lịch. Mỗi ngày gồm ba bữa sáng, trưa và tối; mỗi bữa có thể có nhiều món, trong đó mỗi món liên kết với một công thức và số khẩu phần. Người dùng có thể xem kế hoạch theo ngày hoặc tuần để dự trù nguyên liệu. Quy trình lập kế hoạch gắn với tồn kho được trình bày ở Hình~\ref{fig:quy-trinh-ke-hoach}.
-
-\diagram[0.6\textwidth]{c1-09-quy-trinh-ke-hoach-bua-an}{Quy trình lập kế hoạch bữa ăn gắn với tồn kho}{fig:quy-trinh-ke-hoach}
+NV05 hỗ trợ lập kế hoạch bữa ăn theo lịch. Mỗi ngày gồm ba bữa sáng, trưa và tối; mỗi bữa có thể có nhiều món, trong đó mỗi món liên kết với một công thức và số khẩu phần. Người dùng có thể xem kế hoạch theo ngày hoặc tuần để dự trù nguyên liệu. Quy trình lập kế hoạch gắn với tồn kho được trình bày ở Sơ đồ \path{c1-09-quy-trinh-ke-hoach-bua-an.puml}.
 
 Lập kế hoạch không làm giảm tồn kho ngay, vì món dự kiến có thể bị thay đổi hoặc hủy. Ở bước này, hệ thống chỉ tính nhu cầu và đối chiếu lượng có thể sử dụng vào ngày nấu. Khi tổng hợp nhiều bữa, một lượng thực phẩm không được tính là đủ cho nhiều bữa khác nhau; lô hết hạn trước ngày nấu cũng không được dùng để bù nhu cầu của ngày đó. Phần còn thiếu sau khi xét tồn kho và hàng đang chờ mua mới trở thành nhu cầu mua thêm. Đây là điểm liên kết trực tiếp giữa lịch bữa ăn, tủ lạnh và danh sách mua sắm.
 

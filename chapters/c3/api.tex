@@ -144,132 +144,28 @@ Phía ứng dụng, lớp bọc quanh \texttt{fetch} của ứng dụng (bộ ch
 % =====================================================================
 \subsection{Danh sách API}\label{ssec:danh-sach-api}
 
-Bảng thiết kế gồm 88 mã API chia thành mười nhóm theo module, trong đó 86 mã đã triển khai còn Y01, Y02 là định hướng chưa triển khai. Cách đếm thống nhất như sau: 86 mã nghiệp vụ đã triển khai, cộng AI01, AI02 và AI03 (nhóm hỗ trợ \uc{UC18}) là 89 mã; thêm một API trợ giúp đọc ảnh (\texttt{HELPER-MEDIA-READ}) và ba tuyến vận hành (\texttt{OPS-HEALTH}, \texttt{OPS-READY}, \texttt{OPS-OPENAPI}) thì \path{openapi.json} có 93 mã \texttt{x-api-code} trên 79 đường dẫn và 107 thao tác. Một mã có thể gồm nhiều thao tác (ví dụ G05 vừa tạo vừa xem mã mời, M06 vừa xem trước vừa xác nhận nấu, các mã quản trị D03--D07 gom nhiều phương thức); mỗi thao tác bổ sung nằm ở một dòng riêng cùng mã. Mã API được ghi vào tài liệu OpenAPI và làm tiền tố mã test case. Bảng~\ref{tab:c3-danh-sach-api} liệt kê toàn bộ API. Đường dẫn ghi sau tiền tố \path{/it4788/v1}; dấu “\ldots” đứng đầu thay cho \path{/spaces/{sid}}, với \texttt{\{sid\}} là định danh không gian; \texttt{[/\{id\}]} là phần dùng khi thao tác trên một phần tử. Cột UC ghi use case mà API hiện thực; năm API hỗ trợ không gắn use case cụ thể (A05, A16, G01, Y01, Y02) ghi quy tắc hoặc yêu cầu phi chức năng mà chúng phục vụ. Y01, Y02 là định hướng chưa triển khai (cùng \path{/spaces/{sid}/changes}).
+Bản nộp có 86 mã nghiệp vụ, ba mã AI, một mã đọc ảnh và ba mã vận hành. OpenAPI gồm 93 mã trên 79 đường dẫn và 107 thao tác. Bảng~\ref{tab:c3-danh-sach-api} tóm tắt theo nhóm; phương thức, tuyến và lược đồ từng mã nằm tại \path{backend/api/openapi.json}. Xem ánh xạ use case ở Phụ lục~\ref{pl:hien-thuc-uc}. Các tuyến nghiệp vụ mang tiền tố \path{/it4788/v1}.
 
-{\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.0}
-\begin{longtable}{|C{0.8cm}|C{1.8cm}|L{5.4cm}|L{\dimexpr\textwidth-10\tabcolsep-6\arrayrulewidth-0.8cm-1.8cm-5.4cm-1.85cm\relax}|C{1.85cm}|}
-\caption{Danh sách API của hệ thống}\label{tab:c3-danh-sach-api}\\
-\hline
-\hd{Mã} & \hd{Method} & \hd{Đường dẫn} & \hd{Chức năng} & \hd{UC}\\ \hline
-\endfirsthead
-\multicolumn{5}{l}{\footnotesize\itshape Bảng \thetable\ (tiếp theo)}\\ \hline
-\hd{Mã} & \hd{Method} & \hd{Đường dẫn} & \hd{Chức năng} & \hd{UC}\\ \hline
-\endhead
-\multicolumn{5}{|l|}{\hs{Xác thực và tài khoản (module identity)}}\\ \hline
-A01 & POST & \apiPath{/auth/register} & Đăng ký, gửi OTP & UC01\\ \hline
-A02 & POST & \apiPath{/auth/otp/verify} & Xác thực OTP; trả \texttt{resetToken} khi khôi phục & UC01, UC03\\ \hline
-A03 & POST & \apiPath{/auth/otp/resend} & Gửi lại OTP & UC01\\ \hline
-A04 & POST & \apiPath{/auth/login} & Đăng nhập, cấp phiên & UC02\\ \hline
-A05 & POST & \apiPath{/auth/refresh} & Làm mới phiên & BR03\\ \hline
-A06 & POST & \apiPath{/auth/logout} & Đăng xuất, thu hồi phiên & UC02\\ \hline
-A07 & POST & \apiPath{/auth/password/forgot} & Yêu cầu OTP khôi phục & UC03\\ \hline
-A08 & POST & \apiPath{/auth/password/reset} & Đặt lại mật khẩu bằng \texttt{resetToken} & UC03\\ \hline
-A09 & GET & \apiPath{/me} & Xem hồ sơ & UC04\\ \hline
-A10 & PATCH & \apiPath{/me} & Cập nhật hồ sơ & UC04\\ \hline
-A11 & PUT & \apiPath{/me/password} & Đổi mật khẩu, cấp phiên mới & UC03\\ \hline
-A12 & GET & \apiPath{/me/settings} & Xem thiết lập, khung giờ nhắc & UC04\\ \hline
-A13 & PUT & \apiPath{/me/settings} & Lưu thiết lập nhắc nhở & UC04\\ \hline
-A14 & POST & \apiPath{/me/devices} & Đăng ký mã thiết bị FCM & UC14\\ \hline
-A15 & DELETE & \apiPath{/me/devices/{deviceId}} & Hủy đăng ký thiết bị & UC02\\ \hline
-A16 & DELETE & \apiPath{/me} & Xóa tài khoản và dữ liệu & NFR18\\ \hline
-A17 & GET & \apiPath{/me/notifications} & Hộp thư thông báo & UC14\\ \hline
-A18 & POST & \apiPath{/me/notifications/read} & Đánh dấu đã đọc & UC14\\ \hline
-\multicolumn{5}{|l|}{\hs{Không gian và nhóm gia đình (module household)}}\\ \hline
-G01 & GET & \apiPath{/spaces} & Các không gian của người dùng & BR04\\ \hline
-G02 & POST & \apiPath{/spaces} & Tạo nhóm, sao chép dữ liệu cá nhân & UC05\\ \hline
-G03 & GET & \ldots & Nhóm, thành viên, hoạt động gần đây & UC05\\ \hline
-G04 & PATCH & \ldots & Đổi tên, ảnh nhóm & UC05\\ \hline
-G05 & POST & \ldots\apiPath{/invites} & Tạo mã mời mới (201) & UC06\\ \hline
-G05 & GET & \ldots\apiPath{/invites/current} & Xem mã mời hiện tại và trạng thái hết hạn, không tạo hay xoay mã; trưởng nhóm; trống khi không có mã chưa thu hồi & UC06\\ \hline
-G06 & DELETE & \ldots\apiPath{/invites/current} & Thu hồi mã mời & UC06\\ \hline
-G07 & POST & \apiPath{/spaces/join} & Tham gia nhóm bằng mã mời & UC06\\ \hline
-G08 & DELETE & \ldots\apiPath{/members/{userId}} & Xóa thành viên & UC07\\ \hline
-G09 & POST & \ldots\apiPath{/leader-transfer} & Chuyển quyền trưởng nhóm & UC07\\ \hline
-G10 & POST & \ldots\apiPath{/leave} & Rời nhóm & UC07\\ \hline
-\multicolumn{5}{|l|}{\hs{Mua sắm (module shopping)}}\\ \hline
-S01 & GET & \ldots\apiPath{/shopping-lists} & Danh sách, lịch sử theo tháng & UC08, UC10, UC08\\ \hline
-S02 & POST & \ldots\apiPath{/shopping-lists} & Tạo danh sách & UC08\\ \hline
-S03 & GET & \ldots\apiPath{/shopping-lists/{listId}} & Chi tiết danh sách & UC08, UC08\\ \hline
-S04 & PATCH & \ldots\apiPath{/shopping-lists/{listId}} & Sửa tên, ngày, ghi chú & UC08\\ \hline
-S05 & DELETE & \ldots\apiPath{/shopping-lists/{listId}} & Xóa danh sách & UC08\\ \hline
-S06 & POST & \ldots\apiPath{/shopping-lists/{listId}/copy} & Sao chép danh sách & UC08\\ \hline
-S07 & POST & \ldots\apiPath{/shopping-lists/{listId}/items} & Thêm mặt hàng, gộp trùng & UC08\\ \hline
-S08 & PATCH & \ldots\apiPath{/shopping-items/{itemId}} & Sửa mặt hàng & UC08\\ \hline
-S09 & DELETE & \ldots\apiPath{/shopping-items/{itemId}} & Xóa mặt hàng & UC08\\ \hline
-S10 & PUT & \ldots\apiPath{/shopping-items/{itemId}/assignee} & Phân công người mua & UC08\\ \hline
-S11 & DELETE & \ldots\apiPath{/shopping-items/{itemId}/assignee} & Bỏ phân công & UC08\\ \hline
-S12 & POST & \ldots\apiPath{/shopping-items/purchase} & Đánh dấu đã mua & UC09\\ \hline
-S13 & POST & \ldots\apiPath{/shopping-items/{itemId}/undo-purchase} & Hoàn tác đã mua & UC09\\ \hline
-S14 & POST & \ldots\apiPath{/shopping-items/stock} & Chuyển vào tủ lạnh & UC11\\ \hline
-S15 & POST & \ldots\apiPath{/shopping-lists/generate} & Sinh danh sách từ kế hoạch & UC10\\ \hline
-\multicolumn{5}{|l|}{\hs{Tủ lạnh (module pantry, catalog)}}\\ \hline
-P01 & GET & \ldots\apiPath{/lots} & Danh sách lô, bộ lọc, đếm theo loại & UC12, UC20\\ \hline
-P01 & GET & \ldots\apiPath{/lots/summary} & Thực phẩm trong tủ gom theo nhóm, kèm số lô theo trạng thái (facets); phân trang theo nhóm & UC12\\ \hline
-P02 & POST & \ldots\apiPath{/lots} & Thêm thực phẩm & UC11\\ \hline
-P03 & GET & \ldots\apiPath{/lots/{lotId}} & Chi tiết lô, biến động & UC12\\ \hline
-P04 & PATCH & \ldots\apiPath{/lots/{lotId}} & Cập nhật lô & UC13\\ \hline
-P05 & POST & \ldots\apiPath{/lots/{lotId}/consume} & Ghi nhận sử dụng (FEFO) & UC13\\ \hline
-P06 & POST & \ldots\apiPath{/lots/{lotId}/discard} & Loại bỏ thực phẩm & UC13\\ \hline
-P07 & GET & \ldots\apiPath{/lots/expiring} & Lô sắp hoặc đã hết hạn & UC12\\ \hline
-\multicolumn{5}{|l|}{\hs{Công thức nấu ăn (module recipe)}}\\ \hline
-R01 & GET & \ldots\apiPath{/recipes} & Bộ sưu tập, công thức mẫu & UC16, UC17\\ \hline
-R02 & POST & \ldots\apiPath{/recipes} & Thêm công thức & UC15\\ \hline
-R03 & GET & \ldots\apiPath{/recipes/{recipeId}} & Chi tiết, đối chiếu tủ lạnh & UC16\\ \hline
-R04 & PUT & \ldots\apiPath{/recipes/{recipeId}} & Cập nhật công thức & UC15\\ \hline
-R05 & DELETE & \ldots\apiPath{/recipes/{recipeId}} & Xóa công thức & UC15\\ \hline
-R06 & PUT & \apiPath{/me/favorite-recipes/{recipeId}} & Đánh dấu yêu thích & UC15\\ \hline
-R07 & DELETE & \apiPath{/me/favorite-recipes/{recipeId}} & Bỏ yêu thích & UC15\\ \hline
-R08 & POST & \ldots\apiPath{/recipes/{recipeId}/missing-to-list} & Bổ sung nguyên liệu thiếu & UC10\\ \hline
-R09 & POST & \ldots\apiPath{/recipes/{recipeId}/copy} & Sao chép công thức mẫu vào không gian & UC15, UC23\\ \hline
-\multicolumn{5}{|l|}{\hs{Kế hoạch bữa ăn (module mealplan)}}\\ \hline
-M01 & GET & \ldots\apiPath{/meals} & Lịch bữa ăn theo khoảng ngày & UC17\\ \hline
-M02 & POST & \ldots\apiPath{/meals} & Thêm món vào bữa & UC17\\ \hline
-M03 & PATCH & \ldots\apiPath{/meals/{mealId}} & Sửa món trong lịch & UC17\\ \hline
-M04 & DELETE & \ldots\apiPath{/meals/{mealId}} & Xóa món khỏi lịch & UC17\\ \hline
-M05 & GET & \ldots\apiPath{/recipe-suggestions} & Gợi ý món ăn & UC12, UC18\\ \hline
-M06 & GET & \ldots\apiPath{/meals/{mealId}/cook-preview} & Xem trước lượng trừ theo lô (FEFO), chỉ đọc; lô quá hạn tách riêng & UC19\\ \hline
-M06 & POST & \ldots\apiPath{/meals/{mealId}/cook} & Xác nhận đã nấu & UC19\\ \hline
-\multicolumn{5}{|l|}{\hs{Gợi ý món bằng AI, tùy chọn (module mealai)}}\\ \hline
-AI01 & POST & \ldots\apiPath{/ai-recommendations} & Tạo job xếp hạng công thức bằng AI (202, mã 1001); bất đồng bộ; tối đa 10 job mỗi người mỗi ngày & UC18\\ \hline
-AI02 & GET & \ldots\apiPath{/ai-recommendations/{jobId}} & Đọc trạng thái, kết quả job; chỉ người tạo đang là thành viên đọc được & UC18\\ \hline
-AI03 & GET & \ldots\apiPath{/knowledge/search} & Tra cứu tri thức nấu ăn và dinh dưỡng trong không gian & UC18\\ \hline
-\multicolumn{5}{|l|}{\hs{Tìm kiếm và danh mục (module search, catalog)}}\\ \hline
-Q01 & GET & \ldots\apiPath{/search} & Tìm thực phẩm, món ăn, bộ lọc & UC20\\ \hline
-Q02 & GET & \ldots\apiPath{/foods/suggest} & Gợi ý tên khi gõ & UC11, UC20\\ \hline
-Q03 & GET & \apiPath{/catalog} & Loại, đơn vị, vị trí lưu trữ & UC11, UC20\\ \hline
-\multicolumn{5}{|l|}{\hs{Báo cáo (module report)}}\\ \hline
-B01 & GET & \ldots\apiPath{/reports/spending} & Báo cáo chi tiêu & UC21\\ \hline
-B02 & GET & \ldots\apiPath{/reports/consumption} & Báo cáo tiêu thụ & UC21\\ \hline
-B03 & GET & \ldots\apiPath{/reports/waste} & Báo cáo lãng phí & UC21\\ \hline
-B04 & POST & \ldots\apiPath{/reports/exports} & Yêu cầu xuất PDF, CSV (202) & UC22\\ \hline
-B05 & GET & \ldots\apiPath{/reports/exports/{exportId}} & Trạng thái, URL ký sẵn của tệp & UC22\\ \hline
-\multicolumn{5}{|l|}{\hs{Đồng bộ (định hướng) và tệp (module media)}}\\ \hline
-Y01 & GET & \ldots\apiPath{/changes} & Kéo thay đổi theo \texttt{seq} (định hướng, chưa triển khai) & NFR11\\ \hline
-Y02 & GET & \apiPath{/ws} & WebSocket gợi ý thay đổi (định hướng, chưa triển khai) & NFR10\\ \hline
-Y03 & POST & \apiPath{/media/upload-urls} & Cấp URL ký sẵn tải ảnh & UC04, UC11, UC15\\ \hline
-Y04 & POST & \apiPath{/media/{objectId}/complete} & Xác nhận tải ảnh xong & UC04, UC11, UC15\\ \hline
--- & GET & \apiPath{/media/{objectId}} & Cấp URL tải ảnh đã kiểm quyền (mã \texttt{HELPER-MEDIA-READ}, không thuộc 86 mã nghiệp vụ) & UC04, UC11, UC15\\ \hline
-\multicolumn{5}{|l|}{\hs{Quản trị hệ thống (module admin, catalog, recipe)}}\\ \hline
-D01 & GET & \apiPath{/admin/users} & Tra cứu tài khoản & UC24\\ \hline
-D02 & PATCH & \apiPath{/admin/users/{userId}} & Khóa, mở khóa; cấp, thu hồi quyền quản trị & UC24\\ \hline
-D03 & GET, POST & \apiPath{/admin/foods} & Xem, thêm thực phẩm & UC23\\ \hline
-D04 & PUT, DELETE & \apiPath{/admin/foods/{foodId}} & Sửa, ngừng thực phẩm & UC23\\ \hline
-D05 & GET, POST, PUT, DELETE & \apiPath{/admin/food-categories[/{id}]} & Quản lý loại mặt hàng & UC23\\ \hline
-D06 & GET, POST, PUT, DELETE & \apiPath{/admin/units[/{id}]} & Quản lý đơn vị đo & UC23\\ \hline
-D07 & GET, POST, PUT, DELETE & \apiPath{/admin/recipe-templates[/{id}]} & Quản lý công thức mẫu & UC23\\ \hline
-D08 & GET & \apiPath{/admin/configs} & Xem tham số hệ thống & UC25\\ \hline
-D09 & PUT & \apiPath{/admin/configs} & Cập nhật nhiều tham số trong một giao dịch & UC25\\ \hline
-D10 & GET & \apiPath{/admin/audit-logs} & Nhật ký quản trị & UC24, UC25\\ \hline
-D11 & POST & \apiPath{/admin/foods/{foodId}/review} & Duyệt hoặc gộp thực phẩm riêng & UC23\\ \hline
-\multicolumn{5}{|l|}{\hs{Vận hành (không có tiền tố \texttt{/it4788/v1}, không cần xác thực)}}\\ \hline
-OPS & GET & \path{/healthz} & Kiểm tra tiến trình (\texttt{OPS-HEALTH}) & NFR13\\ \hline
-OPS & GET & \path{/readyz} & Kiểm tra PostgreSQL và bộ giới hạn (\texttt{OPS-READY}) & NFR13\\ \hline
-OPS & GET & \path{/openapi.json} & Tải hợp đồng OpenAPI 3.1 (\texttt{OPS-OPENAPI}) & NFR20\\ \hline
+{\small
+\begin{longtable}{|L{2.25cm}|L{2.25cm}|L{5.1cm}|L{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth-9.6cm\relax}|}
+\caption{Danh sách API của hệ thống theo nhóm}\label{tab:c3-danh-sach-api}\\ \hline
+\hd{Nhóm} & \hd{Mã} & \hd{Đường dẫn minh họa} & \hd{Nghiệp vụ}\\ \hline
+Tài khoản & A01--A18 & \apiPath{/auth}, \apiPath{/me} & OTP, phiên đăng nhập, hồ sơ, thiết lập, thông báo\\ \hline
+Gia đình & G01--G10 & \apiPath{/spaces} & Không gian, thành viên, lời mời và vai trò\\ \hline
+Mua sắm & S01--S15 & \apiPath{/shopping-lists} & Danh sách, mặt hàng, phân công, xác nhận mua và nhập tủ\\ \hline
+Tủ lạnh & P01--P07 & \apiPath{/lots} & Tồn kho theo lô; sửa, sử dụng, loại bỏ và lịch sử\\ \hline
+Công thức & R01--R09 & \apiPath{/recipes} & Công thức, nguyên liệu và yêu thích\\ \hline
+Kế hoạch & M01--M06 & \apiPath{/meals} & Lịch ăn, gợi ý từ kho, xem trước và xác nhận nấu\\ \hline
+Gợi ý AI & AI01--AI03 & \apiPath{/ai-recommendations} & Tạo tác vụ, đọc kết quả và tra cứu tri thức\\ \hline
+Tìm kiếm & Q01--Q03 & \apiPath{/search} & Tra cứu, gợi ý tên và danh mục\\ \hline
+Báo cáo & B01--B05 & \apiPath{/reports/spending} & Thống kê, tạo bản xuất và tải tệp\\ \hline
+Đồng bộ, tệp & Y01--Y04 & \apiPath{/media} & Y01/Y02 là định hướng; Y03/Y04 tải ảnh\\ \hline
+Quản trị & D01--D11 & \apiPath{/admin} & Tài khoản, danh mục, cấu hình và nhật ký\\ \hline
+Vận hành & OPS & \path{/healthz}, \path{/readyz}, \path{/openapi.json} & Tình trạng dịch vụ và hợp đồng API\\ \hline
 \end{longtable}
 }
 
-Quyền truy cập được gắn theo nhóm đường dẫn ngay ở bộ định tuyến, với năm mức. API công khai A01--A05, A07, A08 chỉ chịu giới hạn tần suất theo địa chỉ IP. API của người dùng đã đăng nhập gồm phần còn lại của nhóm A cùng G01, G02, G07, R06, R07, Q03, Y03, Y04 (Y02 là định hướng), chỉ chạm tới dữ liệu của chính người gọi hoặc danh mục dùng chung; R06 và Y03 kiểm tra thêm quyền trên đối tượng đích. API của thành viên không gian là mọi đường dẫn chứa \texttt{\{sid\}}, kể cả Q02 vì gợi ý gồm thực phẩm riêng của không gian; người không phải thành viên nhận 404, mã 4001, thay vì 403 để không xác nhận không gian có tồn tại (\br{BR23}). API của trưởng nhóm gồm G04--G06, G08, G09, S10, S11, còn R04, R05 cho phép người tạo công thức hoặc trưởng nhóm; người thiếu vai trò nhận 403, mã 3007 (\msg{MSG13}). API quản trị D01--D11 yêu cầu \texttt{system\_role = admin}. Quản trị viên là tác nhân độc lập (\br{BR23}): theo thiết kế đích vẫn dùng được không gian của chính mình nhưng không đọc được dữ liệu nhóm khác; hiện thực chặt hơn, bộ lọc phạm vi ở cổng API trả 404, mã 4001, cho quản trị viên khi gọi mọi đường dẫn dưới \path{/spaces} và \path{/me/notifications}, nên trang Quản trị không có không gian hay hộp thư riêng. Y02 (định hướng, chưa triển khai) sẽ nâng cấp lên WebSocket sau khi xác thực; máy chủ gửi \texttt{ping} mỗi 25 giây, đóng kết nối nếu không có \texttt{pong} sau 10 giây và đóng với mã 4401 khi mã truy cập hết hạn. Các điểm cuối vận hành \path{/healthz}, \path{/readyz}, \path{/openapi.json} có trong mã và không cần xác thực; \path{/metrics} chỉ mở trong mạng nội bộ Docker theo thiết kế đích, hạ tầng quan sát chưa được nối.
-
+Bộ định tuyến áp dụng năm mức quyền: công khai, đã đăng nhập, thành viên không gian, trưởng nhóm và quản trị. Kiểm tra tư cách thành viên trả 404; thiếu vai trò trả 403 (\br{BR23}). Điểm vận hành không yêu cầu xác thực. API công thức còn kiểm tra chủ công thức; thao tác tệp kiểm tra quyền trên đối tượng đích.
 
 \subsection{Đặc tả chi tiết API}\label{ssec:dac-ta-api}
 
@@ -339,39 +235,7 @@ HTTP/1.1 409 Conflict
 
 \subsection{Tài liệu OpenAPI và sinh mã client}\label{ssec:openapi}
 
-Theo thiết kế đích, tệp \path{api/openapi.yaml} theo OpenAPI 3.1~\cite{openapi} là nguồn sự thật của hợp đồng, được viết và duyệt trước khi có mã nguồn (contract-first). Hiện thực: hợp đồng là \path{backend/api/openapi.json} (OpenAPI 3.1.2), do script \path{backend/api/build.py} tạo, được nhúng vào tệp nhị phân và phục vụ tại \texttt{GET /openapi.json}. Mã máy chủ, mã ứng dụng và tài liệu đều sinh từ tệp này, nên hai phía không thể lệch nhau âm thầm, và phía ứng dụng làm việc được với máy chủ giả lập (mock) sinh từ cùng tệp ngay từ đầu. Mỗi thao tác có \texttt{operationId} mô tả hành động, phần mở rộng \texttt{x-api-code} (cùng \texttt{x-use-case}) ghi mã API của Bảng~\ref{tab:c3-danh-sach-api}, và tham chiếu thành phần dùng chung như cấu trúc bao, header \texttt{Idempotency-Key}, kiểu \texttt{Quantity}, như đoạn đặc tả P05 ở Mã nguồn~\ref{code:c3-openapi} (rút gọn, theo dạng thiết kế đích).
-
-\apiNeed{3.4cm}\codecaption{Đoạn đặc tả OpenAPI của API P05}{code:c3-openapi}
-\begin{Verbatim}[fontsize=\scriptsize]
-/spaces/{sid}/lots/{lotId}/consume:
-  post:
-    operationId: P05_post
-    x-api-code: P05                    # UC13; BR14, BR15, BR16
-    security: [ { bearerAuth: [] } ]
-    parameters:
-      - $ref: '#/components/parameters/SpaceId'
-      - $ref: '#/components/parameters/LotId'
-      - $ref: '#/components/parameters/IdempotencyKey'
-    requestBody:
-      required: true
-      content:
-        application/json:
-          schema:
-            type: object
-            required: [quantity, unitId]
-            additionalProperties: false
-            properties:
-              quantity: { $ref: '#/components/schemas/Quantity' }
-              unitId: { type: string, format: uuid }
-              strategy: { type: string, enum: [fefo, lot], default: fefo }
-    responses:
-      '200': { $ref: '#/components/responses/ConsumeResult' }
-      '4XX': { $ref: '#/components/responses/Error' }
-\end{Verbatim}
-
-Theo thiết kế đích, oapi-codegen sinh cho Go kiểu dữ liệu và giao diện máy chủ dạng chặt (strict) gắn với chi (mục tiêu; backend hiện dùng bộ định tuyến \texttt{net/http} và tự viết mã xử lý, không sinh mã máy chủ), nên thiếu một API hay trả sai kiểu là lỗi biên dịch; \texttt{additionalProperties: false} chặn gán hàng loạt các trường như \texttt{spaceId}. Phía ứng dụng, openapi-typescript 7.13.0 tạo kiểu TypeScript từ cùng tệp cho ứng dụng React Native (\texttt{npm run gen:api}, hiện thực), bọc bởi một máy khách \texttt{fetch} mỏng, trên đó các interceptor ở mục~\ref{ssec:ma-phan-hoi} được cấu hình một lần. Ở stage verify của GitLab CI (mục~\ref{sec:trien-khai}; hiện CI chỉ có hai giai đoạn \texttt{verify}, \texttt{integration}), thiết kế đích sinh lại mã và so với bản đã commit, còn Spectral (mục tiêu, chưa cấu hình) kiểm tra các luật riêng như mọi \texttt{POST} ghi ngoài nhóm công khai khai báo \texttt{Idempotency-Key}, mọi \texttt{If-Match} chỉ xuất hiện trên thao tác có trong danh sách thực thể có \texttt{version}, mọi đường dẫn chứa \texttt{\{sid\}} khai báo 404, mọi lỗi dùng cấu trúc bao chung; tệp còn được so với nhánh chính để chặn thay đổi phá vỡ hợp đồng trong \texttt{v1}. Vì các bộ sinh mã chưa hỗ trợ đều mọi cấu trúc riêng của OpenAPI 3.1, nhóm chỉ dùng tập cấu trúc mà cả hai bộ sinh xử lý được.
-
-Khi \texttt{v2} phát hành (mục tiêu; hiện chỉ có \texttt{v1}), \texttt{v1} được giữ song song ít nhất sáu tháng: phản hồi của \texttt{v1} mang \texttt{Deprecation} và \texttt{Sunset}, giám sát thống kê lưu lượng theo phiên bản API và \texttt{X-App-Version}, rồi mức phiên bản ứng dụng tối thiểu được nâng để bản cũ nhận 426 trước ngày gỡ \texttt{v1}. Kiểm kê đầy đủ phiên bản đang mở cũng là biện pháp cho rủi ro API9 của OWASP~\cite{owaspapi}. Tài liệu tương tác Swagger UI sinh từ cùng tệp (mục tiêu, chưa có; hiện chỉ có \texttt{GET /openapi.json}) chỉ mở trên staging trong mạng nội bộ của nhóm, không công bố ở production; như vậy một tệp duy nhất vừa là hợp đồng, vừa sinh mã hai phía và tài liệu, đáp ứng \nfr{NFR20}.
+Hợp đồng hiện hành là OpenAPI 3.1.2 tại \path{backend/api/openapi.json}, sinh từ \path{backend/api/build.py}. Hợp đồng chứa phương thức, đường dẫn, kiểu dữ liệu và mã lỗi. Ứng dụng dùng openapi-typescript để sinh \path{frontend/src/api/schema.d.ts}; TypeScript kiểm tra kiểu ở điểm gọi. Endpoint \path{/openapi.json} công bố hợp đồng của bản đang chạy.
 
 \subsection{Hiện trạng hiện thực API}\label{ssec:api-hien-trang}
 
@@ -385,6 +249,6 @@ Mục này ghi lại điều backend đã làm, đối chiếu tĩnh với \path
 
 \textbf{Quyền quản trị.} Mọi đường dẫn dưới \path{/spaces} và \path{/me/notifications} trả 404, mã 4001, cho người gọi có vai trò \texttt{admin} (\br{BR23}); vai trò lấy từ claim \texttt{role} của JWT, nên phản hồi hồ sơ và phiên không mang vai trò hệ thống.
 
-\textbf{Gợi ý món và kho tri thức (AI01--AI03).} AI01 nhận số khẩu phần, số món và tùy chọn ngày, bữa, lọc thực phẩm sắp hết hạn hoặc yêu cầu văn bản tối đa 300 ký tự. Sau khi kiểm quyền và hạn mức 10 công việc/ngày UTC, máy chủ trả 202 và xử lý tác vụ trên River. AI02 trả trạng thái hoặc kết quả cho người tạo đang còn là thành viên. Công việc hết hạn sau 24 giờ. AI03 cho phép thành viên tra cứu các đoạn tham chiếu về nấu ăn và dinh dưỡng bằng \texttt{q} (1--200 ký tự) và \texttt{limit} (1--20, mặc định 5). Luồng ứng dụng và kết quả kiểm thử được trình bày tại mục~\ref{ssec:ai-uc18} và mục~\ref{ssec:kt-ai}.
+\textbf{Gợi ý món và kho tri thức (AI01--AI03).} AI01 nhận số khẩu phần, số món và tùy chọn ngày, bữa, lọc thực phẩm sắp hết hạn hoặc yêu cầu văn bản tối đa 300 ký tự. Sau khi kiểm quyền, máy chủ trả 202 và xử lý tác vụ trên River. AI02 trả trạng thái hoặc kết quả cho người tạo đang còn là thành viên. Công việc hết hạn sau 24 giờ. AI03 cho phép thành viên tra cứu các đoạn tham chiếu về nấu ăn và dinh dưỡng bằng \texttt{q} (1--200 ký tự) và \texttt{limit} (1--20, mặc định 5). Luồng ứng dụng và kết quả kiểm thử được trình bày tại mục~\ref{ssec:ai-uc18} và mục~\ref{ssec:kt-ai}.
 
 \textbf{Điểm chưa có.} Y01, Y02, \texttt{GET} \path{/spaces/{sid}/changes}, header \texttt{Accept-Language}, \texttt{X-Platform}, \texttt{X-Client-Time}, \texttt{Content-Language}, \texttt{Deprecation}, \texttt{Sunset}, mã 4100 và quy tắc 4004 cho \texttt{X-Client-Time} là thiết kế đích chưa được triển khai.

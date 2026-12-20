@@ -157,7 +157,7 @@ Việc xác nhận E03 và E04 bằng hai tác nhân cho thấy ba cơ chế ph�
 
 \subsection{Kiểm thử gợi ý bằng AI (tùy chọn của UC18)}\label{ssec:kt-ai}
 
-Ngày 17/12/2026, trên iOS simulator, người dùng gửi yêu cầu cho ba khẩu phần và mở công thức từ gợi ý Gemini. Ngày 20/12/2026, phép kiểm API staging với yêu cầu “Ưu tiên món rau có thể nấu trong 20 phút” và hai khẩu phần nhận ba món. Công thức đứng đầu là Canh rau cải, có ảnh minh họa và bốn bước nấu.
+Trên iOS simulator, người dùng đã gửi yêu cầu Gemini cho ba khẩu phần và mở công thức được gợi ý. Kiểm thử API staging với kho mẫu có đậu phụ, rau muống, cà chua và trứng trả bản nháp “Canh đậu phụ rau muống cà chua” (ba nguyên liệu, bốn bước, ba khẩu phần) cùng hai món có sẵn. Yêu cầu tiếp theo chỉ dùng đậu phụ và rau muống, loại trừ trứng, trả bản nháp “Rau muống xào đậu phụ” gồm hai nguyên liệu và bốn bước. Tài khoản từng chạm hạn mức 10 lượt được tiếp nhận yêu cầu mới với HTTP 202.
 
 \subsection{Kiểm thử hướng dẫn nấu bằng hình}\label{ssec:kt-cooking}
 

@@ -3,206 +3,57 @@
 % ---------------------------------------------------------------------
 \section{Từ điển dữ liệu nghiệp vụ}\label{pl:tu-dien}
 
-Phụ lục này mô tả thuộc tính của các khái niệm trong Hình~\ref{fig:mo-hinh-khai-niem}. Kiểu dữ liệu được nêu ở mức nghiệp vụ, chưa gắn với hệ quản trị cơ sở dữ liệu cụ thể; lược đồ vật lý nằm ở Phụ lục~\ref{pl:dac-ta-bang} và đã được đối chiếu với migration của backend ngày 20/12/2026. Hầu hết khái niệm còn có các thuộc tính kỹ thuật không lặp lại trong các bảng: thời điểm tạo, phiên bản (tăng mỗi lần sửa, dùng cho kiểm tra \texttt{If-Match}) và, với sáu khái niệm Người dùng, Nhóm, Thực phẩm (danh mục), Thực phẩm trong tủ, Danh sách mua sắm, Mặt hàng mua sắm, phiên bản theo từng trường để hợp nhất chỉnh sửa đồng thời. Phụ lục cũng bổ sung các khái niệm hỗ trợ phát sinh từ đặc tả use case: thiết lập nhắc nhở, thiết bị nhận thông báo, mã OTP, công thức yêu thích, cấu hình hệ thống và nhật ký quản trị. Ký hiệu “Liệt kê” cho biết thuộc tính chỉ nhận các giá trị cố định được nêu ở cột mô tả.
+Bảng dưới đây giữ các thực thể và thuộc tính nghiệp vụ để tra cứu Hình~\ref{fig:mo-hinh-khai-niem}. Phụ lục~\ref{pl:dac-ta-bang} và migration trong \path{backend/migrations} cung cấp kiểu, khóa và ràng buộc vật lý.
 
-\begin{ddtable}{Từ điển dữ liệu nhóm khái niệm tài khoản và nhóm gia đình}{tab:dd-tai-khoan}
-\ddentity{Người dùng}
-\dd{Mã người dùng}{Mã định danh}{Có}{Duy nhất, do hệ thống sinh}
-\dd{Email}{Chuỗi, tối đa 100}{Có}{Duy nhất, đúng định dạng email (\br{BR01})}
-\dd{Mật khẩu đã băm}{Chuỗi}{Có}{Kết quả băm có muối, không lưu mật khẩu rõ (\nfr{NFR14})}
-\dd{Họ tên}{Chuỗi, 2–50}{Có}{Tên hiển thị trong nhóm}
-\dd{Ảnh đại diện}{Tệp ảnh}{Không}{JPEG hoặc PNG, tối đa 5 MB}
-\dd{Vai trò hệ thống}{Liệt kê}{Có}{Người dùng, Quản trị viên}
-\dd{Trạng thái}{Liệt kê}{Có}{Chờ xác thực, Hoạt động, Bị khóa; khóa tạm do đăng nhập sai không phải một trạng thái riêng mà suy ra từ thuộc tính Khóa đến (\br{BR03})}
-\dd{Số lần đăng nhập sai}{Số nguyên}{Có}{Đặt lại khi đăng nhập thành công (\br{BR03})}
-\dd{Khóa đến}{Ngày giờ}{Không}{Thời điểm hết khóa tạm}
-\dd{Lý do khóa}{Chuỗi}{Không}{Do quản trị viên nhập khi khóa tài khoản (\uc{UC24})}
-\dd{Đăng nhập gần nhất}{Ngày giờ}{Không}{Hiển thị cho quản trị viên (\uc{UC24})}
-\dd{Ẩn danh lúc, xóa lúc}{Ngày giờ}{Không}{Ghi khi xóa tài khoản và khi tác vụ nền ẩn danh dữ liệu (\nfr{NFR18})}
-\dd{Ngôn ngữ}{Liệt kê}{Có}{Tiếng Việt (mặc định), Tiếng Anh; ứng dụng hiện chỉ có giao diện tiếng Việt}
-\dd{Không gian gần nhất}{Tham chiếu Nhóm}{Không}{Không gian được mở khi đăng nhập}
-\ddentity{Thiết lập nhắc nhở (thuộc Người dùng)}
-\dd{Ngưỡng nhắc N}{Số nguyên, 1–7}{Có}{Mặc định lấy từ cấu hình hệ thống (\br{BR12})}
-\dd{Bật nhắc hạn dùng}{Logic}{Có}{Mặc định bật}
-\dd{Bật thông báo phân công}{Logic}{Có}{Mặc định bật}
-\dd{Bật thông báo hoạt động nhóm}{Logic}{Có}{Thành viên mới, rời nhóm; mặc định bật}
-\ddentity{Thiết bị nhận thông báo}
-\dd{Mã thiết bị}{Mã định danh}{Có}{Duy nhất, dùng để hủy đăng ký}
-\dd{Mã FCM}{Chuỗi}{Có}{Mã do FCM cấp, duy nhất; thời điểm cập nhật gần nhất được lưu}
-\dd{Người dùng}{Tham chiếu Người dùng}{Có}{Chủ sở hữu thiết bị}
-\dd{Nền tảng}{Liệt kê}{Có}{Android, iOS}
-\ddentity{Mã OTP}
-\dd{Người dùng}{Tham chiếu Người dùng}{Có}{Chủ tài khoản nhận mã (email lấy từ người dùng)}
-\dd{Mục đích}{Liệt kê}{Có}{Đăng ký, Khôi phục mật khẩu}
-\dd{Mã đã băm}{Chuỗi}{Có}{Không lưu mã rõ}
-\dd{Hết hạn lúc}{Ngày giờ}{Có}{Thời điểm tạo cộng thời hạn OTP (\br{BR02})}
-\dd{Số lần nhập sai}{Số nguyên, 0–5}{Có}{Đạt 5 thì mã bị vô hiệu}
-\dd{Thời điểm gửi}{Ngày giờ}{Có}{Dùng cho giãn cách gửi lại 60 giây}
-\dd{Đã dùng lúc}{Ngày giờ}{Không}{Mã chỉ dùng một lần}
-\dd{Mã đặt lại (băm), hết hạn lúc}{Chuỗi; Ngày giờ}{Không}{Cấp khi xác thực mục đích Khôi phục mật khẩu; sống 10 phút}
-\ddentity{Nhóm}
-\dd{Mã nhóm}{Mã định danh}{Có}{Duy nhất}
-\dd{Tên nhóm}{Chuỗi, 3–50}{Có}{Với không gian cá nhân, mặc định là “Cá nhân” (\br{BR05})}
-\dd{Loại}{Liệt kê}{Có}{Cá nhân, Gia đình (\br{BR04})}
-\dd{Ảnh nhóm}{Tệp ảnh}{Không}{JPEG hoặc PNG, tối đa 5 MB}
-\dd{Giải tán lúc}{Ngày giờ}{Không}{Ghi khi giải tán nhóm (\br{BR07}); nhóm đã giải tán không còn hiển thị}
-\ddentity{Thành viên nhóm}
-\dd{Nhóm}{Tham chiếu Nhóm}{Có}{Cặp (Nhóm, Người dùng) là duy nhất}
-\dd{Người dùng}{Tham chiếu Người dùng}{Có}{Mỗi người thuộc tối đa một nhóm loại Gia đình (\br{BR04})}
-\dd{Vai trò}{Liệt kê}{Có}{Trưởng nhóm, Thành viên; mỗi nhóm đúng một trưởng nhóm (\br{BR05})}
-\dd{Ngày tham gia}{Ngày giờ}{Có}{}
-\ddentity{Mã mời}
-\dd{Mã}{Chuỗi, 8}{Có}{Chữ in hoa và chữ số, bỏ 0, O, 1, I (\br{BR06})}
-\dd{Nhóm}{Tham chiếu Nhóm}{Có}{Nhóm loại Gia đình}
-\dd{Người tạo}{Tham chiếu Người dùng}{Có}{Trưởng nhóm tại thời điểm tạo}
-\dd{Hết hạn lúc}{Ngày giờ}{Có}{Mặc định sau 48 giờ}
-\dd{Thu hồi lúc}{Ngày giờ}{Không}{Trống khi chưa thu hồi; mỗi nhóm có tối đa một mã chưa thu hồi. Trạng thái Hiệu lực, Đã thu hồi, Hết hạn được suy ra từ hai thuộc tính này}
-\end{ddtable}
+{\small
+\begin{longtable}{|L{4.1cm}|L{\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth-4.1cm\relax}|}
+\caption{Từ điển dữ liệu nhóm khái niệm tài khoản và nhóm gia đình}\label{tab:dd-tai-khoan}\\ \hline
+\hd{Khái niệm} & \hd{Thuộc tính chính}\\ \hline
+Người dùng & Email duy nhất; họ tên 2--50 ký tự; mật khẩu băm; vai trò và trạng thái; khóa tạm (\br{BR01}, \br{BR03}).\\ \hline
+Thiết lập nhắc nhở (thuộc Người dùng) & ngưỡng nhắc N, bật nhắc hạn dùng, bật thông báo phân công, bật thông báo hoạt động nhóm.\\ \hline
+Thiết bị nhận thông báo & mã thiết bị, mã FCM, người dùng, nền tảng.\\ \hline
+Mã OTP & Mục đích, mã băm, hạn hiệu lực, số lần sai và thời điểm sử dụng (\br{BR02}).\\ \hline
+Nhóm & mã nhóm, tên nhóm, loại, ảnh nhóm, giải tán lúc.\\ \hline
+Thành viên nhóm & nhóm, người dùng, vai trò, ngày tham gia.\\ \hline
+Mã mời & Mã mời có hạn dùng và phạm vi nhóm; có thể thu hồi (\br{BR06}).\\ \hline
+\end{longtable}
+}
 
-\begin{ddtable}{Từ điển dữ liệu nhóm khái niệm mua sắm}{tab:dd-mua-sam}
-\ddentity{Danh sách mua sắm}
-\dd{Mã danh sách}{Mã định danh}{Có}{Duy nhất}
-\dd{Nhóm}{Tham chiếu Nhóm}{Có}{Không gian sở hữu danh sách}
-\dd{Tên}{Chuỗi, 1–100}{Có}{Gợi ý theo ngày dự kiến mua}
-\dd{Ngày dự kiến mua}{Ngày}{Có}{Không ở quá khứ khi tạo (\br{BR08})}
-\dd{Ghi chú}{Chuỗi, tối đa 200}{Không}{}
-\dd{Trạng thái}{Liệt kê}{Có}{Đang lập, Đang mua, Hoàn tất; suy ra từ mặt hàng (\br{BR08})}
-\dd{Số mặt hàng còn lại}{Số nguyên}{Có}{Chỉ để hiển thị, API trả khi xem danh sách; không lưu thành cột. Backend không lưu người tạo và nguồn gốc (tạo mới, sao chép, sinh từ kế hoạch) của danh sách}
-\ddentity{Mặt hàng mua sắm}
-\dd{Mã mặt hàng}{Mã định danh}{Có}{Duy nhất}
-\dd{Danh sách}{Tham chiếu Danh sách mua sắm}{Có}{Quan hệ hợp thành}
-\dd{Thực phẩm}{Tham chiếu Thực phẩm}{Không}{Bỏ trống khi dùng tên tự do}
-\dd{Tên hiển thị}{Chuỗi, 1–100}{Có}{Tên thực phẩm hoặc tên tự do khi không tham chiếu thực phẩm}
-\dd{Số lượng cần mua}{Số thực dương}{Có}{Tối đa hai chữ số thập phân (\br{BR14})}
-\dd{Đơn vị}{Tham chiếu Đơn vị đo}{Có}{}
-\dd{Ghi chú}{Chuỗi, tối đa 200}{Không}{}
-\dd{Trạng thái}{Liệt kê}{Có}{Cần mua, Đã phân công, Đã mua, Đã nhập tủ lạnh, Đã bỏ qua (Hình~\ref{fig:trang-thai-mat-hang})}
-\dd{Người được giao}{Tham chiếu Thành viên nhóm}{Không}{Tối đa một người (\br{BR10})}
-\dd{Người mua}{Tham chiếu Người dùng}{Không}{Ghi khi đánh dấu đã mua}
-\dd{Thời điểm mua}{Ngày giờ}{Không}{}
-\dd{Số lượng thực tế}{Số thực dương}{Không}{Mặc định bằng số lượng cần mua}
-\dd{Đơn giá}{Số nguyên không âm}{Không}{Đơn vị đồng, dùng cho báo cáo (\br{BR21})}
-\end{ddtable}
+{\small
+\begin{longtable}{|L{4.1cm}|L{\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth-4.1cm\relax}|}
+\caption{Từ điển dữ liệu nhóm khái niệm mua sắm}\label{tab:dd-mua-sam}\\ \hline
+\hd{Khái niệm} & \hd{Thuộc tính chính}\\ \hline
+Danh sách mua sắm & mã danh sách, nhóm, tên, ngày dự kiến mua, ghi chú, trạng thái, số mặt hàng còn lại.\\ \hline
+Mặt hàng mua sắm & mã mặt hàng, danh sách, thực phẩm, tên hiển thị, số lượng cần mua, đơn vị, ghi chú, trạng thái, người được giao, người mua, thời điểm mua, số lượng thực tế, đơn giá.\\ \hline
+\end{longtable}
+}
 
-\begin{ddtable}{Từ điển dữ liệu nhóm khái niệm danh mục và tủ lạnh}{tab:dd-tu-lanh}
-\ddentity{Loại thực phẩm}
-\dd{Mã loại}{Mã định danh}{Có}{Duy nhất}
-\dd{Tên loại}{Chuỗi, tối đa 100}{Có}{Duy nhất, không phân biệt hoa thường (\br{BR22})}
-\dd{Trạng thái}{Liệt kê}{Có}{Đang dùng, Ngừng sử dụng}
-\ddentity{Đơn vị đo}
-\dd{Tên đơn vị}{Chuỗi, 1–50}{Có}{Duy nhất không phân biệt hoa thường; ví dụ g, kg, lạng, ml, l, cái (backend không tách ký hiệu và tên đầy đủ)}
-\dd{Nhóm đại lượng}{Liệt kê}{Có}{Khối lượng, Thể tích, Số đếm (\br{BR16})}
-\dd{Hệ số quy đổi}{Số thực dương}{Có}{So với đơn vị cơ sở của nhóm; ví dụ lạng = 100}
-\dd{Trạng thái}{Liệt kê}{Có}{Đang dùng, Ngừng sử dụng}
-\ddentity{Thực phẩm (danh mục)}
-\dd{Mã thực phẩm}{Mã định danh}{Có}{Duy nhất}
-\dd{Tên}{Chuỗi, 1–100}{Có}{Duy nhất trong cùng loại (\br{BR22})}
-\dd{Loại}{Tham chiếu Loại thực phẩm}{Có}{}
-\dd{Đơn vị mặc định}{Tham chiếu Đơn vị đo}{Có}{}
-\dd{Vị trí lưu trữ mặc định}{Liệt kê}{Có}{Một trong năm vị trí của Bảng~\ref{tab:vi-tri-luu-tru}}
-\dd{Gộp vào}{Tham chiếu Thực phẩm}{Không}{Ghi khi quản trị viên gộp thực phẩm riêng vào thực phẩm dùng chung (\uc{UC23})}
-\dd{Hạn dùng gợi ý}{Số nguyên theo từng vị trí}{Không}{Số ngày bảo quản tại mỗi vị trí (Bảng~\ref{tab:vi-tri-luu-tru})}
-\dd{Phạm vi}{Liệt kê}{Có}{Dùng chung, Riêng của một nhóm (do người dùng tạo)}
-\dd{Trạng thái}{Liệt kê}{Có}{Đang dùng, Chờ duyệt, Ngừng sử dụng}
-\ddentity{Thực phẩm trong tủ (lô)}
-\dd{Mã lô}{Mã định danh}{Có}{Duy nhất}
-\dd{Nhóm}{Tham chiếu Nhóm}{Có}{Không gian sở hữu}
-\dd{Thực phẩm}{Tham chiếu Thực phẩm}{Có}{}
-\dd{Số lượng ban đầu}{Số thực dương}{Có}{}
-\dd{Số lượng còn lại}{Số thực không âm}{Có}{Không vượt số lượng ban đầu (\br{BR14})}
-\dd{Đơn vị}{Tham chiếu Đơn vị đo}{Có}{}
-\dd{Vị trí lưu trữ}{Liệt kê}{Có}{Ngăn mát, Ngăn đông, Ngăn rau củ, Cánh tủ, Kệ bếp}
-\dd{Ngày mua}{Ngày}{Có}{Không sau ngày hiện tại}
-\dd{Ngày hết hạn}{Ngày}{Có}{Không trước ngày mua (\br{BR11})}
-\dd{Vòng đời}{Liệt kê}{Có}{Còn trong tủ, Đã dùng hết, Đã loại bỏ; Còn trong tủ khi và chỉ khi lượng còn lại lớn hơn 0}
-\dd{Trạng thái hạn dùng}{Liệt kê}{Có}{Còn hạn, Sắp hết hạn, Đã hết hạn; không lưu mà tính khi đọc từ ngày hết hạn và ngưỡng $N$ của người xem (\br{BR12})}
-\dd{Tổng giá trị}{Số nguyên không âm}{Không}{Đồng; bằng lượng thực mua nhân đơn giá, dùng tính giá trị lãng phí (\br{BR21})}
-\dd{Mặt hàng nguồn}{Tham chiếu Mặt hàng mua sắm}{Không}{Lưu vết nguồn gốc và đơn giá}
-\dd{Ghi chú}{Chuỗi, tối đa 200}{Không}{}
-\ddentity{Nhật ký sử dụng}
-\dd{Lô}{Tham chiếu Thực phẩm trong tủ}{Có}{Quan hệ hợp thành}
-\dd{Loại}{Liệt kê}{Có}{Nhập kho, Tiêu thụ, Loại bỏ, Điều chỉnh; nấu ăn là Tiêu thụ kèm bữa ăn liên quan}
-\dd{Số lượng}{Số thực}{Có}{Theo đơn vị cơ sở của nhóm đại lượng (g, ml, cái); Điều chỉnh mang dấu}
-\dd{Lý do}{Chuỗi, 1–200}{Không}{Văn bản tự do, bắt buộc khi loại là Loại bỏ (\uc{UC13})}
-\dd{Bữa ăn liên quan}{Tham chiếu Bữa ăn dự kiến}{Không}{Ghi khi tiêu thụ qua \uc{UC19}}
-\dd{Người thực hiện}{Tham chiếu Người dùng}{Không}{}
-\dd{Thời điểm}{Ngày giờ}{Có}{}
-\end{ddtable}
+{\small
+\begin{longtable}{|L{4.1cm}|L{\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth-4.1cm\relax}|}
+\caption{Từ điển dữ liệu nhóm khái niệm danh mục và tủ lạnh}\label{tab:dd-tu-lanh}\\ \hline
+\hd{Khái niệm} & \hd{Thuộc tính chính}\\ \hline
+Loại thực phẩm & mã loại, tên loại, trạng thái.\\ \hline
+Đơn vị đo & tên đơn vị, nhóm đại lượng, hệ số quy đổi, trạng thái.\\ \hline
+Thực phẩm (danh mục) & mã thực phẩm, tên, loại, đơn vị mặc định, vị trí lưu trữ mặc định, gộp vào, hạn dùng gợi ý, phạm vi, trạng thái.\\ \hline
+Thực phẩm trong tủ (lô) & Thực phẩm, đơn vị, lượng nhập/còn, vị trí, ngày mua, hạn dùng, nguồn nhập và vòng đời (\br{BR11}, \br{BR14}, \br{BR15}).\\ \hline
+Nhật ký sử dụng & lô, loại, số lượng, lý do, bữa ăn liên quan, người thực hiện, thời điểm.\\ \hline
+\end{longtable}
+}
 
-\begin{ddtable}{Từ điển dữ liệu nhóm khái niệm công thức, kế hoạch và hệ thống}{tab:dd-cong-thuc}
-\ddentity{Công thức}
-\dd{Mã công thức}{Mã định danh}{Có}{Duy nhất}
-\dd{Tên món}{Chuỗi, 2–100}{Có}{(\br{BR17})}
-\dd{Ảnh}{Tệp ảnh}{Không}{JPEG hoặc PNG, tối đa 5 MB; lưu bằng khóa đối tượng ảnh}
-\dd{Số khẩu phần chuẩn}{Số nguyên, 1–20}{Có}{}
-\dd{Thời gian chuẩn bị, nấu}{Số nguyên phút}{Không}{0–1440}
-\dd{Bữa phù hợp}{Liệt kê}{Không}{Sáng, Trưa, Tối hoặc để trống (một giá trị)}
-\dd{Các bước thực hiện}{Danh sách văn bản}{Không}{Có thứ tự; mỗi bước tối đa 500 ký tự}
-\dd{Ghi chú}{Chuỗi}{Không}{}
-\dd{Loại công thức}{Liệt kê}{Có}{Cá nhân, Mẫu (do quản trị viên quản lý)}
-\dd{Không gian sở hữu}{Tham chiếu Nhóm}{Không}{Bắt buộc với công thức cá nhân: công thức thuộc bộ sưu tập của không gian hiện hành, nên các thành viên nhóm dùng chung trong kế hoạch bữa ăn; bỏ trống với công thức mẫu}
-\dd{Trạng thái}{Liệt kê}{Có}{Nháp, Công bố, Ẩn (với công thức mẫu, \uc{UC23}); công thức cá nhân luôn ở trạng thái Công bố}
-\dd{Người tạo}{Tham chiếu Người dùng}{Có}{}
-\dd{Công thức gốc}{Tham chiếu Công thức}{Không}{Khi được sao chép từ công thức mẫu}
-\ddentity{Nguyên liệu công thức}
-\dd{Công thức}{Tham chiếu Công thức}{Có}{Quan hệ hợp thành}
-\dd{Thực phẩm}{Tham chiếu Thực phẩm}{Có}{Mỗi thực phẩm xuất hiện một lần trong công thức}
-\dd{Số lượng}{Số thực dương}{Có}{Ứng với số khẩu phần chuẩn}
-\dd{Đơn vị}{Tham chiếu Đơn vị đo}{Có}{}
-\dd{Tùy chọn}{Logic}{Có}{Mặc định không; chỉ nguyên liệu không tùy chọn (bắt buộc) được tính vào $R$ (\br{BR19})}
-\ddentity{Công thức yêu thích}
-\dd{Người dùng}{Tham chiếu Người dùng}{Có}{Cặp (Người dùng, Công thức) là duy nhất}
-\dd{Công thức}{Tham chiếu Công thức}{Có}{}
-\ddentity{Bữa ăn dự kiến}
-\dd{Mã}{Mã định danh}{Có}{Duy nhất}
-\dd{Nhóm}{Tham chiếu Nhóm}{Có}{Không gian sở hữu}
-\dd{Ngày}{Ngày}{Có}{Từ hôm nay đến 28 ngày tiếp theo khi tạo (\br{BR18})}
-\dd{Bữa}{Liệt kê}{Có}{Sáng, Trưa, Tối}
-\dd{Công thức}{Tham chiếu Công thức}{Không}{Bỏ trống khi là món tự do}
-\dd{Tên món}{Chuỗi, 2–100}{Có}{Tên công thức hoặc tên tự do (kể cả khi công thức bị xóa sau này)}
-\dd{Số khẩu phần}{Số nguyên, 1–20}{Có}{}
-\dd{Trạng thái}{Liệt kê}{Có}{Dự kiến, Đã nấu}
-\dd{Đã nấu lúc}{Ngày giờ}{Không}{Ghi khi xác nhận đã nấu (\uc{UC19})}
-\dd{Người nấu}{Tham chiếu Người dùng}{Không}{Người xác nhận đã nấu; bổ sung từ migration 050}
-\dd{Khẩu phần thực nấu}{Số nguyên, 1–20}{Không}{Có thể khác khẩu phần dự kiến}
-\dd{Đã bỏ qua trừ kho}{Logic}{Có}{Mặc định không; bật khi người dùng xác nhận đã nấu mà không trừ tủ}
-\ddentity{Thông báo}
-\dd{Mã thông báo}{Mã định danh}{Có}{Duy nhất}
-\dd{Người nhận}{Tham chiếu Người dùng}{Có}{}
-\dd{Loại}{Chuỗi}{Có}{Phân loại thông báo, ví dụ nhắc hạn dùng, phân công, hoạt động nhóm, gợi ý AI sẵn sàng, báo cáo sẵn sàng}
-\dd{Tiêu đề, nội dung}{Chuỗi}{Có}{Nội dung tóm tắt, không chứa dữ liệu nhạy cảm}
-\dd{Không gian, đối tượng liên quan}{Mã định danh}{Không}{Không gian và đối tượng (ví dụ công việc gợi ý AI) để mở đúng màn hình; bổ sung từ migration 051}
-\dd{Khóa chống trùng}{Chuỗi}{Không}{Với nhắc hạn dùng là người nhận + ngày, bảo đảm mỗi người nhận tối đa một thông báo tổng hợp mỗi ngày (\br{BR13})}
-\dd{Đọc lúc}{Ngày giờ}{Không}{Trống nghĩa là chưa đọc}
-\dd{Thời điểm gửi}{Ngày giờ}{Có}{}
-\ddentity{Cấu hình hệ thống}
-\dd{Khóa tham số}{Chuỗi}{Có}{Duy nhất, ví dụ \texttt{reminder.defaultDays}}
-\dd{Giá trị}{Chuỗi theo kiểu của tham số}{Có}{Trong miền hợp lệ của Bảng~\ref{tab:tham-so-he-thong}}
-\dd{Người cập nhật}{Tham chiếu Người dùng}{Không}{Quản trị viên; trống với giá trị mặc định nạp sẵn}
-\ddentity{Nhật ký quản trị}
-\dd{Người thực hiện}{Tham chiếu Người dùng}{Có}{Quản trị viên}
-\dd{Hành động}{Chuỗi}{Có}{Ví dụ khóa tài khoản, sửa danh mục, đổi cấu hình}
-\dd{Đối tượng}{Chuỗi}{Không}{Mã của đối tượng bị tác động}
-\dd{Giá trị cũ, giá trị mới}{Văn bản}{Không}{Phục vụ truy vết}
-\dd{Thời điểm}{Ngày giờ}{Có}{}
-\ddentity{Công việc gợi ý bằng AI (tùy chọn mở rộng của \uc{UC18})}
-\dd{Mã công việc}{Mã định danh}{Có}{Duy nhất}
-\dd{Nhóm, người yêu cầu}{Tham chiếu}{Có}{Chỉ người yêu cầu còn là thành viên mới đọc được}
-\dd{Đầu vào}{Văn bản cấu trúc}{Có}{Ngày, bữa, khẩu phần, số món tối đa, cờ chỉ món sắp hết hạn}
-\dd{Trạng thái}{Liệt kê}{Có}{Đang chờ, Sẵn sàng, Thất bại}
-\dd{Kết quả}{Danh sách}{Có}{Tối đa 10 công thức kèm lý do; công thức không còn hiển thị được bị loại khi đọc}
-\dd{Mã lỗi}{Liệt kê}{Không}{Nhà cung cấp không khả dụng, bị từ chối, phản hồi không hợp lệ, mất quyền truy cập, hết hạn, yêu cầu không hợp lệ}
-\dd{Số lần thử, hết hạn lúc}{Số nguyên 0–2; Ngày giờ}{Có}{Thử tối đa hai lần; công việc hết hạn sau 24 giờ}
-\ddentity{Hạn mức gợi ý AI mỗi ngày}
-\dd{Người dùng, ngày}{Tham chiếu; Ngày}{Có}{Cặp duy nhất; ngày theo UTC}
-\dd{Số yêu cầu đã nhận}{Số nguyên, 1–10}{Có}{Tối đa 10 công việc mỗi người mỗi ngày; gửi lại cùng yêu cầu không tăng}
-\ddentity{Tệp xuất báo cáo}
-\dd{Nhóm, người yêu cầu}{Tham chiếu}{Có}{Chỉ người yêu cầu tải được}
-\dd{Loại báo cáo, định dạng}{Liệt kê}{Có}{Chi tiêu, Tiêu thụ, Lãng phí; PDF hoặc CSV}
-\dd{Khoảng, nhóm theo}{Ngày; Liệt kê}{Có}{Tối đa 12 tháng; ngày, tuần, tháng (\br{BR21})}
-\dd{Trạng thái}{Liệt kê}{Có}{Đang chờ, Sẵn sàng, Thất bại; tệp hết hạn sau 7 ngày}
-\ddentity{Đối tượng ảnh tải lên}
-\dd{Mục đích, đối tượng đích}{Liệt kê; Mã định danh}{Có}{Ảnh đại diện, ảnh nhóm, ảnh công thức, ảnh thực phẩm}
-\dd{Định dạng, kích thước}{Liệt kê; Số nguyên}{Có}{PNG hoặc JPEG; tối đa 5 MiB}
-\dd{Trạng thái}{Liệt kê}{Có}{Đang chờ, Sẵn sàng}
-\end{ddtable}
+{\small
+\begin{longtable}{|L{4.1cm}|L{\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth-4.1cm\relax}|}
+\caption{Từ điển dữ liệu nhóm khái niệm công thức, kế hoạch và hệ thống}\label{tab:dd-cong-thuc}\\ \hline
+\hd{Khái niệm} & \hd{Thuộc tính chính}\\ \hline
+Công thức & mã công thức, tên món, ảnh, số khẩu phần chuẩn, thời gian chuẩn bị, nấu, bữa phù hợp, các bước thực hiện, ghi chú, loại công thức, không gian sở hữu, trạng thái, người tạo, công thức gốc.\\ \hline
+Nguyên liệu công thức & công thức, thực phẩm, số lượng, đơn vị, tùy chọn.\\ \hline
+Công thức yêu thích & người dùng, công thức.\\ \hline
+Bữa ăn dự kiến & Ngày, bữa, công thức, khẩu phần, người lập và trạng thái; khi nấu ghi nhận trừ kho (\br{BR18}).\\ \hline
+Thông báo & mã thông báo, người nhận, loại, tiêu đề, nội dung, không gian, đối tượng liên quan, khóa chống trùng, đọc lúc, thời điểm gửi.\\ \hline
+Cấu hình hệ thống & khóa tham số, giá trị, người cập nhật.\\ \hline
+Nhật ký quản trị & người thực hiện, hành động, đối tượng, giá trị cũ, giá trị mới, thời điểm.\\ \hline
+Công việc gợi ý bằng AI (tùy chọn mở rộng của \uc{UC18}) & mã công việc, nhóm, người yêu cầu, đầu vào, trạng thái, kết quả, mã lỗi, số lần thử, hết hạn lúc.\\ \hline
+Hạn mức gợi ý AI mỗi ngày & Bản ghi lịch sử theo người dùng và ngày; bảng vật lý được mô tả ở Phụ lục~\ref{pl:dac-ta-bang}.\\ \hline
+Tệp xuất báo cáo & nhóm, người yêu cầu, loại báo cáo, định dạng, khoảng, nhóm theo, trạng thái.\\ \hline
+Đối tượng ảnh tải lên & mục đích, đối tượng đích, định dạng, kích thước, trạng thái.\\ \hline
+\end{longtable}
+}
