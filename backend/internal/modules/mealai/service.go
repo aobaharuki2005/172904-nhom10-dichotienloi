@@ -40,12 +40,13 @@ func (s *Service) SetGuidance(source GuidanceProvider) {
 }
 
 type Input struct {
-	Date         string `json:"date,omitempty"`
-	MealSlot     string `json:"mealSlot,omitempty"`
-	Servings     int    `json:"servings"`
-	Limit        int    `json:"limit"`
-	ExpiringOnly bool   `json:"expiringOnly,omitempty"`
-	Preferences  string `json:"preferences,omitempty"`
+	Date             string `json:"date,omitempty"`
+	MealSlot         string `json:"mealSlot,omitempty"`
+	Servings         int    `json:"servings"`
+	Limit            int    `json:"limit"`
+	ExpiringOnly     bool   `json:"expiringOnly,omitempty"`
+	Preferences      string `json:"preferences,omitempty"`
+	BudgetPerServing int64  `json:"budgetPerServing,omitempty"`
 }
 type Item struct {
 	Recipe       planning.Recipe          `json:"recipe"`
@@ -54,12 +55,13 @@ type Item struct {
 	ExpiringUsed []planning.SuggestedFood `json:"expiringUsed"`
 }
 type Job struct {
-	ID        string    `json:"jobId"`
-	Status    string    `json:"status"`
-	ExpiresAt time.Time `json:"expiresAt"`
-	Servings  int       `json:"servings"`
-	Items     []Item    `json:"items"`
-	ErrorCode string    `json:"errorCode,omitempty"`
+	ID               string    `json:"jobId"`
+	Status           string    `json:"status"`
+	ExpiresAt        time.Time `json:"expiresAt"`
+	Servings         int       `json:"servings"`
+	BudgetPerServing int64     `json:"budgetPerServing,omitempty"`
+	Items            []Item    `json:"items"`
+	ErrorCode        string    `json:"errorCode,omitempty"`
 }
 type storedChoice struct {
 	RecipeID     string                   `json:"recipeId"`
@@ -85,6 +87,9 @@ func (s *Service) normalize(in *Input) error {
 	}
 	if in.Servings < 1 || in.Servings > 20 || in.Limit < 1 || in.Limit > 10 {
 		return platform.Invalid("Khẩu phần từ 1–20 và số gợi ý từ 1–10")
+	}
+	if in.BudgetPerServing < 0 || in.BudgetPerServing > maxBudgetPerServing {
+		return platform.Invalid("Ngân sách mỗi phần từ 0 đến 1.000.000 ₫")
 	}
 	if in.Date == "" {
 		in.Date = s.db.Today().Format("2006-01-02")
@@ -129,6 +134,7 @@ func (s *Service) Request(ctx context.Context, user, sid string, in Input) (Job,
 			return err
 		}
 		out.Servings = in.Servings
+		out.BudgetPerServing = in.BudgetPerServing
 		out.ExpiresAt = now.Add(24 * time.Hour)
 		if _, err = tx.Exec(ctx, "INSERT INTO mealplan.ai_jobs(id,space_id,requested_by,input,created_at,expires_at) VALUES($1,$2,$3,$4,$5,$6)", out.ID, sid, user, raw, now, out.ExpiresAt); err != nil {
 			return err
@@ -165,6 +171,7 @@ func (s *Service) Get(ctx context.Context, user, sid, id string) (Job, error) {
 			return err
 		}
 		out.Servings = in.Servings
+		out.BudgetPerServing = in.BudgetPerServing
 		if out.Status != "ready" {
 			return nil
 		}

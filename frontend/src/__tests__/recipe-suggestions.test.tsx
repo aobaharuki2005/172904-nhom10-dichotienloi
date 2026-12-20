@@ -33,10 +33,10 @@ const groups = jest.requireMock('@/features/groups/queries');
 const cq = jest.requireMock('@/features/catalog/queries');
 const metrics = { frame: { x: 0, y: 0, width: 375, height: 812 }, insets: { top: 44, left: 0, right: 0, bottom: 34 } };
 
-const rec = (id: string, name: string, cookMinutes = 30) => ({ id, name, cookMinutes, servings: 2, mealSlot: 'dinner', ingredients: [{ foodId: 'f1' }], imageObjectId: '' });
+const rec = (id: string, name: string, cookMinutes = 30, estimatedCost?: { total: number; perServing: number; pricedLines: number; totalLines: number; source: string }) => ({ id, name, cookMinutes, servings: 2, mealSlot: 'dinner', ingredients: [{ foodId: 'f1' }], imageObjectId: '', ...(estimatedCost ? { estimatedCost } : {}) });
 const result = (fallback: string, items: any[]) => ({ data: { items, meta: { fallback, theta: 0.6 } }, isLoading: false, isError: false, refetch: jest.fn() });
 const normal = [
-  { recipe: rec('r1', 'Canh chua cá lóc'), missing: [{ foodId: 'm', name: 'Me' }], expiringUsed: [{ foodId: 'c', name: 'Cá lóc', daysLeft: 1 }, { foodId: 'd', name: 'Cà chua' }] },
+  { recipe: rec('r1', 'Canh chua cá lóc', 30, { total: 90000, perServing: 30000, pricedLines: 3, totalLines: 4, source: 'reference-vn-market' }), missing: [{ foodId: 'm', name: 'Me' }], expiringUsed: [{ foodId: 'c', name: 'Cá lóc', daysLeft: 1 }, { foodId: 'd', name: 'Cà chua' }] },
   { recipe: rec('r2', 'Trứng xào cà chua', 15), missing: [], expiringUsed: [] },
 ];
 
@@ -64,6 +64,7 @@ describe('UC18 · 02 Gợi ý món ăn', () => {
     expect(screen.getByText('Cà chua · Hết hạn hôm nay')).toBeTruthy();
     expect(screen.getByText('30 phút · Dùng cá lóc, cà chua')).toBeTruthy();
     expect(screen.getByText('Đủ nguyên liệu')).toBeTruthy();
+    expect(screen.getByText('Chi phí tham khảo: 30.000 ₫/phần · 3/4 nguyên liệu có giá')).toBeTruthy();
   });
 
   it('"Thêm vào lịch" mở sheet UC18 · 03 và "Xem công thức" mở chi tiết', async () => {
@@ -233,6 +234,7 @@ it('ngân sách gửi kèm yêu cầu, thẻ AI hiện chi phí tham khảo và 
     jobId: 'j1',
     status: 'ready',
     servings: 3,
+    budgetPerServing: 50000,
     items: [
       {
         recipe: { ...rec('r1', 'Canh chua cá lóc'), estimatedCost: { total: 105000, perServing: 35000, pricedLines: 4, totalLines: 5, source: 'reference-vn-market' } },
@@ -259,10 +261,11 @@ it('ngân sách gửi kèm yêu cầu, thẻ AI hiện chi phí tham khảo và 
     await fireEvent.press(screen.getByRole('button', { name: 'Đồng ý và gửi' }));
     expect(request).toHaveBeenCalledWith({
       method: 'POST', path: '/spaces/s1/ai-recommendations',
-      body: { servings: 3, limit: 5, preferences: 'Món chay Ngân sách khoảng 50.000 ₫ mỗi phần.' }, idempotencyKey: expect.any(String),
+      body: { servings: 3, limit: 5, budgetPerServing: 50000, preferences: 'Món chay' }, idempotencyKey: expect.any(String),
     });
     await screen.findByText('Tận dụng cá lóc sắp hết hạn.');
-    expect(screen.getByText('Theo yêu cầu đã gửi · Món chay Ngân sách khoảng 50.000 ₫ mỗi phần.')).toBeTruthy();
+    expect(screen.getByText('Theo yêu cầu đã gửi · Món chay')).toBeTruthy();
+    expect(screen.getByText('Ngân sách mỗi phần: 50.000 ₫')).toBeTruthy();
     expect(screen.getByText('Chi phí là giá tham khảo theo bảng giá nội bộ, không phải giá thực tế.')).toBeTruthy();
     expect(screen.getByText('Thiếu 1 nguyên liệu')).toBeTruthy();
     expect(screen.getByText('Thiếu Me')).toBeTruthy();
@@ -270,6 +273,8 @@ it('ngân sách gửi kèm yêu cầu, thẻ AI hiện chi phí tham khảo và 
     expect(screen.getAllByText('Đủ nguyên liệu')).toHaveLength(2);
     expect(screen.getByText('Chi phí tham khảo: 35.000 ₫/phần · 4/5 nguyên liệu có giá')).toBeTruthy();
     expect(screen.getByText('Chi phí tham khảo: 15.000 ₫/phần')).toBeTruthy();
+    expect(screen.getByText('Trong ngân sách theo 4/5 nguyên liệu có giá')).toBeTruthy();
+    expect(screen.getByText('Trong ngân sách 50.000 ₫/phần')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Thêm phần thiếu của Trứng xào cà chua vào danh sách' })).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Thêm phần thiếu của Canh chua cá lóc vào danh sách' }));
     await screen.findByText('MISSING:Canh chua cá lóc:3');
@@ -287,6 +292,7 @@ it('liên kết hộp thư hiển thị đầy đủ thẻ AI và mở được 
     jobId: 'j1',
     status: 'ready',
     servings: 3,
+    budgetPerServing: 25000,
     items: [{
       recipe: { ...rec('r1', 'Canh chua cá lóc'), estimatedCost: { total: 84000, perServing: 28000, pricedLines: 3, totalLines: 4, source: 'reference-vn-market' } },
       reason: 'Ưu tiên nguyên liệu sắp hết hạn.',
@@ -302,6 +308,8 @@ it('liên kết hộp thư hiển thị đầy đủ thẻ AI và mở được 
     await render(<SafeAreaProvider initialMetrics={metrics}><QueryClientProvider client={client}><AIRecommendationScreen /></QueryClientProvider></SafeAreaProvider>);
     await screen.findByText('Ưu tiên nguyên liệu sắp hết hạn.');
     expect(screen.getByText('Chi phí tham khảo: 28.000 ₫/phần · 3/4 nguyên liệu có giá')).toBeTruthy();
+    expect(screen.getByText('Ngân sách mỗi phần: 25.000 ₫')).toBeTruthy();
+    expect(screen.getByText('Có thể vượt ngân sách (3/4 nguyên liệu có giá)')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Thêm phần thiếu của Canh chua cá lóc vào danh sách' }));
     await screen.findByText('MISSING:Canh chua cá lóc:3');
     expect(rc.fetchRecipe).toHaveBeenCalledWith('s1', 'r1', 3);

@@ -51,6 +51,8 @@ func TestPromptBoundsRejectUnsafeProviderInput(t *testing.T) {
 		change func(*Prompt)
 	}{
 		{"long preferences", func(p *Prompt) { p.Preferences = strings.Repeat("đ", maxPreferencesRunes+1) }},
+		{"negative budget", func(p *Prompt) { p.BudgetPerServing = -1 }},
+		{"budget above cap", func(p *Prompt) { p.BudgetPerServing = maxBudgetPerServing + 1 }},
 		{"date", func(p *Prompt) { p.Date = "2026-02-30" }},
 		{"date absent", func(p *Prompt) { p.Date = "" }},
 		{"slot", func(p *Prompt) { p.MealSlot = "midnight" }},
@@ -105,6 +107,7 @@ func TestPromptBoundsRejectUnsafeProviderInput(t *testing.T) {
 	p.MealSlot = ""
 	p.Servings = 20
 	p.Limit = 10
+	p.BudgetPerServing = maxBudgetPerServing
 	p.Candidates[0].Name = strings.Repeat("đ", 200)
 	p.Candidates[0].Cost = &CostFact{PerServing: 12000, Total: 24000, PricedLines: 2, TotalLines: 3}
 	p.Guidance = make([]string, 5)

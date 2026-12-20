@@ -124,7 +124,7 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 		}
 		return s.providerFailure(ctx, id, w, ErrUnavailable)
 	}
-	prompt := Prompt{Preferences: w.in.Preferences, Date: w.in.Date, MealSlot: w.in.MealSlot, Servings: w.in.Servings, Limit: w.in.Limit, Candidates: []Candidate{}}
+	prompt := Prompt{Preferences: w.in.Preferences, BudgetPerServing: w.in.BudgetPerServing, Date: w.in.Date, MealSlot: w.in.MealSlot, Servings: w.in.Servings, Limit: w.in.Limit, Candidates: []Candidate{}}
 	details := make(map[string]storedChoice)
 	seenNames := make(map[string]bool)
 	for _, item := range local.Items {

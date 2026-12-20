@@ -15475,6 +15475,12 @@
             "type": "string",
             "maxLength": 300,
             "description": "Yêu cầu tùy chọn để xếp hạng các công thức có sẵn."
+          },
+          "budgetPerServing": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Ngân sách tham khảo mỗi phần (VND/khẩu phần); 0 hoặc bỏ qua là không giới hạn. Dùng để xếp hạng theo chi phí ước tính, không phải giá thực tế."
           }
         },
         "additionalProperties": false,
@@ -15538,6 +15544,12 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 20
+          },
+          "budgetPerServing": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "description": "Ngân sách mỗi phần đã chọn (VND/khẩu phần); vắng mặt nghĩa là không giới hạn hoặc job cũ."
           },
           "items": {
             "type": "array",

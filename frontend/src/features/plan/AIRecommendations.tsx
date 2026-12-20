@@ -18,7 +18,7 @@ import { colors } from '@/theme/colors';
 import { contentLayout } from '@/theme/contentLayout';
 import { font } from '@/theme/typography';
 
-import { AI_BUDGET_OPTIONS, aiRequestText, aiTextLimit, expiringChip } from './suggestions';
+import { AI_BUDGET_OPTIONS, AI_PREFERENCE_LIMIT, budgetStatus, expiringChip, referenceCostLabel } from './suggestions';
 
 type Job = Schemas['AIRecommendationJob'];
 type Recipe = Schemas['Recipe'];
@@ -65,21 +65,19 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onAddM
     refetchInterval: (query) => !query.state.error && (!query.state.data || query.state.data.status === 'pending') ? 2000 : false,
   });
 
-  const textLimit = aiTextLimit(budget);
-
-  function chooseBudget(next: number) {
-    setBudget(next);
-    if (!draft) return;
-    const limit = aiTextLimit(next);
-    if (draft.text.length > limit) draft.onChange(draft.text.slice(0, limit).trimEnd());
-  }
+  const textLimit = AI_PREFERENCE_LIMIT;
 
   async function submit() {
     if (!input || !draft || sending.current) return;
     sending.current = true;
     setConfirm(false);
-    const preferences = aiRequestText(draft.text, budget);
-    const body = { ...input, limit: 5, ...(preferences ? { preferences } : {}) };
+    const preferences = draft.text.trim().slice(0, AI_PREFERENCE_LIMIT).trim();
+    const body = {
+      ...input,
+      limit: 5,
+      ...(budget > 0 ? { budgetPerServing: budget } : {}),
+      ...(preferences ? { preferences } : {}),
+    };
     const payload = JSON.stringify({ path, body });
     if (pendingRequest.current?.payload !== payload) {
       pendingRequest.current = { payload, key: newIdempotencyKey() };
@@ -123,7 +121,7 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onAddM
                   label={option.label}
                   selected={budget === option.value}
                   disabled={waiting}
-                  onPress={() => chooseBudget(option.value)}
+                  onPress={() => setBudget(option.value)}
                 />
               ))}
             </View>
@@ -152,6 +150,7 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onAddM
         <>
           <Text accessibilityRole="header" style={styles.name}>Gợi ý từ AI</Text>
           {submittedPreferences ? <Text style={styles.detail}>Theo yêu cầu đã gửi · {submittedPreferences}</Text> : null}
+          {job.budgetPerServing ? <Text style={styles.detail}>{`Ngân sách mỗi phần: ${formatVnd(job.budgetPerServing)}`}</Text> : null}
           {hasCost ? <Text style={styles.note}>Chi phí là giá tham khảo theo bảng giá nội bộ, không phải giá thực tế.</Text> : null}
           {job.items.length === 0 ? <Text style={styles.detail}>Chưa có công thức phù hợp để gợi ý.</Text> : null}
           {job.items.map((item) => {
@@ -159,6 +158,7 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onAddM
             const missingFoods = item.missing ?? [];
             const expiringFoods = item.expiringUsed ?? [];
             const cost = recipe.estimatedCost;
+            const budgetLabel = budgetStatus(cost, job.budgetPerServing);
             const servings = job.servings ?? recipe.servings;
             return (
               <View key={recipe.id} style={styles.result}>
@@ -181,12 +181,9 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onAddM
                   <StatusChip label={missingFoods.length === 0 ? 'Đủ nguyên liệu' : `Thiếu ${missingFoods.length} nguyên liệu`} tone={missingFoods.length === 0 ? 'green' : 'amber'} />
                   {missingFoods.map((food) => <StatusChip key={`m-${food.foodId}`} label={`Thiếu ${food.name}`} tone="amber" />)}
                   {expiringFoods.map((food) => <StatusChip key={`e-${food.foodId}`} label={expiringChip(food)} tone="amber" />)}
+                  {budgetLabel ? <StatusChip label={budgetLabel.label} tone={budgetLabel.tone} /> : null}
                 </View>
-                {cost ? (
-                  <Text style={styles.cost}>
-                    {`Chi phí tham khảo: ${formatVnd(cost.perServing)}/phần${cost.pricedLines < cost.totalLines ? ` · ${cost.pricedLines}/${cost.totalLines} nguyên liệu có giá` : ''}`}
-                  </Text>
-                ) : null}
+                {cost ? <Text style={styles.cost}>{referenceCostLabel(cost)}</Text> : null}
                 <View style={styles.actions}>
                   {missingFoods.length > 0 ? (
                     <Pressable

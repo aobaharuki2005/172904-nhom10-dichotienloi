@@ -81,6 +81,32 @@ func TestAIGetBackfillsFactArraysForOlderStoredChoices(t *testing.T) {
 	}
 }
 
+func TestAIBudgetIsStoredAndSentToProvider(t *testing.T) {
+	var seen Prompt
+	s, db, user, sid, _ := setupAI(t, providerFunc(func(_ context.Context, p Prompt) ([]Choice, error) {
+		seen = p
+		return defaultChoices(context.Background(), p)
+	}))
+	ctx := context.Background()
+	job, err := s.Request(ctx, user, sid, Input{Date: db.Today().Format("2006-01-02"), Servings: 2, Limit: 2, BudgetPerServing: 50000})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if job.BudgetPerServing != 50000 {
+		t.Fatalf("pending budget %+v", job)
+	}
+	if err = s.Handle(ctx, aiEvent(t, db, job.ID)); err != nil {
+		t.Fatal(err)
+	}
+	if seen.BudgetPerServing != 50000 {
+		t.Fatalf("provider prompt budget %+v", seen)
+	}
+	out, err := s.Get(ctx, user, sid, job.ID)
+	if err != nil || out.Status != "ready" || out.BudgetPerServing != 50000 || len(out.Items) != 1 {
+		t.Fatalf("ready job with budget %+v %v", out, err)
+	}
+}
+
 func TestAIWorkerPoolsCandidatesWithoutPreferences(t *testing.T) {
 	var seen Prompt
 	s, db, user, sid, _ := setupAI(t, providerFunc(func(_ context.Context, p Prompt) ([]Choice, error) {

@@ -2215,6 +2215,8 @@ export interface components {
             expiringOnly?: boolean;
             /** @description Yêu cầu tùy chọn để xếp hạng các công thức có sẵn. */
             preferences?: string;
+            /** @description Ngân sách tham khảo mỗi phần (VND/khẩu phần); 0 hoặc bỏ qua là không giới hạn. Dùng để xếp hạng theo chi phí ước tính, không phải giá thực tế. */
+            budgetPerServing?: number;
         };
         AIRecommendationItem: {
             recipe: components["schemas"]["Recipe"];
@@ -2230,6 +2232,8 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             servings: number;
+            /** @description Ngân sách mỗi phần đã chọn (VND/khẩu phần); vắng mặt nghĩa là không giới hạn hoặc job cũ. */
+            budgetPerServing?: number;
             items: components["schemas"]["AIRecommendationItem"][];
             /** @enum {string} */
             errorCode?: "provider_unavailable" | "provider_rejected" | "invalid_response" | "access_revoked" | "expired" | "invalid_request";
