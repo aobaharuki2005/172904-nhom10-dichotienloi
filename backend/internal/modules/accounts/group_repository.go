@@ -46,6 +46,7 @@ type inviteRepository interface {
 	RevokeActive(ctx context.Context, tx pgx.Tx, sid string, at time.Time) error
 	SpaceOf(ctx context.Context, tx pgx.Tx, code string) (string, bool, error)
 	FindUsable(ctx context.Context, tx pgx.Tx, code string, now time.Time) (spaceName string, members int, found bool, err error)
+	LimitWait(ctx context.Context, tx pgx.Tx) error
 	CountAttempt(ctx context.Context, tx pgx.Tx, user string, now time.Time) (int, error)
 }
 
@@ -239,6 +240,12 @@ func (pgInviteRepository) FindUsable(ctx context.Context, tx pgx.Tx, code string
 		return "", 0, false, nil
 	}
 	return spaceName, members, err == nil, err
+}
+
+// LimitWait giới hạn thời gian chờ khóa và thời gian chạy câu lệnh trong giao dịch hiện tại.
+func (pgInviteRepository) LimitWait(ctx context.Context, tx pgx.Tx) error {
+	_, err := tx.Exec(ctx, "SET LOCAL lock_timeout = '3s'; SET LOCAL statement_timeout = '10s'")
+	return err
 }
 
 // CountAttempt cộng một lần nhập mã trong cửa sổ một giờ và trả về tổng số lần.

@@ -312,7 +312,7 @@ func (s *groupService) recordJoinAttempt(ctx context.Context, user string) error
 		return err
 	}
 	defer tx.Rollback(context.WithoutCancel(ctx))
-	if _, err := tx.Exec(ctx, "SET LOCAL lock_timeout = '3s'; SET LOCAL statement_timeout = '10s'"); err != nil {
+	if err = s.invites.LimitWait(ctx, tx); err != nil {
 		return err
 	}
 	if err = s.requireUser(ctx, tx, user); err != nil {
@@ -503,21 +503,8 @@ func (s *groupService) TransferLeader(ctx context.Context, sid, uid, target stri
 		return platform.Invalid("Cần chọn thành viên khác")
 	}
 	return s.db.Tx(ctx, func(tx pgx.Tx) error {
-		if err := s.groups.Lock(ctx, tx, sid); err != nil {
-			return err
-		}
-		roles, err := s.lockMembers(ctx, tx, sid, uid, target)
+		err := s.checkTransfer(ctx, tx, sid, uid, target)
 		if err != nil {
-			return err
-		}
-		if err = (membership{role: roles[uid]}).CanTransferTo(roles[target]); err != nil {
-			return err
-		}
-		kind, err := s.groups.Kind(ctx, tx, sid)
-		if err != nil {
-			return err
-		}
-		if err = kind.CanChangeLeader(); err != nil {
 			return err
 		}
 		if err = s.members.SetRole(ctx, tx, sid, uid, roleMember); err != nil {
@@ -531,6 +518,25 @@ func (s *groupService) TransferLeader(ctx context.Context, sid, uid, target stri
 		}
 		return s.db.Activity(ctx, tx, sid, uid, "leader.transferred", target, map[string]any{"userId": target})
 	})
+}
+
+// checkTransfer khóa nhóm và hai thành viên rồi kiểm tra điều kiện chuyển quyền.
+func (s *groupService) checkTransfer(ctx context.Context, tx pgx.Tx, sid, uid, target string) error {
+	if err := s.groups.Lock(ctx, tx, sid); err != nil {
+		return err
+	}
+	roles, err := s.lockMembers(ctx, tx, sid, uid, target)
+	if err != nil {
+		return err
+	}
+	if err = (membership{role: roles[uid]}).CanTransferTo(roles[target]); err != nil {
+		return err
+	}
+	kind, err := s.groups.Kind(ctx, tx, sid)
+	if err != nil {
+		return err
+	}
+	return kind.CanChangeLeader()
 }
 
 // lockMembers khóa theo thứ tự ID để hai lần chuyển quyền đồng thời không khóa chéo nhau.
