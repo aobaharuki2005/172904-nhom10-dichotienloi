@@ -614,29 +614,28 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 % 36
 \begin{frame}{Hướng dẫn nấu bằng hình (bổ sung 18/12/2026)}
 \begin{columns}[T,onlytextwidth]
-\column{0.49\textwidth}\fontsize{8.7}{10.8}\selectfont
+\column{0.49\textwidth}\fontsize{8.3}{10.2}\selectfont
 \key{Lối vào và cách dùng}
-\begin{itemize}\setlength\itemsep{1.5pt}
+\begin{itemize}\setlength\itemsep{1.2pt}
 \item Từ chi tiết công thức chọn \textbf{Xem hướng dẫn nấu bằng hình}; từ gợi ý AI chọn \textbf{Xem cách nấu}.
-\item Mỗi bước có hoạt cảnh pixel phát lặp lại; đổi nguyên liệu để xem hình và câu hướng dẫn tương ứng; dừng, bước từng khung hoặc sang bước tiếp.
-\item Bước không nhận diện được vẫn hiện văn bản gốc. Lượng, thời gian và mức nhiệt giữ nguyên như công thức.
-\item Chế độ giảm chuyển động dùng khung tĩnh.
+\item Mỗi bước có hoạt cảnh pixel phát lặp; đổi nguyên liệu để xem hình và hướng dẫn; dừng, bước từng khung hoặc sang bước tiếp.
+\item Bước không nhận diện được vẫn hiện văn bản gốc; lượng, thời gian, nhiệt độ giữ nguyên; chế độ giảm chuyển động dùng khung tĩnh.
 \end{itemize}
 \key{Bộ dữ liệu}
-\par 100 thao tác: 17 chuyển động nền và 83 biến thể; cảnh cận cảnh 96$\times$60 cho rắc gia vị, bốn mức bếp và cắt rau; xuất 104 cặp GIF/PNG, 12 sprite nguyên liệu.
-\column{0.49\textwidth}\fontsize{8.7}{10.8}\selectfont
+\par 100 thao tác = 17 chuyển động nền + 83 biến thể; cận cảnh 96$\times$60 cho rắc gia vị, bốn mức bếp và cắt rau; xuất 104 GIF/PNG, 12 sprite.
+\column{0.49\textwidth}\fontsize{8.3}{10.2}\selectfont
 \key{Cấu trúc mã nguồn}
-\begin{itemize}\setlength\itemsep{1.5pt}
+\begin{itemize}\setlength\itemsep{1.2pt}
 \item \texttt{variants.ts}: dữ liệu biến thể và cụm từ nhận diện.
-\item \texttt{actions.ts}: nhận diện bước, dựng kịch bản, điền hướng dẫn.
+\item \texttt{actions.ts}: nhận diện bước, dựng kịch bản, hướng dẫn.
 \item \texttt{scene.ts}, \texttt{closeup.ts}, \texttt{stoveScene.ts}, \texttt{cutScene.ts}: hàm thuần dựng khung hình.
 \item \texttt{CookingCoach.tsx}: trình phát và giao diện.
 \item \texttt{scripts/pixel-dataset/}: xuất dữ liệu duyệt ngoài ứng dụng.
 \end{itemize}
 \key{Kết quả kiểm}
-\par Jest đạt 87 bộ, 718 ca (có kiểm 100 thao tác và chuỗi khung hình); Android thật đã mở công thức demo, sang bước thái hạt lựu và chuyển khung.
+\par Jest đạt 87 bộ, 718 ca (có 100 thao tác, chuỗi khung hình); Android thật đã mở công thức demo, sang bước thái hạt lựu và chuyển khung.
 \end{columns}
-\gap\noteinfo{Còn kiểm: chế độ giảm chuyển động, xoay màn hình, tăng cỡ chữ trên thiết bị và tính năng mới trên máy ảo iOS.}
+\gap\noteinfo{Còn kiểm: giảm chuyển động, xoay màn hình, tăng cỡ chữ trên thiết bị và iOS.}
 \source{Chương 5, mục hướng dẫn nấu bằng hình; Chương 6, mục kiểm thử tính năng nấu.}
 \end{frame}
 % 37
@@ -657,7 +656,7 @@ Hướng dẫn nấu bằng hình & Không có trong thiết kế gốc & Bổ s
 \section{Chương 6. Kiểm thử chương trình}
 % 37
 \begin{frame}{Chiến lược và số liệu kiểm thử}
-\fontsize{9}{11}\selectfont\renewcommand{\arraystretch}{1.15}
+\fontsize{8.3}{9.9}\selectfont\renewcommand{\arraystretch}{1.12}
 \begin{tabular}{@{}P{3.6cm}P{7.9cm}P{2.3cm}@{}}\toprule
 \textbf{Hạng mục} & \textbf{Kết quả} & \textbf{Thời điểm}\\\midrule
 Kiểu ứng dụng (\texttt{tsc}) & Không lỗi & 18/12/2026\\
@@ -666,7 +665,7 @@ Backend Go & 830 ca, 0 lỗi, 0 bỏ qua; 8 ca Python; bao phủ 86,40\% & 16/11
 Đo tải backend & 1\,500 GET trong 30 giây, 0 lỗi; p95 4,3 / 12,2 / 35,6 / 7,6 ms & 14/11/2026\\
 Fuzz backend & Hơn 3,2 triệu lần chạy, không vi phạm bất biến & 13/11/2026\\
 Android thật (SM-G610F, API 27) & Các nhóm K1--K7 và KH đã chạy với backend thật; lỗi tìm được đều sửa và ghi nhật ký & 08--16/12/2026\\
-Staging HTTPS (Lima VM) & \path{/readyz} đạt; máy ảo iPhone/iPad chạy Trang chủ, Mua sắm, Gợi ý AI Gemini thật; trang Quản trị trên iPad & 17/12/2026\\\bottomrule
+Staging HTTPS (Lima VM) & \path{/readyz} đạt; máy ảo iPhone/iPad chạy Trang chủ, Mua sắm, Gợi ý AI Gemini thật & 17/12/2026\\\bottomrule
 \end{tabular}
 \gap\key{Phương pháp hỏi--đáp hai tác nhân}\par Điện thoại do người thực hiện thao tác, “thiết bị B” là script gọi API để tạo xung đột (phiên bản, món đã nấu ở nơi khác) và ngắt mạng thật.
 \noteinfo{Số liệu backend lấy từ nhật ký tiến độ, chưa chạy lại khi viết chương. Đo tải chỉ gồm yêu cầu đọc, cục bộ.}
@@ -744,18 +743,18 @@ Ngoài phạm vi & 3 & Ngoại tuyến và thời gian thực (NFR10, NFR11, NFR
 % 42
 \begin{frame}{Hạn chế và hướng phát triển}
 \begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}\fontsize{10}{12.5}\selectfont
+\column{0.48\textwidth}\fontsize{9.3}{11.4}\selectfont
 \key{Hạn chế}
-\begin{itemize}\setlength\itemsep{2pt}
+\begin{itemize}\setlength\itemsep{1.5pt}
 \item iOS mới kiểm một phần trên máy ảo; chưa đủ theo luồng trên máy thật.
 \item Thông báo đẩy và liên kết mời chưa bật (thiếu Firebase, Apple Developer, tên miền).
-\item Gợi ý AI mới kiểm với Gemini thật trên máy ảo iOS; chưa kiểm Android thật và Hộp thư. Hướng dẫn nấu bằng hình còn kiểm giảm chuyển động, xoay màn hình và iOS.
+\item Gợi ý AI mới kiểm trên máy ảo iOS, chưa kiểm Android thật và Hộp thư. Hướng dẫn nấu bằng hình còn kiểm giảm chuyển động, xoay màn hình và iOS.
 \item Chưa có chế độ tối, tiếng Anh; chưa đo NFR05, NFR08.
 \item Nợ kỹ thuật: chưa có ESLint, phụ thuộc vòng \texttt{plan}--\texttt{recipes}.
 \end{itemize}
-\column{0.49\textwidth}\fontsize{10}{12.5}\selectfont
+\column{0.49\textwidth}\fontsize{9.3}{11.4}\selectfont
 \key{Hướng phát triển}
-\begin{enumerate}\setlength\itemsep{2pt}
+\begin{enumerate}\setlength\itemsep{1.5pt}
 \item Kiểm chứng đa nền tảng trên iPhone, iPad; đo hiệu năng và khả năng tiếp cận.
 \item Bật Firebase, APNs, Universal/App Links, SPF/DKIM.
 \item Ngoại tuyến và đồng bộ thời gian thực.

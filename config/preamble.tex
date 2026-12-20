@@ -27,7 +27,9 @@
   {\setmonofont{JetBrains Mono}[Scale=0.9]}
   {\IfFontExistsTF{TeX Gyre Cursor}
      {\setmonofont{TeX Gyre Cursor}[Scale=0.9]}
-     {\setmonofont{FreeMono}[Scale=0.9]}}
+     {\IfFontExistsTF{FreeMono}
+        {\setmonofont{FreeMono}[Scale=0.9]}
+        {\setmonofont{Courier New}[Scale=0.9]}}}
 
 % Cỡ chữ thân bài 13 pt (lớp report chuẩn không có sẵn cỡ này)
 \makeatletter
