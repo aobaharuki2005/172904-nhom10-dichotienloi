@@ -3,7 +3,7 @@
 % ---------------------------------------------------------------------
 \section{Đặc tả chi tiết các bảng cơ sở dữ liệu}\label{pl:dac-ta-bang}
 
-\textbf{Hiện trạng hiện thực (đối chiếu \path{backend/migrations/} 001--051, đếm tĩnh ngày 20/12/2026).} CSDL thật gồm 33 bảng nghiệp vụ trong 12 schema (\texttt{platform}, \texttt{identity}, \texttt{household}, \texttt{catalog}, \texttt{admin}, \texttt{pantry}, \texttt{shopping}, \texttt{recipe}, \texttt{mealplan}, \texttt{notification}, \texttt{media}, \texttt{report}), cộng bảng \texttt{river.*} của hàng đợi và bảng \texttt{schema\_migrations} (tên, checksum) do bộ di trú riêng của backend tạo. Đặc tả dưới đây ghi đúng theo migration; ba điểm chung cần lưu ý. Thứ nhất, không dùng kiểu ENUM của PostgreSQL: mọi liệt kê là \texttt{text} kèm \texttt{CHECK}. Thứ hai, khóa chính \texttt{uuid} không có mặc định ở CSDL, do ứng dụng sinh. Thứ ba, không có cột chung: mỗi bảng khai riêng \texttt{created\_at}, \texttt{version}, \texttt{deleted\_at}; migration 043 thêm \texttt{field\_versions} (jsonb) cùng trigger \texttt{platform.track\_versioned\_fields} cho sáu bảng \texttt{users}, \texttt{spaces}, \texttt{foods}, \texttt{food\_lots}, \texttt{shopping\_lists}, \texttt{shopping\_items} để hợp nhất theo trường. Các thành phần của thiết kế đích chưa có trong CSDL gồm schema \texttt{sync} (\texttt{space\_changes}), materialized view \texttt{daily\_space\_stats} và các khóa ảnh trong MinIO; thực tế nhật ký hoạt động nằm ở \texttt{platform.activities}, báo cáo đọc qua hai view \texttt{report.v\_spending}, \texttt{report.v\_movements}, ảnh lưu bằng \texttt{media.objects} trên kho tương thích S3.
+\textbf{Hiện trạng hiện thực (đối chiếu \path{backend/migrations/} 001--053, đếm tĩnh ngày 20/12/2026).} CSDL thật gồm 36 bảng nghiệp vụ trong 13 schema (\texttt{platform}, \texttt{identity}, \texttt{household}, \texttt{catalog}, \texttt{admin}, \texttt{pantry}, \texttt{shopping}, \texttt{recipe}, \texttt{mealplan}, \texttt{notification}, \texttt{media}, \texttt{report}, \texttt{knowledge}), cộng bảng \texttt{river.*} của hàng đợi và bảng \texttt{schema\_\allowbreak migrations} (tên, checksum) do bộ di trú riêng của backend tạo. Đặc tả dưới đây ghi đúng theo migration; ba điểm chung cần lưu ý. Thứ nhất, không dùng kiểu ENUM của PostgreSQL: mọi liệt kê là \texttt{text} kèm \texttt{CHECK}. Thứ hai, khóa chính \texttt{uuid} không có mặc định ở CSDL, do ứng dụng sinh. Thứ ba, không có cột chung: mỗi bảng khai riêng \texttt{created\_at}, \texttt{version}, \texttt{deleted\_at}; migration 043 thêm \texttt{field\_versions} (jsonb) cùng trigger \texttt{platform.\allowbreak track\_\allowbreak versioned\_\allowbreak fields} cho sáu bảng \texttt{users}, \texttt{spaces}, \texttt{foods}, \texttt{food\_lots}, \texttt{shopping\_lists}, \texttt{shopping\_items} để hợp nhất theo trường. Các thành phần của thiết kế đích chưa có trong CSDL gồm schema \texttt{sync} (\texttt{space\_changes}), materialized view \texttt{daily\_\allowbreak space\_\allowbreak stats} và các khóa ảnh trong MinIO; thực tế nhật ký hoạt động nằm ở \texttt{platform.\allowbreak activities}, báo cáo đọc qua hai view \texttt{report.\allowbreak v\_\allowbreak spending}, \texttt{report.\allowbreak v\_\allowbreak movements}, ảnh lưu bằng \texttt{media.objects} trên kho tương thích S3.
 
 Bảng~\ref{tab:c3-dac-ta-bang} đặc tả các bảng trọng tâm (PK, FK, NN, UQ, CK, DF: khóa chính, khóa ngoại, NOT NULL, duy nhất, CHECK, mặc định); các bảng còn lại ở Bảng~\ref{tab:c3-bang-con-lai}.
 
@@ -30,7 +30,7 @@ Bảng~\ref{tab:c3-dac-ta-bang} đặc tả các bảng trọng tâm (PK, FK, NN
 \path{last_login_at}, \path{lock_reason} & timestamptz; text & -- & Lần đăng nhập gần nhất; lý do quản trị viên khóa (\uc{UC24})\\ \hline
 \path{anonymized_at}, \path{deleted_at} & timestamptz & -- & Lúc ẩn danh (migration 012); lúc xóa tài khoản (\nfr{NFR18})\\ \hline
 \path{created_at}, \path{version}, \path{field_versions} & timestamptz; bigint; jsonb & NN, DF & Thời điểm tạo; phiên bản (DF 1); phiên bản theo trường (DF \texttt{\{\}})\\ \hline
-\multicolumn{4}{|l|}{\hs{\texttt{identity.refresh\_sessions}}}\\ \hline
+\multicolumn{4}{|l|}{\hs{\texttt{identity.\allowbreak refresh\_\allowbreak sessions}}}\\ \hline
 \path{id}, \path{user_id}, \path{family_id} & uuid & PK; NN, FK; NN & Phiên; chủ phiên; họ phiên (thu hồi cả họ)\\ \hline
 \path{token_hash} & bytea & NN, UQ & SHA-256 của refresh token\\ \hline
 \path{device_id}, \path{platform} & uuid; text & NN; NN, CK & Bản cài đặt; \texttt{android} hoặc \texttt{ios}\\ \hline
@@ -43,11 +43,11 @@ Bảng~\ref{tab:c3-dac-ta-bang} đặc tả các bảng trọng tâm (PK, FK, NN
 \path{created_by}, \path{avatar_object_id} & uuid & NN, FK; -- & Người tạo; ảnh nhóm\\ \hline
 \path{dissolved_at} & timestamptz & -- & Giải tán nhóm (\br{BR07}), thay xóa mềm\\ \hline
 \path{created_at}, \path{version}, \path{field_versions} & timestamptz; bigint; jsonb & NN, DF & Như \texttt{users}\\ \hline
-\multicolumn{4}{|l|}{\hs{\texttt{household.space\_members}}}\\ \hline
+\multicolumn{4}{|l|}{\hs{\texttt{household.\allowbreak space\_\allowbreak members}}}\\ \hline
 \path{space_id}, \path{user_id} & uuid & PK, FK & Khóa chính phức hợp\\ \hline
 \path{space_kind} & text & NN, FK & Sao chép \texttt{kind}; FK ghép tới (\texttt{id}, \texttt{kind}); UQ từng phần: một nhóm \texttt{family} và một không gian \texttt{personal} mỗi người (\br{BR04}), đúng một \texttt{leader} mỗi không gian (\br{BR05})\\ \hline
 \path{role}, \path{joined_at} & text; timestamptz & NN, CK; NN, DF & \texttt{leader}, \texttt{member}; ngày vào\\ \hline
-\multicolumn{4}{|l|}{\hs{\texttt{pantry.food\_lots}}}\\ \hline
+\multicolumn{4}{|l|}{\hs{\texttt{pantry.\allowbreak food\_\allowbreak lots}}}\\ \hline
 \path{id}, \path{space_id}, \path{food_id} & uuid & PK; NN, FK & Lô; không gian; thực phẩm\\ \hline
 \path{unit_id}, \path{unit_factor}, \path{dimension} & uuid; numeric(12,4); text & NN, FK; CK $>$ 0 & Đơn vị và hệ số, nhóm đại lượng chụp lúc nhập (\br{BR16})\\ \hline
 \path{initial_qty}, \path{remaining_qty} & numeric(12,2) & NN, CK & $>$ 0; $0 \le$ còn lại $\le$ ban đầu (\br{BR14})\\ \hline
@@ -57,18 +57,18 @@ Bảng~\ref{tab:c3-dac-ta-bang} đặc tả các bảng trọng tâm (PK, FK, NN
 \path{total_cost}, \path{source_item_id} & bigint; uuid & CK $\ge$ 0; UQ & Giá trị lô (đồng); mặt hàng nguồn, mỗi mặt hàng tạo tối đa một lô\\ \hline
 \path{lifecycle} & text & NN, DF, CK & \texttt{active}, \texttt{consumed}, \texttt{discarded}; \texttt{active} khi và chỉ khi còn lượng $>$ 0\\ \hline
 \path{notes}, \path{deleted_at}, \path{created_at}, \path{version}, \path{field_versions} & text; ... & NN, DF & Ghi chú $\le$ 200 ký tự; không có \texttt{updated\_at}, \texttt{created\_by}\\ \hline
-\multicolumn{4}{|l|}{\hs{\texttt{pantry.stock\_movements} -- chỉ ghi thêm}}\\ \hline
+\multicolumn{4}{|l|}{\hs{\texttt{pantry.\allowbreak stock\_\allowbreak movements} -- chỉ ghi thêm}}\\ \hline
 \path{id}, \path{space_id}, \path{lot_id}, \path{food_id} & uuid & PK; NN, FK & Biến động của lô; không gian (cho báo cáo)\\ \hline
 \path{kind} & text & NN, CK & \texttt{stock\_in}, \texttt{consume}, \texttt{discard}, \texttt{adjust}; nấu ăn ghi \texttt{consume} kèm \texttt{meal\_id}, không có loại \texttt{cook}\\ \hline
 \path{quantity} & numeric(20,6) & NN & Theo đơn vị cơ sở của nhóm đại lượng, không có \texttt{unit\_id}; \texttt{adjust} mang dấu (chênh lệch khi P04 sửa lượng còn)\\ \hline
 \path{reason}, \path{meal_id}, \path{actor_id} & text; uuid; uuid & DF \texttt{''}; --; -- & Lý do loại bỏ (văn bản tự do, 1--200 ký tự ở P06); bữa ăn nguồn (UQ từng phần với \texttt{lot\_id} cho \texttt{consume}); người thực hiện\\ \hline
 \path{occurred_at} & timestamptz & NN, DF & Thời điểm\\ \hline
-\multicolumn{4}{|l|}{\hs{\texttt{shopping.shopping\_lists}}}\\ \hline
+\multicolumn{4}{|l|}{\hs{\texttt{shopping.\allowbreak shopping\_\allowbreak lists}}}\\ \hline
 \path{id}, \path{space_id} & uuid & PK; NN, FK & Danh sách; không gian\\ \hline
 \path{name}, \path{planned_date} & text; date & NN, CK 1--100; NN & Tên; ngày dự kiến mua\\ \hline
 \path{status} & text & NN, DF, CK & \texttt{draft} (mặc định), \texttt{shopping}, \texttt{completed} (\br{BR08})\\ \hline
 \path{notes}, \path{deleted_at}, \path{created_at}, \path{version}, \path{field_versions} & text; ... & NN, DF & Ghi chú $\le$ 200 ký tự; xóa mềm\\ \hline
-\multicolumn{4}{|l|}{\hs{\texttt{shopping.shopping\_items}}}\\ \hline
+\multicolumn{4}{|l|}{\hs{\texttt{shopping.\allowbreak shopping\_\allowbreak items}}}\\ \hline
 \path{id}, \path{space_id}, \path{list_id} & uuid & PK; NN, FK & Mặt hàng; không gian (lọc quyền); danh sách\\ \hline
 \path{food_id}, \path{name} & uuid; text & FK; NN, CK 1--100 & Thực phẩm (có thể trống); tên hiển thị, dùng cho cả tên tự do\\ \hline
 \path{quantity}, \path{unit_id} & numeric(12,2); uuid & NN, CK $>$ 0; NN, FK & Lượng cần mua (\br{BR14}); đơn vị (\br{BR16}); kèm \texttt{unit\_factor}, \texttt{dimension} chụp lúc ghi\\ \hline
@@ -77,7 +77,7 @@ Bảng~\ref{tab:c3-dac-ta-bang} đặc tả các bảng trọng tâm (PK, FK, NN
 \path{actual_quantity}, \path{unit_price} & numeric(12,2); bigint & CK $>$ 0; CK $\ge$ 0 & Lượng thực mua; đơn giá (đồng), nhân nhau thành \texttt{total\_cost} của lô (\br{BR21})\\ \hline
 \path{lot_id}, \path{notes} & uuid; text & -- ; NN, DF & Lô tạo ra khi nhập tủ (logic, không FK); ghi chú $\le$ 200 ký tự\\ \hline
 \path{deleted_at}, \path{created_at}, \path{version}, \path{field_versions} & -- & NN, DF & Không có \texttt{assigned\_by}, \texttt{position}\\ \hline
-\multicolumn{4}{|l|}{\hs{\texttt{mealplan.meal\_entries}}}\\ \hline
+\multicolumn{4}{|l|}{\hs{\texttt{mealplan.\allowbreak meal\_\allowbreak entries}}}\\ \hline
 \path{id}, \path{space_id} & uuid & PK; NN, FK & Món trong lịch; không gian\\ \hline
 \path{recipe_id}, \path{name} & uuid; text & --; NN, CK 2--100 & Công thức (logic, không FK); tên món, cho cả món tên tự do\\ \hline
 \path{meal_date}, \path{meal_slot} & date; text & NN; NN, CK & Ngày ăn; \texttt{breakfast}, \texttt{lunch}, \texttt{dinner}\\ \hline
@@ -85,11 +85,11 @@ Bảng~\ref{tab:c3-dac-ta-bang} đặc tả các bảng trọng tâm (PK, FK, NN
 \path{status} & text & NN, DF, CK & \texttt{planned} (mặc định), \texttt{cooked}\\ \hline
 \path{cooked_at}, \path{cooked_by}, \path{skipped_stock} & timestamptz; uuid; boolean & --; FK; NN, DF \texttt{false} & Lúc nấu; người xác nhận (migration 050); đã bỏ qua trừ kho (\uc{UC19}, \br{BR18})\\ \hline
 \path{created_by}, \path{deleted_at}, \path{created_at}, \path{version} & -- & NN, FK & Người lập kế hoạch; xóa mềm; không có \texttt{position}\\ \hline
-\multicolumn{4}{|l|}{\hs{\texttt{platform.activities} -- chỉ ghi thêm; giữ 90 ngày}}\\ \hline
-\path{space_id}, \path{seq} & uuid; bigint & PK & \texttt{seq} lấy từ \texttt{spaces.change\_seq}\\ \hline
+\multicolumn{4}{|l|}{\hs{\texttt{platform.\allowbreak activities} -- chỉ ghi thêm; giữ 90 ngày}}\\ \hline
+\path{space_id}, \path{seq} & uuid; bigint & PK & \texttt{seq} lấy từ \texttt{spaces.\allowbreak change\_\allowbreak seq}\\ \hline
 \path{actor_id}, \path{kind}, \path{entity_id} & uuid; text; text & NN & Người thực hiện; loại sự kiện (ví dụ \texttt{meal.cooked}); thực thể\\ \hline
-\path{payload}, \path{created_at} & jsonb; timestamptz & NN & Dữ liệu sự kiện; thời điểm; nguồn \texttt{recentActivity} của G03 (chỉ mục \texttt{ix\_activities\_created})\\ \hline
-\multicolumn{4}{|l|}{\hs{\texttt{platform.idempotency\_keys} -- giữ 7 ngày}}\\ \hline
+\path{payload}, \path{created_at} & jsonb; timestamptz & NN & Dữ liệu sự kiện; thời điểm; nguồn \texttt{recentActivity} của G03 (chỉ mục \texttt{ix\_\allowbreak activities\_\allowbreak created})\\ \hline
+\multicolumn{4}{|l|}{\hs{\texttt{platform.\allowbreak idempotency\_\allowbreak keys} -- giữ 7 ngày}}\\ \hline
 \path{user_id}, \path{key} & uuid; text & PK & Người dùng; khóa lũy đẳng\\ \hline
 \path{request_hash} & text & NN & SHA-256 (hex) của phương thức, URI, thân; khác băm thì trả 400 mã 2002\\ \hline
 \path{status}, \path{response}, \path{headers} & integer; bytea; jsonb & -- & Mã trạng thái, thân và tiêu đề phát lại nguyên văn; trống trong lúc xử lý\\ \hline
@@ -113,7 +113,7 @@ Bảng~\ref{tab:c3-dac-ta-bang} đặc tả các bảng trọng tâm (PK, FK, NN
 \path{user_settings} & Thiết lập nhắc nhở & \path{reminder_days}, ba cột \path{*_notify_on} & PK \path{user_id}; CK 1--7, rỗng thì dùng cấu hình (\br{BR12})\\ \hline
 \path{otp_challenges} & Mã OTP, mã đặt lại mật khẩu & \path{purpose}, \path{code_hash}, \path{attempts}, \path{reset_token_hash} & \path{purpose} là \texttt{register} hoặc \texttt{reset\_password}; sai $\le$ 5 lần (\br{BR02}); dùng một lần (\path{used_at}); dọn sau 24 giờ\\ \hline
 \path{devices} & Thiết bị nhận đẩy & \path{fcm_token}, \path{platform} & UQ mã FCM; không có \path{created_at}, chỉ \path{updated_at}\\ \hline
-\path{invite_codes} & Mã mời & \path{space_id}, \path{code}, \path{expires_at}, \path{revoked_at} & UQ \path{code}; UQ từng phần \texttt{uq\_active\_invite} (\path{space_id}) khi \path{revoked_at} rỗng, tức mỗi nhóm một mã hiệu lực (\br{BR06})\\ \hline
+\path{invite_codes} & Mã mời & \path{space_id}, \path{code}, \path{expires_at}, \path{revoked_at} & UQ \path{code}; UQ từng phần \texttt{uq\_\allowbreak active\_\allowbreak invite} (\path{space_id}) khi \path{revoked_at} rỗng, tức mỗi nhóm một mã hiệu lực (\br{BR06})\\ \hline
 \path{join_attempts} & Đếm lần nhập mã mời & \path{user_id}, \path{window_start}, \path{hits} & PK \path{user_id}; quá 10 lần mỗi giờ thì 429, mã 4290 (không qua Redis)\\ \hline
 \multicolumn{4}{|l|}{\hs{Schema \texttt{catalog}, \texttt{admin}}}\\ \hline
 \path{food_categories} & Loại thực phẩm & \path{name}, \path{active} & UQ \texttt{lower(name)} (\br{BR22}); không có \path{default_storage}\\ \hline
@@ -126,7 +126,7 @@ Bảng~\ref{tab:c3-dac-ta-bang} đặc tả các bảng trọng tâm (PK, FK, NN
 \path{recipes} & Công thức & \path{kind}, \path{status}, \path{steps}, \path{cook_minutes}, \path{image_object_id}, \path{origin_recipe_id} & CK theo \texttt{kind}: mẫu thì \path{space_id} rỗng; công thức không gian luôn \texttt{published}; \path{cook_minutes} 0--1440; \path{image_object_id} từ migration 032\\ \hline
 \path{recipe_ingredients} & Nguyên liệu & \path{id}, \path{food_id}, \path{unit_id}, \path{quantity}, \path{optional} & PK \path{id}; UQ (\path{recipe_id}, \path{food_id}); \path{optional} mặc định \texttt{false}\\ \hline
 \path{favorite_recipes} & Công thức yêu thích & \path{user_id}, \path{recipe_id} & PK phức hợp\\ \hline
-\path{ai_jobs} & Công việc gợi ý bằng AI (AI01, AI02) & \path{input}, \path{status}, \path{result}, \path{error_code}, \path{attempts}, \path{lease_until}, \path{expires_at} & \path{status}: \texttt{pending}, \texttt{ready}, \texttt{failed}; \path{error_code}: \texttt{provider\_unavailable}, \texttt{provider\_rejected}, \texttt{invalid\_response}, \texttt{access\_revoked}, \texttt{expired}, \texttt{invalid\_request}; thử tối đa 2 lần; hết hạn sau 24 giờ; xóa theo cascade (migration 049)\\ \hline
+\path{ai_jobs} & Công việc gợi ý bằng AI (AI01, AI02) & \path{input}, \path{status}, \path{result}, \path{error_code}, \path{attempts}, \path{lease_until}, \path{expires_at} & \path{status}: \texttt{pending}, \texttt{ready}, \texttt{failed}; \path{error_code}: \texttt{provider\_\allowbreak unavailable}, \texttt{provider\_\allowbreak rejected}, \texttt{invalid\_\allowbreak response}, \texttt{access\_revoked}, \texttt{expired}, \texttt{invalid\_request}; thử tối đa 2 lần; hết hạn sau 24 giờ; xóa theo cascade (migration 049)\\ \hline
 \path{ai_daily_quotas} & Hạn mức AI mỗi ngày & \path{user_id}, \path{day}, \path{accepted} & PK (\path{user_id}, \path{day}); \path{accepted} 1--10, ngày UTC\\ \hline
 \multicolumn{4}{|l|}{\hs{Schema \texttt{notification}, \texttt{media}, \texttt{report}}}\\ \hline
 \path{notifications} & Hộp thư thông báo & \path{dedupe_key}, \path{type}, \path{read_at}, \path{space_id}, \path{entity_id} & UQ khóa chống trùng (\br{BR13}); \path{space_id}, \path{entity_id} để mở đúng màn (migration 051)\\ \hline

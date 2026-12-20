@@ -12,7 +12,7 @@ Phạm vi hiện thực bám theo phần phạm vi đã chốt ở Chương~\ref
 
 \subsection{Lựa chọn công nghệ}\label{ssec:cong-nghe-app}
 
-Bảng~\ref{tab:c5-cong-nghe} liệt kê các thư viện chính và lý do chọn. Phiên bản lấy từ \texttt{frontend/package.json}; Expo khóa phiên bản các mô-đun gốc theo SDK nên chỉ cài thư viện có native bằng \texttt{expo install}.
+Bảng~\ref{tab:c5-cong-nghe} liệt kê các thư viện chính và lý do chọn. Phiên bản lấy từ \texttt{frontend/\allowbreak package.\allowbreak json}; Expo khóa phiên bản các mô-đun gốc theo SDK nên chỉ cài thư viện có native bằng \texttt{expo install}.
 
 {\small
 \begin{longtable}{|L{3.3cm}|L{3.4cm}|L{\dimexpr\textwidth-4\tabcolsep-5\arrayrulewidth-3.3cm-3.4cm\relax}|}
@@ -27,9 +27,9 @@ Nền tảng & Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 & Một 
 Điều hướng & Expo Router & Định tuyến theo tệp (mỗi tệp trong \texttt{src/app} là một màn), hỗ trợ liên kết sâu và \texttt{Stack.Protected} để chặn màn theo trạng thái đăng nhập\\ \hline
 Dữ liệu máy chủ & TanStack Query 5 & Bộ đệm, làm mới khi quay lại màn, hủy và làm mới theo khóa truy vấn; thay cho việc tự viết trạng thái tải/lỗi ở từng màn\\ \hline
 Trạng thái cục bộ & Zustand 5 & Ba kho nhỏ: phiên đăng nhập, không gian đang chọn, thông báo nổi; không cần bao bọc Provider\\ \hline
-Kiểu API & \texttt{openapi-typescript} & Kiểu TypeScript sinh từ \texttt{backend/api/openapi.json} (\texttt{npm run gen:api}), nên đổi hợp đồng thì trình biên dịch báo lỗi ngay\\ \hline
-Lưu trữ an toàn & \texttt{expo-secure-store} & Token và định danh thiết bị nằm trong Keychain (iOS) và Keystore (Android)~\cite{masvs}\\ \hline
-Thiết bị & \texttt{expo-camera}, \texttt{expo-image-picker}, \texttt{expo-file-system}, \texttt{expo-sharing}, \texttt{react-native-qrcode-svg}, \texttt{expo-dev-client} & Quét và hiển thị QR mời nhóm, chọn và chụp ảnh đại diện, ảnh công thức, lưu và chia sẻ tệp báo cáo; bản dựng phát triển\\ \hline
+Kiểu API & \texttt{openapi-\allowbreak typescript} & Kiểu TypeScript sinh từ \texttt{backend/\allowbreak api/\allowbreak openapi.\allowbreak json} (\texttt{npm run gen:api}), nên đổi hợp đồng thì trình biên dịch báo lỗi ngay\\ \hline
+Lưu trữ an toàn & \texttt{expo-\allowbreak secure-\allowbreak store} & Token và định danh thiết bị nằm trong Keychain (iOS) và Keystore (Android)~\cite{masvs}\\ \hline
+Thiết bị & \texttt{expo-camera}, \texttt{expo-\allowbreak image-\allowbreak picker}, \texttt{expo-file-system}, \texttt{expo-sharing}, \texttt{react-\allowbreak native-\allowbreak qrcode-\allowbreak svg}, \texttt{expo-dev-client} & Quét và hiển thị QR mời nhóm, chọn và chụp ảnh đại diện, ảnh công thức, lưu và chia sẻ tệp báo cáo; bản dựng phát triển\\ \hline
 Biểu đồ & \texttt{react-native-svg} & Biểu đồ cột, đường, cơ cấu tự vẽ vì chỉ cần ba kiểu; tránh thêm thư viện biểu đồ nặng\\ \hline
 Kiểm thử & Jest, React Native Testing Library & Kiểm thử đơn vị logic thuần và kiểm thử màn hình với client API giả (mục~\ref{sec:chien-luoc-kiem-thu})\\ \hline
 \end{longtable}
@@ -59,7 +59,7 @@ Dữ liệu chảy một chiều: màn hình gọi hook; hook gọi hàm tính n
 
 \section{Tổ chức thư mục của dự án}\label{sec:to-chuc-thu-muc}
 
-Mã ứng dụng nằm trong thư mục \texttt{frontend/} của cùng kho Git với báo cáo và backend, nhờ vậy hợp đồng API (\texttt{backend/api/openapi.json}) và kiểu sinh ra cho ứng dụng luôn đi cùng một nhánh. Cấu trúc rút gọn:
+Mã ứng dụng nằm trong thư mục \texttt{frontend/} của cùng kho Git với báo cáo và backend, nhờ vậy hợp đồng API (\texttt{backend/\allowbreak api/\allowbreak openapi.\allowbreak json}) và kiểu sinh ra cho ứng dụng luôn đi cùng một nhánh. Cấu trúc rút gọn:
 
 {\footnotesize
 \begin{Verbatim}[frame=single,framesep=2mm,rulecolor=\color{rulegray}]
@@ -123,7 +123,7 @@ Hình~\ref{fig:c5-goi} cho thấy quan hệ phụ thuộc giữa các gói. Bả
 \texttt{features/groups} & Nhóm, thành viên, mã mời, chuyển quyền, rời nhóm & 2 / 188 & \uc{UC05}--\uc{UC07}\\ \hline
 \texttt{features/home} & Trang chủ, bộ chọn không gian, menu tài khoản, nhớ không gian gần nhất & 7 / 385 & \uc{UC02}, \uc{UC04}\\ \hline
 \texttt{features/catalog} & Danh mục thực phẩm, đơn vị, loại dùng chung (nạp một lần, dùng lại) & 2 / 79 & \uc{UC11}, \uc{UC23}\\ \hline
-\texttt{features/shopping} & Danh sách, mặt hàng, phân công, đánh dấu đã mua, lịch sử & 9 / 967 & \uc{UC08}, \uc{UC09}\\ \hline
+\texttt{features/\allowbreak shopping} & Danh sách, mặt hàng, phân công, đánh dấu đã mua, lịch sử & 9 / 967 & \uc{UC08}, \uc{UC09}\\ \hline
 \texttt{features/fridge} & Tủ lạnh, lô, nhập vào tủ, điều chỉnh lô, trạng thái hạn dùng & 11 / 1\,662 & \uc{UC11}--\uc{UC14}\\ \hline
 \texttt{features/recipes} & Công thức, đối chiếu nguyên liệu, bổ sung phần thiếu & 5 / 692 & \uc{UC10}, \uc{UC15}, \uc{UC16}\\ \hline
 \texttt{features/plan} & Lịch bữa ăn, gợi ý món, xác nhận đã nấu, gợi ý AI & 15 / 2\,075 & \uc{UC10}, \uc{UC17}--\uc{UC19}\\ \hline
@@ -171,7 +171,7 @@ Hình~\ref{fig:c5-lop-api} và Bảng~\ref{tab:c5-lop-api} trình bày các thà
 \end{longtable}
 }
 
-Hai điểm thiết kế đáng chú ý. Thứ nhất, \texttt{ApiClient} không biết gì về giao diện: khi hết phiên nó chỉ gọi hàm \texttt{onSessionExpired} do \texttt{api/index.ts} truyền vào (xóa không gian đang chọn rồi chuyển về Màn chào), nên có thể kiểm thử client độc lập bằng \texttt{fetch} giả. Thứ hai, quyết định “thao tác ghi tự có mã lũy đẳng” nằm trong client chứ không để từng màn nhớ: mọi \texttt{POST/PUT/PATCH/DELETE} đã xác thực mà chưa có khóa đều được gắn \texttt{newIdempotencyKey()}; màn hình chỉ truyền khóa của mình khi muốn \emph{giữ nguyên khi người dùng bấm thử lại}. Cách làm này loại cả một lớp lỗi “quên gửi khóa” đã từng gặp ở giai đoạn đầu.
+Hai điểm thiết kế đáng chú ý. Thứ nhất, \texttt{ApiClient} không biết gì về giao diện: khi hết phiên nó chỉ gọi hàm \texttt{onSessionExpired} do \texttt{api/index.ts} truyền vào (xóa không gian đang chọn rồi chuyển về Màn chào), nên có thể kiểm thử client độc lập bằng \texttt{fetch} giả. Thứ hai, quyết định “thao tác ghi tự có mã lũy đẳng” nằm trong client chứ không để từng màn nhớ: mọi \texttt{POST/\allowbreak PUT/\allowbreak PATCH/\allowbreak DELETE} đã xác thực mà chưa có khóa đều được gắn \texttt{newIdempotencyKey()}; màn hình chỉ truyền khóa của mình khi muốn \emph{giữ nguyên khi người dùng bấm thử lại}. Cách làm này loại cả một lớp lỗi “quên gửi khóa” đã từng gặp ở giai đoạn đầu.
 
 \subsection{Thành phần giao diện dùng chung}\label{ssec:lop-giao-dien}
 
@@ -190,7 +190,7 @@ Tầng trình bày dùng 28 thành phần trong \texttt{src/components}, dựng 
 \texttt{Field} & Ô nhập có nhãn và lỗi dưới ô (\nfr{NFR03}); viền đặt ở \texttt{View} bọc ngoài, ô nhập không viền\\ \hline
 \texttt{BottomSheet}, \texttt{Dialog} & Bảng trượt từ dưới lên (cao tối đa 92\% màn hình, nội dung cuộn) và hộp thoại xác nhận, kể cả kiểu nguy hiểm (\msg{MSG19})\\ \hline
 \texttt{StatusChip}, \texttt{Pill} & Nhãn trạng thái luôn có chữ cùng màu (\nfr{NFR04}); màu lấy từ \texttt{Tone} (xanh, vàng, đỏ, xám)\\ \hline
-\texttt{KeyboardAwareScrollView} & Cuộn để ô đang gõ nằm trên bàn phím; dùng cho năm biểu mẫu có ô ghi chú ở cuối\\ \hline
+\texttt{Keyboard\allowbreak Aware\allowbreak Scroll\allowbreak View} & Cuộn để ô đang gõ nằm trên bàn phím; dùng cho năm biểu mẫu có ô ghi chú ở cuối\\ \hline
 \texttt{Banner}, \texttt{Toast} & Thông báo lỗi hoặc thông tin trong màn và thông báo nổi toàn ứng dụng\\ \hline
 \texttt{OtpInput} & Sáu ô mã xác thực, tự gửi khi đủ chữ số\\ \hline
 \texttt{TabBar}, \texttt{AppHeader}, \texttt{SubHeader} & Thanh tab năm mục, header có bộ chọn không gian, chuông hộp thư và avatar\\ \hline
@@ -217,7 +217,7 @@ Hình~\ref{fig:c5-seq-yeu-cau} tóm tắt quy ước chung, thống nhất với
   \item \textbf{Phân trang}: dùng con trỏ không trong suốt (\texttt{nextCursor}); danh sách dài như nhật ký quản trị có nút “Tải thêm”.
   \item \textbf{Phân loại lỗi}: \texttt{failureKind} chuyển \texttt{ApiError} thành \emph{mất kết nối}, \emph{xung đột}, \emph{không có quyền}, \emph{không tìm thấy}, \emph{dữ liệu sai}; từ đó màn hình chọn chữ. Mất kết nối luôn là \msg{MSG33} kèm nút thử lại và không làm mất dữ liệu đã nhập.
   \item \textbf{Giới hạn tần suất}: ở đăng ký và gửi lại mã, 429 hiện \msg{MSG30} với số giây lấy từ \texttt{Retry-After} (mặc định 60 giây).
-  \item \textbf{Địa chỉ máy chủ} lấy từ biến \texttt{EXPO\_PUBLIC\_API\_URL} lúc đóng gói; Android thật dùng \texttt{adb reverse}, iPhone thật dùng địa chỉ mạng LAN (tệp cấu hình riêng trong \texttt{frontend/dev/}, không đụng vào \texttt{backend/}).
+  \item \textbf{Địa chỉ máy chủ} lấy từ biến \texttt{EXPO\_\allowbreak PUBLIC\_\allowbreak API\_\allowbreak URL} lúc đóng gói; Android thật dùng \texttt{adb reverse}, iPhone thật dùng địa chỉ mạng LAN (tệp cấu hình riêng trong \texttt{frontend/dev/}, không đụng vào \texttt{backend/}).
 \end{itemize}
 
 \subsection{Quản lý trạng thái}\label{ssec:quan-ly-trang-thai}
@@ -234,15 +234,15 @@ Hình~\ref{fig:c5-seq-yeu-cau} tóm tắt quy ước chung, thống nhất với
 
 \subsection{Đa ngữ và khả năng tiếp cận}\label{ssec:da-ngu}
 
-Hi-fi chỉ có tiếng Việt và chỉ có giao diện sáng nên ứng dụng giữ \texttt{userInterfaceStyle = light} và một ngôn ngữ; chữ dùng chung (\msg{MSG}, nhãn trạng thái) tập trung ở \texttt{features/shared/messages.ts} và các tệp \texttt{status.ts}, \texttt{format.ts} thay vì rải trong màn hình, để việc đưa thêm tiếng Anh sau này chỉ cần tách các tệp này thành bảng chuỗi. Vì vậy \nfr{NFR07} (tiếng Anh) và phần chế độ tối của \nfr{NFR02} chưa được đáp ứng; mục~\ref{sec:kiem-thu-pcn} ghi nhận rõ. Về tiếp cận, các nút biểu tượng có \texttt{accessibilityLabel}, tiêu đề màn có \texttt{accessibilityRole="header"}, trạng thái hạn dùng luôn có nhãn chữ (\nfr{NFR04}), ngày giờ theo múi giờ Việt Nam (\texttt{todayVn}).
+Hi-fi chỉ có tiếng Việt và chỉ có giao diện sáng nên ứng dụng giữ \texttt{userInterfaceStyle = light} và một ngôn ngữ; chữ dùng chung (\msg{MSG}, nhãn trạng thái) tập trung ở \texttt{features/\allowbreak shared/\allowbreak messages.\allowbreak ts} và các tệp \texttt{status.ts}, \texttt{format.ts} thay vì rải trong màn hình, để việc đưa thêm tiếng Anh sau này chỉ cần tách các tệp này thành bảng chuỗi. Vì vậy \nfr{NFR07} (tiếng Anh) và phần chế độ tối của \nfr{NFR02} chưa được đáp ứng; mục~\ref{sec:kiem-thu-pcn} ghi nhận rõ. Về tiếp cận, các nút biểu tượng có \texttt{accessibilityLabel}, tiêu đề màn có \texttt{accessibilityRole="header"}, trạng thái hạn dùng luôn có nhãn chữ (\nfr{NFR04}), ngày giờ theo múi giờ Việt Nam (\texttt{todayVn}).
 
 \subsection{Dịch vụ của nền tảng}\label{ssec:dich-vu-nen-tang}
 
 \begin{itemize}
-  \item \textbf{Camera}: \texttt{expo-camera} quét QR mời nhóm (\uc{UC06}, khác với quét mã vạch thực phẩm vốn ngoài phạm vi); \texttt{expo-image-picker} chọn hoặc chụp ảnh đại diện, ảnh công thức, rồi tải thẳng lên kho đối tượng bằng URL ký sẵn. Chữ xin quyền khai báo trong \texttt{app.json}.
+  \item \textbf{Camera}: \texttt{expo-camera} quét QR mời nhóm (\uc{UC06}, khác với quét mã vạch thực phẩm vốn ngoài phạm vi); \texttt{expo-\allowbreak image-\allowbreak picker} chọn hoặc chụp ảnh đại diện, ảnh công thức, rồi tải thẳng lên kho đối tượng bằng URL ký sẵn. Chữ xin quyền khai báo trong \texttt{app.json}.
   \item \textbf{Tệp và chia sẻ}: xuất báo cáo (\uc{UC22}) là tác vụ bất đồng bộ (\texttt{pending}, \texttt{ready}, \texttt{failed}); khi \texttt{ready} ứng dụng tải tệp PDF hoặc CSV bằng \texttt{expo-file-system} và mở bảng chia sẻ của hệ điều hành bằng \texttt{expo-sharing}.
   \item \textbf{Thông báo}: phần \emph{hộp thư trong ứng dụng} (chuông, danh sách, chạm thông báo mở đúng màn) đã hoạt động. Phần \emph{thông báo đẩy} FCM/APNs đã viết mã (\texttt{registerDevice}, \texttt{unregisterDevice}, \texttt{pushRoute}) nhưng \textbf{chưa bật} vì cần dự án Firebase, tài khoản Apple Developer và tên miền; theo đó \nfr{NFR19} về nhận đẩy khi ứng dụng ở nền chưa kiểm chứng.
-  \item \textbf{Liên kết sâu}: scheme \texttt{dichothongminh://} dùng cho điều hướng và kiểm thử; Universal Links và App Links cho liên kết mời \texttt{INVITE\_BASE\_URL/join/\{code\}} đã có phần xử lý nhưng cần tên miền để bật, nên hiện nhóm kiểm thử bằng cách nhập mã mời hoặc quét QR.
+  \item \textbf{Liên kết sâu}: scheme \texttt{dichothongminh:/\allowbreak /\allowbreak } dùng cho điều hướng và kiểm thử; Universal Links và App Links cho liên kết mời \texttt{INVITE\_BASE\_URL/join/\{code\}} đã có phần xử lý nhưng cần tên miền để bật, nên hiện nhóm kiểm thử bằng cách nhập mã mời hoặc quét QR.
   \item \textbf{Biểu đồ}: ba thành phần \texttt{react-native-svg} (cột, đường, cơ cấu) có nhãn chữ cho mọi mục và trạng thái rỗng, nhất quán với \nfr{NFR04}.
 \end{itemize}
 
@@ -258,7 +258,7 @@ Từ chi tiết công thức (\uc{UC16}) hoặc công thức được gợi ý (
 
 \subsection{Chuẩn bị phát hành iOS}\label{ssec:chuan-bi-ios}
 
-Phần mã và cấu hình đã chuẩn bị: \texttt{app.json} khai báo \texttt{ios.privacyManifests} (không theo dõi người dùng; thu thập có liên kết các loại tên, email, mã người dùng, mã thiết bị, ảnh và nội dung người dùng khác, chỉ cho chức năng ứng dụng) và \texttt{supportsTablet}; \texttt{eas.json} có một profile \texttt{production} cho EAS Build và Submit; \texttt{app.config.js} bắt buộc \texttt{EXPO\_PUBLIC\_API\_URL}, \texttt{EXPO\_PUBLIC\_PRIVACY\_POLICY\_URL} và \texttt{EXPO\_PUBLIC\_TERMS\_URL} là địa chỉ HTTPS khi dựng profile production (địa chỉ cục bộ chỉ được dùng ở chế độ phát triển); thành phần \texttt{AccountPolicyLinks} hiện liên kết chính sách và điều khoản ở màn Đăng ký và Hồ sơ khi các biến trên được đặt. Các hạng mục ưu tiên P0 trong \texttt{docs/frontend/app-store-release.md} \textbf{chưa làm}: triển khai backend production, URL chính sách và điều khoản công khai, chốt điều khoản xử lý dữ liệu với nhà cung cấp AI, kiểm bản TestFlight trên iPhone và iPad; Universal Links là mục P1. Nhóm \textbf{chưa nộp App Store}.
+Phần mã và cấu hình đã chuẩn bị: \texttt{app.json} khai báo \texttt{ios.\allowbreak privacyManifests} (không theo dõi người dùng; thu thập có liên kết các loại tên, email, mã người dùng, mã thiết bị, ảnh và nội dung người dùng khác, chỉ cho chức năng ứng dụng) và \texttt{supportsTablet}; \texttt{eas.json} có một profile \texttt{production} cho EAS Build và Submit; \texttt{app.config.js} bắt buộc \texttt{EXPO\_\allowbreak PUBLIC\_\allowbreak API\_\allowbreak URL}, \texttt{EXPO\_\allowbreak PUBLIC\_\allowbreak PRIVACY\_\allowbreak POLICY\_\allowbreak URL} và \texttt{EXPO\_\allowbreak PUBLIC\_\allowbreak TERMS\_\allowbreak URL} là địa chỉ HTTPS khi dựng profile production (địa chỉ cục bộ chỉ được dùng ở chế độ phát triển); thành phần \texttt{AccountPolicyLinks} hiện liên kết chính sách và điều khoản ở màn Đăng ký và Hồ sơ khi các biến trên được đặt. Các hạng mục ưu tiên P0 trong \texttt{docs/\allowbreak frontend/\allowbreak app-\allowbreak store-\allowbreak release.\allowbreak md} \textbf{chưa làm}: triển khai backend production, URL chính sách và điều khoản công khai, chốt điều khoản xử lý dữ liệu với nhà cung cấp AI, kiểm bản TestFlight trên iPhone và iPad; Universal Links là mục P1. Nhóm \textbf{chưa nộp App Store}.
 
 \subsection{Đối chiếu với thiết kế ở Chương~\ref{chap:backend}}\label{ssec:doi-chieu-thiet-ke}
 

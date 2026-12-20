@@ -590,8 +590,8 @@ Nấu bằng hình & Chưa có & Ngoài 25 UC; chạy trên máy, không gọi A
 \begin{tabular}{@{}P{3.6cm}P{7.9cm}P{2.3cm}@{}}\toprule
 \textbf{Hạng mục} & \textbf{Kết quả} & \textbf{Thời điểm}\\\midrule
 Kiểu ứng dụng (\texttt{tsc}) & Không lỗi & 16/12/2026\\
-Jest ứng dụng & 87 bộ, 718 ca, đều đạt (\texttt{--forceExit}) & 18/12/2026\\
-Backend Go & 830 ca, 0 lỗi, 0 bỏ qua; 8 ca Python; bao phủ 86,40\% & 16/11/2026\\
+Jest ứng dụng & 88 bộ, 739 ca, đều đạt & 20/12/2026\\
+Backend Go & 886 ca, 0 lỗi, 0 bỏ qua; bao phủ 85,05\% & 20/12/2026\\
 Đo tải backend & 1\,500 GET trong 30 giây, 0 lỗi; p95 4,3 / 12,2 / 35,6 / 7,6 ms & 14/11/2026\\
 Fuzz backend & Hơn 3,2 triệu lần chạy, không vi phạm bất biến & 13/11/2026\\
 Android thật (SM-G610F, API 27) & Các nhóm K1--K7 và KH đã chạy với backend thật; lỗi tìm được đều sửa và ghi nhật ký & 08--16/12/2026\\
@@ -662,10 +662,10 @@ Ngoài phạm vi & 3 & Ngoại tuyến và thời gian thực (NFR10, NFR11, NFR
 \begin{columns}[T,onlytextwidth]
 \column{0.5\textwidth}\fontsize{10}{12.5}\selectfont
 \key{Phân tích và đặc tả}\par 25 use case, 23 quy tắc nghiệp vụ, 23 yêu cầu phi chức năng và hệ thống thông điệp.
-\gap\key{Backend}\par Go nguyên khối chia module, PostgreSQL, River; 830 ca kiểm thử, bao phủ 86,40\%.
+\gap\key{Backend}\par Go nguyên khối chia module, PostgreSQL, River; 886 ca kiểm thử, bao phủ 85,05\%.
 \gap\key{Giao diện}\par Hi-fi trên Figma: 25 use case, 261 màn hình.
 \column{0.47\textwidth}\fontsize{10}{12.5}\selectfont
-\key{Ứng dụng}\par Một mã nguồn React Native cho Android và iOS, khoảng 21\,000 dòng, đủ 25 use case, kèm gợi ý AI tùy chọn và hướng dẫn nấu bằng hình; 718 ca Jest đạt (18/12).
+\key{Ứng dụng}\par Một mã nguồn React Native cho Android và iOS, khoảng 21\,000 dòng, đủ 25 use case, kèm gợi ý AI tùy chọn và hướng dẫn nấu bằng hình; 739 ca Jest đạt (18/12).
 \gap\key{Kiểm thử}\par Kịch bản chính và phần lớn ngoại lệ đã chạy trên Android thật với backend thật, gồm xung đột hai thiết bị và ngắt mạng thật; một số luồng iOS và gợi ý AI đã kiểm trên iOS simulator.
 \end{columns}
 \source{Kết luận và hướng phát triển.}

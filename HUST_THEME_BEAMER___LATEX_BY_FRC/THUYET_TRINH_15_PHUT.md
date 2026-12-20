@@ -70,7 +70,7 @@ Gợi ý chia bốn người: trang 1–7 (kiến trúc backend), 8–13 (kỹ t
 
 **Trang 18. Điểm khác giữa thiết kế và hiện thực.** Đây là trang trung thực quan trọng. Ngoại tuyến và thời gian thực chưa làm: mất mạng thì hiện MSG33 và giữ dữ liệu để thử lại, dữ liệu làm mới khi mở màn, chọn tab hoặc về tiền cảnh. Thông báo đẩy đã viết mã nhưng chưa bật, tạm dùng hộp thư trong ứng dụng. Chỉ có tiếng Việt và giao diện sáng. Gợi ý AI là tùy chọn của UC18, có hộp thoại đồng ý gửi dữ liệu; nhánh thành công đã kiểm với Gemini trên staging. Hướng dẫn nấu bằng hình là phần ngoài 25 use case, chạy trên máy. Báo cáo ghi thẳng các điểm này và không tính chúng vào kết quả đạt.
 
-**Trang 19. Chiến lược và số liệu kiểm thử.** Jest ứng dụng 87 bộ, 718 ca đều đạt ngày 18/12/2026 theo nhật ký RESULT.md, chưa chạy lại ngày 20/12; tsc không lỗi ở lần kiểm 16/12. Backend 830 ca Go, bao phủ 86,40%, đo ngày 16/11 và lấy từ nhật ký tiến độ, chưa chạy lại. Đo tải 1.500 yêu cầu GET trong 30 giây, 0 lỗi, p95 từ 4 đến 36 ms, nhưng chỉ là yêu cầu đọc đo cục bộ. Trên Android thật (Android 8.1) các nhóm kịch bản K1–K7 và KH đã chạy với backend thật. Từ 17–18/12 có thêm iOS simulator (iPhone, iPad) và Pixel 7 emulator chạy qua staging HTTPS, lái bằng Maestro. Phương pháp hỏi–đáp hai tác nhân: điện thoại do người thực hiện thao tác, “thiết bị B” là script gọi API để tạo xung đột.
+**Trang 19. Chiến lược và số liệu kiểm thử.** Ngày 20/12/2026, 739 ca Jest trong 88 bộ đều đạt. TypeScript không báo lỗi. Backend đạt 886 ca, không lỗi, không bỏ qua, bao phủ gộp 85,05%. Phân biệt kết quả tự động, thiết bị Android thật và iPhone/iPad mô phỏng.
 
 **Trang 20. Kết quả theo 25 use case.** Backend đạt 25/25 với một test PostgreSQL thật cho mỗi use case. Trên Android thật có 22 đạt, 3 một phần: UC14 (thông báo đẩy chưa bật), UC18 (gợi ý AI nhánh thành công đã đạt trên iOS simulator với Gemini nhưng chưa kiểm trên thiết bị thật), UC22 (lỗi xuất không tái hiện được). iOS thật chưa kiểm theo luồng: iPhone 11 mới dựng và mở được ứng dụng, một số luồng đã chạy trên simulator. Các mục thiếu dịch vụ ngoài (FCM, APNs, App Links, SPF/DKIM, backend production, nộp App Store) không được tính là đạt.
 
@@ -78,7 +78,7 @@ Gợi ý chia bốn người: trang 1–7 (kiến trúc backend), 8–13 (kỹ t
 
 **Trang 22. Yêu cầu phi chức năng.** Trong 23 yêu cầu: 7 đạt, 9 một phần, 2 chưa đạt (chế độ tối và cỡ chữ, tiếng Anh), 2 chưa đo (số lần chạm, thời gian khởi động), 3 ngoài phạm vi (ngoại tuyến, thời gian thực). NFR19 (nền tảng) ở mức một phần: Android 8.1 đạt, iOS mới có simulator. Nguyên tắc của báo cáo: chỉ ghi đạt khi có kết quả kiểm thử đi kèm.
 
-**Trang 23. Kết quả đạt được.** Tóm tắt năm kết quả: phân tích và đặc tả (25 use case, 23 quy tắc nghiệp vụ, 23 yêu cầu phi chức năng), backend (830 ca, bao phủ 86,40%), giao diện hi-fi (261 màn hình), ứng dụng (khoảng 21.000 dòng, 718 ca Jest đạt, kèm gợi ý AI tùy chọn và hướng dẫn nấu bằng hình) và kiểm thử trên Android thật cùng một số luồng iOS simulator.
+**Trang 23. Kết quả đạt được.** Tóm tắt năm kết quả: phân tích và đặc tả (25 use case, 23 quy tắc nghiệp vụ, 23 yêu cầu phi chức năng), backend (886 ca, bao phủ 85,05%), giao diện hi-fi (261 màn hình), ứng dụng (khoảng 21.000 dòng, 739 ca Jest đạt, kèm gợi ý AI tùy chọn và hướng dẫn nấu bằng hình) và kiểm thử trên Android thật cùng một số luồng iOS simulator.
 
 **Trang 24. Hạn chế và hướng phát triển.** Hạn chế: iOS thật chưa kiểm theo luồng, chưa có production và chưa nộp App Store; thông báo đẩy và liên kết mời chưa bật; gợi ý AI mới kiểm với Gemini trên staging (3 khẩu phần), chưa trên thiết bị thật; chưa có chế độ tối và tiếng Anh; còn nợ kỹ thuật (ESLint, phụ thuộc vòng). Hướng phát triển theo thứ tự ưu tiên: kiểm chứng trên iPhone và iPad thật; bật Firebase, APNs, App Links, SPF/DKIM và dựng production; ngoại tuyến và thời gian thực; quét mã vạch, nhận diện ảnh, đa ngôn ngữ, chế độ tối; ESLint và kiểm thử trên CI.
 
@@ -95,7 +95,7 @@ Gợi ý chia bốn người: trang 1–7 (kiến trúc backend), 8–13 (kỹ t
 - **Có kiểm thử trên iOS không?** Có trên iOS simulator (iPhone, iPad) qua staging HTTPS ngày 17–18/12; chưa kiểm theo luồng trên iPhone hay iPad thật, mới dựng và mở được trên iPhone 11.
 - **Gợi ý AI gửi gì ra ngoài?** Chỉ ngày, bữa, khẩu phần và danh sách món ứng viên (tên công thức, độ đáp ứng, tên nguyên liệu thiếu hoặc sắp hết hạn); không gửi mã người dùng hay email; người dùng phải đồng ý trước; tối đa 10 lượt mỗi người mỗi ngày; AI chỉ xếp hạng trong số ứng viên, không đổi tồn kho hay lịch.
 - **Hướng dẫn nấu bằng hình có dùng AI không?** Không: nhận dạng thao tác từ câu hướng dẫn và dựng hoạt cảnh pixel đều chạy trên máy; đây là chức năng ngoài 25 use case.
-- **Số liệu backend có chạy lại không?** Số 830 ca và 86,40% lấy từ nhật ký ngày 16/11/2026; Jest ứng dụng 87 bộ/718 ca lấy từ nhật ký ngày 18/12/2026, chưa chạy lại ngày 20/12.
+- **Số liệu kiểm thử được ghi nhận khi nào?** Backend và frontend được chạy lại ngày 20/12/2026 trên mã nguồn dùng cho báo cáo.
 - **Đo tải có đại diện cho thực tế không?** Không: chỉ yêu cầu đọc, chạy cục bộ, không có ghi, TLS hay mạng di động.
 
 ## Biên dịch và nguồn ảnh
