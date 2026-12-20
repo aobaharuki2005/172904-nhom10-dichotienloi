@@ -37,9 +37,11 @@ Giám sát & prometheus, grafana, loki, alloy, hai exporter & 1 mỗi loại & T
 
 Tổng giới hạn bộ nhớ khoảng 11,5 GB nên VPS đề xuất là 4 vCPU, 16 GB RAM, 200 GB SSD, phần dư dành cho bộ đệm trang của PostgreSQL; nếu tách cụm giám sát sang máy khác có thể dùng 8 GB RAM.
 
+Bên cạnh môi trường sản xuất dự kiến, từ ngày 17/12/2026 nhóm dựng thêm môi trường kiểm chứng nội bộ trên máy ảo Lima tên \texttt{dicho-stage} (thư mục \path{backend/deploy/staging/}). Dữ liệu vẫn dùng PostgreSQL, Redis, kho đối tượng tương thích S3 và Mailpit của Docker Compose, còn ba tiến trình \texttt{dicho-migrate}, \texttt{dicho-api}, \texttt{dicho-worker} chạy bằng Nomad (bật ACL, tài khoản chạy riêng \texttt{dicho}); cấu hình và khóa bí mật runtime nằm trong Consul KV (bật ACL); Traefik phục vụ HTTPS nội bộ bằng CA riêng đã được tin cậy trong máy ảo iOS. Khóa nhà cung cấp AI chỉ nằm trong tệp quyền \texttt{0600} trên máy ảo, không đưa vào kho mã. Ngày 17/12, nhóm kiểm chứng qua HTTPS rằng API sẵn sàng tại \path{/readyz}, ứng dụng trên máy ảo iPhone và iPad đăng nhập được, tải dữ liệu nhóm, và lời gọi gợi ý món bằng Gemini thật trả về kết quả; đây là môi trường kiểm chứng, không thay thế tên miền và HTTPS cho sản phẩm.
+
 \subsection{Môi trường và quy trình CI/CD}\label{ssec:moi-truong-cicd}
 
-Hệ thống có ba môi trường: local (Compose, Mailpit thay SMTP), staging (cùng cấu trúc với production, dùng khóa ký và dự án Firebase riêng) và production. Di trú lược đồ bằng goose chạy trước khi đổi phiên bản theo chiến lược mở rộng -- thu hẹp (expand--contract): bản phát hành đầu chỉ thêm cột, bảng, chỉ mục, cột cũ chỉ bị xóa ở bản sau, nên bản cũ và mới cùng chạy được khi cuốn chiếu và quay lui chỉ cần image trước. Pipeline chạy trên GitLab CI~\cite{gitlabci} như Hình~\ref{fig:cicd}.
+Hệ thống có ba môi trường: local (Compose, Mailpit thay SMTP), staging (cùng cấu trúc với production, dùng khóa ký và dự án Firebase riêng; bản kiểm chứng nội bộ hiện chạy trên máy ảo Lima đã mô tả ở mục~\ref{ssec:kien-truc-trien-khai}) và production. Di trú lược đồ bằng goose chạy trước khi đổi phiên bản theo chiến lược mở rộng -- thu hẹp (expand--contract): bản phát hành đầu chỉ thêm cột, bảng, chỉ mục, cột cũ chỉ bị xóa ở bản sau, nên bản cũ và mới cùng chạy được khi cuốn chiếu và quay lui chỉ cần image trước. Pipeline chạy trên GitLab CI~\cite{gitlabci} như Hình~\ref{fig:cicd}.
 
 \diagram[0.65\textwidth]{c3-27-cicd}{Biểu đồ hoạt động của pipeline CI/CD trên GitLab}{fig:cicd}
 

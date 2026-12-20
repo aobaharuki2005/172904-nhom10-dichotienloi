@@ -1,4 +1,4 @@
-% 24 slide đang hiển thị: chương 3 (slide 20--31 của bản gốc), chương 5, chương 6, kết luận (chương 1--2 đang ẩn). Bản gốc 20 slide trình bày 10 phút. Dùng trực tiếp ảnh PNG của báo cáo.
+% 28 slide đang hiển thị: mở đầu và chương 3, chương 5, chương 6, kết luận (chương 1--2 đang ẩn). Đã bổ sung các slide mẫu thiết kế, nguyên lý SOLID và hướng dẫn nấu bằng hình ngày 18/12/2026.
 % Hỏi đáp AI là tính năng liên kết với danh sách mua sắm.
 \documentclass[t,aspectratio=169,10pt]{beamer}
 \usepackage{fontspec}
@@ -26,33 +26,33 @@
 \newcommand{\fig}[2]{\includegraphics[width=\linewidth,height=#2,keepaspectratio]{#1.png}}
 \newcommand{\talk}[1]{\note{#1}}
 \title{Xây dựng ứng dụng di động đa nền tảng “Đi chợ tiện lợi”}
-\author{Nhóm 7 - IT4788}
-\hypersetup{pdftitle={Đi chợ tiện lợi - Chương 3, 5, 6},pdfauthor={Nhóm 7 - IT4788}}
+\author{Nhóm 10 - IT4490}
+\hypersetup{pdftitle={Đi chợ tiện lợi - Chương 3, 5, 6},pdfauthor={Nhóm 10 - IT4490}}
 \begin{document}
 % 01
 {\setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{hust-blue-169-title.png}}
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
 \node[anchor=north west,text width=11.4cm,inner sep=0,align=left] at ([xshift=0.8cm,yshift=-1.95cm]current page.north west) {
-{\fontsize{10}{12}\selectfont\bfseries\color{hustprimary} BÁO CÁO CHƯƠNG 3, 5, 6 VÀ KẾT LUẬN\quad NHÓM 7\par}
+{\fontsize{10}{12}\selectfont\bfseries\color{hustprimary} BÁO CÁO CHƯƠNG 3, 5, 6 VÀ KẾT LUẬN\quad NHÓM 10\par}
 \vspace{0.18cm}
 {\fontsize{25}{29}\selectfont\bfseries\color{hustprimary} ĐI CHỢ TIỆN LỢI\par}
 \vspace{0.10cm}
 {\fontsize{12}{15}\selectfont Xây dựng ứng dụng di động đa nền tảng\par}
 };
 \node[anchor=north west,text width=11.4cm,inner sep=0,align=left,font=\fontsize{9.5}{12}\selectfont] at ([xshift=0.8cm,yshift=-4.55cm]current page.north west) {
-Phát triển ứng dụng đa nền tảng (IT4788)\quad Lớp 172915\par
+Thiết kế xây dựng phần mềm (IT4490)\quad Lớp 172904\par
 Học kỳ 20261\quad GVHD: Thầy Nguyễn Quốc Tuấn\par
 };
-\node[anchor=north west,text width=5.5cm,inner sep=0,align=left,font=\fontsize{9}{13}\selectfont] at ([xshift=0.8cm,yshift=-5.8cm]current page.north west) {
-\textbf{Nguyễn Ngọc Phúc}\quad{\color{black!60}20220041}\par
+\node[anchor=north west,text width=5.7cm,inner sep=0,align=left,font=\fontsize{8.5}{12}\selectfont] at ([xshift=0.8cm,yshift=-5.8cm]current page.north west) {
+\textbf{Nguyễn Thị Bạch Tuyết}\quad{\color{black!60}20204621}\par
 \vspace{0.17cm}
-\textbf{Đinh Nhẫn Đức}\quad{\color{black!60}20215350}\par
-};
-\node[anchor=north west,text width=5.3cm,inner sep=0,align=left,font=\fontsize{9}{13}\selectfont] at ([xshift=6.65cm,yshift=-5.8cm]current page.north west) {
 \textbf{Trần Gia Bảo}\quad{\color{black!60}20235019}\par
-\vspace{0.17cm}
+};
+\node[anchor=north west,text width=5.5cm,inner sep=0,align=left,font=\fontsize{8.5}{12}\selectfont] at ([xshift=6.65cm,yshift=-5.8cm]current page.north west) {
 \textbf{Nguyễn Ngọc Tùng}\quad{\color{black!60}20204703}\par
+\vspace{0.17cm}
+\textbf{Trương Quang Mạnh}\quad{\color{black!60}20235157}\par
 };
 \end{tikzpicture}
 \end{frame}}
@@ -382,7 +382,7 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \begin{columns}[T,onlytextwidth]
 \column{0.40\textwidth}\centering\fig{c3-02-c4-container}{5.85cm}
 \column{0.57\textwidth}\fontsize{8}{9.5}\selectfont
-\key{Ứng dụng và biên}\par Flutter lưu SQLite cục bộ. Mọi lời gọi qua Caddy bằng HTTPS, WSS. Ảnh tải thẳng lên MinIO bằng URL ký sẵn.
+\key{Ứng dụng và biên}\par Ứng dụng React Native (Expo); chưa có SQLite cục bộ vì ngoại tuyến chỉ là định hướng. Mọi lời gọi qua Caddy bằng HTTPS. Ảnh tải thẳng lên MinIO bằng URL ký sẵn.
 \gap\key{Hai bản API không giữ phiên}\par Chia tải tùy ý, cập nhật cuốn chiếu. Thay đổi giữa các bản đi qua Redis Pub/Sub.
 \gap\key{Worker}\par Nhận tác vụ từ bảng River trong PostgreSQL: nhắc hạn, đẩy thông báo, thư, chỉ mục, xuất tệp. Độ trễ của FCM, SMTP không cộng vào phản hồi API.
 \gap\key{Dịch vụ ngoài}\par FCM và APNs để đẩy thông báo, SMTP để gửi OTP.
@@ -529,11 +529,54 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \source{Chương 5, mục 5.1.}
 \end{frame}
 % 33
+\begin{frame}{Mẫu thiết kế đã áp dụng trong dự án}
+\fontsize{8.3}{10.2}\selectfont
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\key{Backend (Go)}
+\begin{itemize}\setlength\itemsep{1.5pt}
+\item \textbf{Strategy + Adapter:} \texttt{mealai.Provider} với \texttt{NewOpenAI}, \texttt{NewGemini}; chọn theo \texttt{AI\_PROVIDER}. \texttt{EmailSender}, \texttt{PushSender} (SMTP, FCM), \texttt{Store} (\texttt{S3Store}).
+\item \textbf{Cổng và bộ chuyển đổi:} \texttt{StockPort}, \texttt{StockInPort}, \texttt{CatalogPort}, \texttt{RecipePort}, \texttt{ListComposer} trong \texttt{platform/contracts.go}.
+\item \textbf{Chain of Responsibility:} chuỗi middleware \texttt{Auth} $\to$ \texttt{scopeGuard} $\to$ \texttt{rate} $\to$ \texttt{Idempotency} trong \texttt{app/http.go}.
+\item \textbf{Factory + Composition Root:} \texttt{NewSystem} và \texttt{main.go} tạo dịch vụ, chọn cài đặt, nối cổng.
+\item \textbf{Publish--Subscribe + Outbox:} \texttt{Enqueue} ghi tác vụ River trong cùng giao dịch; worker xử lý sau commit.
+\item \textbf{Facade, Value Object:} \texttt{platform.DB}, \texttt{kernel.Quantity}, hàm FEFO thuần trong \texttt{inventory/domain.go}.
+\end{itemize}
+\column{0.49\textwidth}
+\key{Ứng dụng (React Native, TypeScript)}
+\begin{itemize}\setlength\itemsep{1.5pt}
+\item \textbf{Adapter:} \texttt{createApiClient} và \texttt{TokenStore}; mọi màn dùng chung một client HTTP.
+\item \textbf{Factory, Builder:} \texttt{buildCookingScript}, \texttt{buildCookingScene} dựng kịch bản và hoạt cảnh từ dữ liệu công thức.
+\item \textbf{Strategy theo dữ liệu:} 100 thao tác nấu = 17 chuyển động nền + 83 biến thể trong \texttt{variants.ts}.
+\item \textbf{Observer:} TanStack Query làm mất hiệu lực khóa truy vấn; Zustand giữ phiên, không gian, toast.
+\item \textbf{Facade, Repository:} \texttt{features/*/queries.ts} gói API, khóa truy vấn và logic thuần.
+\item \textbf{Hàm thuần tách khỏi UI:} \texttt{actions.ts}, \texttt{scene.ts} so với \texttt{CookingCoach.tsx}.
+\end{itemize}
+\end{columns}
+\gap\noteinfo{Mức áp dụng vừa đủ: không vi dịch vụ, không khung DI nặng, không Redux; ưu tiên dễ đọc và kiểm thử được.}
+\source{Chương 3, mục mẫu thiết kế và nguyên lý SOLID.}
+\end{frame}
+% 34
+\begin{frame}{Nguyên lý SOLID trong dự án}
+\fontsize{9}{11.3}\selectfont\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}P{0.9cm}P{12.9cm}@{}}\toprule
+\textbf{Nguyên lý} & \textbf{Dẫn chứng trong mã nguồn}\\\midrule
+\textbf{S} & \texttt{kernel.Quantity} chỉ làm số học đơn vị; \texttt{platform.Handle} chỉ chuyển lỗi; \texttt{mealai.Provider} chỉ là hợp đồng gọi AI còn \texttt{Service}, worker lo hàng đợi và khóa; phía ứng dụng tách \texttt{actions.ts}, \texttt{scene.ts} và \texttt{CookingCoach.tsx}.\\
+\textbf{O} & Thêm Gemini chỉ thêm \texttt{gemini.go} và một nhánh chọn trong \texttt{ai\_config.go}, không sửa \texttt{Service} hay worker; thêm kỹ thuật nấu là thêm dữ liệu trong \texttt{variants.ts}. Giới hạn: \texttt{scene.ts} còn \texttt{switch} cho cảnh đặc biệt.\\
+\textbf{L} & \texttt{openAI}, \texttt{gemini} và bản giả cùng thỏa \texttt{Provider} và thay thế nhau được; \texttt{SMTP}, \texttt{FCM} cùng thỏa \texttt{EmailSender}/\texttt{PushSender}; \texttt{secureTokenStore} và bản giả cùng thỏa \texttt{TokenStore}.\\
+\textbf{I} & Cổng nhỏ một mục đích: \texttt{EmailSender} một phương thức; \texttt{Reporter} tách \texttt{Store}; \texttt{Planner} chỉ có \texttt{Suggest}, \texttt{GetRecipe}; các cổng tồn kho, danh mục, công thức, soạn danh sách tách riêng; \texttt{TokenStore} bốn phương thức.\\
+\textbf{D} & Service nhận giao diện qua hàm khởi tạo (\texttt{New}, \texttt{NewSystem}); \texttt{NewHandler} nhận hàm xác thực; màn hình phụ thuộc hook và \texttt{api}; client nhận \texttt{TokenStore} và \texttt{fetch} tiêm từ ngoài.\\
+\bottomrule
+\end{tabular}
+\gap\noteinfo{Giới hạn ghi nhận: service backend vẫn nhận \texttt{*platform.DB} và cổng còn dùng \texttt{pgx.Tx}; ứng dụng chưa có ESLint chặn phụ thuộc vòng \texttt{plan}--\texttt{recipes}.}
+\source{Chương 3, mục mẫu thiết kế và nguyên lý SOLID (SOLID).}
+\end{frame}
+% 33
 \begin{frame}{Tổ chức gói và quy mô mã nguồn}
 \begin{columns}[T,onlytextwidth]
 \column{0.56\textwidth}\centering\fig{c5-02-phu-thuoc-goi}{3.5cm}
 \column{0.41\textwidth}\small
-\key{Quy mô}\par 56 tệp route, 27 thành phần dùng chung; khoảng 18\,900 dòng mã và 9\,400 dòng kiểm thử.
+\key{Quy mô}\par 56 tệp route, 28 thành phần dùng chung; khoảng 21\,000 dòng mã và 9\,300 dòng kiểm thử (18/12/2026).
 \gap\key{Bao phủ 25 use case}\par Kể cả trang Quản trị riêng, không có thanh tab (BR23); \texttt{routeAccess} chặn màn theo vai trò.
 \end{columns}
 \gap\fontsize{8}{9.5}\selectfont\renewcommand{\arraystretch}{1.1}
@@ -541,6 +584,7 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \textbf{Gói} & \textbf{Trách nhiệm} & \textbf{Use case}\\\midrule
 \texttt{features/fridge} & Tủ lạnh, lô, nhập tủ, hạn dùng & UC11--UC14\\
 \texttt{features/plan} & Lịch bữa ăn, gợi ý, xác nhận đã nấu & UC10, UC17--UC19\\
+\texttt{features/cooking} & Hướng dẫn nấu bằng hình pixel, 100 thao tác & UC16, UC18\\
 \texttt{features/shopping} & Danh sách, phân công, đánh dấu đã mua & UC08, UC09\\
 \texttt{features/reports} & Thống kê, biểu đồ, xuất báo cáo & UC21, UC22\\\bottomrule
 \end{tabular}
@@ -568,6 +612,34 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \source{Chương 5, mục 5.4 và 5.5.}
 \end{frame}
 % 36
+\begin{frame}{Hướng dẫn nấu bằng hình (bổ sung 18/12/2026)}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}\fontsize{8.7}{10.8}\selectfont
+\key{Lối vào và cách dùng}
+\begin{itemize}\setlength\itemsep{1.5pt}
+\item Từ chi tiết công thức chọn \textbf{Xem hướng dẫn nấu bằng hình}; từ gợi ý AI chọn \textbf{Xem cách nấu}.
+\item Mỗi bước có hoạt cảnh pixel phát lặp lại; đổi nguyên liệu để xem hình và câu hướng dẫn tương ứng; dừng, bước từng khung hoặc sang bước tiếp.
+\item Bước không nhận diện được vẫn hiện văn bản gốc. Lượng, thời gian và mức nhiệt giữ nguyên như công thức.
+\item Chế độ giảm chuyển động dùng khung tĩnh.
+\end{itemize}
+\key{Bộ dữ liệu}
+\par 100 thao tác: 17 chuyển động nền và 83 biến thể; cảnh cận cảnh 96$\times$60 cho rắc gia vị, bốn mức bếp và cắt rau; xuất 104 cặp GIF/PNG, 12 sprite nguyên liệu.
+\column{0.49\textwidth}\fontsize{8.7}{10.8}\selectfont
+\key{Cấu trúc mã nguồn}
+\begin{itemize}\setlength\itemsep{1.5pt}
+\item \texttt{variants.ts}: dữ liệu biến thể và cụm từ nhận diện.
+\item \texttt{actions.ts}: nhận diện bước, dựng kịch bản, điền hướng dẫn.
+\item \texttt{scene.ts}, \texttt{closeup.ts}, \texttt{stoveScene.ts}, \texttt{cutScene.ts}: hàm thuần dựng khung hình.
+\item \texttt{CookingCoach.tsx}: trình phát và giao diện.
+\item \texttt{scripts/pixel-dataset/}: xuất dữ liệu duyệt ngoài ứng dụng.
+\end{itemize}
+\key{Kết quả kiểm}
+\par Jest đạt 87 bộ, 718 ca (có kiểm 100 thao tác và chuỗi khung hình); Android thật đã mở công thức demo, sang bước thái hạt lựu và chuyển khung.
+\end{columns}
+\gap\noteinfo{Còn kiểm: chế độ giảm chuyển động, xoay màn hình, tăng cỡ chữ trên thiết bị và tính năng mới trên máy ảo iOS.}
+\source{Chương 5, mục hướng dẫn nấu bằng hình; Chương 6, mục kiểm thử tính năng nấu.}
+\end{frame}
+% 37
 \begin{frame}{Điểm khác giữa thiết kế và hiện thực}
 \fontsize{9.5}{11.5}\selectfont\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{@{}P{3.4cm}P{4.4cm}P{5.9cm}@{}}\toprule
@@ -576,7 +648,8 @@ Ngoại tuyến & SQLite, hàng đợi lệnh & Chưa làm. Mất mạng hiện 
 Thời gian thực & WebSocket, Pub/Sub & Chưa làm. Làm mới khi mở màn, chọn tab, về tiền cảnh\\
 Thông báo đẩy & FCM cho hai nền tảng & Mã đã viết, chưa bật; dùng hộp thư trong ứng dụng\\
 Đa ngữ, chế độ tối & Việt, Anh; sáng và tối & Chỉ tiếng Việt, giao diện sáng theo hi-fi\\
-Gợi ý bằng AI & Ngoài phạm vi & Có nút gợi ý AI; nhánh thành công chưa kiểm\\\bottomrule
+Gợi ý bằng AI & Ngoài phạm vi & Hai nhà cung cấp OpenAI/Gemini chọn theo cấu hình; đã kiểm Gemini thật trên máy ảo iOS 17/12; chưa kiểm Android thật\\
+Hướng dẫn nấu bằng hình & Không có trong thiết kế gốc & Bổ sung 18/12: hoạt cảnh pixel cho từng bước công thức và gợi ý AI; không đổi API\\\bottomrule
 \end{tabular}
 \gap\noteinfo{Các điểm này được ghi thẳng trong báo cáo, không tính vào kết quả đạt.}
 \source{Chương 5, mục 5.5.}
@@ -587,12 +660,13 @@ Gợi ý bằng AI & Ngoài phạm vi & Có nút gợi ý AI; nhánh thành côn
 \fontsize{9}{11}\selectfont\renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}P{3.6cm}P{7.9cm}P{2.3cm}@{}}\toprule
 \textbf{Hạng mục} & \textbf{Kết quả} & \textbf{Thời điểm}\\\midrule
-Kiểu ứng dụng (\texttt{tsc}) & Không lỗi & 16/12/2026\\
-Jest ứng dụng & 85 bộ, 711 ca, đều đạt & 16/12/2026\\
+Kiểu ứng dụng (\texttt{tsc}) & Không lỗi & 18/12/2026\\
+Jest ứng dụng & 87 bộ, 718 ca, đều đạt & 18/12/2026\\
 Backend Go & 830 ca, 0 lỗi, 0 bỏ qua; 8 ca Python; bao phủ 86,40\% & 16/11/2026\\
 Đo tải backend & 1\,500 GET trong 30 giây, 0 lỗi; p95 4,3 / 12,2 / 35,6 / 7,6 ms & 14/11/2026\\
 Fuzz backend & Hơn 3,2 triệu lần chạy, không vi phạm bất biến & 13/11/2026\\
-Android thật (SM-G610F, API 27) & Các nhóm K1--K7 và KH đã chạy với backend thật; lỗi tìm được đều sửa và ghi nhật ký & 08--16/12/2026\\\bottomrule
+Android thật (SM-G610F, API 27) & Các nhóm K1--K7 và KH đã chạy với backend thật; lỗi tìm được đều sửa và ghi nhật ký & 08--16/12/2026\\
+Staging HTTPS (Lima VM) & \path{/readyz} đạt; máy ảo iPhone/iPad chạy Trang chủ, Mua sắm, Gợi ý AI Gemini thật; trang Quản trị trên iPad & 17/12/2026\\\bottomrule
 \end{tabular}
 \gap\key{Phương pháp hỏi--đáp hai tác nhân}\par Điện thoại do người thực hiện thao tác, “thiết bị B” là script gọi API để tạo xung đột (phiên bản, món đã nấu ở nơi khác) và ngắt mạng thật.
 \noteinfo{Số liệu backend lấy từ nhật ký tiến độ, chưa chạy lại khi viết chương. Đo tải chỉ gồm yêu cầu đọc, cục bộ.}
@@ -606,12 +680,12 @@ Android thật (SM-G610F, API 27) & Các nhóm K1--K7 và KH đã chạy với b
 \gap\key{Android thật: 22 đạt, 3 một phần}
 \begin{itemize}\setlength\itemsep{2pt}
 \item \textbf{UC14}: hộp thư và thẻ sắp hết hạn đạt, thông báo đẩy chưa bật.
-\item \textbf{UC18}: gợi ý theo tồn kho đạt, nhánh AI thành công chưa kiểm.
+\item \textbf{UC18}: gợi ý theo tồn kho đạt; gợi ý AI đã kiểm nhánh thành công với Gemini thật trên máy ảo iOS 17/12; chưa kiểm trên Android thật.
 \item \textbf{UC22}: xuất PDF, CSV đạt, lỗi \texttt{failed} không tái hiện được.
 \end{itemize}
 \column{0.49\textwidth}\fontsize{10}{12.5}\selectfont
-\key{iOS chưa kiểm theo luồng}\par Ứng dụng đã dựng và mở được trên iPhone 11 nhưng mọi kết luận chạy trên thiết bị chỉ là Android.
-\gap\key{Chưa kiểm do thiếu dịch vụ ngoài}\par FCM và APNs, Universal Links và App Links, thư vào Gmail và iOS Mail (tên miền gửi chưa có SPF/DKIM), hạn mức dịch vụ AI.
+\key{iOS mới kiểm một phần theo luồng}\par Ứng dụng mở được trên iPhone 11; ngày 17/12 máy ảo iPhone 18 Pro và iPad mini chạy staging HTTPS một số luồng, nhưng kết luận trên thiết bị thật vẫn chỉ là Android 8.1.
+\gap\key{Chưa kiểm do thiếu dịch vụ ngoài}\par FCM và APNs, Universal Links và App Links, thư vào Gmail và iOS Mail (tên miền gửi chưa có SPF/DKIM); gợi ý AI còn kiểm lại từ Hộp thư và Android thật.
 \gap\key{Chưa dựng}\par Bộ chọn ngày ở ô hạn, cử chỉ vuốt trên lô.
 \end{columns}
 \source{Chương 6, mục 6.2.1 và 6.4.}
@@ -645,7 +719,7 @@ Android thật (SM-G610F, API 27) & Các nhóm K1--K7 và KH đã chạy với b
 \begin{tabular}{@{}P{2.6cm}cP{9.2cm}@{}}\toprule
 \textbf{Mức} & \textbf{Số NFR} & \textbf{Ví dụ}\\\midrule
 Đạt & 7 & Lỗi nhập dưới ô (NFR03), nhãn trạng thái có chữ (NFR04), toàn vẹn dữ liệu (NFR13), hợp đồng OpenAPI (NFR21)\\
-Một phần & 9 & Tải 50 yêu cầu/giây p95 4--36 ms (NFR09); Android 8.1 đạt, iOS chưa (NFR19)\\
+Một phần & 9 & Tải 50 yêu cầu/giây p95 4--36 ms (NFR09); Android 8.1 đạt, iOS mới kiểm một phần trên máy ảo (NFR19)\\
 Chưa đạt & 2 & Chế độ tối và cỡ chữ (NFR02), tiếng Anh (NFR07)\\
 Chưa đo & 2 & Số lần chạm (NFR05), thời gian khởi động (NFR08)\\
 Ngoài phạm vi & 3 & Ngoại tuyến và thời gian thực (NFR10, NFR11, NFR23)\\\bottomrule
@@ -659,11 +733,11 @@ Ngoài phạm vi & 3 & Ngoại tuyến và thời gian thực (NFR10, NFR11, NFR
 \begin{columns}[T,onlytextwidth]
 \column{0.5\textwidth}\fontsize{10}{12.5}\selectfont
 \key{Phân tích và đặc tả}\par 25 use case, 23 quy tắc nghiệp vụ, 23 yêu cầu phi chức năng và hệ thống thông điệp.
-\gap\key{Backend}\par Go nguyên khối chia module, PostgreSQL, River; 830 ca kiểm thử, bao phủ 86,40\%.
+\gap\key{Backend}\par Go nguyên khối chia module, PostgreSQL, River; 830 ca kiểm thử, bao phủ 86,40\%; Strategy/Adapter cho nhà cung cấp AI và dịch vụ ngoài.
 \gap\key{Giao diện}\par Hi-fi trên Figma: 25 use case, 261 màn hình.
 \column{0.47\textwidth}\fontsize{10}{12.5}\selectfont
-\key{Ứng dụng}\par Một mã nguồn React Native cho Android và iOS, khoảng 18\,900 dòng, đủ 25 use case; 711 ca Jest đạt.
-\gap\key{Kiểm thử}\par Kịch bản chính và phần lớn ngoại lệ đã chạy trên Android thật với backend thật, gồm xung đột hai thiết bị và ngắt mạng thật.
+\key{Ứng dụng}\par Một mã nguồn React Native cho Android và iOS, khoảng 21\,000 dòng, đủ 25 use case; 87 bộ và 718 ca Jest đạt (18/12), kèm hướng dẫn nấu bằng hình 100 thao tác.
+\gap\key{Kiểm thử}\par Kịch bản chính và phần lớn ngoại lệ đã chạy trên Android thật với backend thật; staging HTTPS và Gemini thật đã kiểm trên máy ảo iOS ngày 17/12.
 \end{columns}
 \source{Kết luận và hướng phát triển.}
 \end{frame}
@@ -673,9 +747,9 @@ Ngoài phạm vi & 3 & Ngoại tuyến và thời gian thực (NFR10, NFR11, NFR
 \column{0.48\textwidth}\fontsize{10}{12.5}\selectfont
 \key{Hạn chế}
 \begin{itemize}\setlength\itemsep{2pt}
-\item iOS chưa kiểm theo luồng.
+\item iOS mới kiểm một phần trên máy ảo; chưa đủ theo luồng trên máy thật.
 \item Thông báo đẩy và liên kết mời chưa bật (thiếu Firebase, Apple Developer, tên miền).
-\item Gợi ý AI: nhánh thành công chưa kiểm.
+\item Gợi ý AI mới kiểm với Gemini thật trên máy ảo iOS; chưa kiểm Android thật và Hộp thư. Hướng dẫn nấu bằng hình còn kiểm giảm chuyển động, xoay màn hình và iOS.
 \item Chưa có chế độ tối, tiếng Anh; chưa đo NFR05, NFR08.
 \item Nợ kỹ thuật: chưa có ESLint, phụ thuộc vòng \texttt{plan}--\texttt{recipes}.
 \end{itemize}

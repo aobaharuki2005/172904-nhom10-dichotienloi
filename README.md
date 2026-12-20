@@ -1,6 +1,6 @@
-# Báo cáo LaTeX – Ứng dụng “Đi chợ tiện lợi” (IT4788)
+# Báo cáo LaTeX – Ứng dụng “Đi chợ tiện lợi” (IT4490)
 
-Báo cáo bài tập lớn môn Phát triển ứng dụng đa nền tảng của **Nhóm 7**, mục lục bám theo mẫu `dsds.docx`.
+Báo cáo bài tập lớn môn Thiết kế xây dựng phần mềm của **Nhóm 10**, mục lục bám theo mẫu `dsds.docx`.
 Hiện đã hoàn thiện **Chương 1** (Khảo sát bài toán), **Chương 2** (Đặc tả yêu cầu bài toán), **Chương 3** (Thiết kế backend) và các phụ lục liên quan; Chương 4–6 và phần Kết luận đã hoàn thiện (Chương 5–6 và Kết luận nằm sau cờ `\showpending` trong `main.tex`, đang bật).
 
 Lộ trình triển khai backend: [plan](docs/superpowers/plans/2026-11-09-backend.md).
@@ -11,10 +11,10 @@ Kết quả kiểm thử, checklist chất lượng và commit theo tính năng 
 
 Cần có Git và [Homebrew](https://brew.sh). Nếu máy chưa có Git, chạy
 `xcode-select --install` và hoàn tất cài đặt Command Line Tools trước.
-Mã nguồn báo cáo nằm trên nhánh `baocao` của repo GitLab của nhóm.
+Mã nguồn báo cáo nằm trên nhánh `baocao` của repo GitHub của nhóm.
 
 ```bash
-git clone --branch baocao https://gitlab.nqtuan0192.me/baotg235019/172915-nhom7-dichothongminh.git report-project
+git clone --branch baocao https://github.com/aobaharuki2005/172904-nhom10-dichotienloi.git report-project
 cd report-project
 ./setup.sh
 ./run.sh --open
@@ -171,14 +171,13 @@ Nếu máy không có Graphviz, thêm dòng `!pragma layout smetana` vào đầu
 
 ## Đóng góp
 
-Mỗi thành viên sửa báo cáo trên nhánh của mình (`baocao-phucnn`,
-`baocao-ducdn`, `baocao-tungnn`), rồi tạo merge request vào nhánh `baocao`.
-Ví dụ với nhánh của Phúc:
+Mỗi thành viên sửa báo cáo trên nhánh của mình (`baocao-<tên>`) rồi tạo pull
+request vào nhánh `baocao`. Ví dụ:
 
 ```bash
-git switch baocao-phucnn
+git switch baocao-ten
 # Sửa nội dung và chạy ./run.sh để kiểm tra trước khi commit.
 git add <cac-tep-da-sua>
 git commit -m "Cập nhật báo cáo"
-git push origin baocao-phucnn
+git push origin baocao-ten
 ```

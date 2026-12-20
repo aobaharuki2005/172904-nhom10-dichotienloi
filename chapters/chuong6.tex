@@ -1,6 +1,6 @@
 % =====================================================================
 %  CHƯƠNG 6. KIỂM THỬ CHƯƠNG TRÌNH
-%  Nguồn: docs/backend/PROGRESS.md, frontend/.agents/{LOGGING,TESTER,RESULT}.md; lần chạy Jest ngày 16/12/2026.
+%  Nguồn: docs/backend/PROGRESS.md, frontend/.agents/{LOGGING,TESTER,RESULT}.md; lần chạy Jest ngày 18/12/2026.
 % =====================================================================
 \chapter{KIỂM THỬ CHƯƠNG TRÌNH}\label{chap:kiem-thu}
 
@@ -47,8 +47,9 @@ Công cụ & Jest 30, React Native Testing Library 14, \texttt{tsc}, \texttt{go 
 \begin{tabular}{|L{4.6cm}|L{5.9cm}|L{3.2cm}|}
 \hline
 \hd{Hạng mục} & \hd{Kết quả} & \hd{Thời điểm}\\ \hline
-Biên dịch kiểu ứng dụng (\texttt{tsc}) & Không lỗi & 16/12/2026\\ \hline
-Jest ứng dụng & 85 bộ, 711 ca, đều đạt (chạy \texttt{--runInBand}, 106 giây) & 16/12/2026\\ \hline
+Biên dịch kiểu ứng dụng (\texttt{tsc}) & Không lỗi & 18/12/2026\\ \hline
+Jest ứng dụng & 87 bộ, 718 ca, đều đạt (theo ghi nhận \path{frontend/.agents/RESULT.md}) & 18/12/2026\\ \hline
+Kiểm chứng staging HTTPS (Lima VM: Consul, Nomad, Traefik) & API đạt \path{/readyz} qua HTTPS nội bộ; máy ảo iPhone và iPad mở được ứng dụng, tải dữ liệu nhóm, gọi Gemini thật trả kết quả gợi ý; trang Quản trị trên iPad hiển thị nhật ký & 17/12/2026\\ \hline
 Backend Go & 830 ca, 0 lỗi, 0 bỏ qua; 8 ca Python; bao phủ gộp 86,40\% (từng module $\ge$ 85\%); \texttt{staticcheck}, \texttt{vet}, \texttt{race}, \texttt{govulncheck} đạt & 16/11/2026 (theo \texttt{PROGRESS.md}; chưa chạy lại ở lần soạn chương này)\\ \hline
 Đo tải backend & 1\,500 yêu cầu GET trong 30 giây (50 yêu cầu/giây), 0 lỗi; p95 từ lúc lên lịch tới hết thân phản hồi: tủ lạnh 4,3 ms, công thức 12,2 ms, gợi ý món 35,6 ms, gợi ý tên 7,6 ms (500 công thức, 200 lô mỗi không gian) & 14/11/2026\\ \hline
 Fuzz backend & 5 chiến dịch $\times$ 15 giây, tổng hơn 3,2 triệu lần chạy, không phát hiện vi phạm bất biến & 13/11/2026\\ \hline
@@ -90,7 +91,7 @@ UC14 & 2 & Đạt & Một phần & Hộp thư và thẻ sắp hết hạn đạt
 UC15 & 2 & Đạt & Đạt & Tạo, sửa, sao chép, yêu thích, ảnh, xóa\\ \hline
 UC16 & 2 & Đạt & Đạt & Đối chiếu nguyên liệu; chip “Không xác định” chỉ kiểm bằng Jest vì backend từ chối tạo dữ liệu tương ứng\\ \hline
 UC17 & 2 & Đạt & Đạt & Lịch tuần và ngày, thêm, sửa, xóa kèm hoàn tác, kéo thả, chặn ô quá khứ\\ \hline
-UC18 & 1 & Đạt & Một phần & Gợi ý theo tồn kho, bộ lọc, \msg{MSG31}; \textbf{gợi ý AI: nhánh thành công chưa kiểm} do chưa có hạn mức dịch vụ\\ \hline
+UC18 & 1 & Đạt & Một phần & Gợi ý theo tồn kho, bộ lọc, \msg{MSG31}; \textbf{gợi ý AI: nhánh thành công đã kiểm với Gemini thật trên máy ảo iOS ngày 17/12} (3 khẩu phần, mở lại được công thức); chưa kiểm trên Android thật và còn kiểm lại kết quả từ Hộp thư\\ \hline
 UC19 & 1 & Đạt & Đạt & Xem mục~\ref{ssec:kt-uc19}\\ \hline
 UC20 & 3 & Đạt & Đạt & Tìm không dấu, bộ lọc, \msg{MSG18}, chạm kết quả, mất mạng\\ \hline
 UC21 & 1 & Đạt & Đạt & Ba tab, khoảng quá 12 tháng (\msg{MSG25}), báo cáo rỗng\\ \hline
@@ -156,6 +157,12 @@ K4-AI & Gợi ý AI dẫn tới nấu & Cần dịch vụ có hạn mức & \tex
 
 Việc xác nhận E03 và E04 bằng hai tác nhân cho thấy ba cơ chế phối hợp: \texttt{If-Match} theo phiên bản món, \texttt{Idempotency-Key} giữ trong ứng dụng và khóa dòng FEFO ở backend. Không ca nào trong bảng làm kho âm hay trừ hai lần.
 
+\subsection{Kiểm thử hướng dẫn nấu bằng hình (bổ sung 18/12/2026)}\label{ssec:kt-cooking}
+
+Tính năng mới được kiểm ở mức kiểm thử đơn vị và một kịch bản trên thiết bị. Bộ Jest kiểm đủ 100 mã thao tác và chuỗi khung hình của từng mã, tọa độ pixel, việc thay nguyên liệu đổi hình và màu, việc tách bước từ câu công thức, ngắt hình minh họa khi bước không nhận diện được, và nút mở từ gợi ý AI; tổng số bộ kiểm thử ứng dụng tăng lên 87 bộ và 718 ca, đều đạt ngày 18/12/2026. Trên thiết bị Android thật (Pixel 7), người thực hiện đã mở công thức demo, chuyển sang bước thái hạt lựu và đổi khung hình. Bộ dữ liệu xuất ngoài ứng dụng có 100 thao tác, 104 cặp GIF và PNG xem trước, 12 sprite nguyên liệu.
+
+Phần \emph{chưa} kiểm gồm chế độ giảm chuyển động của hệ điều hành, xoay màn hình, tăng cỡ chữ và kiểm lại các thay đổi mới trên máy ảo iOS; các mục này được ghi vào danh sách tồn đọng chứ không tính là đạt.
+
 \section{Kiểm thử yêu cầu phi chức năng}\label{sec:kiem-thu-pcn}
 
 Bảng~\ref{tab:c6-nfr} đối chiếu từng yêu cầu phi chức năng ở Bảng~\ref{tab:tong-hop-nfr} với bằng chứng đã có. Cột “Mức” dùng bốn giá trị: \emph{Đạt}, \emph{Một phần}, \emph{Chưa đạt} (đã biết là chưa làm), \emph{Chưa đo} (chưa có phép đo), kèm \emph{Ngoài phạm vi} theo quyết định ở Chương~\ref{chap:dac-ta}.
@@ -186,7 +193,7 @@ NFR14, NFR15 & Một phần & Backend: băm mật khẩu, JWT, xoay vòng và ph
 NFR16 & Một phần & Test truy cập chéo không gian ở backend; ứng dụng chặn quản trị viên khỏi màn người dùng (K7-25 đạt); chưa chạy OWASP ZAP\\ \hline
 NFR17 & Đạt & Giới hạn tần suất và khóa tạm có test tích hợp; ứng dụng hiện \msg{MSG30} theo Jest\\ \hline
 NFR18 & Đạt & Ẩn danh, giải tán nhóm có test backend; xóa tài khoản trên máy (K1-08)\\ \hline
-NFR19 & Một phần & Chạy đủ trên Android 8.1 thật; iPhone 11 mở được ứng dụng nhưng chưa chạy từng luồng; đẩy chưa bật\\ \hline
+NFR19 & Một phần & Chạy đủ trên Android 8.1 thật; máy ảo iPhone 18 Pro và iPad mini (iOS 27.3) trỏ staging HTTPS chạy được Trang chủ, Mua sắm, Gợi ý món/AI và trang Quản trị ngày 17/12; chưa chạy đủ từng luồng trên thiết bị iOS thật; đẩy chưa bật\\ \hline
 NFR20 & Đạt & Bao phủ gộp backend 86,40\% (cổng $\ge 85$\%); đổi tham số qua D09 có hiệu lực không cần triển khai lại (K7-15)\\ \hline
 NFR21 & Đạt & Kiểm thử hợp đồng so khớp phản hồi HTTP thật với OpenAPI; kiểu ứng dụng sinh từ cùng tệp\\ \hline
 NFR22 & Một phần & PostgreSQL, S3, SMTP thật đạt; thư thật qua Mailjet đạt với Yahoo; FCM chưa\\ \hline
@@ -197,8 +204,9 @@ NFR22 & Một phần & PostgreSQL, S3, SMTP thật đạt; thư thật qua Mailj
 
 Các mục sau \emph{chưa} được kiểm và không được tính vào kết quả đạt ở trên; chúng nằm ở \texttt{frontend/.agents/TESTER.md}.
 \begin{itemize}
-  \item \textbf{iOS}: người thực hiện chưa ưu tiên kiểm iPhone và iPad (K1-14, K2-30, K2-39, KH-12, K5-05 và K7-24 trên iOS). Ứng dụng đã dựng và mở được trên iPhone 11 nhưng chưa có kết quả theo luồng. Mọi kết luận ở chương này về chạy trên thiết bị đều chỉ là Android.
-  \item \textbf{Dịch vụ ngoài}: nhánh thành công của gợi ý AI (cần hạn mức dịch vụ); thông báo đẩy FCM/APNs (cần dự án Firebase và tài khoản Apple Developer); Universal Links và App Links (cần tên miền); thư vào Gmail và iOS Mail (cần tên miền gửi đã xác thực SPF/DKIM).
+  \item \textbf{iOS}: người thực hiện chưa kiểm đủ từng luồng trên iPhone và iPad thật (K1-14, K2-30, K2-39, KH-12, K5-05 và K7-24 trên iOS). Ứng dụng đã dựng và mở được trên iPhone 11; ngày 17/12 đã kiểm một phần trên máy ảo iPhone 18 Pro và iPad mini trỏ staging HTTPS (Trang chủ, Mua sắm, Gợi ý món và Gợi ý AI, trang Quản trị và Nhật ký quản trị trên iPad), chưa kiểm xoay màn hình, Split View và vòng đời ứng dụng. Mọi kết luận chạy trên thiết bị thật ở chương này vẫn chỉ là Android.
+  \item \textbf{Dịch vụ ngoài}: gợi ý AI đã kiểm nhánh thành công với Gemini thật trên staging ngày 17/12 nhưng chưa kiểm trên Android thật và còn kiểm lại kết quả từ Hộp thư sau khi tác vụ chạy nền xong; thông báo đẩy FCM/APNs (cần dự án Firebase và tài khoản Apple Developer); Universal Links và App Links (cần tên miền); thư vào Gmail và iOS Mail (cần tên miền gửi đã xác thực SPF/DKIM).
+  \item \textbf{Hướng dẫn nấu bằng hình}: bộ dựng, 100 thao tác và chuỗi khung hình đã được kiểm bằng Jest; trên Android thật (Pixel 7) đã mở công thức demo, sang bước thái hạt lựu và chuyển khung. Chưa kiểm trên máy ảo iOS với tính năng mới này, chưa kiểm chế độ giảm chuyển động, xoay màn hình và tăng cỡ chữ trên thiết bị.
   \item \textbf{Chưa đo}: NFR05 và NFR08 (thời gian, số lần chạm); chưa có phiên thử với người dùng ngoài nhóm.
   \item \textbf{Chưa làm}: bộ chọn ngày cho ô hạn dùng, cử chỉ vuốt trên lô, tải thêm theo con trỏ ở danh sách mua sắm, cấu hình ESLint.
   \item \textbf{Lỗi biết nhưng chưa sửa}: header Trang chủ trống nếu mở ứng dụng khi mất mạng (hồi phục sau “Thử lại”); màn “Tạo từ danh sách cũ” bị bàn phím che nút Tạo; bàn phím che nút Xác nhận ở màn nấu; cảnh báo Jest “did not exit one second after the test run”.
