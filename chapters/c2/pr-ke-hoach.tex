@@ -69,10 +69,10 @@ Use case Gợi ý món ăn áp dụng cơ chế chấm điểm tại mục~\ref{
 \ucstep{7a}{Người dùng}{Chọn “Thêm vào lịch”: thực hiện bước 3 của \uc{UC17} với món đã chọn.}
 \ucstep{7b}{Người dùng}{Chọn “Xem công thức”: thực hiện \uc{UC16}.}
 \ucflow{Biến thể D – Gợi ý bằng AI (tùy chọn): luồng thực thi chính}
-\ucstep{D1}{Người dùng}{Tại kết quả gợi ý, chọn “Gợi ý bằng AI”.}
+\ucstep{D1}{Người dùng}{Tại màn gợi ý, nhập yêu cầu về bữa ăn nếu cần, rồi chọn “Gợi ý bằng AI”.}
 \ucstep{D2}{Hệ thống}{Hiển thị hộp thoại đồng ý gửi dữ liệu \msg{MSG37}.}
 \ucstep{D3}{Người dùng}{Chọn “Đồng ý và gửi”.}
-\ucstep{D4}{Hệ thống}{Tạo công việc gợi ý bất đồng bộ (AI01) với bữa, số khẩu phần và tối đa 10 ứng viên; chỉ gửi ra ngoài ngày, bữa, khẩu phần, tên công thức, mức đáp ứng và tên nguyên liệu thiếu hoặc sắp hết hạn, không gửi mã người dùng, email hay dữ liệu định danh khác (\nfr{NFR18}).}
+\ucstep{D4}{Hệ thống}{Tạo công việc gợi ý bất đồng bộ (AI01) với bữa, số khẩu phần và tối đa 10 ứng viên; gửi yêu cầu văn bản nếu có, ngữ cảnh bữa ăn và dữ liệu công thức cần để xếp hạng. Hệ thống không đính kèm mã người dùng hoặc email tài khoản (\nfr{NFR18}).}
 \ucstep{D5}{Hệ thống}{Ứng dụng hiển thị “Đang lấy gợi ý AI…” và thăm dò kết quả (AI02) cách 2 giây cho tới khi công việc Sẵn sàng.}
 \ucstep{D6}{Hệ thống}{Hiển thị mục “Gợi ý từ AI” gồm tên món và lý do cho từng món, kèm “Xem cách nấu”; chọn món mở \uc{UC16}. Dịch vụ AI chỉ sắp xếp và nêu lý do trong số ứng viên của hệ thống, không đổi tồn kho hay lịch bữa ăn.}
 \ucflow{Biến thể D – Gợi ý bằng AI (tùy chọn): luồng thực thi mở rộng}
