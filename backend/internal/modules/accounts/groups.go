@@ -2,7 +2,6 @@ package accounts
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"sort"
 	"strings"
@@ -41,7 +40,7 @@ func (s *Service) listSpaces(w http.ResponseWriter, r *http.Request) error {
 	if role != "user" {
 		return platform.NotFound()
 	}
-	items, err := queryMaps(r.Context(), s.db.Pool, `SELECT s.id::text,s.kind,s.name,m.role,s.change_seq AS "changeSeq",s.version,s.avatar_object_id::text AS "avatarObjectId" FROM household.spaces s JOIN household.space_members m ON m.space_id=s.id WHERE m.user_id=$1 AND s.dissolved_at IS NULL ORDER BY s.kind,s.id`, platform.Current(r).UserID)
+	items, err := s.spaces.ListFor(r.Context(), s.db.Pool, platform.Current(r).UserID)
 	if err != nil {
 		return err
 	}
@@ -69,8 +68,7 @@ func (s *Service) createSpace(w http.ResponseWriter, r *http.Request) error {
 	uid := platform.Current(r).UserID
 	sid := platform.ID()
 	err := s.db.Tx(r.Context(), func(tx pgx.Tx) error {
-		var user string
-		if err := tx.QueryRow(r.Context(), "SELECT id::text FROM identity.users WHERE id=$1 AND deleted_at IS NULL FOR UPDATE", uid).Scan(&user); err != nil {
+		if err := s.members.LockUser(r.Context(), tx, uid); err != nil {
 			return err
 		}
 		role, err := s.db.LockActor(r.Context(), tx, uid)
@@ -80,22 +78,19 @@ func (s *Service) createSpace(w http.ResponseWriter, r *http.Request) error {
 		if role != "user" {
 			return platform.NotFound()
 		}
-		var exists bool
-		if err := tx.QueryRow(r.Context(), "SELECT EXISTS(SELECT 1 FROM household.space_members WHERE user_id=$1 AND space_kind='family')", uid).Scan(&exists); err != nil {
+		exists, err := s.members.HasFamily(r.Context(), tx, uid)
+		if err != nil {
 			return err
 		}
 		if exists {
 			return platform.Rule("Bạn đã tham gia một nhóm gia đình")
 		}
-		if _, err := tx.Exec(r.Context(), "INSERT INTO household.spaces(id,kind,name,created_by) VALUES($1,'family',$2,$3)", sid, strings.TrimSpace(in.Name), uid); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(r.Context(), "INSERT INTO household.space_members(space_id,user_id,role,space_kind) VALUES($1,$2,'leader','family')", sid, uid); err != nil {
+		if err := s.spaces.CreateFamily(r.Context(), tx, sid, strings.TrimSpace(in.Name), uid); err != nil {
 			return err
 		}
 		if in.Copy.Lists || in.Copy.Lots || in.Copy.Recipes {
-			var source string
-			if err := tx.QueryRow(r.Context(), "SELECT space_id::text FROM household.space_members WHERE user_id=$1 AND space_kind='personal'", uid).Scan(&source); err != nil {
+			source, err := s.members.PersonalSpace(r.Context(), tx, uid)
+			if err != nil {
 				return err
 			}
 			if err := s.db.Enqueue(r.Context(), tx, "space.copy", sid, map[string]any{"sourceSpaceId": source, "targetSpaceId": sid, "userId": uid, "lists": in.Copy.Lists, "lots": in.Copy.Lots, "recipes": in.Copy.Recipes}, s.db.Clock.Now()); err != nil {
@@ -118,35 +113,35 @@ func (s *Service) getSpace(w http.ResponseWriter, r *http.Request) error {
 	if _, err := s.db.RequireMember(r.Context(), s.db.Pool, sid, platform.Current(r).UserID); err != nil {
 		return err
 	}
-	var name, kind string
-	var seq, revision int64
-	if err := s.db.Pool.QueryRow(r.Context(), "SELECT name,kind,change_seq,version FROM household.spaces WHERE id=$1 AND dissolved_at IS NULL", sid).Scan(&name, &kind, &seq, &revision); err != nil {
-		return err
-	}
-	members, err := queryMaps(r.Context(), s.db.Pool, `SELECT m.user_id::text AS "userId",m.role,u.full_name AS "fullName",u.avatar_object_id::text AS "avatarObjectId" FROM household.space_members m JOIN identity.users u ON u.id=m.user_id WHERE m.space_id=$1 ORDER BY m.role='leader' DESC,m.joined_at,m.user_id`, sid)
+	space, err := s.spaces.Overview(r.Context(), s.db.Pool, sid)
 	if err != nil {
 		return err
 	}
-	recent, err := queryMaps(r.Context(), s.db.Pool, `SELECT a.seq,a.kind,a.entity_id AS "entityId",a.actor_id::text AS "actorId",u.full_name AS "actorName",a.payload,a.created_at AS "createdAt" FROM platform.activities a LEFT JOIN identity.users u ON u.id=a.actor_id WHERE a.space_id=$1 ORDER BY a.seq DESC LIMIT 20`, sid)
+	members, err := s.members.List(r.Context(), s.db.Pool, sid)
 	if err != nil {
 		return err
 	}
-	versionTag(w, revision)
-	platform.Write(w, 200, map[string]any{"version": revision, "id": sid, "name": name, "kind": kind, "changeSeq": seq, "members": members, "recentActivity": recent})
+	recent, err := s.spaces.RecentActivity(r.Context(), s.db.Pool, sid)
+	if err != nil {
+		return err
+	}
+	versionTag(w, space.Version)
+	platform.Write(w, 200, map[string]any{"version": space.Version, "id": sid, "name": space.Name, "kind": space.Kind, "changeSeq": space.ChangeSeq, "members": members, "recentActivity": recent})
 	return nil
 }
 func (s *Service) lockFamily(ctx context.Context, tx pgx.Tx, sid, uid string) (membership, error) {
-	if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", sid); err != nil {
+	if err := s.spaces.Lock(ctx, tx, sid); err != nil {
 		return membership{}, err
 	}
 	role, err := s.db.LockMember(ctx, tx, sid, uid)
 	if err != nil {
 		return membership{}, err
 	}
-	m := membership{role: MemberRole(role)}
-	if err = tx.QueryRow(ctx, "SELECT kind FROM household.spaces WHERE id=$1 AND dissolved_at IS NULL", sid).Scan(&m.kind); err != nil {
+	kind, err := s.spaces.Kind(ctx, tx, sid)
+	if err != nil {
 		return membership{}, err
 	}
+	m := membership{role: MemberRole(role), kind: kind}
 	return m, m.RequireFamily()
 }
 func (s *Service) updateSpace(w http.ResponseWriter, r *http.Request) error {
@@ -180,9 +175,8 @@ func (s *Service) updateSpace(w http.ResponseWriter, r *http.Request) error {
 		if err = actor.RequireLeader(); err != nil {
 			return err
 		}
-		var name string
-		var avatar *string
-		if err = tx.QueryRow(r.Context(), "SELECT name,avatar_object_id::text,version FROM household.spaces WHERE id=$1", sid).Scan(&name, &avatar, &revision); err != nil {
+		current, err := s.spaces.Profile(r.Context(), tx, sid)
+		if err != nil {
 			return err
 		}
 		patch := map[string]any{}
@@ -196,16 +190,16 @@ func (s *Service) updateSpace(w http.ResponseWriter, r *http.Request) error {
 			}
 			patch["avatarObjectId"] = desired
 		}
-		overwritten, err = overwrittenFields(r.Context(), tx, "household.spaces", sid, base, revision, patch, map[string]any{"name": name, "avatarObjectId": avatar})
+		overwritten, err = s.spaces.OverwrittenFields(r.Context(), tx, sid, base, current.Version, patch, map[string]any{"name": current.Name, "avatarObjectId": current.Avatar})
 		if err != nil {
 			return err
 		}
 		if in.Name != nil {
-			name = strings.TrimSpace(*in.Name)
+			current.Name = strings.TrimSpace(*in.Name)
 		}
 		if in.Avatar != nil {
 			if *in.Avatar == "" {
-				avatar = nil
+				current.Avatar = nil
 			} else {
 				if s.ValidateMedia == nil {
 					return platform.Rule("Dịch vụ xác thực ảnh chưa được cấu hình")
@@ -213,13 +207,13 @@ func (s *Service) updateSpace(w http.ResponseWriter, r *http.Request) error {
 				if err = s.ValidateMedia(r.Context(), tx, uid, "space", sid, *in.Avatar); err != nil {
 					return err
 				}
-				avatar = in.Avatar
+				current.Avatar = in.Avatar
 			}
 		}
-		if err = tx.QueryRow(r.Context(), "UPDATE household.spaces SET name=$2,avatar_object_id=$3,version=version+1 WHERE id=$1 RETURNING version", sid, name, avatar).Scan(&revision); err != nil {
+		if revision, err = s.spaces.UpdateProfile(r.Context(), tx, sid, current.Name, current.Avatar); err != nil {
 			return err
 		}
-		return s.db.Activity(r.Context(), tx, sid, uid, "space.updated", sid, map[string]any{"name": name})
+		return s.db.Activity(r.Context(), tx, sid, uid, "space.updated", sid, map[string]any{"name": current.Name})
 	})
 	if err != nil {
 		return err
@@ -229,11 +223,11 @@ func (s *Service) updateSpace(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 func (s *Service) inviteCapacity(ctx context.Context, tx pgx.Tx, sid string) (groupCapacity, error) {
-	var capacity groupCapacity
-	if err := tx.QueryRow(ctx, "SELECT count(*) FROM household.space_members WHERE space_id=$1", sid).Scan(&capacity.Count); err != nil {
-		return capacity, err
+	count, err := s.members.Count(ctx, tx, sid)
+	if err != nil {
+		return groupCapacity{}, err
 	}
-	capacity.Maximum = s.configInt(ctx, tx, "group.maxMembers", 10)
+	capacity := groupCapacity{Count: count, Maximum: s.configInt(ctx, tx, "group.maxMembers", 10)}
 	return capacity, capacity.CheckRoom()
 }
 func (s *Service) currentInvite(w http.ResponseWriter, r *http.Request) error {
@@ -255,17 +249,12 @@ func (s *Service) currentInvite(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 		out["memberCount"], out["maxMembers"] = capacity.Count, capacity.Maximum
-		var code string
-		var expires time.Time
-		err = tx.QueryRow(r.Context(), "SELECT code,expires_at FROM household.invite_codes WHERE space_id=$1 AND revoked_at IS NULL", sid).Scan(&code, &expires)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil
-		}
-		if err != nil {
+		current, found, err := s.invites.Current(r.Context(), tx, sid)
+		if err != nil || !found {
 			return err
 		}
-		out["status"], out["code"], out["expiresAt"], out["link"] = "active", code, expires, inviteLink(s.InviteBaseURL, code)
-		if !s.db.Clock.Now().Before(expires) {
+		out["status"], out["code"], out["expiresAt"], out["link"] = "active", current.Code, current.ExpiresAt, inviteLink(s.InviteBaseURL, current.Code)
+		if !s.db.Clock.Now().Before(current.ExpiresAt) {
 			out["status"] = "expired"
 		}
 		return nil
@@ -298,11 +287,10 @@ func (s *Service) createInvite(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 		expires = s.db.Clock.Now().Add(time.Duration(s.configInt(r.Context(), tx, "invite.ttlHours", 48)) * time.Hour)
-		if _, err = tx.Exec(r.Context(), "UPDATE household.invite_codes SET revoked_at=$2 WHERE space_id=$1 AND revoked_at IS NULL", sid, s.db.Clock.Now()); err != nil {
+		if err = s.invites.RevokeActive(r.Context(), tx, sid, s.db.Clock.Now()); err != nil {
 			return err
 		}
-		_, err = tx.Exec(r.Context(), "INSERT INTO household.invite_codes(id,space_id,code,created_by,expires_at) VALUES($1,$2,$3,$4,$5)", platform.ID(), sid, code, uid, expires)
-		return err
+		return s.invites.Create(r.Context(), tx, sid, uid, invite{Code: code, ExpiresAt: expires})
 	})
 	if err != nil {
 		return err
@@ -323,8 +311,7 @@ func (s *Service) revokeInvite(w http.ResponseWriter, r *http.Request) error {
 		if err = actor.RequireLeader(); err != nil {
 			return err
 		}
-		_, err = tx.Exec(r.Context(), "UPDATE household.invite_codes SET revoked_at=$2 WHERE space_id=$1 AND revoked_at IS NULL", sid, s.db.Clock.Now())
-		return err
+		return s.invites.RevokeActive(r.Context(), tx, sid, s.db.Clock.Now())
 	})
 	if err != nil {
 		return err
@@ -348,8 +335,7 @@ func (s *Service) joinAttempt(ctx context.Context, user string) error {
 	if role != "user" {
 		return platform.NotFound()
 	}
-	var n int
-	err = tx.QueryRow(ctx, `INSERT INTO household.join_attempts(user_id,window_start,hits) VALUES($1,$2,1) ON CONFLICT(user_id) DO UPDATE SET hits=CASE WHEN household.join_attempts.window_start<=$2-interval '1 hour' THEN 1 ELSE household.join_attempts.hits+1 END,window_start=CASE WHEN household.join_attempts.window_start<=$2-interval '1 hour' THEN $2 ELSE household.join_attempts.window_start END RETURNING hits`, user, s.db.Clock.Now()).Scan(&n)
+	n, err := s.invites.CountAttempt(ctx, tx, user, s.db.Clock.Now())
 	if err != nil {
 		return err
 	}
@@ -383,28 +369,24 @@ func (s *Service) joinSpace(w http.ResponseWriter, r *http.Request) error {
 	}
 	var result map[string]any
 	err = s.db.Tx(r.Context(), func(tx pgx.Tx) error {
-		var sid string
-		err := tx.QueryRow(r.Context(), "SELECT space_id::text FROM household.invite_codes WHERE code=$1", in.Code).Scan(&sid)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return platform.Rule("Mã mời sai hoặc đã hết hạn")
-		}
+		sid, found, err := s.invites.SpaceOf(r.Context(), tx, in.Code)
 		if err != nil {
 			return err
 		}
-		if _, err = tx.Exec(r.Context(), "SELECT pg_advisory_xact_lock(hashtext($1))", sid); err != nil {
-			return err
-		}
-		var name string
-		var count int
-		err = tx.QueryRow(r.Context(), `SELECT s.name,(SELECT count(*) FROM household.space_members WHERE space_id=s.id) FROM household.invite_codes i JOIN household.spaces s ON s.id=i.space_id WHERE i.code=$1 AND i.revoked_at IS NULL AND i.expires_at>$2 AND s.dissolved_at IS NULL`, in.Code, s.db.Clock.Now()).Scan(&name, &count)
-		if errors.Is(err, pgx.ErrNoRows) {
+		if !found {
 			return platform.Rule("Mã mời sai hoặc đã hết hạn")
 		}
+		if err = s.spaces.Lock(r.Context(), tx, sid); err != nil {
+			return err
+		}
+		name, count, found, err := s.invites.FindUsable(r.Context(), tx, in.Code, s.db.Clock.Now())
 		if err != nil {
 			return err
 		}
-		var user string
-		if err = tx.QueryRow(r.Context(), "SELECT id::text FROM identity.users WHERE id=$1 AND status='active' AND deleted_at IS NULL FOR UPDATE", uid).Scan(&user); err != nil {
+		if !found {
+			return platform.Rule("Mã mời sai hoặc đã hết hạn")
+		}
+		if err = s.members.LockActiveUser(r.Context(), tx, uid); err != nil {
 			return err
 		}
 		role, err := s.db.LockActor(r.Context(), tx, uid)
@@ -414,34 +396,33 @@ func (s *Service) joinSpace(w http.ResponseWriter, r *http.Request) error {
 		if role != "user" {
 			return platform.NotFound()
 		}
-		var currentSpace, memberRole string
-		var joined time.Time
-		err = tx.QueryRow(r.Context(), "SELECT space_id::text,role,joined_at FROM household.space_members WHERE user_id=$1 AND space_kind='family'", uid).Scan(&currentSpace, &memberRole, &joined)
-		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		family, err := s.members.FamilyOf(r.Context(), tx, uid)
+		if err != nil {
 			return err
 		}
-		if currentSpace != "" && currentSpace != sid {
+		if family.SpaceID != "" && family.SpaceID != sid {
 			return platform.Rule("Bạn đã tham gia một nhóm gia đình")
 		}
 		capacity := groupCapacity{Count: count, Maximum: s.configInt(r.Context(), tx, "group.maxMembers", 10)}
-		if currentSpace == "" {
+		if family.SpaceID == "" {
 			if err = capacity.CheckRoom(); err != nil {
 				return err
 			}
 		}
-		var leader, leaderName string
-		if err = tx.QueryRow(r.Context(), "SELECT m.user_id::text,u.full_name FROM household.space_members m JOIN identity.users u ON u.id=m.user_id WHERE m.space_id=$1 AND m.role='leader'", sid).Scan(&leader, &leaderName); err != nil {
+		leader, leaderName, err := s.members.Leader(r.Context(), tx, sid)
+		if err != nil {
 			return err
 		}
 		result = map[string]any{"id": sid, "name": name, "leaderName": leaderName, "memberCount": count, "maxMembers": capacity.Maximum, "dryRun": in.DryRun, "role": "", "joinedAt": nil}
-		if currentSpace == sid {
-			result["role"], result["joinedAt"] = memberRole, joined
+		if family.SpaceID == sid {
+			result["role"], result["joinedAt"] = family.Role, family.JoinedAt
 			return nil
 		}
 		if in.DryRun {
 			return nil
 		}
-		if err = tx.QueryRow(r.Context(), "INSERT INTO household.space_members(space_id,user_id,role,space_kind,joined_at) VALUES($1,$2,'member','family',$3) RETURNING joined_at", sid, uid, s.db.Clock.Now()).Scan(&joined); err != nil {
+		joined, err := s.members.Add(r.Context(), tx, sid, uid, s.db.Clock.Now())
+		if err != nil {
 			return err
 		}
 		result["role"], result["joinedAt"], result["memberCount"] = "member", joined, count+1
@@ -466,14 +447,14 @@ func (s *Service) leaveSpace(w http.ResponseWriter, r *http.Request) error {
 		if err != nil {
 			return err
 		}
-		var n int
-		if err = tx.QueryRow(r.Context(), "SELECT count(*) FROM household.space_members WHERE space_id=$1", sid).Scan(&n); err != nil {
+		n, err := s.members.Count(r.Context(), tx, sid)
+		if err != nil {
 			return err
 		}
 		if err = actor.CanLeave(n); err != nil {
 			return err
 		}
-		if _, err = tx.Exec(r.Context(), "DELETE FROM household.space_members WHERE space_id=$1 AND user_id=$2", sid, uid); err != nil {
+		if err = s.members.Remove(r.Context(), tx, sid, uid); err != nil {
 			return err
 		}
 		if s.db.MemberLeave != nil {
@@ -482,10 +463,10 @@ func (s *Service) leaveSpace(w http.ResponseWriter, r *http.Request) error {
 			}
 		}
 		if actor.IsLeader() {
-			if _, err = tx.Exec(r.Context(), "UPDATE household.invite_codes SET revoked_at=$2 WHERE space_id=$1 AND revoked_at IS NULL", sid, s.db.Clock.Now()); err != nil {
+			if err = s.invites.RevokeActive(r.Context(), tx, sid, s.db.Clock.Now()); err != nil {
 				return err
 			}
-			if _, err = tx.Exec(r.Context(), "UPDATE household.spaces SET dissolved_at=$2 WHERE id=$1", sid, s.db.Clock.Now()); err != nil {
+			if err = s.spaces.Dissolve(r.Context(), tx, sid, s.db.Clock.Now()); err != nil {
 				return err
 			}
 			if err = s.db.Enqueue(r.Context(), tx, "space.purge", sid, map[string]any{"spaceId": sid}, s.db.Clock.Now()); err != nil {
@@ -516,11 +497,11 @@ func (s *Service) removeMember(w http.ResponseWriter, r *http.Request) error {
 		if err = actor.RequireLeader(); err != nil {
 			return err
 		}
-		tag, err := tx.Exec(r.Context(), "DELETE FROM household.space_members WHERE space_id=$1 AND user_id=$2 AND role='member'", sid, target)
+		removed, err := s.members.RemoveOrdinary(r.Context(), tx, sid, target)
 		if err != nil {
 			return err
 		}
-		if tag.RowsAffected() == 0 {
+		if !removed {
 			return platform.NotFound()
 		}
 		if s.db.MemberLeave != nil {
@@ -554,7 +535,7 @@ func (s *Service) transferLeader(w http.ResponseWriter, r *http.Request) error {
 		return platform.Invalid("Cần chọn thành viên khác")
 	}
 	err := s.db.Tx(r.Context(), func(tx pgx.Tx) error {
-		if _, err := tx.Exec(r.Context(), "SELECT pg_advisory_xact_lock(hashtext($1))", sid); err != nil {
+		if err := s.spaces.Lock(r.Context(), tx, sid); err != nil {
 			return err
 		}
 		users := []string{uid, in.UserID}
@@ -570,17 +551,17 @@ func (s *Service) transferLeader(w http.ResponseWriter, r *http.Request) error {
 		if err := (membership{role: roles[uid]}).CanTransferTo(roles[in.UserID]); err != nil {
 			return err
 		}
-		var kind SpaceKind
-		if err := tx.QueryRow(r.Context(), "SELECT kind FROM household.spaces WHERE id=$1 AND dissolved_at IS NULL", sid).Scan(&kind); err != nil {
+		kind, err := s.spaces.Kind(r.Context(), tx, sid)
+		if err != nil {
 			return err
 		}
 		if err := kind.CanChangeLeader(); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(r.Context(), "UPDATE household.space_members SET role='member' WHERE space_id=$1 AND user_id=$2", sid, uid); err != nil {
+		if err := s.members.SetRole(r.Context(), tx, sid, uid, roleMember); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(r.Context(), "UPDATE household.space_members SET role='leader' WHERE space_id=$1 AND user_id=$2", sid, in.UserID); err != nil {
+		if err := s.members.SetRole(r.Context(), tx, sid, in.UserID, roleLeader); err != nil {
 			return err
 		}
 		if err := s.groupEvents.LeaderTransferred(r.Context(), tx, sid, in.UserID); err != nil {
