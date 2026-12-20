@@ -33,7 +33,7 @@ const groups = jest.requireMock('@/features/groups/queries');
 const cq = jest.requireMock('@/features/catalog/queries');
 const metrics = { frame: { x: 0, y: 0, width: 375, height: 812 }, insets: { top: 44, left: 0, right: 0, bottom: 34 } };
 
-const rec = (id: string, name: string, cookMinutes = 30) => ({ id, name, cookMinutes, servings: 2, mealSlot: 'dinner', ingredients: [{ foodId: 'f1' }], imageObjectId: '' });
+const rec = (id: string, name: string, cookMinutes = 30) => ({ id, name, cookMinutes, servings: 2, mealSlot: 'dinner', ingredients: [{ foodId: 'f1', unitId: 'u-g', quantity: 100, optional: false }], imageObjectId: '' });
 const result = (fallback: string, items: any[]) => ({ data: { items, meta: { fallback, theta: 0.6 } }, isLoading: false, isError: false, refetch: jest.fn() });
 const normal = [
   { recipe: rec('r1', 'Canh chua cá lóc'), missing: [{ foodId: 'm', name: 'Me' }], expiringUsed: [{ foodId: 'c', name: 'Cá lóc', daysLeft: 1 }, { foodId: 'd', name: 'Cà chua' }] },
@@ -49,6 +49,7 @@ beforeEach(() => {
   useLocalSearchParams.mockReturnValue({});
   home.useActiveSpace.mockReturnValue({ spaceId: 's1', space: { id: 's1', kind: 'family', name: 'Nhóm Gia đình' } });
   groups.useSpaceDetail.mockReturnValue({ data: { members: [{}, {}, {}] } });
+  cq.useCatalog.mockReturnValue({ data: undefined });
   cq.useFoodDirectory.mockReturnValue({ data: { f1: { id: 'f1', name: 'Cá basa' } } });
   rq.useRecipes.mockReturnValue({ data: [] });
   pq.useSuggestions.mockReturnValue(result('none', normal));
@@ -236,7 +237,7 @@ it('đọc lại job AI từ liên kết hộp thư mà không tạo job mới',
   useLocalSearchParams.mockReturnValue({ spaceId: 's1', jobId: 'j1' });
   const { api } = jest.requireActual('@/api');
   const request = jest.spyOn(api, 'request').mockResolvedValue({
-    data: { jobId: 'j1', status: 'ready', items: [{ recipe: rec('r1', 'Canh chua cá lóc'), reason: 'Ưu tiên nguyên liệu sắp hết hạn.' }] },
+    data: { jobId: 'j1', status: 'ready', context: { date: '2026-12-20', mealSlot: 'lunch', servings: 4, preferences: 'Ưu tiên cá' }, items: [{ recipe: { ...rec('r1', 'Canh chua cá lóc'), comparison: [{ foodId: 'f1', shortQty: 100, available: 0 }] }, reason: 'Ưu tiên nguyên liệu sắp hết hạn.' }] },
   });
   const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
   try {
@@ -244,6 +245,14 @@ it('đọc lại job AI từ liên kết hộp thư mà không tạo job mới',
     await screen.findByText('Ưu tiên nguyên liệu sắp hết hạn.');
     expect(request).toHaveBeenCalledTimes(1);
     expect(request).toHaveBeenCalledWith({ path: '/spaces/s1/ai-recommendations/j1', signal: expect.anything() });
+    expect(screen.getByText('20/12/2026 · Trưa · 4 khẩu phần')).toBeTruthy();
+    expect(screen.getByText('Theo yêu cầu đã gửi · Ưu tiên cá')).toBeTruthy();
+    expect(screen.getByText('Thiếu 1 nguyên liệu')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Thêm món AI vào lịch: Canh chua cá lóc' }));
+    expect(screen.getByText('PLAN:Canh chua cá lóc')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Kiểm tra nguyên liệu thiếu: Canh chua cá lóc' }));
+    expect(screen.getByText('MISSING:Canh chua cá lóc:4')).toBeTruthy();
+    expect(request).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'Lấy gợi ý AI mới' })).toBeNull();
   } finally {
     request.mockRestore();

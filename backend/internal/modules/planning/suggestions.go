@@ -11,11 +11,12 @@ import (
 )
 
 type SuggestionInput struct {
-	Date               string
-	MealSlot           string
-	Servings, Limit    int
-	ExpiringOnly       bool
-	IncludeNearMatches bool
+	Date                   string
+	MealSlot               string
+	Servings, Limit        int
+	ExpiringOnly           bool
+	IncludeNearMatches     bool
+	IncludeIngredientNames bool
 }
 type SuggestedFood struct {
 	FoodID   string `json:"foodId"`
@@ -126,7 +127,7 @@ func (s *Service) Suggest(ctx context.Context, user, sid string, in SuggestionIn
 				need.Quantity = amount
 				demands = append(demands, Demand{FoodID: need.FoodID, UnitID: need.UnitID, Dimension: need.Dimension, Quantity: need.Quantity, Optional: need.Optional, On: on})
 				name := need.Name
-				if in.IncludeNearMatches && len(item.IngredientNames) < 30 {
+				if (in.IncludeNearMatches || in.IncludeIngredientNames) && len(item.IngredientNames) < 30 {
 					item.IngredientNames = append(item.IngredientNames, name)
 				}
 				var available kernel.Quantity

@@ -45,7 +45,7 @@ export default function RecipeSuggestionsScreen() {
   const [filter, setFilter] = useState<SuggestionFilter | null>(null);
   const [filtering, setFiltering] = useState(false);
   const [planRecipe, setPlanRecipe] = useState<Pick<Recipe, 'id' | 'name' | 'mealSlot'> | null>(null);
-  const [missing, setMissing] = useState<{ recipe: Recipe; servings: number; allowPantryImport: boolean } | null>(null);
+  const [missing, setMissing] = useState<{ recipe: Recipe; servings: number } | null>(null);
 
   const initialSlot = SLOTS.find((s) => s === params.mealSlot);
   const active: SuggestionFilter = filter ?? { mealSlot: initialSlot, servings: defaultServings(space?.kind, members) };
@@ -57,11 +57,11 @@ export default function RecipeSuggestionsScreen() {
 
   const open = (id: string, guide?: true) => router.push({ pathname: '/recipe-detail', params: { id, ...(guide ? { guide: '1' } : {}) } });
 
-  async function openMissing(item: Pick<Recipe, 'id'>, allowPantryImport = false) {
+  async function openMissing(item: Recipe) {
     if (!spaceId) return;
     try {
       const full = await fetchRecipe(spaceId, item.id, active.servings);
-      setMissing({ recipe: full, servings: active.servings, allowPantryImport });
+      setMissing({ recipe: full, servings: active.servings });
     } catch (e) {
       useToastStore.getState().show(failureMessage(e));
     }
@@ -80,8 +80,6 @@ export default function RecipeSuggestionsScreen() {
         onChange: (text) => setAiDraft({ spaceId, text }),
       }}
       onOpen={open}
-      onAddToPlan={setPlanRecipe}
-      onReviewIngredients={(recipe) => void openMissing(recipe, true)}
     />
   ) : null;
 
@@ -153,7 +151,7 @@ export default function RecipeSuggestionsScreen() {
 
       <SuggestionFilterSheet visible={filtering} value={active} onClose={() => setFiltering(false)} onApply={(v) => { setFilter(v); setFiltering(false); }} />
       <AddToPlanSheet visible={!!planRecipe} recipe={planRecipe ? { id: planRecipe.id, name: planRecipe.name, mealSlot: planRecipe.mealSlot || undefined } : null} onClose={() => setPlanRecipe(null)} />
-      {missing ? <MissingSheet visible recipe={missing.recipe} servings={missing.servings} names={names} allowPantryImport={missing.allowPantryImport} onClose={() => setMissing(null)} /> : null}
+      {missing ? <MissingSheet visible recipe={missing.recipe} servings={missing.servings} names={names} onClose={() => setMissing(null)} /> : null}
     </KeyboardAvoidingView>
   );
 }

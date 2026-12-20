@@ -2209,6 +2209,14 @@ export interface components {
             recipe: components["schemas"]["Recipe"];
             reason: string;
         };
+        AIRecommendationContext: {
+            /** Format: date */
+            date: string;
+            /** @enum {string} */
+            mealSlot?: "breakfast" | "lunch" | "dinner";
+            servings: number;
+            preferences?: string;
+        };
         AIRecommendationJob: {
             /** Format: uuid */
             jobId: string;
@@ -2217,6 +2225,7 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             items: components["schemas"]["AIRecommendationItem"][];
+            context?: components["schemas"]["AIRecommendationContext"];
             /** @enum {string} */
             errorCode?: "provider_unavailable" | "provider_rejected" | "invalid_response" | "access_revoked" | "expired" | "invalid_request";
         };

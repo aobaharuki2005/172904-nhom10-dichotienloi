@@ -110,10 +110,9 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 		return s.providerFailure(ctx, id, w, ErrUnavailable)
 	}
 	input := w.in.plannerInput()
-	if w.in.Preferences != "" {
-		input.Limit = 0
-		input.IncludeNearMatches = true
-	}
+	input.Limit = 0
+	input.IncludeIngredientNames = true
+	input.IncludeNearMatches = w.in.Preferences != ""
 	local, err := s.planner.Suggest(ctx, w.user, w.sid, input)
 	if err != nil {
 		if authorizationFailure(err) {
