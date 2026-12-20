@@ -15523,6 +15523,22 @@
           "context": {
             "$ref": "#/components/schemas/AIRecommendationContext"
           },
+          "draft": {
+            "type": "object",
+            "properties": {
+              "recipe": {
+                "$ref": "#/components/schemas/RecipeInput"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "recipe",
+              "reason"
+            ]
+          },
           "errorCode": {
             "type": "string",
             "enum": [

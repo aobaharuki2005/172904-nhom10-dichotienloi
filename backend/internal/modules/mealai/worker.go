@@ -5,10 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 	"time"
 
+	"dicho/internal/modules/knowledge"
 	"dicho/internal/modules/planning"
 	"dicho/internal/platform"
 	"github.com/jackc/pgx/v5"
@@ -112,6 +113,7 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	input := w.in.plannerInput()
 	input.Limit = 0
 	input.IncludeIngredientNames = true
+	input.IncludePantry = true
 	input.IncludeNearMatches = w.in.Preferences != ""
 	local, err := s.planner.Suggest(ctx, w.user, w.sid, input)
 	if err != nil {
@@ -124,11 +126,21 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 		}
 		return s.providerFailure(ctx, id, w, ErrUnavailable)
 	}
-	prompt := Prompt{Preferences: w.in.Preferences, Date: w.in.Date, MealSlot: w.in.MealSlot, Servings: w.in.Servings, Limit: w.in.Limit, Candidates: []Candidate{}}
+	recent, err := s.recentCandidates(ctx, w)
+	if err != nil {
+		return s.providerFailure(ctx, id, w, ErrUnavailable)
+	}
+	// OpenAI's existing strict response schema remains the ranking-only contract.
+	_, canDraft := s.provider.(*gemini)
+	pantry := local.Pantry
+	if canDraft {
+		pantry = slices.DeleteFunc(slices.Clone(pantry), func(p planning.PantryIngredient) bool { return p.UnitID == "" })
+	}
+	prompt := Prompt{Pantry: pantry, AllowDraft: canDraft && w.in.Preferences != "" && len(pantry) > 0, Preferences: w.in.Preferences, Date: w.in.Date, MealSlot: w.in.MealSlot, Servings: w.in.Servings, Limit: w.in.Limit, Candidates: []Candidate{}}
 	candidates := make(map[string]string)
-	for _, item := range recommendationCandidates(local.Items, w.in.Preferences != "") {
+	for _, item := range rankCandidates(local.Items, w.in.Preferences, recent) {
 		key := fmt.Sprintf("r%02d", len(prompt.Candidates)+1)
-		c := Candidate{Key: key, Name: item.Recipe.Name, Ingredients: item.IngredientNames, CookMinutes: item.Recipe.CookMinutes, Coverage: item.R, Missing: []string{}, Expiring: []string{}}
+		c := Candidate{Key: key, Recent: recent[item.Recipe.ID], Name: item.Recipe.Name, Ingredients: item.IngredientNames, CookMinutes: item.Recipe.CookMinutes, Coverage: item.R, Missing: []string{}, Expiring: []string{}}
 		for _, food := range item.Missing {
 			c.Missing = append(c.Missing, food.Name)
 		}
@@ -139,7 +151,7 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 		candidates[key] = item.Recipe.ID
 	}
 	saved := []storedChoice{}
-	if len(prompt.Candidates) > 0 {
+	if prompt.choiceCount() > 0 {
 		if s.guidance != nil {
 			prompt.Guidance = s.guidance.Guidance(ctx, guidanceQuery(w.in, prompt.Candidates), 3)
 		}
@@ -157,6 +169,19 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 			return s.fail(ctx, id, w.token, "invalid_response")
 		}
 		for _, choice := range choices {
+			if choice.Draft != nil {
+				draft := planning.RecipeInput{Name: strings.TrimSpace(choice.Draft.Name), Servings: w.in.Servings, MealSlot: w.in.MealSlot, CookMinutes: choice.Draft.CookMinutes, Steps: choice.Draft.Steps}
+				for _, line := range choice.Draft.Ingredients {
+					for _, item := range pantry {
+						if item.Key == line.Key {
+							draft.Ingredients = append(draft.Ingredients, planning.IngredientInput{FoodID: item.FoodID, UnitID: item.UnitID, Quantity: line.Quantity})
+							break
+						}
+					}
+				}
+				saved = append(saved, storedChoice{Draft: &draft, Reason: choice.Reason})
+				continue
+			}
 			saved = append(saved, storedChoice{RecipeID: candidates[choice.Key], Reason: choice.Reason})
 		}
 	}
@@ -198,44 +223,94 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	return nil
 }
 
-// Keep the pantry ranking and reserve part of the provider's shortlist for dishes
-// that use a few extra ingredients when the user supplies a preference.
-func recommendationCandidates(items []planning.SuggestedRecipe, hasPreferences bool) []planning.SuggestedRecipe {
-	const capacity = 10
-	var unique []planning.SuggestedRecipe
-	seen := make(map[string]bool)
+func (s *Service) recentCandidates(ctx context.Context, w work) (map[string]bool, error) {
+	rows, err := s.db.Pool.Query(ctx, `SELECT result FROM mealplan.ai_jobs
+	  WHERE space_id=$1 AND requested_by=$2 AND status='ready' AND expires_at>$3
+	  ORDER BY completed_at DESC NULLS LAST,id DESC LIMIT 3`, w.sid, w.user, s.db.Clock.Now())
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	recent := map[string]bool{}
+	for rows.Next() {
+		var raw []byte
+		if err := rows.Scan(&raw); err != nil {
+			return nil, err
+		}
+		var saved []storedChoice
+		if err := json.Unmarshal(raw, &saved); err != nil {
+			return nil, err
+		}
+		for _, choice := range saved {
+			if choice.RecipeID != "" {
+				recent[choice.RecipeID] = true
+			}
+		}
+	}
+	return recent, rows.Err()
+}
+
+func rankCandidates(items []planning.SuggestedRecipe, preferences string, recent map[string]bool) []planning.SuggestedRecipe {
+	type ranked struct {
+		item  planning.SuggestedRecipe
+		score float64
+		foods map[string]bool
+	}
+	seen := map[string]bool{}
+	var pool []ranked
+	request := " " + strings.Join(knowledge.Tokens(preferences), " ") + " "
 	for _, item := range items {
-		name := strings.ToLower(strings.TrimSpace(item.Recipe.Name))
-		if !seen[name] {
-			seen[name] = true
-			unique = append(unique, item)
+		name := strings.Join(knowledge.Tokens(item.Recipe.Name), " ")
+		if seen[name] {
+			continue
 		}
-	}
-	if !hasPreferences || len(unique) <= capacity {
-		return unique[:min(capacity, len(unique))]
-	}
-	selected := append([]planning.SuggestedRecipe(nil), unique[:6]...)
-	var withShopping []planning.SuggestedRecipe
-	for _, item := range unique[6:] {
-		if len(item.Missing) > 0 && len(item.Missing) <= 4 {
-			withShopping = append(withShopping, item)
+		seen[name] = true
+		r := ranked{item: item, score: item.Score, foods: map[string]bool{}}
+		for _, ingredient := range item.Recipe.Ingredients {
+			r.foods[ingredient.FoodID] = true
 		}
-	}
-	sort.SliceStable(withShopping, func(i, j int) bool {
-		return len(withShopping[i].IngredientNames) > len(withShopping[j].IngredientNames)
-	})
-	chosen := make(map[string]bool)
-	for _, item := range withShopping[:min(4, len(withShopping))] {
-		selected = append(selected, item)
-		chosen[item.Recipe.ID] = true
-	}
-	for _, item := range unique[6:] {
-		if len(selected) == capacity {
-			break
+		for _, ingredient := range item.IngredientNames {
+			term := strings.Join(knowledge.Tokens(ingredient), " ")
+			if term != "" && strings.Contains(request, " "+term+" ") {
+				r.score += 0.24
+			}
 		}
-		if !chosen[item.Recipe.ID] {
-			selected = append(selected, item)
+		if name != "" && strings.Contains(request, " "+name+" ") {
+			r.score += 0.6
 		}
+		if preferences != "" && len(item.Missing) > 0 && len(item.Missing) <= 4 {
+			r.score += 0.02 * float64(min(6, len(item.IngredientNames)))
+		}
+		if recent[item.Recipe.ID] {
+			r.score -= 0.20
+		}
+		pool = append(pool, r)
+	}
+	selected := []planning.SuggestedRecipe{}
+	chosen := []ranked{}
+	for len(pool) > 0 && len(selected) < 10 {
+		best, bestScore := 0, -1e9
+		for i, r := range pool {
+			var overlap float64
+			for _, prev := range chosen {
+				shared := 0
+				for id := range r.foods {
+					if prev.foods[id] {
+						shared++
+					}
+				}
+				union := len(r.foods) + len(prev.foods) - shared
+				if union > 0 {
+					overlap = max(overlap, float64(shared)/float64(union))
+				}
+			}
+			if score := r.score - 0.18*overlap; score > bestScore {
+				best, bestScore = i, score
+			}
+		}
+		selected = append(selected, pool[best].item)
+		chosen = append(chosen, pool[best])
+		pool = slices.Delete(pool, best, best+1)
 	}
 	return selected
 }

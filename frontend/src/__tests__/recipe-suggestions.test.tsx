@@ -78,7 +78,7 @@ describe('UC18 · 02 Gợi ý món ăn', () => {
   it('bộ lọc: chọn Tối và khẩu phần 4 rồi Áp dụng gọi lại M05 với tham số mới', async () => {
     await setup();
     await fireEvent.changeText(screen.getByLabelText('Bạn muốn ăn món gì?'), 'Món ít cay');
-    await fireEvent.press(screen.getByRole('button', { name: 'Bộ lọc' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Tất cả bữa · 3 khẩu phần' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Tối' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Tăng khẩu phần' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Áp dụng' }));

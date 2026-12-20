@@ -5,7 +5,9 @@ import (
 	"dicho/internal/kernel"
 	"dicho/internal/platform"
 	"encoding/json"
+	"fmt"
 	"github.com/jackc/pgx/v5"
+	"math"
 	"sort"
 	"time"
 )
@@ -17,6 +19,7 @@ type SuggestionInput struct {
 	ExpiringOnly           bool
 	IncludeNearMatches     bool
 	IncludeIngredientNames bool
+	IncludePantry          bool
 }
 type SuggestedFood struct {
 	FoodID   string `json:"foodId"`
@@ -37,9 +40,20 @@ type SuggestionMeta struct {
 	Fallback string  `json:"fallback"`
 	Theta    float64 `json:"theta"`
 }
+type PantryIngredient struct {
+	Key      string          `json:"key"`
+	FoodID   string          `json:"-"`
+	UnitID   string          `json:"-"`
+	Name     string          `json:"name"`
+	Quantity kernel.Quantity `json:"quantity"`
+	Unit     string          `json:"unit"`
+	DaysLeft int             `json:"daysLeft"`
+}
+
 type SuggestionResult struct {
-	Items []SuggestedRecipe `json:"items"`
-	Meta  SuggestionMeta    `json:"meta"`
+	Pantry []PantryIngredient `json:"-"`
+	Items  []SuggestedRecipe  `json:"items"`
+	Meta   SuggestionMeta     `json:"meta"`
 }
 
 func (s *Service) Suggest(ctx context.Context, user, sid string, in SuggestionInput) (SuggestionResult, error) {
@@ -97,6 +111,12 @@ func (s *Service) Suggest(ctx context.Context, user, sid string, in SuggestionIn
 		stocks, err := s.stock.Available(ctx, tx, sid, on)
 		if err != nil {
 			return err
+		}
+		if in.IncludePantry {
+			out.Pantry, err = suggestionPantry(ctx, tx, stocks, on)
+			if err != nil {
+				return err
+			}
 		}
 		supply := []Supply{}
 		for _, stock := range stocks {
@@ -197,13 +217,104 @@ func (s *Service) Suggest(ctx context.Context, user, sid string, in SuggestionIn
 				eligible = eligible[:3]
 			}
 		}
-		if !in.IncludeNearMatches && len(eligible) > in.Limit {
+		if !in.IncludeNearMatches && !in.IncludePantry && len(eligible) > in.Limit {
 			eligible = eligible[:in.Limit]
 		}
 		out.Items = eligible
 		return nil
 	})
 	return out, err
+}
+
+// suggestionPantry batches names and aggregates the same availability snapshot used for scoring.
+func suggestionPantry(ctx context.Context, tx pgx.Tx, stocks []platform.Stock, on time.Time) ([]PantryIngredient, error) {
+	ids := []string{}
+	for _, stock := range stocks {
+		ids = append(ids, stock.FoodID)
+	}
+	if len(ids) == 0 {
+		return []PantryIngredient{}, nil
+	}
+	rows, err := tx.Query(ctx, "SELECT id::text,name FROM catalog.foods WHERE id::text=ANY($1)", ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	names := map[string]string{}
+	for rows.Next() {
+		var id, name string
+		if err := rows.Scan(&id, &name); err != nil {
+			return nil, err
+		}
+		names[id] = name
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	baseUnits := map[string]string{}
+	unitRows, err := tx.Query(ctx, "SELECT dimension,id::text FROM catalog.units WHERE is_base AND active")
+	if err != nil {
+		return nil, err
+	}
+	defer unitRows.Close()
+	for unitRows.Next() {
+		var dim, id string
+		if err := unitRows.Scan(&dim, &id); err != nil {
+			return nil, err
+		}
+		baseUnits[dim] = id
+	}
+	if err := unitRows.Err(); err != nil {
+		return nil, err
+	}
+	pantry := aggregateSuggestionPantry(stocks, names, on)
+	for i := range pantry {
+		pantry[i].Key = fmt.Sprintf("p%02d", i+1)
+		pantry[i].UnitID = baseUnits[map[string]string{"g": "mass", "ml": "volume", "cái": "count"}[pantry[i].Unit]]
+	}
+	return pantry, nil
+}
+
+func aggregateSuggestionPantry(stocks []platform.Stock, names map[string]string, on time.Time) []PantryIngredient {
+	units := map[string]string{"mass": "g", "volume": "ml", "count": "cái"}
+	type key struct{ food, unit string }
+	grouped := map[key]PantryIngredient{}
+	for _, stock := range stocks {
+		name, unit := names[stock.FoodID], units[stock.Dimension]
+		days := int(dateUTC(stock.ExpiresOn).Sub(dateUTC(on)).Hours() / 24)
+		if name == "" || unit == "" || stock.Quantity <= 0 || days < 0 {
+			continue
+		}
+		k := key{stock.FoodID, unit}
+		item, exists := grouped[k]
+		if !exists {
+			item = PantryIngredient{FoodID: stock.FoodID, Name: name, Unit: unit, DaysLeft: days}
+		}
+		if int64(stock.Quantity) > math.MaxInt64-int64(item.Quantity) {
+			continue
+		}
+		item.Quantity += stock.Quantity
+		item.DaysLeft = min(days, item.DaysLeft)
+		grouped[k] = item
+	}
+	out := make([]PantryIngredient, 0, len(grouped))
+	for _, item := range grouped {
+		out = append(out, item)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		if a.DaysLeft != b.DaysLeft {
+			return a.DaysLeft < b.DaysLeft
+		}
+		if a.Name != b.Name {
+			return a.Name < b.Name
+		}
+		if a.Unit != b.Unit {
+			return a.Unit < b.Unit
+		}
+		return a.Quantity > b.Quantity
+	})
+	return out[:min(60, len(out))]
 }
 
 type suggestionNeed struct {

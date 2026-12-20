@@ -63,17 +63,23 @@ func (in Input) jobContext() *JobContext {
 	return &JobContext{Date: in.Date, MealSlot: in.MealSlot, Servings: in.Servings, Preferences: in.Preferences}
 }
 
+type SuggestedDraft struct {
+	Recipe planning.RecipeInput `json:"recipe"`
+	Reason string               `json:"reason"`
+}
 type Job struct {
-	Context   *JobContext `json:"context,omitempty"`
-	ID        string      `json:"jobId"`
-	Status    string      `json:"status"`
-	ExpiresAt time.Time   `json:"expiresAt"`
-	Items     []Item      `json:"items"`
-	ErrorCode string      `json:"errorCode,omitempty"`
+	Draft     *SuggestedDraft `json:"draft,omitempty"`
+	Context   *JobContext     `json:"context,omitempty"`
+	ID        string          `json:"jobId"`
+	Status    string          `json:"status"`
+	ExpiresAt time.Time       `json:"expiresAt"`
+	Items     []Item          `json:"items"`
+	ErrorCode string          `json:"errorCode,omitempty"`
 }
 type storedChoice struct {
-	RecipeID string `json:"recipeId"`
-	Reason   string `json:"reason"`
+	Draft    *planning.RecipeInput `json:"draft,omitempty"`
+	RecipeID string                `json:"recipeId"`
+	Reason   string                `json:"reason"`
 }
 
 func validID(id string) bool {
@@ -182,6 +188,10 @@ func (s *Service) Get(ctx context.Context, user, sid, id string) (Job, error) {
 		}
 		txContext := platform.WithTransaction(ctx, tx)
 		for _, choice := range saved {
+			if choice.Draft != nil {
+				out.Draft = &SuggestedDraft{Recipe: *choice.Draft, Reason: choice.Reason}
+				continue
+			}
 			recipe, err := s.planner.GetRecipe(txContext, user, sid, choice.RecipeID, in.Servings)
 			if err != nil {
 				var e *platform.Error

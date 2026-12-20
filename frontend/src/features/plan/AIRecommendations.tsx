@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -10,10 +10,10 @@ import { Field } from '@/components/Field';
 import { MediaImage } from '@/components/MediaImage';
 import { Pill } from '@/components/Pill';
 import { StatusChip } from '@/components/StatusChip';
-import { useCatalog, useFoodDirectory } from '@/features/catalog/queries';
+import { unitName, useCatalog, useFoodDirectory } from '@/features/catalog/queries';
 import { MissingSheet } from '@/features/recipes/MissingSheet';
-import { ingredientViews, missingCount } from '@/features/recipes/recipes';
-import { formatDate } from '@/features/shared/format';
+import { createRecipe, ingredientViews, missingCount } from '@/features/recipes/recipes';
+import { formatDate, formatQuantity } from '@/features/shared/format';
 import { TextButton } from '@/components/TextButton';
 import { failureMessage } from '@/features/shared/messages';
 import { colors } from '@/theme/colors';
@@ -56,7 +56,11 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActi
   const [ingredientRecipe, setIngredientRecipe] = useState<Job['items'][number]['recipe'] | null>(null);
   const [planRecipe, setPlanRecipe] = useState<Job['items'][number]['recipe'] | null>(null);
   const catalog = useCatalog().data;
-  const directory = useFoodDirectory(ingredientRecipe ? spaceId : null).data;
+  const queryClient = useQueryClient();
+  const [savedRecipe, setSavedRecipe] = useState<{ job: string; id: string }>();
+  const [draftError, setDraftError] = useState<string>();
+  const saving = useRef(false);
+  const [savingDraft, setSavingDraft] = useState(false);
   const pendingRequest = useRef<{ payload: string; key: string } | null>(null);
   const sending = useRef(false);
   const path = `/spaces/${spaceId}/ai-recommendations`;
@@ -97,6 +101,25 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActi
   }
 
   const job = check.data ?? initial;
+  const directory = useFoodDirectory(ingredientRecipe || job?.draft ? spaceId : null).data;
+
+  async function saveDraft() {
+    if (!job?.draft || saving.current) return;
+    saving.current = true;
+    setSavingDraft(true);
+    setDraftError(undefined);
+    try {
+      const recipe = await createRecipe(spaceId, job.draft.recipe, job.jobId);
+      setSavedRecipe({ job: job.jobId, id: recipe.id });
+      void queryClient.invalidateQueries({ queryKey: ['recipes', spaceId] });
+    } catch (error) {
+      setDraftError(failureMessage(error));
+    } finally {
+      saving.current = false;
+      setSavingDraft(false);
+    }
+  }
+
   const waiting = create.isPending || check.isLoading || (job?.status === 'pending' && !check.isError);
   const context = job?.context ?? create.variables?.body;
   const contextLabel = context ? [
@@ -154,7 +177,7 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActi
       {input ? <Dialog
         visible={confirm}
         title="Gợi ý bằng AI"
-        message="Yêu cầu của bạn cùng thông tin món, gồm tên, nguyên liệu, thời gian nấu và mức đáp ứng từ tủ lạnh, sẽ được gửi tới Google Gemini hoặc OpenAI để xếp hạng món."
+        message="Yêu cầu của bạn, tên và lượng nguyên liệu hiện có, hạn dùng gần nhất cùng thông tin công thức ứng viên sẽ được gửi đến nhà cung cấp AI để gợi ý món."
         primaryLabel="Đồng ý và gửi"
         secondaryLabel="Hủy"
         onPrimary={() => void submit()}
@@ -178,7 +201,29 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActi
           <Text accessibilityRole="header" style={styles.name}>Gợi ý từ AI</Text>
           {contextLabel ? <Text style={styles.detail}>{contextLabel}</Text> : null}
           {submittedPreferences ? <Text style={styles.detail}>Theo yêu cầu đã gửi · {submittedPreferences}</Text> : null}
-          {job.items.length === 0 ? <Text style={styles.detail}>Chưa có công thức phù hợp để gợi ý.</Text> : null}
+          {job.items.length === 0 && !job.draft ? <Text style={styles.detail}>Chưa có công thức phù hợp để gợi ý.</Text> : null}
+          {job.draft ? (
+            <View style={styles.result}>
+              <StatusChip label="Công thức mới từ AI" tone="green" />
+              <Text style={styles.name}>{job.draft.recipe.name}</Text>
+              <Text style={styles.detail}>{job.draft.recipe.cookMinutes} phút · {job.draft.recipe.servings} khẩu phần</Text>
+              <Text style={styles.detail}>{job.draft.reason}</Text>
+              <Text style={styles.name}>Nguyên liệu</Text>
+              {job.draft.recipe.ingredients.map((line) => (
+                <Text key={line.foodId} style={styles.detail}>
+                  {directory?.[line.foodId]?.name ?? 'Nguyên liệu trong tủ'} · {formatQuantity(Number(line.quantity))} {unitName(catalog, line.unitId)}
+                </Text>
+              ))}
+              <Text style={styles.name}>Cách làm</Text>
+              {job.draft.recipe.steps?.map((step, index) => <Text key={index} style={styles.detail}>{index + 1}. {step}</Text>)}
+              {draftError ? <Banner tone="warning" message={draftError} /> : null}
+              {savedRecipe?.job === job.jobId ? (
+                <Button label="Mở công thức đã lưu" onPress={() => onOpen(savedRecipe.id, true)} />
+              ) : (
+                <Button label="Lưu công thức" loading={savingDraft} onPress={() => void saveDraft()} />
+              )}
+            </View>
+          ) : null}
           {job.items.map(({ recipe, reason }) => {
             const views = ingredientViews(recipe, catalog);
             const shortage = missingCount(views);

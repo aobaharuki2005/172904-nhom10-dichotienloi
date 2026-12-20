@@ -2226,6 +2226,10 @@ export interface components {
             expiresAt: string;
             items: components["schemas"]["AIRecommendationItem"][];
             context?: components["schemas"]["AIRecommendationContext"];
+            draft?: {
+                recipe: components["schemas"]["RecipeInput"];
+                reason: string;
+            };
             /** @enum {string} */
             errorCode?: "provider_unavailable" | "provider_rejected" | "invalid_response" | "access_revoked" | "expired" | "invalid_request";
         };
