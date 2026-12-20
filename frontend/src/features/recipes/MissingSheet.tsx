@@ -39,11 +39,12 @@ interface Props {
   recipe: Recipe;
   servings: number;
   names: Record<string, string>;
+  allowPantryImport?: boolean;
   onClose: () => void;
 }
 
 /** UC10 · B2 Thêm phần thiếu của công thức vào danh sách mua sắm: chọn nguyên liệu, danh sách đích (có sẵn hoặc mới), E03 khác đơn vị, MSG35. */
-export function MissingSheet({ visible, recipe, servings, names, onClose }: Props) {
+export function MissingSheet({ visible, recipe, servings, names, allowPantryImport, onClose }: Props) {
   const { spaceId } = useActiveSpace();
   const catalog = useCatalog().data;
   const queryClient = useQueryClient();
@@ -133,6 +134,15 @@ export function MissingSheet({ visible, recipe, servings, names, onClose }: Prop
     }
   }
 
+  function importBoughtIngredient(line: Line) {
+    if (!spaceId) return;
+    onClose();
+    router.push({
+      pathname: '/pantry-add',
+      params: { foodId: line.foodId, unitId: line.unitId, quantity: line.quantity, sourceSpaceId: spaceId },
+    });
+  }
+
   return (
     <>
       <BottomSheet visible={visible} title={`Thêm phần thiếu (${servings} khẩu phần)`} subtitle={recipe.name} onClose={onClose}>
@@ -147,6 +157,7 @@ export function MissingSheet({ visible, recipe, servings, names, onClose }: Prop
           <View style={styles.body}>
             {banner ? <Banner message={banner} /> : null}
             <View>
+              {allowPantryImport && lines.length ? <Text style={styles.sub}>Đã mua nguyên liệu? Nhập lượng thực mua và hạn dùng để lưu vào tủ.</Text> : null}
               {lines.map((l, i) => (
                 <View key={`${l.foodId}-${l.unitId}`} style={styles.row}>
                   <Pressable accessibilityRole="checkbox" accessibilityLabel={l.optional ? `${l.name} (tùy chọn)` : l.name} accessibilityState={{ checked: l.checked }} hitSlop={6} onPress={() => toggle(i)}>
@@ -155,6 +166,9 @@ export function MissingSheet({ visible, recipe, servings, names, onClose }: Prop
                   <View style={styles.texts}>
                     <Text style={[styles.name, !l.checked && styles.muted]}>{l.optional ? `${l.name} (tùy chọn)` : l.name}</Text>
                     <Text style={styles.sub}>{l.hint}</Text>
+                    {allowPantryImport ? (
+                      <TextButton label="Nhập vào kho" accessibilityLabel={`Nhập ${l.name} vào kho`} onPress={() => importBoughtIngredient(l)} />
+                    ) : null}
                   </View>
                 </View>
               ))}

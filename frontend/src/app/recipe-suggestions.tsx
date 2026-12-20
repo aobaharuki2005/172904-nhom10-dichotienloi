@@ -44,8 +44,8 @@ export default function RecipeSuggestionsScreen() {
   const [aiDraft, setAiDraft] = useState<{ spaceId: string; text: string }>();
   const [filter, setFilter] = useState<SuggestionFilter | null>(null);
   const [filtering, setFiltering] = useState(false);
-  const [planRecipe, setPlanRecipe] = useState<Recipe | null>(null);
-  const [missing, setMissing] = useState<{ recipe: Recipe; servings: number } | null>(null);
+  const [planRecipe, setPlanRecipe] = useState<Pick<Recipe, 'id' | 'name' | 'mealSlot'> | null>(null);
+  const [missing, setMissing] = useState<{ recipe: Recipe; servings: number; allowPantryImport: boolean } | null>(null);
 
   const initialSlot = SLOTS.find((s) => s === params.mealSlot);
   const active: SuggestionFilter = filter ?? { mealSlot: initialSlot, servings: defaultServings(space?.kind, members) };
@@ -57,11 +57,11 @@ export default function RecipeSuggestionsScreen() {
 
   const open = (id: string, guide?: true) => router.push({ pathname: '/recipe-detail', params: { id, ...(guide ? { guide: '1' } : {}) } });
 
-  async function openMissing(item: Recipe) {
+  async function openMissing(item: Pick<Recipe, 'id'>, allowPantryImport = false) {
     if (!spaceId) return;
     try {
       const full = await fetchRecipe(spaceId, item.id, active.servings);
-      setMissing({ recipe: full, servings: active.servings });
+      setMissing({ recipe: full, servings: active.servings, allowPantryImport });
     } catch (e) {
       useToastStore.getState().show(failureMessage(e));
     }
@@ -69,6 +69,21 @@ export default function RecipeSuggestionsScreen() {
 
   const ingredientNames = (r: Recipe) => r.ingredients.slice(0, 3).map((i) => directory?.[i.foodId]?.name).filter(Boolean).join(', ');
   const names = Object.fromEntries(Object.entries(directory ?? {}).map(([k, v]) => [k, v.name]));
+
+  const aiComposer = spaceId && (query.data?.items.length || (mode === 'emptyPantry' && templates.data?.length)) ? (
+    <AIRecommendations
+      key={JSON.stringify([spaceId, params.date, active.mealSlot, active.servings])}
+      spaceId={spaceId}
+      input={{ servings: active.servings, ...(active.mealSlot ? { mealSlot: active.mealSlot } : {}), ...(params.date ? { date: params.date } : {}) }}
+      draft={{
+        text: aiDraft?.spaceId === spaceId ? aiDraft.text : '',
+        onChange: (text) => setAiDraft({ spaceId, text }),
+      }}
+      onOpen={open}
+      onAddToPlan={setPlanRecipe}
+      onReviewIngredients={(recipe) => void openMissing(recipe, true)}
+    />
+  ) : null;
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -98,6 +113,7 @@ export default function RecipeSuggestionsScreen() {
           <>
             <Banner tone="warning" message={SUGGEST_MSG.emptyPantry} />
             <Button label="Thêm thực phẩm" onPress={() => router.push('/pantry-add')} />
+            {aiComposer}
             <Text style={styles.section}>Công thức mẫu phổ biến</Text>
             {!templates.isLoading && (templates.data ?? []).length === 0 ? <Text style={styles.empty}>Chưa có công thức mẫu nào.</Text> : null}
             {(templates.data ?? []).slice(0, 5).map((r) => (
@@ -117,20 +133,7 @@ export default function RecipeSuggestionsScreen() {
             {mode === 'belowThreshold' ? <Banner tone="warning" message={SUGGEST_MSG.noMatch} /> : null}
             {query.data && query.data.items.length === 0 && mode === 'normal' ? <Text style={styles.empty}>{SUGGEST_MSG.noMatch}</Text> : null}
             <View style={[styles.results, expanded && styles.expandedResults]}>
-              {spaceId && !!query.data?.items.length ? (
-                <View style={[styles.promptColumn, expanded && styles.expandedPromptColumn]}>
-                  <AIRecommendations
-                    key={JSON.stringify([spaceId, params.date, active.mealSlot, active.servings])}
-                    spaceId={spaceId}
-                    input={{ servings: active.servings, ...(active.mealSlot ? { mealSlot: active.mealSlot } : {}), ...(params.date ? { date: params.date } : {}) }}
-                    draft={{
-                      text: aiDraft?.spaceId === spaceId ? aiDraft.text : '',
-                      onChange: (text) => setAiDraft({ spaceId, text }),
-                    }}
-                    onOpen={open}
-                  />
-                </View>
-              ) : null}
+              {aiComposer ? <View style={[styles.promptColumn, expanded && styles.expandedPromptColumn]}>{aiComposer}</View> : null}
               <View style={[styles.cardsColumn, expanded && styles.expandedCardsColumn]}>
                 {distinctSuggestedRecipes(query.data?.items ?? []).map((item) => (
                   <SuggestionCard
@@ -150,7 +153,7 @@ export default function RecipeSuggestionsScreen() {
 
       <SuggestionFilterSheet visible={filtering} value={active} onClose={() => setFiltering(false)} onApply={(v) => { setFilter(v); setFiltering(false); }} />
       <AddToPlanSheet visible={!!planRecipe} recipe={planRecipe ? { id: planRecipe.id, name: planRecipe.name, mealSlot: planRecipe.mealSlot || undefined } : null} onClose={() => setPlanRecipe(null)} />
-      {missing ? <MissingSheet visible recipe={missing.recipe} servings={missing.servings} names={names} onClose={() => setMissing(null)} /> : null}
+      {missing ? <MissingSheet visible recipe={missing.recipe} servings={missing.servings} names={names} allowPantryImport={missing.allowPantryImport} onClose={() => setMissing(null)} /> : null}
     </KeyboardAvoidingView>
   );
 }

@@ -39,9 +39,9 @@ const recipe: any = {
 const names = { f2: 'Me', f3: 'Giá đỗ', f5: 'Nước dừa' };
 const preview = { lines: [{ foodId: 'f2', name: 'Me', shortQty: 30, unitId: 'u-g', neededBy: '2025-12-10', meals: [] }, { foodId: 'f3', name: 'Giá đỗ', shortQty: 100, unitId: 'u-g', neededBy: '2025-12-10', meals: [] }] };
 
-async function setup() {
+async function setup(allowPantryImport = false) {
   const onClose = jest.fn();
-  await render(<SafeAreaProvider initialMetrics={metrics}><QueryClientProvider client={new QueryClient()}><MissingSheet visible recipe={recipe} servings={4} names={names} onClose={onClose} /></QueryClientProvider></SafeAreaProvider>);
+  await render(<SafeAreaProvider initialMetrics={metrics}><QueryClientProvider client={new QueryClient()}><MissingSheet visible recipe={recipe} servings={4} names={names} allowPantryImport={allowPantryImport} onClose={onClose} /></QueryClientProvider></SafeAreaProvider>);
   return { onClose };
 }
 
@@ -65,6 +65,17 @@ describe('UC10 · B2 thêm phần thiếu từ công thức', () => {
     expect(screen.getByRole('checkbox', { name: 'Me' }).props.accessibilityState.checked).toBe(true);
     expect(screen.getByRole('checkbox', { name: 'Giá đỗ (tùy chọn)' }).props.accessibilityState.checked).toBe(false);
     expect(screen.getByText('Chợ đầu tuần · Hôm nay')).toBeTruthy();
+  });
+
+  it('mở phiếu nhập kho với nguyên liệu và lượng thiếu đã điền', async () => {
+    const { onClose } = await setup(true);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Nhập Me vào kho' }));
+    expect(onClose).toHaveBeenCalled();
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/pantry-add',
+      params: { foodId: 'f2', unitId: 'u-g', quantity: '30.00', sourceSpaceId: 's1' },
+    });
+    expect(rc.confirmMissing).not.toHaveBeenCalled();
   });
 
   it('E03b: nguyên liệu khác nhóm đơn vị báo chưa xác định, không được thêm', async () => {

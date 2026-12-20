@@ -56,6 +56,17 @@ describe('UC11 · B Thêm thực phẩm', () => {
     expect(screen.getByText('hộp')).toBeTruthy();
   });
 
+  it('lưu vào kho từ phiếu nhập đã điền lượng thiếu', async () => {
+    routerMod.useLocalSearchParams.mockReturnValue({ foodId: 'f-milk', unitId: 'u-hop', quantity: '2.00', sourceSpaceId: 's1' });
+    await setup();
+    await waitFor(() => expect(screen.getByLabelText('Số lượng *').props.value).toBe('2.00'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Lưu' }));
+    await waitFor(() => expect(stock.createLot).toHaveBeenCalledWith(
+      's1', expect.objectContaining({ foodId: 'f-milk', unitId: 'u-hop', quantity: '2.00' }),
+      '2025-12-08', '2025-12-15', false,
+    ));
+  });
+
   it('B4: chọn gợi ý điền đơn vị, vị trí và hạn đề xuất', async () => {
     await setup();
     await fillValid();

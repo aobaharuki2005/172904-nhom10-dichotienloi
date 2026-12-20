@@ -61,16 +61,21 @@ export default function PantryAddScreen() {
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
 
-  const { foodId: presetFoodId } = useLocalSearchParams<{ foodId?: string }>();
+  const { foodId: presetFoodId, unitId: presetUnitId, quantity: presetQuantity, sourceSpaceId } =
+    useLocalSearchParams<{ foodId?: string; unitId?: string; quantity?: string; sourceSpaceId?: string }>();
   const directory = useFoodDirectory(spaceId).data;
   const presetDone = useRef(false);
   useEffect(() => {
     const food = presetFoodId ? directory?.[presetFoodId] : undefined;
-    if (presetDone.current || !food) return;
+    if (presetDone.current || !food || (sourceSpaceId && sourceSpaceId !== spaceId)) return;
+    if (presetUnitId && catalog.isLoading) return;
     presetDone.current = true;
     pickFood(food);
+    if (presetUnitId && presetQuantity && unitsOfSameDimension(catalog.data, food.unitId).some((unit) => unit.id === presetUnitId)) {
+      setForm((current) => ({ ...current, unitId: presetUnitId, quantity: current.quantity || presetQuantity }));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [presetFoodId, directory]);
+  }, [presetFoodId, presetUnitId, presetQuantity, sourceSpaceId, spaceId, directory, catalog.data, catalog.isLoading]);
 
   const suggest = useFoodSuggest(spaceId, suggestOn ? form.name : '');
   const showSuggest = suggestOn && form.name.trim().length >= 2;

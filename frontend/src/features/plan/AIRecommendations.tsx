@@ -1,15 +1,18 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { api, ApiError, newIdempotencyKey, useSessionStore, type Schemas } from '@/api';
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { Field } from '@/components/Field';
+import { MediaImage } from '@/components/MediaImage';
+import { Pill } from '@/components/Pill';
 import { TextButton } from '@/components/TextButton';
 import { failureMessage } from '@/features/shared/messages';
 import { colors } from '@/theme/colors';
+import { contentLayout } from '@/theme/contentLayout';
 import { font } from '@/theme/typography';
 
 type Job = Schemas['AIRecommendationJob'];
@@ -18,10 +21,19 @@ type Input = Omit<Schemas['AIRecommendationInput'], 'limit' | 'preferences'>;
 type Props = {
   spaceId: string;
   onOpen: (recipeId: string, guide?: true) => void;
+  onReviewIngredients?: (recipe: Job['items'][number]['recipe']) => void;
+  onAddToPlan?: (recipe: Job['items'][number]['recipe']) => void;
 } & (
   | { input: Input; draft: { text: string; onChange: (text: string) => void }; jobId?: never }
   | { jobId: string; input?: never; draft?: never }
 );
+
+const preferences = [
+  { label: 'Nấu nhanh', text: 'Gợi ý món nấu trong 20 phút' },
+  { label: 'Dùng rau sắp hết hạn', text: 'Ưu tiên món rau có nguyên liệu sắp hết hạn' },
+  { label: 'Ít cay', text: 'Ưu tiên món ít cay' },
+  { label: 'Có thể mua thêm', text: 'Gợi ý món cầu kỳ hơn, có thể mua thêm vài nguyên liệu nếu thiếu' },
+];
 
 function requestMessage(error: Error) {
   if (error instanceof ApiError) {
@@ -31,7 +43,7 @@ function requestMessage(error: Error) {
   return failureMessage(error);
 }
 
-export function AIRecommendations({ spaceId, input, jobId, draft, onOpen }: Props) {
+export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onAddToPlan, onReviewIngredients }: Props) {
   const userId = useSessionStore((state) => state.session?.userId);
   const [confirm, setConfirm] = useState(false);
   const pendingRequest = useRef<{ payload: string; key: string } | null>(null);
@@ -80,17 +92,43 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen }: Prop
 
   return (
     <View style={styles.section}>
-      {draft ? (
-        <Field
-          label="Bạn muốn ăn món gì?"
-          placeholder="Ví dụ: Món ít cay, ưu tiên rau sắp hết hạn"
-          value={draft.text}
-          onChangeText={draft.onChange}
-          maxLength={300}
-          multiline
-          editable={!waiting}
-          hint={draft.text ? `${draft.text.length}/300 ký tự` : 'Tùy chọn · AI sẽ ưu tiên yêu cầu khi chọn món.'}
-        />
+      {draft && input ? (
+        <View style={styles.composer}>
+          <Field
+            label="Bạn muốn ăn món gì?"
+            placeholder="Ví dụ: Món ít cay, ưu tiên rau sắp hết hạn"
+            value={draft.text}
+            onChangeText={draft.onChange}
+            maxLength={300}
+            multiline
+            editable={!waiting}
+            hint={draft.text ? `${draft.text.length}/300 ký tự` : 'Có thể để trống để ưu tiên nguyên liệu trong tủ.'}
+          />
+          <View style={styles.chips}>
+            {preferences.map(({ label, text }) => {
+              const existing = draft.text.split('; ').map((part) => part.trim()).filter(Boolean);
+              const selected = existing.includes(text);
+              const next = (selected ? existing.filter((part) => part !== text) : [...existing, text]).join('; ');
+              return (
+                <Pill
+                  key={label}
+                  label={label}
+                  selected={selected}
+                  disabled={waiting || next.length > 300}
+                  style={styles.chip}
+                  onPress={() => draft.onChange(next)}
+                />
+              );
+            })}
+          </View>
+          {(!check.isError || missing) ? (
+            <Button
+              label={job?.status === 'ready' ? 'Lấy gợi ý AI mới' : 'Gợi ý bằng AI'}
+              disabled={waiting}
+              onPress={() => { Keyboard.dismiss(); setConfirm(true); }}
+            />
+          ) : null}
+        </View>
       ) : null}
       {input ? <Dialog
         visible={confirm}
@@ -101,8 +139,12 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen }: Prop
         onPrimary={() => void submit()}
         onSecondary={() => setConfirm(false)}
       /> : null}
-      {input && !waiting && (!check.isError || missing) ? <Button label={job?.status === 'ready' ? 'Lấy gợi ý AI mới' : 'Gợi ý bằng AI'} variant="secondary" onPress={() => { Keyboard.dismiss(); setConfirm(true); }} /> : null}
-      {waiting ? <Text accessibilityLiveRegion="polite" style={styles.detail}>Đang lấy gợi ý AI…</Text> : null}
+      {waiting ? (
+        <View style={styles.progress}>
+          <ActivityIndicator size="small" color={colors.green.dark} />
+          <Text accessibilityLiveRegion="polite" style={[styles.detail, styles.grow]}>Đang lấy gợi ý AI…</Text>
+        </View>
+      ) : null}
       {create.error ? <Banner tone="warning" message={requestMessage(create.error)} /> : null}
       {check.isError ? (
         <>
@@ -117,11 +159,29 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen }: Prop
           {job.items.length === 0 ? <Text style={styles.detail}>Chưa có công thức phù hợp để gợi ý.</Text> : null}
           {job.items.map(({ recipe, reason }) => (
             <View key={recipe.id} style={styles.result}>
-              <Pressable accessibilityRole="button" accessibilityLabel={`Gợi ý AI: ${recipe.name}`} accessibilityHint={reason} onPress={() => onOpen(recipe.id)}>
-                <Text style={styles.name}>{recipe.name}</Text>
-                <Text style={styles.detail}>{reason}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Gợi ý AI: ${recipe.name}`}
+                accessibilityHint="Mở chi tiết công thức"
+                style={styles.recipeHeader}
+                onPress={() => onOpen(recipe.id)}
+              >
+                <MediaImage objectId={recipe.imageObjectId} style={styles.photo} />
+                <View style={styles.grow}>
+                  <Text style={styles.name}>{recipe.name}</Text>
+                  {recipe.cookMinutes > 0 ? <Text style={styles.detail}>{recipe.cookMinutes} phút</Text> : null}
+                </View>
               </Pressable>
-              <TextButton label="Xem cách nấu" accessibilityLabel={`Xem cách nấu: ${recipe.name}`} onPress={() => onOpen(recipe.id, true)} />
+              <Text style={styles.detail}>{reason}</Text>
+              <View style={styles.actions}>
+                <TextButton label="Xem cách nấu" accessibilityLabel={`Xem cách nấu: ${recipe.name}`} onPress={() => onOpen(recipe.id, true)} />
+                {onReviewIngredients ? (
+                  <TextButton label="Kiểm tra nguyên liệu thiếu" accessibilityLabel={`Kiểm tra nguyên liệu thiếu: ${recipe.name}`} onPress={() => onReviewIngredients(recipe)} />
+                ) : null}
+                {onAddToPlan ? (
+                  <TextButton label="Thêm vào lịch" accessibilityLabel={`Thêm món AI vào lịch: ${recipe.name}`} onPress={() => onAddToPlan(recipe)} />
+                ) : null}
+              </View>
             </View>
           ))}
         </>
@@ -131,8 +191,16 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen }: Prop
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 8 },
-  result: { padding: 12, gap: 4, borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 12 },
+  section: { gap: 12 },
+  composer: { gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.green.light },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { minHeight: contentLayout.touchTarget, justifyContent: 'center' },
+  progress: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: colors.green.light },
+  recipeHeader: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  photo: { width: 64, height: 58, borderRadius: contentLayout.photoRadius },
+  grow: { flex: 1, minWidth: 0 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
+  result: { padding: 12, gap: 10, borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 12 },
   name: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },
   detail: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },
 });
