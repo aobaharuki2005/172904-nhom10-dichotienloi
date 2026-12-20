@@ -4,8 +4,11 @@ import { buildLeafyCutScene, LEAF_CUT_FRAME_COUNT, type Leaf } from './cutScene'
 import { INGREDIENT_PALETTE, normalizeVi, type IngredientKind, type PaletteColor } from './ingredients';
 
 /**
- * Hoạt cảnh pixel 64×44 cho người mẫu nấu ăn.
+ * Hoạt cảnh pixel 128×128 cho người mẫu nấu ăn.
  *
+ * - Khung hình vuông 128×128: phần bếp chính vẽ theo lưới logic 64×44 rồi
+ *   phóng 2× cho nét sắc, cộng thêm dải tường/kệ gia vị phía trên và sàn/thảm
+ *   phía dưới vẽ trực tiếp ở lưới 128 để có chi tiết 1px.
  * - Nền bếp, nhân vật, dụng cụ, nguyên liệu đều được vẽ bằng điểm ảnh có viền
  *   và bóng đổ để nhìn rõ ở kích thước nhỏ.
  * - Mỗi thao tác có một `SceneKind` riêng; các thao tác cùng nhóm dùng chung
@@ -14,8 +17,22 @@ import { INGREDIENT_PALETTE, normalizeVi, type IngredientKind, type PaletteColor
  *   được bằng bất kỳ nguyên liệu nào mà không phải vẽ lại.
  */
 
-export const SCENE_WIDTH = 64;
-export const SCENE_HEIGHT = 44;
+export const SCENE_WIDTH = 128;
+export const SCENE_HEIGHT = 128;
+
+/** Lưới logic cũ (64×44) được phóng 2× và đặt lệch xuống 20px trong khung 128×128. */
+const SCENE_SCALE = 2;
+const SCENE_OFFSET_X = 0;
+const SCENE_OFFSET_Y = 20;
+const LOGICAL_WIDTH = 64;
+
+function logicalX(x: number): number {
+  return Math.round(x) * SCENE_SCALE + SCENE_OFFSET_X;
+}
+
+function logicalY(y: number): number {
+  return Math.round(y) * SCENE_SCALE + SCENE_OFFSET_Y;
+}
 
 export interface SceneRun {
   x: number;
@@ -121,11 +138,17 @@ const C = {
 class PixelCanvas {
   private data: (string | null)[] = new Array(SCENE_WIDTH * SCENE_HEIGHT).fill(null);
 
+  /** Vẽ 1 điểm logic (2×2 điểm ảnh) theo toạ độ 0..64 × 0..44 của hoạ cảnh cũ. */
   set(x: number, y: number, color: string | null | undefined): void {
-    const ix = Math.round(x);
-    const iy = Math.round(y);
-    if (!color || ix < 0 || iy < 0 || ix >= SCENE_WIDTH || iy >= SCENE_HEIGHT) return;
-    this.data[iy * SCENE_WIDTH + ix] = color;
+    if (!color) return;
+    const ix = logicalX(x);
+    const iy = logicalY(y);
+    if (ix < 0 || iy < 0 || ix + SCENE_SCALE > SCENE_WIDTH || iy + SCENE_SCALE > SCENE_HEIGHT) return;
+    for (let dy = 0; dy < SCENE_SCALE; dy++) {
+      for (let dx = 0; dx < SCENE_SCALE; dx++) {
+        this.data[(iy + dy) * SCENE_WIDTH + ix + dx] = color;
+      }
+    }
   }
 
   rect(x: number, y: number, w: number, h: number, color: string): void {
@@ -134,7 +157,7 @@ class PixelCanvas {
     }
   }
 
-  /** Khung viền 1px quanh hình chữ nhật. */
+  /** Khung viền 1 logic px quanh hình chữ nhật. */
   frame(x: number, y: number, w: number, h: number, color: string): void {
     this.rect(x, y, w, 1, color);
     this.rect(x, y + h - 1, w, 1, color);
@@ -178,6 +201,22 @@ class PixelCanvas {
     });
   }
 
+  /** Vẽ trực tiếp 1 điểm ảnh trên lưới 128×128 (dùng cho họa tiết trang trí/nền). */
+  rawSet(x: number, y: number, color: string | null | undefined): void {
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    if (!color || ix < 0 || iy < 0 || ix >= SCENE_WIDTH || iy >= SCENE_HEIGHT) return;
+    this.data[iy * SCENE_WIDTH + ix] = color;
+  }
+
+  rawRect(x: number, y: number, w: number, h: number, color: string): void {
+    const x0 = Math.round(x);
+    const y0 = Math.round(y);
+    for (let yy = 0; yy < h; yy++) {
+      for (let xx = 0; xx < w; xx++) this.rawSet(x0 + xx, y0 + yy, color);
+    }
+  }
+
   /** Nén điểm ảnh thành các hình chữ nhật ngang, gộp tiếp các dòng liền nhau. */
   toRuns(): SceneRun[] {
     const runs: SceneRun[] = [];
@@ -216,13 +255,238 @@ class PixelCanvas {
 /* Nền bếp                                                             */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Dải trang trí phía trên (20px) và phía dưới (20px) của khung 128×128.
+ * Phần lõi 64×44 cũ được phóng 2× nằm giữa; hai dải này vẽ trực tiếp 1px để
+ * khung hình vuông có thêm kệ gia vị, tranh treo, dụng cụ và sàn/thảm chi tiết.
+ */
+function drawExtendedKitchen(c: PixelCanvas): void {
+  // --- Dải trên: tường, phào chỉ, tranh, thanh treo dụng cụ, kệ gia vị. ---
+  c.rawRect(0, 0, SCENE_WIDTH, 20, C.wall);
+  for (let x = 4; x < SCENE_WIDTH; x += 14) c.rawRect(x, 5, 1, 13, '#F9EACF');
+  for (let y = 8; y < 19; y += 6) {
+    for (let x = 8 + (((y - 8) / 6) % 2) * 6; x < SCENE_WIDTH; x += 22) c.rawRect(x, y, 2, 1, '#EFDDBD');
+  }
+  // Phào chỉ gỗ chạy ngang trần.
+  c.rawRect(0, 0, SCENE_WIDTH, 1, '#C99A66');
+  c.rawRect(0, 1, SCENE_WIDTH, 1, '#E9C994');
+  c.rawRect(0, 2, SCENE_WIDTH, 1, '#F8E6C1');
+  c.rawRect(0, 3, SCENE_WIDTH, 1, '#D9B784');
+  c.rawRect(0, 4, SCENE_WIDTH, 1, '#F1DCB8');
+
+  // Tranh treo tường nhỏ bên trái (họa tiết cà chua & lá).
+  c.rawRect(6, 6, 22, 12, '#E6CFA9');
+  c.rawRect(6, 5, 22, 12, '#9D6739');
+  c.rawRect(7, 6, 20, 10, '#C98F55');
+  c.rawRect(8, 7, 18, 8, '#FBF1DC');
+  c.rawRect(6, 5, 22, 1, '#D9A66A');
+  c.rawRect(6, 5, 1, 12, '#D9A66A');
+  // Lá và quả trong tranh.
+  c.rawRect(10, 12, 7, 1, '#5D8A4D');
+  c.rawRect(11, 10, 2, 2, '#7FB069');
+  c.rawRect(13, 9, 2, 2, '#5D8A4D');
+  c.rawRect(14, 12, 2, 2, '#8FC47A');
+  c.rawSet(11, 11, '#A9D38E');
+  c.rawRect(20, 9, 4, 4, '#C94B3E');
+  c.rawRect(21, 10, 2, 2, '#EF705D');
+  c.rawSet(20, 9, '#FFC2B5');
+  c.rawRect(21, 8, 2, 1, '#5D8A4D');
+
+  // Thanh treo dụng cụ bằng gỗ, hai đầu bịt kim loại.
+  c.rawRect(37, 4, 2, 4, '#7C8B94');
+  c.rawRect(37, 4, 1, 2, '#D8E1E7');
+  c.rawRect(79, 4, 2, 4, '#7C8B94');
+  c.rawRect(79, 4, 1, 2, '#D8E1E7');
+  c.rawRect(38, 5, 42, 1, '#D9A66A');
+  c.rawRect(38, 6, 42, 1, '#9D6739');
+  for (const x of [46, 56, 66, 74]) {
+    c.rawRect(x, 7, 1, 2, '#5F6C76');
+    c.rawSet(x - 1, 7, '#C8D2DA');
+  }
+  // Muôi gỗ.
+  c.rawRect(45, 9, 2, 6, '#C98F55');
+  c.rawRect(45, 9, 1, 6, '#E7B679');
+  c.rawRect(43, 15, 6, 3, '#5F6C76');
+  c.rawRect(44, 16, 4, 2, '#C8D2DA');
+  c.rawSet(44, 16, '#F2F7FA');
+  c.rawSet(47, 17, '#7C8B94');
+  // Xẻng lật.
+  c.rawRect(55, 9, 2, 5, '#C98F55');
+  c.rawRect(55, 9, 1, 5, '#E7B679');
+  c.rawRect(53, 14, 6, 5, '#5F6C76');
+  c.rawRect(54, 15, 4, 3, '#C8D2DA');
+  c.rawSet(55, 16, '#7C8B94');
+  c.rawSet(57, 16, '#7C8B94');
+  c.rawSet(54, 15, '#F2F7FA');
+  // Đánh trứng.
+  c.rawRect(65, 9, 2, 4, '#C98F55');
+  c.rawRect(65, 9, 1, 4, '#E7B679');
+  c.rawRect(63, 13, 6, 1, '#7C8B94');
+  c.rawRect(62, 14, 1, 4, '#7C8B94');
+  c.rawRect(69, 14, 1, 4, '#7C8B94');
+  c.rawRect(63, 18, 6, 1, '#7C8B94');
+  c.rawRect(65, 14, 2, 4, '#C8D2DA');
+  c.rawSet(64, 15, '#F2F7FA');
+  // Vợt lỗ.
+  c.rawRect(73, 9, 2, 5, '#5F6C76');
+  c.rawRect(73, 9, 1, 5, '#C8D2DA');
+  c.rawRect(71, 14, 7, 5, '#5F6C76');
+  c.rawRect(72, 15, 5, 3, '#C8D2DA');
+  for (const [x, y] of [[73, 15], [75, 15], [73, 17], [75, 17]]) c.rawSet(x, y, '#7C8B94');
+
+  // Kệ gỗ bên phải.
+  c.rawRect(89, 15, 34, 2, '#E8D2AE');
+  c.rawRect(88, 15, 2, 3, '#9D6739');
+  c.rawRect(121, 15, 2, 3, '#9D6739');
+  c.rawRect(86, 12, 40, 1, '#E7B679');
+  c.rawRect(86, 13, 40, 1, '#D9A66A');
+  c.rawRect(86, 14, 40, 1, '#9D6739');
+  // Hũ sốt cà chua.
+  c.rawRect(93, 5, 9, 7, '#B34737');
+  c.rawRect(94, 6, 7, 5, '#E66A55');
+  c.rawRect(95, 6, 1, 4, '#FFB3A3');
+  c.rawRect(96, 8, 4, 2, '#FBF1DC');
+  c.rawRect(97, 9, 2, 1, '#C98F55');
+  c.rawRect(95, 3, 5, 2, '#5F6C76');
+  c.rawRect(95, 3, 1, 2, '#C8D2DA');
+  c.rawRect(96, 2, 3, 1, '#C8D2DA');
+  c.rawSet(93, 5, '#FFF4DD'); c.rawSet(101, 5, '#FFF4DD');
+  c.rawSet(93, 11, '#FFF4DD'); c.rawSet(101, 11, '#FFF4DD');
+  // Hũ mật ong.
+  c.rawRect(106, 5, 9, 7, '#B9872A');
+  c.rawRect(107, 6, 7, 5, '#F2C14E');
+  c.rawRect(108, 6, 1, 4, '#FFE7A3');
+  c.rawRect(108, 8, 5, 2, '#FFF8EA');
+  c.rawRect(109, 9, 3, 1, '#A9743F');
+  c.rawRect(108, 3, 5, 2, '#9D6739');
+  c.rawRect(108, 3, 1, 2, '#D9A66A');
+  c.rawRect(109, 2, 3, 1, '#D9A66A');
+  c.rawSet(106, 5, '#FFF4DD'); c.rawSet(114, 5, '#FFF4DD');
+  c.rawSet(106, 11, '#FFF4DD'); c.rawSet(114, 11, '#FFF4DD');
+  // Hũ thảo mộc.
+  c.rawRect(118, 5, 9, 7, '#4E7D45');
+  c.rawRect(119, 6, 7, 5, '#7FB069');
+  c.rawRect(120, 6, 1, 4, '#BFE0A8');
+  c.rawRect(120, 8, 5, 2, '#F1E7D6');
+  c.rawRect(122, 8, 1, 2, '#C96A52');
+  c.rawRect(120, 3, 5, 2, '#5F6C76');
+  c.rawRect(120, 3, 1, 2, '#C8D2DA');
+  c.rawRect(121, 2, 3, 1, '#C8D2DA');
+  c.rawSet(118, 5, '#FFF4DD'); c.rawSet(126, 5, '#FFF4DD');
+  c.rawSet(118, 11, '#FFF4DD'); c.rawSet(126, 11, '#FFF4DD');
+  // Cối tiêu gỗ nhỏ bên trái kệ.
+  c.rawRect(89, 8, 4, 5, '#8A5A32');
+  c.rawRect(89, 8, 1, 5, '#C98F55');
+  c.rawRect(89, 10, 4, 1, '#5F3B1F');
+  c.rawRect(90, 6, 2, 2, '#D9A66A');
+  c.rawRect(90, 5, 2, 1, '#5F6C76');
+
+  // --- Dải dưới: sàn gỗ, chân tủ và thảm trải bếp. ---
+  c.rawRect(0, 108, SCENE_WIDTH, 20, '#A77A4C');
+  // Bóng chân tủ đổ xuống sàn.
+  c.rawRect(0, 108, SCENE_WIDTH, 1, '#745434');
+  c.rawRect(0, 109, SCENE_WIDTH, 1, '#8F6742');
+  // Ván sàn ngang, mối nối so le.
+  for (let y = 113; y < SCENE_HEIGHT; y += 5) {
+    c.rawRect(0, y, SCENE_WIDTH, 1, '#8A6239');
+    c.rawRect(0, y + 1, SCENE_WIDTH, 1, '#B98C5D');
+  }
+  for (const [y, x] of [[110, 18], [110, 76], [115, 42], [115, 108], [120, 12], [120, 82], [125, 48], [125, 112]]) {
+    c.rawRect(x, y, 1, 3, '#8A6239');
+  }
+  c.rawRect(0, 110, 46, 1, '#B88B5C');
+  c.rawRect(70, 115, 30, 1, '#B88B5C');
+  c.rawRect(0, 120, 10, 1, '#B88B5C');
+
+  // Thảm dệt trước quầy bếp.
+  c.rawRect(18, 113, 92, 1, '#7C5A38');
+  c.rawRect(16, 114, 96, 13, '#7A4630');
+  c.rawRect(17, 115, 94, 11, '#D9A66A');
+  c.rawRect(19, 116, 90, 9, '#BF5E48');
+  c.rawRect(19, 117, 90, 1, '#F1D7A4');
+  c.rawRect(19, 123, 90, 1, '#F1D7A4');
+  // Họa tiết hình thoi và sọc dọc.
+  for (let x = 23; x < 105; x += 9) {
+    c.rawRect(x, 120, 3, 1, '#F1D7A4');
+    c.rawSet(x + 1, 119, '#E8C07C');
+    c.rawSet(x + 1, 121, '#7FA36A');
+    c.rawSet(x + 1, 120, '#BF5E48');
+  }
+  for (let x = 26; x < 104; x += 9) {
+    c.rawSet(x, 118, '#D98C6A');
+    c.rawSet(x, 122, '#D98C6A');
+  }
+  // Tua rua hai đầu thảm.
+  for (let y = 116; y < 125; y += 2) {
+    c.rawRect(14, y, 2, 1, '#F1D7A4');
+    c.rawRect(112, y, 2, 1, '#F1D7A4');
+  }
+}
+
+/** Nét 1px trên mặt bàn, cánh tủ và bụi nắng cửa sổ (vẽ trước nhân vật/đồ vật). */
+function drawNativeKitchenDetails(c: PixelCanvas, f: number): void {
+  // Vân gỗ 1px chạy dọc mặt bàn (dải physical y 74..79).
+  for (const [x, y, w, color] of [
+    [6, 74, 14, '#F8D8A6'], [28, 74, 9, '#F8D8A6'], [54, 74, 16, '#F8D8A6'], [92, 74, 12, '#F8D8A6'], [114, 74, 9, '#F8D8A6'],
+    [4, 75, 9, '#EEC48E'], [38, 75, 13, '#EEC48E'], [76, 75, 11, '#EEC48E'], [104, 75, 14, '#EEC48E'],
+    [10, 76, 12, '#D6A169'], [44, 76, 8, '#D6A169'], [70, 76, 14, '#D6A169'], [100, 76, 7, '#D6A169'],
+    [4, 77, 16, '#B67D48'], [32, 77, 11, '#B67D48'], [64, 77, 9, '#B67D48'], [86, 77, 16, '#B67D48'],
+  ] as const) c.rawRect(x, y, w, 1, color);
+  // Viền sáng/tối 1px trong từng cánh tủ và tay nắm.
+  for (const [xL, xR] of [[4, 14], [20, 44], [50, 78], [84, 108], [116, 124]] as const) {
+    c.rawRect(xL + 2, 86, xR - xL - 4, 1, '#F6E3BE');
+    c.rawRect(xL + 2, 97, xR - xL - 4, 1, '#D1B282');
+    c.rawRect(xL + 2, 90, 3, 1, '#D9BC8E');
+    c.rawRect(xL + 2, 93, 5, 1, '#D9BC8E');
+    const knobX = Math.round((xL + xR) / 2);
+    c.rawRect(knobX - 2, 89, 4, 1, '#D8E1E7');
+    c.rawRect(knobX - 2, 91, 4, 1, '#3F4952');
+  }
+  // Bụi nắng 1px bay chậm trong ô cửa sổ.
+  for (let i = 0; i < 7; i++) {
+    const x = 10 + ((i * 11 + Math.floor(f / 2) * 3) % 54);
+    const y = 30 + ((i * 13 + f * 2) % 36);
+    c.rawSet(x, y, i % 3 === 0 ? '#FFFFFF' : '#F8EBCF');
+    if (i % 3 === 0 && f % 5 === i % 5) c.rawSet(x + 1, y, '#FFF7DE');
+  }
+}
+
+const HOT_SCENES = new Set<SceneKind>([
+  'preheat', 'toast', 'melt', 'caramelize', 'flip', 'toss_pan', 'drain_oil', 'dry', 'sear', 'saute',
+  'stir', 'fry', 'brush', 'scramble', 'turn_off', 'heat', 'boil', 'simmer', 'braise', 'stew', 'soup',
+  'steam', 'blanch', 'poach', 'reduce', 'thicken', 'bloom', 'skim', 'reheat', 'cover', 'uncover', 'cool',
+  'keep_warm', 'measure', 'deep_fry', 'ladle', 'cook_rice', 'deodorize', 'porridge', 'double_boil',
+  'pressure_cook', 'preheat_oven', 'roast', 'bake', 'grill', 'air_fry',
+]);
+
+/** Chi tiết 1px theo khung hình: hơi nước/than hồng quanh bếp khi nấu nóng. */
+function drawNativeFrameAccents(c: PixelCanvas, scene: SceneKind, f: number): void {
+  if (!HOT_SCENES.has(scene)) return;
+  // Hơi nước mảnh bay lên phía trên nồi/chảo.
+  for (let i = 0; i < 6; i++) {
+    const phase = (f + i * 2) % 9;
+    const x = 76 + i * 6 + ((f + i * 2) % 3);
+    const y = 58 - phase * 3;
+    if (y < 30 || y > 76) continue;
+    c.rawSet(x, y, i % 2 === 0 ? '#FFFFFF' : '#E7F3F7');
+    if (i % 3 === 0) c.rawSet(x + (phase % 2 === 0 ? 1 : -1), y + 1, '#F3FAFC');
+  }
+  // Tàn lửa/đốm gia vị 1px nhảy quanh bếp.
+  for (let i = 0; i < 5; i++) {
+    if ((f + i) % 3 === 0) continue;
+    const x = 70 + ((i * 11 + f * 3) % 44);
+    const y = 84 - ((f + i * 2) % 4);
+    c.rawSet(x, y, i % 2 === 0 ? '#FFD166' : '#F5A524');
+  }
+}
+
 function drawKitchen(c: PixelCanvas): void {
   // Tường và chấm trang trí.
-  c.rect(0, 0, SCENE_WIDTH, 21, C.wall);
+  c.rect(0, 0, LOGICAL_WIDTH, 21, C.wall);
   for (let y = 2; y < 20; y += 4) {
     for (let x = 20 + ((y / 4) % 2) * 3; x < 44; x += 8) c.set(x, y, C.wallDot);
   }
-  c.rect(0, 20, SCENE_WIDTH, 1, C.wallLine);
+  c.rect(0, 20, LOGICAL_WIDTH, 1, C.wallLine);
 
   // Cửa sổ bên trái, có rèm, mây và chậu cây nhỏ trên bệ.
   c.rect(2, 2, 16, 16, C.woodDark);
@@ -266,19 +530,19 @@ function drawKitchen(c: PixelCanvas): void {
   c.set(41, 2, C.ink); c.set(42, 3, C.ink); c.set(43, 3, C.flameCore);
   c.rect(41, 0, 2, 1, C.metalEdge);
   // Ốp tường phía sau bếp.
-  c.rect(0, 20, SCENE_WIDTH, 7, C.tile);
-  for (let x = 0; x < SCENE_WIDTH; x += 8) c.rect(x, 20, 1, 7, C.grout);
-  c.rect(0, 23, SCENE_WIDTH, 1, C.grout);
-  c.rect(0, 20, SCENE_WIDTH, 1, C.tileLight);
+  c.rect(0, 20, LOGICAL_WIDTH, 7, C.tile);
+  for (let x = 0; x < LOGICAL_WIDTH; x += 8) c.rect(x, 20, 1, 7, C.grout);
+  c.rect(0, 23, LOGICAL_WIDTH, 1, C.grout);
+  c.rect(0, 20, LOGICAL_WIDTH, 1, C.tileLight);
   for (const [x, y] of [[4, 21], [19, 25], [33, 21], [47, 25]] as const) c.rect(x, y, 3, 1, C.tileLight);
 
   // Mặt bàn, tủ dưới.
-  c.rect(0, 27, SCENE_WIDTH, 3, C.woodTop);
-  c.rect(0, 27, SCENE_WIDTH, 1, '#F3C98E');
-  c.rect(0, 28, SCENE_WIDTH, 1, C.woodMid);
-  c.rect(0, 29, SCENE_WIDTH, 1, C.woodEdge);
-  c.rect(0, 30, SCENE_WIDTH, 13, C.cabinet);
-  c.rect(0, 30, SCENE_WIDTH, 1, C.cabinetDark);
+  c.rect(0, 27, LOGICAL_WIDTH, 3, C.woodTop);
+  c.rect(0, 27, LOGICAL_WIDTH, 1, '#F3C98E');
+  c.rect(0, 28, LOGICAL_WIDTH, 1, C.woodMid);
+  c.rect(0, 29, LOGICAL_WIDTH, 1, C.woodEdge);
+  c.rect(0, 30, LOGICAL_WIDTH, 13, C.cabinet);
+  c.rect(0, 30, LOGICAL_WIDTH, 1, C.cabinetDark);
   for (const x of [8, 23, 40, 56]) c.rect(x, 30, 1, 12, C.cabinetLine);
   // Các cánh tủ có ô lõm và tay nắm.
   for (const [x, w] of [[2, 5], [10, 12], [25, 14], [42, 12], [58, 4]] as const) {
@@ -290,9 +554,9 @@ function drawKitchen(c: PixelCanvas): void {
   c.rect(28, 35, 4, 4, '#F4C4B0');
   c.rect(28, 35, 4, 1, '#FBE0D4');
   c.rect(31, 37, 1, 2, '#D99C86');
-  c.rect(0, 42, SCENE_WIDTH, 1, C.cabinetLine);
-  c.rect(0, 43, SCENE_WIDTH, 1, C.floor);
-  for (let x = 3; x < SCENE_WIDTH; x += 11) c.rect(x, 43, 5, 1, C.floorDark);
+  c.rect(0, 42, LOGICAL_WIDTH, 1, C.cabinetLine);
+  c.rect(0, 43, LOGICAL_WIDTH, 1, C.floor);
+  for (let x = 3; x < LOGICAL_WIDTH; x += 11) c.rect(x, 43, 5, 1, C.floorDark);
 }
 
 /* ------------------------------------------------------------------ */
@@ -3052,10 +3316,13 @@ export function buildCookingScene(
   if (action === 'sprinkle') return buildSprinkleScene(f, palette);
   if (action === 'turn_off') return buildStoveScene(f, 0);
   const c = new PixelCanvas();
+  drawExtendedKitchen(c);
   drawKitchen(c);
+  drawNativeKitchenDetails(c, f);
   drawCharacter(c, f);
   const pose = renderAction(c, def.scene, f, def.frameCount, palette, kind);
   drawArm(c, pose.hx, pose.hy);
   drawTool(c, pose, f, palette);
+  drawNativeFrameAccents(c, def.scene, f);
   return { width: SCENE_WIDTH, height: SCENE_HEIGHT, runs: c.toRuns() };
 }

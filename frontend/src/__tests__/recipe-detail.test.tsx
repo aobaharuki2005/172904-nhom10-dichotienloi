@@ -149,6 +149,23 @@ describe('UC16 · 01 Chi tiết công thức', () => {
     expect(router.back).toHaveBeenCalled();
   });
 
+  it('hiện chi phí tham khảo mỗi phần, tổng cho khẩu phần và ghi rõ thiếu giá', async () => {
+    await setup(recipe({ estimatedCost: { total: 84000, perServing: 28000, pricedLines: 3, totalLines: 4, source: 'reference-vn-market' } }));
+    expect(screen.getByText('Ước tính 28.000 ₫/phần · 84.000 ₫ cho 2 khẩu phần')).toBeTruthy();
+    expect(screen.getByText('Giá tham khảo theo bảng giá nội bộ, không phải giá thực tế. Đã tính 3/4 nguyên liệu có giá.')).toBeTruthy();
+  });
+
+  it('đủ giá thì không hiện ghi chú thiếu giá; API không trả ước tính thì không hiện khối chi phí', async () => {
+    await setup(recipe({ estimatedCost: { total: 50000, perServing: 25000, pricedLines: 2, totalLines: 2, source: 'reference-vn-market' } }));
+    expect(screen.getByText('Ước tính 25.000 ₫/phần · 50.000 ₫ cho 2 khẩu phần')).toBeTruthy();
+    expect(screen.getByText('Giá tham khảo theo bảng giá nội bộ, không phải giá thực tế.')).toBeTruthy();
+  });
+
+  it('API không trả ước tính thì không hiện khối chi phí', async () => {
+    await setup();
+    expect(screen.queryByText(/Ước tính/)).toBeNull();
+  });
+
   it('E02b công thức mẫu: không có menu ⋮, có Sao chép thành bản riêng', async () => {
     rc.copyRecipe.mockResolvedValue({ id: 'n1' });
     await setup(recipe({ kind: 'template', name: 'Cá kho' }));

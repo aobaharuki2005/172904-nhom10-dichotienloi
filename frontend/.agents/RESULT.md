@@ -232,3 +232,20 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 
 - Đồng bộ thanh tab, header, CTA, hộp thoại, ô nhập và bộ chọn. Nút chính dùng nền xanh đậm, nút phụ dễ phân biệt, và điều khiển chính có vùng chạm tối thiểu 48 điểm.
 - Trang chủ, Mua sắm, Tủ lạnh, Công thức, Kế hoạch và Quản trị dùng khung đọc theo kích thước. Danh sách công thức và mua sắm chuyển hai cột khi đủ rộng, form và sheet có chiều rộng tối đa.
+
+### 20/12/2026 · Ảnh thật cho toàn bộ món/nguyên liệu và hoạt cảnh nấu 128×128
+
+- Kho ảnh thật tăng lên **278/278** mục (128/128 công thức, 150/150 thực phẩm): 9 ảnh ImageGen cũ giữ nguyên, 87 ảnh Wikipedia, 181 ảnh tải từ tìm kiếm ảnh web (Bing Images), 1 ảnh Wikimedia Commons (Bánh tráng). Mỗi mục một ảnh JPEG 418×418, không trùng tệp; `photos.json` ghi nguồn/truy vấn cho từng ảnh.
+- Thêm `scripts/fetch-web-photos.ts` + `scripts/demo-food-images/web-queries.json`: tìm ảnh web theo tên món, ưu tiên tiêu đề khớp, tự thử biến thể `cách làm …`/`… món ngon`, tải và chuyển JPEG 418×418, ghi manifest ngay từng ảnh. Đã rà toàn bộ contact sheet 12 trang và thay các ảnh sai/chưa đẹp (gia vị, rau thơm, cá ngừ sốt cà, bánh tráng, trứng hấp, tôm rim, trà táo quế…).
+- `scripts/seed-cooking-content.mjs` đọc trực tiếp `photos.json` (không còn danh sách 9 ảnh); `DEMO_REFRESH_PHOTOS=1` để thay ảnh đã gắn. README kho ảnh đã cập nhật.
+- Hoạt cảnh nấu chính và cảnh cắt rau củ chuyển sang 128×128 có chi tiết gốc 1px; kiểm tự động mọi frame không tràn khung (0 lỗi). `tsc --noEmit` sạch; Jest 88 suites / 739 tests đạt.
+- Trên máy: đã dừng stack Docker Desktop cũ `dicho-dev-*`; VM staging vẫn chạy rootless Docker cho PostgreSQL/Redis/SeaweedFS/Mailpit (dịch vụ dữ liệu, cố ý) còn app chạy bằng Nomad `raw_exec`.
+- Staging đã nạp lại ảnh: 128/128 công thức mẫu có `image_object_id`, 150/150 thực phẩm dùng chung có ảnh ready (media `food` 151 gồm thêm 1 thực phẩm riêng `Rau cải`); `/readyz` 200. Chưa kiểm giao diện ảnh mới trên simulator/thiết bị.
+
+## 20/12/2026 · Trợ lý bữa ăn AI có ngân sách
+
+- **Chi phí tham khảo do backend tính**: bảng giá nội bộ 150 thực phẩm (VND/kg, VND/l hoặc VND/cái) trong `planning/cost.go`; `Recipe.estimatedCost` và `SuggestedRecipe.recipe.estimatedCost` trả `total`, `perServing`, `pricedLines`, `totalLines`, `source=reference-vn-market`. Không có API giá bán lẻ chính thức/ổn định cho từng sản phẩm Việt Nam nên UI luôn ghi rõ “giá tham khảo theo bảng giá nội bộ, không phải giá thực tế”.
+- **AI trả thêm dữ kiện**: mỗi kết quả có `missing`/`expiringUsed`; job có `servings`; prompt nhận chi phí từng ứng viên và luôn xếp hạng từ tập ứng viên rộng nhất (tối đa 10) để áp dụng ngân sách/sở thích. Job cũ thiếu hai mảng được backend bổ sung từ truy vấn gợi ý hiện tại.
+- **Ngân sách có cấu trúc**: input AI nhận `budgetPerServing` (0–1.000.000 ₫/phần, tùy chọn), lưu vào job và trả lại khi đọc job; prompt ưu tiên món vừa ngân sách và nói rõ khi vượt. Job cũ không có trường này vẫn đọc bình thường.
+- **Giao diện**: chip ngân sách mỗi phần (Không giới hạn / 30k / 50k / 80k / 100k) gửi `budgetPerServing`; thẻ AI có ảnh, thời gian nấu, chip thiếu/sắp hết hạn, chip “Trong ngân sách”/“Vượt ngân sách khoảng …” (nêu rõ số nguyên liệu có giá khi ước tính chưa đủ), chi phí mỗi phần và nút “Thêm phần thiếu vào danh sách”, “Thêm vào lịch”, “Xem cách nấu”; danh sách gợi ý thường và chi tiết công thức cũng hiện chi phí tham khảo kèm ghi chú khi chỉ tính được một phần nguyên liệu.
+- **Kiểm chứng**: backend `gofmt`/`go vet` sạch, unit và integration (`mealai`, `app`, `apicontract`) đạt; frontend `tsc --noEmit` sạch, Jest 89 suites / 749 tests đạt. Staging đã deploy bản mới: `/readyz` 200; gợi ý trả chi phí, AI job với `budgetPerServing=50000` trả `budgetPerServing=50000` và 3 món kèm `missing`/`expiringUsed`/chi phí. **Chưa kiểm giao diện mới trên thiết bị/simulator** và chưa có nguồn giá trực tiếp.

@@ -7,29 +7,32 @@ import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { Field } from '@/components/Field';
+import { Icon } from '@/components/Icon';
 import { MediaImage } from '@/components/MediaImage';
 import { Pill } from '@/components/Pill';
 import { StatusChip } from '@/components/StatusChip';
-import { unitName, useCatalog, useFoodDirectory } from '@/features/catalog/queries';
-import { MissingSheet } from '@/features/recipes/MissingSheet';
-import { createRecipe, ingredientViews, missingCount } from '@/features/recipes/recipes';
-import { formatDate, formatQuantity } from '@/features/shared/format';
 import { TextButton } from '@/components/TextButton';
+import { unitName, useCatalog, useFoodDirectory } from '@/features/catalog/queries';
+import { createRecipe, ingredientViews, missingCount } from '@/features/recipes/recipes';
+import { formatDate, formatQuantity, formatVnd } from '@/features/shared/format';
 import { failureMessage } from '@/features/shared/messages';
 import { colors } from '@/theme/colors';
 import { contentLayout } from '@/theme/contentLayout';
 import { font } from '@/theme/typography';
 
-import { AddToPlanSheet } from './AddToPlanSheet';
 import { MEAL_SLOT_LABEL } from './plan';
+import { AI_BUDGET_OPTIONS, AI_PREFERENCE_LIMIT, budgetStatus, expiringChip, referenceCostLabel } from './suggestions';
 
 type Job = Schemas['AIRecommendationJob'];
+type Recipe = Schemas['Recipe'];
 type Input = Omit<Schemas['AIRecommendationInput'], 'limit' | 'preferences'>;
 
 type Props = {
   spaceId: string;
   onOpen: (recipeId: string, guide?: true) => void;
   onActivateSpace?: () => void;
+  onAddMissing?: (recipeId: string, servings: number) => void;
+  onAddToPlan?: (recipe: Recipe) => void;
 } & (
   | { input: Input; draft: { text: string; onChange: (text: string) => void }; jobId?: never }
   | { jobId: string; input?: never; draft?: never }
@@ -46,15 +49,15 @@ function requestMessage(error: Error) {
   if (error instanceof ApiError) {
     if (error.status === 503) return 'Gợi ý AI hiện chưa khả dụng.';
     if (error.status === 429 && error.code === 2003) return 'Đã hết lượt gợi ý AI hôm nay. Bạn vẫn có thể xem gợi ý từ tủ lạnh.';
+    if (error.status === 429) return 'Đã đạt giới hạn yêu cầu AI. Vui lòng thử lại sau.';
   }
   return failureMessage(error);
 }
 
-export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActivateSpace }: Props) {
+export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActivateSpace, onAddMissing, onAddToPlan }: Props) {
   const userId = useSessionStore((state) => state.session?.userId);
   const [confirm, setConfirm] = useState(false);
-  const [ingredientRecipe, setIngredientRecipe] = useState<Job['items'][number]['recipe'] | null>(null);
-  const [planRecipe, setPlanRecipe] = useState<Job['items'][number]['recipe'] | null>(null);
+  const [budget, setBudget] = useState(0);
   const catalog = useCatalog().data;
   const queryClient = useQueryClient();
   const [savedRecipe, setSavedRecipe] = useState<{ job: string; id: string }>();
@@ -80,12 +83,19 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActi
     refetchInterval: (query) => !query.state.error && (!query.state.data || query.state.data.status === 'pending') ? 2000 : false,
   });
 
+  const textLimit = AI_PREFERENCE_LIMIT;
+
   async function submit() {
     if (!input || !draft || sending.current) return;
     sending.current = true;
     setConfirm(false);
-    const text = draft.text.trim();
-    const body = { ...input, limit: 5, ...(text ? { preferences: text } : {}) };
+    const preferences = draft.text.trim().slice(0, AI_PREFERENCE_LIMIT).trim();
+    const body = {
+      ...input,
+      limit: 5,
+      ...(budget > 0 ? { budgetPerServing: budget } : {}),
+      ...(preferences ? { preferences } : {}),
+    };
     const payload = JSON.stringify({ path, body });
     if (pendingRequest.current?.payload !== payload) {
       pendingRequest.current = { payload, key: newIdempotencyKey() };
@@ -101,7 +111,7 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActi
   }
 
   const job = check.data ?? initial;
-  const directory = useFoodDirectory(ingredientRecipe || job?.draft ? spaceId : null).data;
+  const directory = useFoodDirectory(job?.draft ? spaceId : null).data;
 
   async function saveDraft() {
     if (!job?.draft || saving.current) return;
@@ -128,11 +138,8 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActi
     `${context.servings} khẩu phần`,
   ].filter(Boolean).join(' · ') : '';
   const submittedPreferences = context?.preferences;
-  const resume = (setRecipe: typeof setPlanRecipe, recipe: Job['items'][number]['recipe']) => {
-    onActivateSpace?.();
-    setRecipe(recipe);
-  };
   const missing = check.error instanceof ApiError && check.error.status === 404;
+  const hasCost = job?.status === 'ready' && job.items.some((item) => !!item.recipe.estimatedCost);
 
   return (
     <View style={styles.section}>
@@ -143,10 +150,10 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActi
             placeholder="Ví dụ: Món ít cay, ưu tiên rau sắp hết hạn"
             value={draft.text}
             onChangeText={draft.onChange}
-            maxLength={300}
+            maxLength={textLimit}
             multiline
             editable={!waiting}
-            hint={draft.text ? `${draft.text.length}/300 ký tự` : 'Có thể để trống để ưu tiên nguyên liệu trong tủ.'}
+            hint={draft.text ? `${draft.text.length}/${textLimit} ký tự` : 'Có thể để trống để ưu tiên nguyên liệu trong tủ.'}
           />
           <View style={styles.chips}>
             {preferences.map(({ label, text }) => {
@@ -158,16 +165,31 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActi
                   key={label}
                   label={label}
                   selected={selected}
-                  disabled={waiting || next.length > 300}
+                  disabled={waiting || next.length > textLimit}
                   style={styles.chip}
                   onPress={() => draft.onChange(next)}
                 />
               );
             })}
           </View>
+          <View style={styles.budget}>
+            <Text style={styles.budgetLabel}>Ngân sách mỗi phần (tùy chọn)</Text>
+            <View style={styles.budgetPills}>
+              {AI_BUDGET_OPTIONS.map((option) => (
+                <Pill
+                  key={option.value}
+                  label={option.label}
+                  selected={budget === option.value}
+                  disabled={waiting}
+                  onPress={() => setBudget(option.value)}
+                />
+              ))}
+            </View>
+          </View>
           {(!check.isError || missing) ? (
             <Button
               label={job?.status === 'ready' ? 'Lấy gợi ý AI mới' : 'Gợi ý bằng AI'}
+              variant="secondary"
               disabled={waiting}
               onPress={() => { Keyboard.dismiss(); setConfirm(true); }}
             />
@@ -177,7 +199,7 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActi
       {input ? <Dialog
         visible={confirm}
         title="Gợi ý bằng AI"
-        message="Yêu cầu của bạn, tên và lượng nguyên liệu hiện có, hạn dùng gần nhất cùng thông tin công thức ứng viên sẽ được gửi đến nhà cung cấp AI để gợi ý món."
+        message="Yêu cầu của bạn, tên và lượng nguyên liệu hiện có, hạn dùng gần nhất cùng thông tin công thức ứng viên (tên, nguyên liệu, thời gian nấu, chi phí ước tính và mức đáp ứng từ tủ lạnh) sẽ được gửi đến nhà cung cấp AI để gợi ý món."
         primaryLabel="Đồng ý và gửi"
         secondaryLabel="Hủy"
         onPrimary={() => void submit()}
@@ -201,16 +223,18 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActi
           <Text accessibilityRole="header" style={styles.name}>Gợi ý từ AI</Text>
           {contextLabel ? <Text style={styles.detail}>{contextLabel}</Text> : null}
           {submittedPreferences ? <Text style={styles.detail}>Theo yêu cầu đã gửi · {submittedPreferences}</Text> : null}
+          {job.budgetPerServing ? <Text style={styles.detail}>{`Ngân sách mỗi phần: ${formatVnd(job.budgetPerServing)}`}</Text> : null}
+          {hasCost ? <Text style={styles.note}>Chi phí là giá tham khảo theo bảng giá nội bộ, không phải giá thực tế.</Text> : null}
           {job.items.length === 0 && !job.draft ? <Text style={styles.detail}>Chưa có công thức phù hợp để gợi ý.</Text> : null}
           {job.draft ? (
             <View style={styles.result}>
               <StatusChip label="Công thức mới từ AI" tone="green" />
               <Text style={styles.name}>{job.draft.recipe.name}</Text>
-              <Text style={styles.detail}>{job.draft.recipe.cookMinutes} phút · {job.draft.recipe.servings} khẩu phần</Text>
+              <Text style={styles.meta}>{job.draft.recipe.cookMinutes} phút · {job.draft.recipe.servings} khẩu phần</Text>
               <Text style={styles.detail}>{job.draft.reason}</Text>
               <Text style={styles.name}>Nguyên liệu</Text>
               {job.draft.recipe.ingredients.map((line) => (
-                <Text key={line.foodId} style={styles.detail}>
+                <Text key={`${line.foodId}-${line.unitId}`} style={styles.detail}>
                   {directory?.[line.foodId]?.name ?? 'Nguyên liệu trong tủ'} · {formatQuantity(Number(line.quantity))} {unitName(catalog, line.unitId)}
                 </Text>
               ))}
@@ -224,54 +248,67 @@ export function AIRecommendations({ spaceId, input, jobId, draft, onOpen, onActi
               )}
             </View>
           ) : null}
-          {job.items.map(({ recipe, reason }) => {
-            const views = ingredientViews(recipe, catalog);
-            const shortage = missingCount(views);
-            const complete = views.some((view) => !view.optional) && views.every((view) => view.optional || view.state === 'enough');
+          {job.items.map((item) => {
+            const { recipe, reason } = item;
+            const missingFoods = item.missing ?? [];
+            const expiringFoods = item.expiringUsed ?? [];
+            const legacyViews = item.missing === undefined ? ingredientViews(recipe, catalog) : undefined;
+            const shortage = legacyViews ? missingCount(legacyViews) : missingFoods.length;
+            const complete = legacyViews
+              ? legacyViews.some((view) => !view.optional) && legacyViews.every((view) => view.optional || view.state === 'enough')
+              : missingFoods.length === 0;
+            const cost = recipe.estimatedCost;
+            const budgetLabel = budgetStatus(cost, job.budgetPerServing);
+            const servings = job.servings ?? context?.servings ?? recipe.servings;
             return (
               <View key={recipe.id} style={styles.result}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Gợi ý AI: ${recipe.name}`}
-                  accessibilityHint="Mở chi tiết công thức"
-                  style={styles.recipeHeader}
-                  onPress={() => onOpen(recipe.id)}
+                  accessibilityHint={reason}
+                  style={({ pressed }) => [styles.head, pressed && styles.pressed]}
+                  onPress={() => { onActivateSpace?.(); onOpen(recipe.id); }}
                 >
-                  <MediaImage objectId={recipe.imageObjectId} style={styles.photo} />
-                  <View style={styles.grow}>
+                  <MediaImage objectId={recipe.imageObjectId} iconSize={24} style={styles.thumb} />
+                  <View style={styles.resultTexts}>
                     <Text style={styles.name}>{recipe.name}</Text>
-                    {recipe.cookMinutes > 0 ? <Text style={styles.detail}>{recipe.cookMinutes} phút</Text> : null}
+                    {recipe.cookMinutes > 0 ? <Text style={styles.meta}>{`${recipe.cookMinutes} phút`}</Text> : null}
+                    <Text style={styles.detail}>{reason}</Text>
                   </View>
+                  <Icon name="chevronRight" size={20} color={colors.gray.g04} />
                 </Pressable>
-                {shortage > 0 ? <StatusChip label={`Thiếu ${shortage} nguyên liệu`} tone="amber" /> : complete ? <StatusChip label="Đủ nguyên liệu" tone="green" /> : null}
-                <Text style={styles.detail}>{reason}</Text>
-                <View style={styles.actions}>
-                  <TextButton label="Xem cách nấu" accessibilityLabel={`Xem cách nấu: ${recipe.name}`} onPress={() => onOpen(recipe.id, true)} />
-                  <TextButton label="Kiểm tra nguyên liệu thiếu" accessibilityLabel={`Kiểm tra nguyên liệu thiếu: ${recipe.name}`} onPress={() => resume(setIngredientRecipe, recipe)} />
-                  <TextButton label="Thêm vào lịch" accessibilityLabel={`Thêm món AI vào lịch: ${recipe.name}`} onPress={() => resume(setPlanRecipe, recipe)} />
+                <View style={styles.chips}>
+                  {shortage > 0 ? <StatusChip label={`Thiếu ${shortage} nguyên liệu`} tone="amber" /> : complete ? <StatusChip label="Đủ nguyên liệu" tone="green" /> : null}
+                  {missingFoods.map((food) => <StatusChip key={`m-${food.foodId}`} label={`Thiếu ${food.name}`} tone="amber" />)}
+                  {expiringFoods.map((food) => <StatusChip key={`e-${food.foodId}`} label={expiringChip(food)} tone="amber" />)}
+                  {budgetLabel ? <StatusChip label={budgetLabel.label} tone={budgetLabel.tone} /> : null}
                 </View>
+                {cost ? <Text style={styles.cost}>{referenceCostLabel(cost)}</Text> : null}
+                <View style={styles.actions}>
+                  {shortage > 0 ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Thêm phần thiếu của món AI ${recipe.name} vào danh sách`}
+                      style={[styles.button, styles.filled]}
+                      onPress={() => { onActivateSpace?.(); onAddMissing?.(recipe.id, servings); }}
+                    >
+                      <Text style={styles.buttonText}>Thêm phần thiếu vào danh sách</Text>
+                    </Pressable>
+                  ) : null}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Thêm món AI ${recipe.name} vào lịch`}
+                    style={[styles.button, shortage === 0 ? styles.filled : styles.outlined]}
+                    onPress={() => { onActivateSpace?.(); onAddToPlan?.(recipe); }}
+                  >
+                    <Text style={styles.buttonText}>Thêm vào lịch</Text>
+                  </Pressable>
+                </View>
+                <TextButton label="Xem cách nấu" accessibilityLabel={`Xem cách nấu: ${recipe.name}`} onPress={() => { onActivateSpace?.(); onOpen(recipe.id, true); }} />
               </View>
             );
           })}
         </>
-      ) : null}
-      {ingredientRecipe ? (
-        <MissingSheet
-          visible
-          recipe={ingredientRecipe}
-          servings={context?.servings ?? ingredientRecipe.servings}
-          names={Object.fromEntries(Object.entries(directory ?? {}).map(([id, food]) => [id, food.name]))}
-          allowPantryImport
-          onClose={() => setIngredientRecipe(null)}
-        />
-      ) : null}
-      {planRecipe ? (
-        <AddToPlanSheet
-          visible
-          recipe={planRecipe}
-          initial={{ date: context?.date, mealSlot: context?.mealSlot, servings: context?.servings }}
-          onClose={() => setPlanRecipe(null)}
-        />
       ) : null}
     </View>
   );
@@ -282,12 +319,24 @@ const styles = StyleSheet.create({
   composer: { gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.green.light },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: contentLayout.touchTarget, justifyContent: 'center' },
+  budget: { gap: 6 },
+  budgetLabel: { fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: colors.black },
+  budgetPills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   progress: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, backgroundColor: colors.green.light },
-  recipeHeader: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  photo: { width: 64, height: 58, borderRadius: contentLayout.photoRadius },
   grow: { flex: 1, minWidth: 0 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 },
-  result: { padding: 12, gap: 10, borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 12 },
+  result: { padding: 12, gap: 10, borderWidth: 1, borderColor: colors.gray.g02, borderRadius: 12, backgroundColor: colors.white },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  pressed: { opacity: 0.72 },
+  thumb: { width: 64, height: 60, borderRadius: contentLayout.photoRadius },
+  resultTexts: { flex: 1, gap: 2, minWidth: 0 },
   name: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, color: colors.black },
+  meta: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
   detail: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: colors.gray.g04 },
+  note: { fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: colors.gray.g04 },
+  cost: { fontFamily: font.medium, fontSize: 13, lineHeight: 18, color: colors.green.dark },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  button: { flexGrow: 1, minHeight: contentLayout.touchTarget, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 100 },
+  filled: { backgroundColor: colors.gray.g01 },
+  outlined: { borderWidth: 1, borderColor: colors.green.dark },
+  buttonText: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: colors.green.dark, textAlign: 'center' },
 });

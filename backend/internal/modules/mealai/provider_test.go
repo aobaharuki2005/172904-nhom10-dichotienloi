@@ -51,6 +51,8 @@ func TestPromptBoundsRejectUnsafeProviderInput(t *testing.T) {
 		change func(*Prompt)
 	}{
 		{"long preferences", func(p *Prompt) { p.Preferences = strings.Repeat("đ", maxPreferencesRunes+1) }},
+		{"negative budget", func(p *Prompt) { p.BudgetPerServing = -1 }},
+		{"budget above cap", func(p *Prompt) { p.BudgetPerServing = maxBudgetPerServing + 1 }},
 		{"date", func(p *Prompt) { p.Date = "2026-02-30" }},
 		{"date absent", func(p *Prompt) { p.Date = "" }},
 		{"slot", func(p *Prompt) { p.MealSlot = "midnight" }},
@@ -72,6 +74,21 @@ func TestPromptBoundsRejectUnsafeProviderInput(t *testing.T) {
 		{"many missing", func(p *Prompt) { p.Candidates[0].Missing = make([]string, 51) }},
 		{"long missing", func(p *Prompt) { p.Candidates[0].Missing = []string{strings.Repeat("đ", 201)} }},
 		{"blank expiring", func(p *Prompt) { p.Candidates[0].Expiring = []string{" "} }},
+		{"negative cost", func(p *Prompt) {
+			p.Candidates[0].Cost = &CostFact{PerServing: -1, Total: 10, PricedLines: 1, TotalLines: 1}
+		}},
+		{"per serving above total", func(p *Prompt) {
+			p.Candidates[0].Cost = &CostFact{PerServing: 11, Total: 10, PricedLines: 1, TotalLines: 1}
+		}},
+		{"cost zero priced lines", func(p *Prompt) {
+			p.Candidates[0].Cost = &CostFact{PerServing: 10, Total: 10, PricedLines: 0, TotalLines: 1}
+		}},
+		{"cost priced above total lines", func(p *Prompt) {
+			p.Candidates[0].Cost = &CostFact{PerServing: 10, Total: 10, PricedLines: 2, TotalLines: 1}
+		}},
+		{"cost too many lines", func(p *Prompt) {
+			p.Candidates[0].Cost = &CostFact{PerServing: 10, Total: 10, PricedLines: 1, TotalLines: 101}
+		}},
 		{"too much guidance", func(p *Prompt) { p.Guidance = make([]string, 6) }},
 		{"blank guidance", func(p *Prompt) { p.Guidance = []string{"   "} }},
 		{"invalid guidance", func(p *Prompt) { p.Guidance = []string{"\xff"} }},
@@ -90,7 +107,9 @@ func TestPromptBoundsRejectUnsafeProviderInput(t *testing.T) {
 	p.MealSlot = ""
 	p.Servings = 20
 	p.Limit = 10
+	p.BudgetPerServing = maxBudgetPerServing
 	p.Candidates[0].Name = strings.Repeat("đ", 200)
+	p.Candidates[0].Cost = &CostFact{PerServing: 12000, Total: 24000, PricedLines: 2, TotalLines: 3}
 	p.Guidance = make([]string, 5)
 	for i := range p.Guidance {
 		p.Guidance[i] = strings.Repeat("đ", 600)

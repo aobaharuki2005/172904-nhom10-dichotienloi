@@ -110,11 +110,14 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	if s.provider == nil || s.planner == nil {
 		return s.providerFailure(ctx, id, w, ErrUnavailable)
 	}
+	// Always rank from the widest permitted candidate pool so the provider can
+	// apply preferences, budget and expiring hints; Prompt.Limit still bounds
+	// how many recipes the provider may return.
 	input := w.in.plannerInput()
 	input.Limit = 0
 	input.IncludeIngredientNames = true
 	input.IncludePantry = true
-	input.IncludeNearMatches = w.in.Preferences != ""
+	input.IncludeNearMatches = true
 	local, err := s.planner.Suggest(ctx, w.user, w.sid, input)
 	if err != nil {
 		if authorizationFailure(err) {
@@ -136,11 +139,14 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 	if canDraft {
 		pantry = slices.DeleteFunc(slices.Clone(pantry), func(p planning.PantryIngredient) bool { return p.UnitID == "" })
 	}
-	prompt := Prompt{Pantry: pantry, AllowDraft: canDraft && w.in.Preferences != "" && len(pantry) > 0, Preferences: w.in.Preferences, Date: w.in.Date, MealSlot: w.in.MealSlot, Servings: w.in.Servings, Limit: w.in.Limit, Candidates: []Candidate{}}
-	candidates := make(map[string]string)
+	prompt := Prompt{Pantry: pantry, AllowDraft: canDraft && w.in.Preferences != "" && len(pantry) > 0, Preferences: w.in.Preferences, BudgetPerServing: w.in.BudgetPerServing, Date: w.in.Date, MealSlot: w.in.MealSlot, Servings: w.in.Servings, Limit: w.in.Limit, Candidates: []Candidate{}}
+	details := make(map[string]storedChoice)
 	for _, item := range rankCandidates(local.Items, w.in.Preferences, recent) {
 		key := fmt.Sprintf("r%02d", len(prompt.Candidates)+1)
 		c := Candidate{Key: key, Recent: recent[item.Recipe.ID], Name: item.Recipe.Name, Ingredients: item.IngredientNames, CookMinutes: item.Recipe.CookMinutes, Coverage: item.R, Missing: []string{}, Expiring: []string{}}
+		if cost := item.Recipe.EstimatedCost; cost != nil {
+			c.Cost = &CostFact{PerServing: cost.PerServing, Total: cost.Total, PricedLines: cost.PricedLines, TotalLines: cost.TotalLines}
+		}
 		for _, food := range item.Missing {
 			c.Missing = append(c.Missing, food.Name)
 		}
@@ -148,7 +154,7 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 			c.Expiring = append(c.Expiring, food.Name)
 		}
 		prompt.Candidates = append(prompt.Candidates, c)
-		candidates[key] = item.Recipe.ID
+		details[key] = storedChoice{RecipeID: item.Recipe.ID, Missing: item.Missing, ExpiringUsed: item.ExpiringUsed}
 	}
 	saved := []storedChoice{}
 	if prompt.choiceCount() > 0 {
@@ -182,7 +188,8 @@ func (s *Service) process(ctx context.Context, id string, final bool) error {
 				saved = append(saved, storedChoice{Draft: &draft, Reason: choice.Reason})
 				continue
 			}
-			saved = append(saved, storedChoice{RecipeID: candidates[choice.Key], Reason: choice.Reason})
+			meta := details[choice.Key]
+			saved = append(saved, storedChoice{RecipeID: meta.RecipeID, Reason: choice.Reason, Missing: meta.Missing, ExpiringUsed: meta.ExpiringUsed})
 		}
 	}
 	err = s.db.Tx(ctx, func(tx pgx.Tx) error {

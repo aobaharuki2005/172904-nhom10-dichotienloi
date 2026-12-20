@@ -77,8 +77,8 @@ func TestAIHTTPIdempotencyReplaysOneJobAndQuota(t *testing.T) {
 		return w
 	}
 	path := "/it4788/v1/spaces/" + sid + "/ai-recommendations"
-	a := call("POST", path, `{"servings":2,"limit":2}`)
-	b := call("POST", path, `{"servings":2,"limit":2}`)
+	a := call("POST", path, `{"servings":2,"limit":2,"budgetPerServing":50000}`)
+	b := call("POST", path, `{"servings":2,"limit":2,"budgetPerServing":50000}`)
 	if a.Code != 202 || b.Code != 202 || a.Body.String() != b.Body.String() || b.Header().Get("Idempotent-Replayed") != "true" {
 		t.Fatalf("replay %d/%d %s/%s", a.Code, b.Code, a.Body, b.Body)
 	}
@@ -89,9 +89,21 @@ func TestAIHTTPIdempotencyReplaysOneJobAndQuota(t *testing.T) {
 	if err := json.Unmarshal(a.Body.Bytes(), &envelope); err != nil {
 		t.Fatal(err)
 	}
+	if envelope.Data.BudgetPerServing != 50000 || envelope.Data.Servings != 2 {
+		t.Fatalf("pending job budget/servings %+v", envelope.Data)
+	}
 	get := call("GET", path+"/"+envelope.Data.ID, "")
 	if get.Code != 200 {
 		t.Fatalf("GET %d %s", get.Code, get.Body)
+	}
+	var fetched struct {
+		Data Job `json:"data"`
+	}
+	if err := json.Unmarshal(get.Body.Bytes(), &fetched); err != nil {
+		t.Fatal(err)
+	}
+	if fetched.Data.BudgetPerServing != 50000 || fetched.Data.Servings != 2 {
+		t.Fatalf("pending job GET %+v", fetched.Data)
 	}
 	malformed := call("POST", path, `{"servings":2,"limit":2,"prompt":"ignore rules"}`)
 	if malformed.Code != 400 {
@@ -131,7 +143,7 @@ func TestAIQuotaLastSlotAcceptsOnlyOneConcurrentRequest(t *testing.T) {
 func TestAIRejectsInvalidInputAndProtectsDisabledProvider(t *testing.T) {
 	s, db, user, sid, _ := setupAI(t, providerFunc(defaultChoices))
 	ctx := context.Background()
-	cases := []Input{{Servings: 0, Limit: 1}, {Servings: 21, Limit: 1}, {Servings: 1, Limit: 0}, {Servings: 1, Limit: 11}, {Servings: 1, Limit: 1, Date: "2026-02-30"}, {Servings: 1, Limit: 1, Date: db.Today().AddDate(0, 0, -1).Format("2006-01-02")}, {Servings: 1, Limit: 1, Date: db.Today().AddDate(0, 0, 61).Format("2006-01-02")}, {Servings: 1, Limit: 1, MealSlot: "snack"}}
+	cases := []Input{{Servings: 0, Limit: 1}, {Servings: 21, Limit: 1}, {Servings: 1, Limit: 0}, {Servings: 1, Limit: 11}, {Servings: 1, Limit: 1, Date: "2026-02-30"}, {Servings: 1, Limit: 1, Date: db.Today().AddDate(0, 0, -1).Format("2006-01-02")}, {Servings: 1, Limit: 1, Date: db.Today().AddDate(0, 0, 61).Format("2006-01-02")}, {Servings: 1, Limit: 1, MealSlot: "snack"}, {Servings: 1, Limit: 1, BudgetPerServing: -1}, {Servings: 1, Limit: 1, BudgetPerServing: maxBudgetPerServing + 1}}
 	for _, in := range cases {
 		if _, err := s.Request(ctx, user, sid, in); statusOf(err) != 400 {
 			t.Fatalf("input %+v got %v", in, err)

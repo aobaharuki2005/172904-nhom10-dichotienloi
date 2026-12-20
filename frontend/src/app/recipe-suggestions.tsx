@@ -57,11 +57,11 @@ export default function RecipeSuggestionsScreen() {
 
   const open = (id: string, guide?: true) => router.push({ pathname: '/recipe-detail', params: { id, ...(guide ? { guide: '1' } : {}) } });
 
-  async function openMissing(item: Recipe) {
+  async function openMissing(recipeId: string, servings: number) {
     if (!spaceId) return;
     try {
-      const full = await fetchRecipe(spaceId, item.id, active.servings);
-      setMissing({ recipe: full, servings: active.servings });
+      const full = await fetchRecipe(spaceId, recipeId, servings);
+      setMissing({ recipe: full, servings });
     } catch (e) {
       useToastStore.getState().show(failureMessage(e));
     }
@@ -80,6 +80,8 @@ export default function RecipeSuggestionsScreen() {
         onChange: (text) => setAiDraft({ spaceId, text }),
       }}
       onOpen={open}
+      onAddToPlan={(recipe) => setPlanRecipe(recipe)}
+      onAddMissing={(recipeId, servings) => void openMissing(recipeId, servings)}
     />
   ) : null;
 
@@ -140,7 +142,7 @@ export default function RecipeSuggestionsScreen() {
                     variant={mode === 'belowThreshold' ? 'shortage' : 'normal'}
                     onOpen={() => open(item.recipe.id)}
                     onAddToPlan={() => setPlanRecipe(item.recipe)}
-                    onAddMissing={() => void openMissing(item.recipe)}
+                    onAddMissing={() => void openMissing(item.recipe.id, active.servings)}
                   />
                 ))}
               </View>

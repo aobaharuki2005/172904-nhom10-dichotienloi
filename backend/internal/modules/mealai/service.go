@@ -41,16 +41,19 @@ func (s *Service) SetGuidance(source GuidanceProvider) {
 }
 
 type Input struct {
-	Date         string `json:"date,omitempty"`
-	MealSlot     string `json:"mealSlot,omitempty"`
-	Servings     int    `json:"servings"`
-	Limit        int    `json:"limit"`
-	ExpiringOnly bool   `json:"expiringOnly,omitempty"`
-	Preferences  string `json:"preferences,omitempty"`
+	Date             string `json:"date,omitempty"`
+	MealSlot         string `json:"mealSlot,omitempty"`
+	Servings         int    `json:"servings"`
+	Limit            int    `json:"limit"`
+	ExpiringOnly     bool   `json:"expiringOnly,omitempty"`
+	Preferences      string `json:"preferences,omitempty"`
+	BudgetPerServing int64  `json:"budgetPerServing,omitempty"`
 }
 type Item struct {
-	Recipe planning.Recipe `json:"recipe"`
-	Reason string          `json:"reason"`
+	Recipe       planning.Recipe          `json:"recipe"`
+	Reason       string                   `json:"reason"`
+	Missing      []planning.SuggestedFood `json:"missing"`
+	ExpiringUsed []planning.SuggestedFood `json:"expiringUsed"`
 }
 type JobContext struct {
 	Date        string `json:"date"`
@@ -68,18 +71,22 @@ type SuggestedDraft struct {
 	Reason string               `json:"reason"`
 }
 type Job struct {
-	Draft     *SuggestedDraft `json:"draft,omitempty"`
-	Context   *JobContext     `json:"context,omitempty"`
-	ID        string          `json:"jobId"`
-	Status    string          `json:"status"`
-	ExpiresAt time.Time       `json:"expiresAt"`
-	Items     []Item          `json:"items"`
-	ErrorCode string          `json:"errorCode,omitempty"`
+	Draft            *SuggestedDraft `json:"draft,omitempty"`
+	Context          *JobContext     `json:"context,omitempty"`
+	ID               string          `json:"jobId"`
+	Status           string          `json:"status"`
+	ExpiresAt        time.Time       `json:"expiresAt"`
+	Servings         int             `json:"servings"`
+	BudgetPerServing int64           `json:"budgetPerServing,omitempty"`
+	Items            []Item          `json:"items"`
+	ErrorCode        string          `json:"errorCode,omitempty"`
 }
 type storedChoice struct {
-	Draft    *planning.RecipeInput `json:"draft,omitempty"`
-	RecipeID string                `json:"recipeId"`
-	Reason   string                `json:"reason"`
+	Draft        *planning.RecipeInput    `json:"draft,omitempty"`
+	RecipeID     string                   `json:"recipeId"`
+	Reason       string                   `json:"reason"`
+	Missing      []planning.SuggestedFood `json:"missing"`
+	ExpiringUsed []planning.SuggestedFood `json:"expiringUsed"`
 }
 
 func validID(id string) bool {
@@ -99,6 +106,9 @@ func (s *Service) normalize(in *Input) error {
 	}
 	if in.Servings < 1 || in.Servings > 20 || in.Limit < 1 || in.Limit > 10 {
 		return platform.Invalid("Khẩu phần từ 1–20 và số gợi ý từ 1–10")
+	}
+	if in.BudgetPerServing < 0 || in.BudgetPerServing > maxBudgetPerServing {
+		return platform.Invalid("Ngân sách mỗi phần từ 0 đến 1.000.000 ₫")
 	}
 	if in.Date == "" {
 		in.Date = s.db.Today().Format("2006-01-02")
@@ -143,6 +153,8 @@ func (s *Service) Request(ctx context.Context, user, sid string, in Input) (Job,
 			return err
 		}
 		out.Context = in.jobContext()
+		out.Servings = in.Servings
+		out.BudgetPerServing = in.BudgetPerServing
 		out.ExpiresAt = now.Add(24 * time.Hour)
 		if _, err = tx.Exec(ctx, "INSERT INTO mealplan.ai_jobs(id,space_id,requested_by,input,created_at,expires_at) VALUES($1,$2,$3,$4,$5,$6)", out.ID, sid, user, raw, now, out.ExpiresAt); err != nil {
 			return err
@@ -179,6 +191,8 @@ func (s *Service) Get(ctx context.Context, user, sid, id string) (Job, error) {
 			return err
 		}
 		out.Context = in.jobContext()
+		out.Servings = in.Servings
+		out.BudgetPerServing = in.BudgetPerServing
 		if out.Status != "ready" {
 			return nil
 		}
@@ -187,6 +201,9 @@ func (s *Service) Get(ctx context.Context, user, sid, id string) (Job, error) {
 			return err
 		}
 		txContext := platform.WithTransaction(ctx, tx)
+		// Jobs stored before ingredient facts were persisted lack both arrays;
+		// rebuild them from the same candidate query so the API stays truthful.
+		var legacy map[string]planning.SuggestedRecipe
 		for _, choice := range saved {
 			if choice.Draft != nil {
 				out.Draft = &SuggestedDraft{Recipe: *choice.Draft, Reason: choice.Reason}
@@ -204,7 +221,32 @@ func (s *Service) Get(ctx context.Context, user, sid, id string) (Job, error) {
 			if err != nil {
 				return err
 			}
-			out.Items = append(out.Items, Item{Recipe: recipe, Reason: choice.Reason})
+			missing, expiring := choice.Missing, choice.ExpiringUsed
+			if missing == nil && expiring == nil {
+				if legacy == nil {
+					legacy = map[string]planning.SuggestedRecipe{}
+					pool := in.plannerInput()
+					pool.Limit = 0
+					pool.IncludeNearMatches = true
+					facts, err := s.planner.Suggest(txContext, user, sid, pool)
+					if err != nil {
+						return err
+					}
+					for _, item := range facts.Items {
+						legacy[item.Recipe.ID] = item
+					}
+				}
+				if snap, ok := legacy[choice.RecipeID]; ok {
+					missing, expiring = snap.Missing, snap.ExpiringUsed
+				}
+			}
+			if missing == nil {
+				missing = []planning.SuggestedFood{}
+			}
+			if expiring == nil {
+				expiring = []planning.SuggestedFood{}
+			}
+			out.Items = append(out.Items, Item{Recipe: recipe, Reason: choice.Reason, Missing: missing, ExpiringUsed: expiring})
 		}
 		return nil
 	})

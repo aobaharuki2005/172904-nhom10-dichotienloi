@@ -1092,3 +1092,45 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 
 - Dùng Stringers Mobile UI Design và bộ token hiện có cho các thành phần chung. Dùng ảnh bìa lớn khi công thức có ảnh. Công thức chưa có ảnh hiển thị dạng hàng ngắn, giữ thao tác mở, yêu thích và sao chép riêng.
 - Đã đi qua năm tab trên iPad mini và Pixel 7. Trên iPad đã mở và đóng sheet tạo danh sách, mở Công thức mẫu và tới lịch tuần. Chụp Trang chủ trên iPhone với cỡ chữ trợ năng và khôi phục cỡ chữ sau khi kiểm.
+
+### 20/12/2026 · Ảnh thật 278 mục, hoạt cảnh nấu 128×128 và dọn Docker local
+
+- Viết lại `scripts/fetch-demo-photos.ts` (Wikipedia vi → en → search) và bổ sung `scripts/fetch-web-photos.ts` (Bing Images, cookie phiên `cc=vn&setlang=vi`, chọn ứng viên theo token tiêu đề, tải ảnh gốc, `sips` về JPEG 418×418, ghi `photos.json` sau mỗi lô).
+- Chạy tìm ảnh web: thêm 166 ảnh đầu, sửa 31 ảnh chưa đạt và tinh chỉnh thêm các mục còn lại; manifest cuối có 278 mục / 278 tệp JPEG (9 ImageGen cũ, 87 Wikipedia, 181 Bing, 1 Wikimedia Commons). Toàn bộ 128 công thức và 150 thực phẩm đều có ảnh; không còn tên nào thiếu.
+- Rà contact sheet (`/tmp/photo-sheet-1..12.png` và `/tmp/fix-sheet-*.png`): thay ảnh minh họa thực vật/bao bì/sai món của Wikipedia bằng ảnh món thật; các mục còn lại đã kiểm khớp tên. Một số ảnh còn chữ/banner hoặc bao bì sản phẩm nhưng vẫn là ảnh thật đúng mục (Bột gạo, Yến mạch, Cháo đậu gà, Bao bì Bánh tráng đã thay bằng ảnh Wikimedia Commons).
+- `photos.json` dùng làm nguồn duy nhất trong `seed-cooking-content.mjs`; thêm `DEMO_REFRESH_PHOTOS=1`. README mô tả hai script và nguồn Wikimedia Commons của Bánh tráng.
+- Kiểm mã: `npx tsc --noEmit` sạch; `npx jest src/__tests__/pixel-cooking.test.tsx` 8/8; `npx jest --silent` 88 suites / 739 tests đạt. Script kiểm `/tmp/check-scenes.ts`: 0 run tràn khung ở 800 frame hoạt cảnh chính và 72 frame cảnh cắt.
+- Docker: `cd backend && docker compose --profile app down` đã xóa các container local `dicho-dev-*` (app, postgres, s3, redis, mailpit). VM `dicho-stage` giữ 4 container rootless `dicho-stage-{postgres,redis,s3,mailpit}` phục vụ dữ liệu staging; app (`dicho-api`, `dicho-worker`, `dicho-traefik`) chạy bằng systemd/Nomad `raw_exec`, không nằm trong Docker.
+- Cập nhật README ghi chú `fetch-web-photos.ts` và cờ `allowRaw` trong `web-queries.json`.
+- Nạp staging: lần đầu lỗi 429 ở `bun.jpg` do giới hạn 120 yêu cầu/phút và `GET /media/{id}` không thử lại; đã cho `attachImage`/`list` dùng `callRetry` (chờ tăng dần, thử lại 429/5xx), thêm `DEMO_SKIP_FOODS=1` để chạy tiếp phần công thức. Chạy lại: 150 ảnh nguyên liệu + toàn bộ công thức mẫu; kiểm DB staging: 128/128 công thức mẫu có `image_object_id`, 150/150 thực phẩm dùng chung có ảnh ready (151 target `food` gồm thực phẩm riêng `Rau cải`), 139 media `recipe` ready (gồm bản sao công thức người dùng), `/readyz` 200.
+
+## 20/12/2026 · Trợ lý bữa ăn AI có ngân sách và chi phí tham khảo
+
+### Nghiên cứu nguồn giá
+
+- Đã rà các nguồn khả dụng: Open Prices chỉ có khoảng 4 giá Việt Nam, Numbeo chỉ có giá trung bình theo nhóm, các chuỗi bán lẻ Việt Nam không có API công khai ổn định. Không có API giá bán lẻ chính thức theo từng sản phẩm để dùng trực tiếp.
+- Chọn hướng an toàn: bảng giá tham khảo nội bộ cho 150 thực phẩm seed (`reference-vn-market`), backend quy đổi theo đơn vị gốc (g/ml/cái) và tính theo khẩu phần; mọi chỗ hiển thị đều nói rõ đây là ước tính tham khảo, không phải giá thực tế.
+
+### Backend
+
+- Thêm `internal/modules/planning/cost.go`: `CostEstimate` (`total`, `perServing`, `pricedLines`, `totalLines`, `source`), bảng giá, `pricePerBaseUnit`, `estimateCost`, `baseQuantity`; làm tròn nửa ra xa 0, bỏ qua dòng không có giá và trả `nil` nếu không tính được đồng nào.
+- `recipes.go`: `Recipe.EstimatedCost` (`omitempty`); `readRecipe` join `catalog.foods` để lấy tên/chiều/ hệ số đơn vị và tính chi phí theo đúng khẩu phần yêu cầu. Vì vậy chi tiết, danh sách, gợi ý và item AI đều có chi phí.
+- `suggestions.go`: `Suggest` luôn điền `IngredientNames` (tối đa 30) và tính `EstimatedCost` từ nhu cầu đã nhân khẩu phần; `Missing`/`ExpiringUsed` vẫn là nguồn dữ kiện cho AI.
+- `mealai`: `Candidate.Cost` + kiểm tra hợp lệ; prompt hướng dẫn dùng chi phí như ước tính tham khảo và không khẳng định đạt ngân sách khi thiếu giá; worker luôn lấy tập ứng viên rộng nhất (`Limit=0`, `IncludeNearMatches=true`, tối đa 10) nhưng `Prompt.Limit` vẫn là số kết quả người dùng yêu cầu. `Item` trả `missing`/`expiringUsed`; `Job` trả `servings`; `storedChoice` lưu hai mảng này. Job cũ (chỉ có `recipeId`/`reason`) được `Get` bổ sung dữ kiện từ truy vấn gợi ý hiện tại thay vì trả mảng rỗng gây hiểu nhầm “đủ nguyên liệu”.
+- **Ngân sách có cấu trúc**: `AIRecommendationInput.budgetPerServing` (VND/khẩu phần, 0 hoặc bỏ qua là không giới hạn, tối đa 1.000.000) được kiểm tra, lưu trong `input` của job và trả lại ở `AIRecommendationJob.budgetPerServing` (tùy chọn để job cũ vẫn đọc được). Worker chuyển ngân sách vào `Prompt.BudgetPerServing`; prompt ưu tiên ứng viên có `cost.perServing` phù hợp và yêu cầu nói rõ khi món vượt ngân sách.
+- Cập nhật `api/build.py`/`openapi.json`: thêm schema `CostEstimate`, `Recipe.estimatedCost`, `AIRecommendationItem.missing/expiringUsed`, `AIRecommendationJob.servings`, `budgetPerServing` ở input/job; chạy `python3 api/build.py` (79 paths, 107 operations, 222 schemas) và `npm run gen:api` cho frontend.
+
+### Frontend
+
+- `features/plan/suggestions.ts`: `AI_BUDGET_OPTIONS`, `AI_PREFERENCE_LIMIT`, `referenceCostLabel`, `budgetStatus`; ngân sách gửi thành trường `budgetPerServing` thay vì ghép câu vào `preferences`, nên yêu cầu người dùng vẫn tối đa 300 ký tự. `budgetStatus` chỉ kết luận “trong/vượt ngân sách” khi đủ dữ kiện, còn thiếu giá thì nói rõ số dòng đã tính.
+- `features/plan/AIRecommendations.tsx`: chip ngân sách, thẻ kết quả có `MediaImage`, thời gian nấu, lý do, chip thiếu/sắp hết hạn, chip ngân sách, chi phí tham khảo mỗi phần kèm ghi chú khi chỉ tính được một phần; nút “Thêm phần thiếu vào danh sách” (gọi `fetchRecipe` rồi mở `MissingSheet`), “Thêm vào lịch” (`AddToPlanSheet`) và “Xem cách nấu”. Món đủ nguyên liệu chỉ hiện thao tác lịch/hướng dẫn. Job mở từ hộp thư cũng hiện ngân sách đã lưu.
+- `SuggestionCard` hiện chi phí tham khảo mỗi phần cho cả danh sách gợi ý thường, không chỉ thẻ AI.
+- `recipe-suggestions.tsx` và `ai-recommendation.tsx` truyền handler dùng chung; deep link từ hộp thư cũng thêm được phần thiếu/lịch. `recipe-detail.tsx` hiện chi phí gần dòng mô tả, kèm ghi chú tham khảo và số nguyên liệu đã tính giá.
+- Thêm test: ngân sách + thẻ AI + hai thao tác, deep link AI, chi phí trong chi tiết công thức, helper ngân sách.
+
+### Kiểm chứng
+
+- Backend: `gofmt -l` sạch, `go vet ./...` sạch, `go test ./... -count=1` đạt; `go test -tags integration ./internal/modules/mealai ./internal/app ./internal/apicontract -count=1 -timeout 8m` đạt. Test mới/bổ sung: `planning/cost_test.go`, `planning/cost_integration_test.go`, `mealai/ai_enrichment_integration_test.go` (gồm job cũ được bổ sung dữ kiện và ngân sách được lưu/gửi provider), `mealai/service_integration_test.go` (biên ngân sách, JSON input/output).
+- Frontend: `npx tsc --noEmit` sạch; `npx jest --runInBand --forceExit` đạt 89 suites / 749 tests. Dùng `--forceExit` vì Jest còn cảnh báo open handle sẵn có; chạy riêng các tệp mới cũng đạt.
+- Staging: đồng bộ source vào `~/dicho-stage/backend` (giữ `.env`, `.local`, `compose.override.yaml`), build `dicho-backend:local` bằng rootless Docker, chạy `backend/deploy/staging/deploy.sh --no-trust-simulators`; migration v1, API/worker/Traefik v1 running, `/readyz` 200. Kiểm HTTPS (không in token): gợi ý `servings=3` trả “Thịt kho trứng” với `estimatedCost.total=93300`, `perServing=31100`, 3/3 dòng có giá; chi tiết công thức cùng chi phí; tạo job AI với `budgetPerServing=50000` → pending trả đúng ngân sách, `ready` với `servings=3`, 3 món có `missing`/`expiringUsed`/chi phí (“Trứng xào cà chua” 6.000 ₫/phần, “Đậu Hà Lan xào thịt” 24.000 ₫/phần, “Bắp cải xào thịt” 16.000 ₫/phần).
+- **Chưa kiểm**: giao diện ngân sách/thẻ AI/chi phí trên simulator hoặc thiết bị thật; bảng giá mới chỉ là tham khảo, chưa đối chiếu giá thị trường từng vùng; chưa có nguồn giá live.

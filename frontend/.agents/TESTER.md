@@ -133,3 +133,22 @@ Phạm vi: commit `e402016` (126 hoạt cảnh pixel, `CookingCoach`, kiểm th�
 - Kiểm thêm trên thiết bị các món tiêu biểu: Bánh xèo tôm thịt, Bún riêu cua, Cà ri gà, Sườn nướng sốt BBQ, Salad trái cây, Cà pháo muối chua; xác nhận hiển thị đủ nguyên liệu/đơn vị mới (`gói`, `ml`, `g`, `quả`, `hộp`, `cái`, `bó`, `bìa`) và mở được hướng dẫn nấu.
 - Ghi chú: `tsc` và Jest toàn bộ hiện lỗi ở `change-password` do thay đổi song song trong worktree; cần chạy lại sau khi thay đổi đó hoàn tất.
 - **UI-COMMON:** năm tab người dùng đã kiểm trên iPad mini và Pixel 7. Còn kiểm trực tiếp các màn quản trị đã căn lại, thao tác kéo thả lịch tuần sau thay đổi kích thước ô và bố cục web trong trình duyệt. TypeScript, 739 test Jest và export web đã đạt.
+
+## 20/12/2026 · Ảnh thật món/nguyên liệu và hoạt cảnh 128×128
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| PH-01 | Ảnh thật mọi món/nguyên liệu | Đăng nhập staging, mở danh sách Công thức mẫu, chi tiết món và Tủ lạnh/Thêm thực phẩm; đối chiếu một số món mới (Đậu phụ sốt cà chua, Cơm rang trứng, Bò xào kinh giới, Hàu nướng mỡ hành, Chè hạt sen nhãn…). | Ảnh thật 418×418 đúng món/nguyên liệu, không còn ô chữ cái hay ảnh minh họa thực vật/bao bì sai món; mỗi mục một ảnh. |
+| PH-02 | Hoạt cảnh nấu 128×128 | Mở Hướng dẫn nấu các món có cảnh cắt rau củ (Rau muống xào tỏi, Canh rau cải) và món xào/kho trên iPhone/iPad; phóng to ảnh chụp màn hình. | Hoạt cảnh 128×128 sắc nét, chi tiết 1px, không lệch khung; cảnh cắt vẫn khớp từng bước. |
+| PH-03 | Ảnh mới trên thiết bị thật | Kiểm màn Tủ lạnh, Gợi ý món, Công thức và Hướng dẫn nấu trên Android/iOS thật sau khi nạp staging. | Ảnh tải đủ, không vỡ tỉ lệ, không trùng nhầm món; tốc độ tải ổn định. |
+
+## 20/12/2026 · Trợ lý bữa ăn AI có ngân sách
+
+| Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
+|---|---|---|---|
+| AI-B01 | Chip ngân sách và yêu cầu gửi AI | Mở Gợi ý món → chọn 50.000 ₫/phần, nhập yêu cầu, bấm Gợi ý bằng AI → Đồng ý và gửi; xem lại “Theo yêu cầu đã gửi” và “Ngân sách mỗi phần”. (Đã kiểm API staging, chưa kiểm giao diện trên thiết bị.) | Request gửi `budgetPerServing: 50000` và `preferences` chỉ chứa yêu cầu người dùng (≤300 ký tự); job trả lại ngân sách và thẻ hiện đúng trạng thái trong/vượt ngân sách. |
+| AI-B02 | Thẻ kết quả AI đầy đủ | Dùng job AI staging có món thiếu nguyên liệu và món đủ nguyên liệu; kiểm ảnh, thời gian nấu, lý do, chip “Thiếu …”, chip sắp hết hạn, chip ngân sách, chi phí mỗi phần và ghi chú giá tham khảo. | Thẻ đọc được trên iPhone/iPad/Android, không tràn chữ; chi phí chỉ hiện khi API trả `estimatedCost`; món đủ nguyên liệu không có nút “Thêm phần thiếu”; thiếu giá thì chip ghi rõ số nguyên liệu đã tính. |
+| AI-B05 | Chi phí trên thẻ gợi ý thường | Mở Gợi ý món (không dùng AI) với dữ liệu staging; kiểm dòng “Chi phí tham khảo: …/phần” trên thẻ món, kể cả món chỉ tính được một phần nguyên liệu. | Dòng chi phí không làm vỡ thẻ trên màn nhỏ; món không có `estimatedCost` thì không hiện dòng này. |
+| AI-B03 | Thêm phần thiếu và thêm vào lịch từ thẻ AI | Bấm “Thêm phần thiếu vào danh sách” trên món thiếu, kiểm sheet UC10 với đúng khẩu phần của job; đóng rồi bấm “Thêm vào lịch”, kiểm sheet UC18 · 03. | Mở đúng sheet, nguyên liệu/khẩu phần đúng, lưu được vào danh sách/lịch; lỗi mạng hiện MSG33 và không mất thẻ AI. |
+| AI-B04 | Deep link AI từ Hộp thư | Mở thông báo “Gợi ý món ăn đã sẵn sàng”, kiểm thẻ AI và hai thao tác thêm phần thiếu/lịch; bấm “Xem cách nấu”. | Không tạo job mới, hiện đúng job cũ; các thao tác hoạt động như trên màn Gợi ý. |
+| RD-C01 | Chi phí trong chi tiết công thức | Mở công thức có `estimatedCost`, đổi khẩu phần; kiểm dòng “Ước tính …/phần · … cho N khẩu phần” và ghi chú “giá tham khảo…”, kể cả trường hợp chỉ một phần nguyên liệu có giá. | Số tiền/khẩu phần cập nhật đúng sau khi đổi khẩu phần; công thức không có ước tính thì không hiện khối chi phí. |
