@@ -3,7 +3,7 @@
 % ---------------------------------------------------------------------
 \section{Thiết kế cơ sở dữ liệu}\label{sec:csdl}
 
-Mục này cụ thể hóa tầng dữ liệu của kiến trúc ở mục~\ref{sec:kien-truc}, suy ra từ mô hình khái niệm (Hình~\ref{fig:mo-hinh-khai-niem}) và từ điển dữ liệu (Phụ lục~\ref{pl:tu-dien}). Quy tắc nghiệp vụ nào diễn đạt được bằng ràng buộc khai báo thì được cưỡng chế ngay trong cơ sở dữ liệu (CSDL), quy tắc phụ thuộc ngày hoặc cấu hình được kiểm tra ở ứng dụng trong cùng giao dịch. Mục này giữ nguyên thiết kế đích; phần nào chưa có trong mã được đánh dấu \emph{mục tiêu}, và mục~\ref{ssec:csdl-hien-trang} ghi lại lược đồ PostgreSQL đã hiện thực (36 bảng trong 13 schema, 25 tệp di trú \texttt{001}--\texttt{051}, đối chiếu tĩnh với \path{backend/migrations} ngày 20/12/2026).
+Mục này cụ thể hóa tầng dữ liệu của kiến trúc ở mục~\ref{sec:kien-truc}, suy ra từ mô hình khái niệm (Hình~\ref{fig:mo-hinh-khai-niem}) và từ điển dữ liệu (Phụ lục~\ref{pl:tu-dien}). Quy tắc nghiệp vụ nào diễn đạt được bằng ràng buộc khai báo thì được cưỡng chế ngay trong cơ sở dữ liệu (CSDL), quy tắc phụ thuộc ngày hoặc cấu hình được kiểm tra ở ứng dụng trong cùng giao dịch. Mục này giữ nguyên thiết kế đích; phần nào chưa có trong mã được đánh dấu \emph{mục tiêu}, và mục~\ref{ssec:csdl-hien-trang} ghi lại lược đồ PostgreSQL đã hiện thực (36 bảng trong 13 schema, 25 tệp di trú \texttt{001}--\texttt{053}, đối chiếu tĩnh với \path{backend/migrations} ngày 20/12/2026).
 
 \subsection{Chiến lược lưu trữ đa cơ sở dữ liệu}\label{ssec:luu-tru-da-csdl}
 

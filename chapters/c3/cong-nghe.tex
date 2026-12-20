@@ -135,7 +135,7 @@ Bảng~\ref{tab:c3-hien-trang-cong-nghe} đối chiếu thiết kế đích ở 
 \endhead
 Ngôn ngữ, router & Go 1.23, chi v5 & Go 1.26.11, router \texttt{net/http} (ServeMux)\\ \hline
 Truy cập CSDL & sqlc sinh mã & pgx v5 và SQL viết tay trong các gói module\\ \hline
-Di trú lược đồ & goose, expand--contract & Runner riêng \texttt{cmd/migrate} và \path{internal/platform/migrate.go}; bảng \texttt{schema\_migrations} có checksum, chỉ tiến (không có phần Down); 23 tệp SQL trong \path{backend/migrations/}, đánh số đến 051\\ \hline
+Di trú lược đồ & goose, expand--contract & Runner riêng \texttt{cmd/migrate} và \path{internal/platform/migrate.go}; bảng \texttt{schema\_migrations} có checksum, chỉ tiến (không có phần Down); 25 tệp SQL trong \path{backend/migrations/}, đánh số đến 053\\ \hline
 Hợp đồng API & \path{api/openapi.yaml}, oapi-codegen & \path{backend/api/openapi.json} (OpenAPI 3.1.2) sinh bởi \path{backend/api/build.py}; ứng dụng sinh kiểu bằng openapi-typescript; không có \texttt{db/} hay \texttt{openapi.yaml}\\ \hline
 Tìm kiếm & Elasticsearch 8.15 & PostgreSQL: \texttt{strpos(replace(unaccent(lower(...)),'đ','d'),...)} trong \path{planning/search.go} và \path{inventory/search.go}; extension \texttt{pg\_trgm}, \texttt{unaccent} bật ở migration 001\\ \hline
 Kho đối tượng & MinIO & SeaweedFS (API S3) trong \texttt{compose.yaml}; README ghi chưa kiểm thử với MinIO\\ \hline
