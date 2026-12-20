@@ -1146,7 +1146,8 @@ Android Pixel 7 mở màn hướng dẫn của “Rau củ xào · Demo pixel”
 
 - Frontend: `npx tsc --noEmit` sạch; `npx jest --runInBand --forceExit` đạt 89 suites / 753 tests (chạy sau các commit cuối).
 - Backend: `gofmt -l .` sạch; `go test ./... -count=1` đạt toàn bộ các gói.
-- Staging: Nomad `dicho-api`/`dicho-worker` version 2 running, deployment `successful`; `GET https://api.dicho.localhost/readyz` trả 200; OpenAPI staging có `CostEstimate`, `budgetPerServing`, `draft`, `context` và các schema AI; PostgreSQL/Redis/SeaweedFS/Mailpit healthy. Cấu hình SMTP staging đọc từ Consul (`dicho/runtime/smtp_*`).
+- Staging: đồng bộ cây `backend` từ `24f2825` sang VM (giữ `.env`, `.local`, `compose.override.yaml`), rebuild `dicho-backend:local`, chạy `deploy.sh --no-trust-simulators`; binary `/opt/dicho/bin/dicho` khớp sha256 với binary trong image, `dicho-api`/`dicho-worker` restart lúc 23:46 trên binary mới, deployment `successful`; `GET https://api.dicho.localhost/readyz` trả 200; OpenAPI staging 79 paths/107 operations/223 schemas, có `CostEstimate`, `budgetPerServing`, `draft`, `context` và các schema AI; PostgreSQL/Redis/SeaweedFS/Mailpit healthy. Cấu hình SMTP staging đọc từ Consul (`dicho/runtime/smtp_*`) và được giữ nguyên.
+- GitLab: push `feat/ai-pantry-context-diversity` và `feat/ai-pantry-staging-demo` tới `24f2825`; MR !25 đích `baocao` cập nhật theo. Push trực tiếp vào `baocao` bị từ chối do nhánh bảo vệ (cần Maintainer merge MR !25).
 
 ### DOCX báo cáo
 
