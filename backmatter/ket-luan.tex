@@ -1,10 +1,29 @@
 \chapter*{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
 \addcontentsline{toc}{chapter}{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
 
-\section*{Kết quả}
-“Đi chợ tiện lợi” triển khai 25 use case từ quản lý tài khoản và nhóm đến mua sắm, lưu kho, lập kế hoạch bữa ăn và thống kê. Ứng dụng dùng chung mã React Native cho Android, iOS và iPadOS. Khu vực quản trị có điều hướng và phân quyền riêng. Backend Go cung cấp 89 mã API nghiệp vụ và AI, dùng PostgreSQL cho giao dịch và River cho xử lý nền.
+\section*{Kết quả đạt được}
+Xuất phát từ những bất tiện khi gia đình đi chợ, bảo quản thực phẩm và lên thực đơn bằng ghi chú rời rạc, nhóm đã xây dựng ứng dụng “Đi chợ tiện lợi” nối liền ba khâu: lập danh sách mua sắm, quản lý tủ lạnh theo lô và hạn dùng, lên kế hoạch bữa ăn dựa trên tồn kho. Toàn bộ 25 use case đã đặc tả ở Chương~\ref{chap:dac-ta} đều được hiện thực, từ tài khoản và nhóm gia đình, mua sắm, tủ lạnh, công thức, lịch bữa ăn đến thống kê và quản trị. Thực phẩm được trừ kho theo nguyên tắc hết hạn trước dùng trước (FEFO), và người dùng nhận nhắc nhở trước khi thực phẩm hết hạn.
 
-Luồng gợi ý Gemini kết hợp tồn kho với yêu cầu về bữa ăn. Từ kết quả, người dùng mở công thức và xem hoạt cảnh theo từng bước nấu. Nhóm xác nhận luồng chính trên Android thật, các luồng tiêu biểu trên iPhone và iPad mô phỏng, cùng các phép kiểm tự động được tổng hợp tại Bảng~\ref{tab:c6-so-lieu}. Tình huống xác nhận đã nấu đồng thời cho kết quả nhất quán: hệ thống chỉ trừ kho một lần.
+Về kỹ thuật, ứng dụng dùng chung một mã nguồn React Native và Expo cho Android, iOS và iPadOS; quản trị viên có khu vực và điều hướng riêng. Backend viết bằng Go cung cấp 89 mã API cho nghiệp vụ và AI, dùng PostgreSQL cho giao dịch và River cho các tác vụ nền như nhắc hạn, gửi thư và xuất báo cáo. Ngoài phạm vi bắt buộc, nhóm bổ sung hai tính năng: gợi ý món bằng Gemini dựa trên tồn kho và yêu cầu của người dùng, và hướng dẫn nấu bằng hoạt cảnh pixel theo từng bước, dựng ngay trên thiết bị.
+
+Về kiểm thử, kết quả tổng hợp ở Bảng~\ref{tab:c6-so-lieu} cho thấy toàn bộ 743 ca Jest của ứng dụng và 889 ca kiểm thử backend đều đạt, độ bao phủ mã backend đạt 85,11\%. Các nhóm kịch bản chính đã chạy trên máy Android thật; các luồng tiêu biểu được kiểm trên trình mô phỏng iPhone và iPad nối với môi trường staging. Ở tình huống hai người cùng xác nhận đã nấu một món, hệ thống chỉ trừ kho một lần và không để tồn kho âm.
+
+\section*{Hạn chế}
+Ứng dụng mới được kiểm thử đầy đủ trên Android; trên iOS, nhóm mới kiểm các luồng tiêu biểu bằng trình mô phỏng. Thông báo đẩy qua FCM/APNs và liên kết mời qua tên miền công khai đã có mã nhưng chưa được kiểm chứng với dịch vụ thật. Một số yêu cầu phi chức năng như hiệu năng trên thiết bị, khả năng tiếp cận và đa ngôn ngữ mới đạt một phần hoặc chưa được đo (Bảng~\ref{tab:c6-nfr}). Hệ thống hiện chỉ chạy trên môi trường staging nội bộ, chưa có môi trường production.
 
 \section*{Hướng phát triển}
-Giai đoạn phát hành tập trung vào nghiệm thu trên thiết bị iOS thật, cấu hình thông báo đẩy và liên kết mời công khai, chuẩn bị môi trường production và hồ sơ App Store. Đồng bộ ngoại tuyến và thời gian thực là các hướng mở rộng sau phát hành.
+Trước mắt, nhóm sẽ nghiệm thu đầy đủ trên iPhone thật, cấu hình thông báo đẩy và liên kết mời công khai, dựng môi trường production và hoàn thiện hồ sơ phát hành trên App Store. Sau khi phát hành, ứng dụng có thể mở rộng sang hoạt động ngoại tuyến với đồng bộ khi có mạng, cập nhật thời gian thực giữa các thành viên trong nhóm, cùng các tính năng như quét mã vạch hay nhận diện thực phẩm bằng hình ảnh để giảm thao tác nhập tay.
+
+\chapter*{LỜI CẢM ƠN}
+\addcontentsline{toc}{chapter}{LỜI CẢM ƠN}
+
+Nhóm 7 xin gửi lời cảm ơn chân thành tới TS. Nguyễn Quốc Tuấn, giảng viên học phần Phát triển ứng dụng đa nền tảng. Những bài giảng, nhận xét và định hướng của thầy trong suốt học kỳ đã giúp nhóm hiểu rõ hơn cách phân tích bài toán, thiết kế và xây dựng một ứng dụng di động hoàn chỉnh.
+
+Nhóm cũng cảm ơn Trường Công nghệ Thông tin và Truyền thông, Đại học Bách khoa Hà Nội đã tạo môi trường học tập thuận lợi, cùng các bạn trong lớp đã trao đổi, góp ý trong quá trình thực hiện đề tài. Cuối cùng, các thành viên cảm ơn nhau vì sự phối hợp, hỗ trợ và tinh thần trách nhiệm để cùng hoàn thành bài tập lớn này.
+
+Do thời gian và kinh nghiệm còn hạn chế, báo cáo khó tránh khỏi thiếu sót. Nhóm rất mong nhận được nhận xét và góp ý của thầy để tiếp tục hoàn thiện đề tài.
+
+\begin{flushright}
+Hà Nội, tháng 12 năm 2026\\
+\textbf{Nhóm 7}
+\end{flushright}

@@ -12,7 +12,7 @@ Chương này khảo sát quy trình mua sắm, bảo quản và sử dụng th�
 
 Các gia đình thường ghi nhu cầu mua sắm qua giấy, tin nhắn hoặc lời nhắc rồi kiểm tra tủ lạnh thủ công trước khi chọn món.
 
-Sơ đồ \path{c1-01-quy-trinh-thu-cong.puml} cho thấy ba điểm nghẽn: nhu cầu phân tán, người mua thiếu thông tin về tiến độ, và hạn dùng không được theo dõi khi lập thực đơn.
+Sơ đồ hoạt động của quy trình đi chợ và sử dụng thực phẩm theo cách thủ công cho thấy ba điểm nghẽn: nhu cầu phân tán, người mua thiếu thông tin về tiến độ, và hạn dùng không được theo dõi khi lập thực đơn.
 
 Ví dụ, hai người có thể cùng mua trứng vì chưa biết kết quả của nhau, trong khi lô trứng cũ vẫn còn trong tủ.
 
@@ -104,7 +104,7 @@ Hình~\ref{fig:phan-ra-chuc-nang} trình bày tám phân hệ của ứng dụng
 % Sơ đồ phân rã chức năng rộng 8 nhánh nên đặt trên trang khổ ngang
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{c1-03-phan-ra-chuc-nang}
+  \includegraphics[width=\linewidth,height=0.75\textheight,keepaspectratio]{c1-03-phan-ra-chuc-nang}
   \caption{Sơ đồ phân rã chức năng của ứng dụng}\label{fig:phan-ra-chuc-nang}
 \end{figure}
 
@@ -145,9 +145,9 @@ Phần này xác định đầu vào, xử lý và đầu ra của từng nghi�
 
 \subsection{Ngữ cảnh hệ thống và các nhóm nghiệp vụ}\label{ssec:ngu-canh}
 
-Sơ đồ \path{c1-04-ngu-canh.puml} xác định ranh giới ứng dụng và máy chủ, năm vai trò người dùng, dịch vụ thông báo đẩy, thư điện tử và bộ lập lịch nhắc hạn.
+Sơ đồ ngữ cảnh của hệ thống xác định ranh giới ứng dụng và máy chủ, năm vai trò người dùng, dịch vụ thông báo đẩy, thư điện tử và bộ lập lịch nhắc hạn.
 
-Sơ đồ \path{c1-05-ipo-tong-quat.puml} mô tả cách dữ liệu mặt hàng, tồn kho, công thức và kế hoạch được xử lý thành danh sách mua, lịch ăn, cảnh báo và báo cáo.
+Mô hình Đầu vào -- Xử lý -- Đầu ra (IPO) tổng quát của hệ thống mô tả cách dữ liệu mặt hàng, tồn kho, công thức và kế hoạch được xử lý thành danh sách mua, lịch ăn, cảnh báo và báo cáo.
 
 Từ đề bài và chu trình nghiệp vụ ở Hình~\ref{fig:chu-trinh}, bài toán được chia thành tám nhóm nghiệp vụ như trình bày tại Bảng~\ref{tab:nhom-nghiep-vu}. Mã nhóm được sử dụng xuyên suốt báo cáo để truy vết tới các use case ở Chương~\ref{chap:dac-ta} và ma trận truy vết ở Phụ lục~\ref{pl:truy-vet}.
 
@@ -189,7 +189,7 @@ Mỗi danh sách, lô thực phẩm và lịch ăn thuộc một không gian. Kh
 
 \subsection{Nghiệp vụ quản lý danh sách mua sắm}\label{ssec:nv02}
 
-Danh sách mua thuộc một ngày và một không gian. Mặt hàng trùng thực phẩm và tương thích đơn vị được cộng dồn. Trưởng nhóm có thể phân công và hệ thống gửi thông báo (Sơ đồ \path{c1-06-quy-trinh-mua-sam-nhom.puml}).
+Danh sách mua thuộc một ngày và một không gian. Mặt hàng trùng thực phẩm và tương thích đơn vị được cộng dồn. Trưởng nhóm có thể phân công và hệ thống gửi thông báo theo quy trình mua sắm có phân công trong nhóm gia đình.
 
 Hình~\ref{fig:trang-thai-mat-hang} thể hiện các trạng thái Cần mua, Đã phân công, Đã mua, Đã nhập tủ lạnh và Đã bỏ qua. Trước khi nhập tủ, có thể hoàn tác Đã mua. Trạng thái danh sách được suy ra từ các mặt hàng.
 
@@ -263,7 +263,7 @@ Công thức và bữa ăn giữ hai loại thông tin khác nhau: công thức 
 
 \subsection{Nghiệp vụ lập kế hoạch bữa ăn và gợi ý món}\label{ssec:nv05}
 
-NV05 hỗ trợ lập kế hoạch bữa ăn theo lịch. Mỗi ngày gồm ba bữa sáng, trưa và tối; mỗi bữa có thể có nhiều món, trong đó mỗi món liên kết với một công thức và số khẩu phần. Người dùng có thể xem kế hoạch theo ngày hoặc tuần để dự trù nguyên liệu. Quy trình lập kế hoạch gắn với tồn kho được trình bày ở Sơ đồ \path{c1-09-quy-trinh-ke-hoach-bua-an.puml}.
+NV05 hỗ trợ lập kế hoạch bữa ăn theo lịch. Mỗi ngày gồm ba bữa sáng, trưa và tối; mỗi bữa có thể có nhiều món, trong đó mỗi món liên kết với một công thức và số khẩu phần. Người dùng có thể xem kế hoạch theo ngày hoặc tuần để dự trù nguyên liệu. Quy trình lập kế hoạch gắn với tồn kho được thể hiện qua sơ đồ hoạt động lập kế hoạch bữa ăn gắn với tồn kho.
 
 Lập kế hoạch không làm giảm tồn kho ngay, vì món dự kiến có thể bị thay đổi hoặc hủy. Ở bước này, hệ thống chỉ tính nhu cầu và đối chiếu lượng có thể sử dụng vào ngày nấu. Khi tổng hợp nhiều bữa, một lượng thực phẩm không được tính là đủ cho nhiều bữa khác nhau; lô hết hạn trước ngày nấu cũng không được dùng để bù nhu cầu của ngày đó. Phần còn thiếu sau khi xét tồn kho và hàng đang chờ mua mới trở thành nhu cầu mua thêm. Đây là điểm liên kết trực tiếp giữa lịch bữa ăn, tủ lạnh và danh sách mua sắm.
 

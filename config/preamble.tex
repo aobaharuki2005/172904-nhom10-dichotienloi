@@ -235,18 +235,18 @@
 \newcommand{\diagram}[4][\textwidth]{%
   \begin{figure}[H]
     \centering
-    \includegraphics[width=#1,height=0.78\textheight,keepaspectratio]{#2}
+    \includegraphics[width=#1,height=0.70\textheight,keepaspectratio]{#2}
     \caption{#3}\label{#4}
   \end{figure}}
 
-% Sơ đồ cao (Chương 3 và các phụ lục đi kèm): ảnh được chiếm tới 0,88 chiều cao
+% Sơ đồ cao (Chương 3 và các phụ lục đi kèm): ảnh được chiếm tới 0,80 chiều cao
 % vùng chữ và đặt dạng hình trôi để không để lại khoảng trắng; dùng trong một nhóm
 % \begingroup\usetalldiagrams ... \endgroup.
 \newcommand{\usetalldiagrams}{%
   \renewcommand{\diagram}[4][\textwidth]{%
     \begin{figure}[!tbp]
       \centering
-      \includegraphics[width=##1,height=0.88\textheight,keepaspectratio]{##2}
+      \includegraphics[width=##1,height=0.80\textheight,keepaspectratio]{##2}
       \caption{##3}\label{##4}
     \end{figure}}%
   \renewcommand{\topfraction}{0.92}%
