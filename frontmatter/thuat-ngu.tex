@@ -33,6 +33,7 @@ Danh mục thực phẩm & Từ điển thực phẩm dùng chung do quản tr�
 Hạn dùng gợi ý & Số ngày bảo quản mặc định của một thực phẩm tại một vị trí lưu trữ, dùng để đề xuất ngày hết hạn\\ \hline
 Không gian dữ liệu & Phạm vi sở hữu dữ liệu; có thể là không gian cá nhân của một người dùng hoặc không gian của một nhóm gia đình\\ \hline
 Lô thực phẩm & Một lần nhập một thực phẩm vào tủ lạnh, có số lượng, ngày mua, ngày hết hạn và vị trí riêng\\ \hline
+Lũy đẳng (idempotency) & Chống gửi trùng: gửi lại cùng một thao tác nhiều lần (ví dụ bấm “Thử lại” sau khi mất mạng) vẫn chỉ có tác dụng như một lần. Mỗi thao tác ghi mang một mã riêng (\texttt{Idempotency-Key}); máy chủ gặp lại mã đã xử lý thì trả kết quả cũ, không tạo bản ghi mới\\ \hline
 Mặt hàng & Một dòng trong danh sách mua sắm, tham chiếu tới một thực phẩm trong danh mục\\ \hline
 Ngưỡng nhắc N & Số ngày trước ngày hết hạn mà hệ thống bắt đầu nhắc nhở, mặc định bằng 3\\ \hline
 Tỷ lệ đáp ứng R & Tỷ lệ nguyên liệu bắt buộc của một công thức đang có đủ trong tủ lạnh\\ \hline

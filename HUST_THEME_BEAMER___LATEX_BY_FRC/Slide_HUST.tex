@@ -328,7 +328,7 @@ Chương 2 có 23 yêu cầu phi chức năng. Nhóm chuyển chúng thành 10 k
 \item \textbf{Ngoại tuyến:} mất mạng khi đi chợ, gửi lặp vẫn áp dụng đúng một lần.
 \item \textbf{Toàn vẹn kho:} hai người cùng nấu hoặc nhập tủ không tạo lô âm hay trừ kho trùng.
 \end{itemize}
-\gap\key{Nguyên tắc thiết kế}\par PostgreSQL là nguồn sự thật duy nhất. Máy chủ quyết định quyền. Mọi thao tác ghi đều lũy đẳng. Thiết kế cho mạng chập chờn.
+\gap\key{Nguyên tắc thiết kế}\par PostgreSQL là nguồn sự thật duy nhất. Máy chủ quyết định quyền. Mọi thao tác ghi đều chống gửi trùng (idempotency). Thiết kế cho mạng chập chờn.
 \column{0.4\textwidth}
 \key{Giả định tải năm đầu}\par\small\renewcommand{\arraystretch}{1.3}
 \begin{tabular}{@{}P{3.1cm}P{3.1cm}@{}}\toprule
@@ -409,10 +409,10 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \begin{frame}{Thiết kế chi tiết: chuỗi xử lý một yêu cầu}
 \begin{columns}[T,onlytextwidth]
 \column{0.50\textwidth}\centering\fig{c3-10-pipeline-yeu-cau}{5.55cm}
-\column{0.47\textwidth}\small
+\column{0.47\textwidth}\fontsize{8.2}{9.8}\selectfont
 \key{Kiểm tra rẻ trước, đắt sau}\par Mã yêu cầu, giới hạn thân 1 MB, phiên bản ứng dụng, xác thực, giới hạn tần suất, phân quyền rồi mới mở giao dịch.
 \gap\key{Kiến trúc lục giác trong module}\par Các tầng \texttt{api}, \texttt{domain}, \texttt{app}, \texttt{adapter}. Lõi nghiệp vụ không phụ thuộc HTTP hay CSDL.
-\gap\key{Khóa lũy đẳng ở đầu giao dịch}\par Do \texttt{SyncEngine} thực hiện, nên lỗi thì rollback cả khóa.
+\gap\key{Chống gửi trùng ngay từ đầu}\par Mỗi thao tác ghi mang một mã riêng. Gửi lại cùng mã thì máy chủ trả kết quả cũ, không làm lại. Nếu thao tác lỗi, mã bị hủy theo nên người dùng vẫn thử lại được.
 \gap\key{Lỗi ánh xạ tại một nơi}\par Lỗi miền thành mã HTTP và mã phản hồi, ví dụ 409/4002 xung đột phiên bản, 422/2003 vượt lượng còn lại.
 \end{columns}
 \source{Chương 3, mục 3.5: luồng xử lý yêu cầu và lớp miền.}
@@ -425,25 +425,28 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \key{Vấn đề}\par Hai người cùng đọc 0,5 kg rồi cùng trừ 0,4 kg thì mất một lần cập nhật.
 \gap\key{Giải pháp}\par Một giao dịch READ COMMITTED, khóa dòng bằng \texttt{SELECT ... FOR UPDATE}, các lô sắp theo hạn dùng (FEFO) và nguyên liệu sắp theo \texttt{food\_id} để tránh bế tắc.
 \gap\key{Ranh giới module}\par \texttt{mealplan} điều phối. \texttt{pantry} sở hữu tồn kho, được gọi qua cổng \texttt{StockConsumer} trong cùng giao dịch.
-\gap\key{Gửi lại không trừ lần hai}\par Khóa lũy đẳng được chèn đầu tiên, món đã nấu thì trả kết quả cũ.
+\gap\key{Gửi lại không trừ lần hai}\par Mã chống gửi trùng được ghi nhận đầu tiên; món đã nấu thì trả kết quả cũ.
 \gap\key{Ngày nghiệp vụ}\par Dùng tham số \texttt{\$today} theo giờ Asia/Ho\_Chi\_Minh. \texttt{current\_date} chạy UTC sẽ coi lô hết hạn hôm qua là còn hạn trong khoảng 00:00--07:00.
 \end{columns}
 \source{Chương 3, mục 3.6.1 và sơ đồ tuần tự xác nhận đã nấu.}
 \end{frame}
 % 27
-\begin{frame}{Kỹ thuật 2 và 3: ngoại tuyến lũy đẳng (định hướng), hộp thư đi}
+\begin{frame}{Kỹ thuật 2 và 3: chống gửi trùng, thông báo sau khi lưu}
 \begin{columns}[T,onlytextwidth]
-\column{0.40\textwidth}\centering\fig{c3-16-seq-dong-bo-ngoai-tuyen}{5.85cm}
-\column{0.57\textwidth}\fontsize{8}{9.5}\selectfont
-\key{Ưu tiên ngoại tuyến (định hướng, không nghiệm thu)}\par Mỗi thao tác ghi SQLite và hàng đợi \texttt{pending\_ops} trong một giao dịch cục bộ. Khi có mạng, ứng dụng phát lại bằng đúng các API REST thông thường.
-\gap\key{Bảng khóa lũy đẳng}\par Chèn \texttt{(user\_id, key)} kèm băm yêu cầu, \texttt{ON CONFLICT DO NOTHING}.
-\begin{itemize}\setlength\itemsep{1pt}\item Cùng băm, đã xong: phát lại phản hồi đã lưu.
-\item Khác băm: từ chối 400/2002.
-\item Lỗi: rollback xóa luôn khóa, gửi lại được.\end{itemize}
-\gap\key{Xung đột}\par Lệnh được máy chủ ghi nhận trước thắng. Lệnh thua nhận 409/4002 kèm người đã mua.
-\gap\key{Hộp thư đi (outbox)}\par Giao dịch nghiệp vụ chèn tác vụ vào \texttt{river\_job}. Worker gửi sau, nên không mất hay gửi sớm thông báo khi giao dịch hủy.
+\column{0.48\textwidth}\fontsize{9}{11.2}\selectfont
+\key{Chống gửi trùng (idempotency)}\par Mỗi lần người dùng bấm lưu hoặc xác nhận, ứng dụng gắn một mã riêng cho thao tác đó.
+\begin{itemize}\setlength\itemsep{1.5pt}
+\item Mất mạng rồi bấm \emph{Thử lại}: dữ liệu đang nhập được giữ nguyên, ứng dụng gửi lại đúng mã cũ.
+\item Máy chủ nhận ra mã đã xử lý thì trả kết quả cũ, không tạo bản ghi mới.
+\item Kết quả kiểm thử: cất hàng vào tủ không sinh hai lô, xác nhận nấu không trừ kho hai lần.
+\end{itemize}
+\gap\noteinfo{Ví dụ đời thường: giống mã vận đơn, gửi lại cùng mã thì bưu điện biết là đơn cũ, không giao hai lần.}
+\column{0.48\textwidth}\fontsize{9}{11.2}\selectfont
+\key{Hai người cùng sửa một thứ}\par Ai lưu trước thì được ghi nhận. Người sau thấy hộp thoại “Dữ liệu đã thay đổi” để tải lại, không ghi đè mất thay đổi của người kia.
+\gap\key{Gửi thông báo sau khi lưu xong}\par Thư và thông báo chỉ được gửi khi dữ liệu đã lưu thành công. Thao tác bị hủy giữa chừng thì không có thông báo nào bị gửi nhầm.
+\gap\key{Chế độ ngoại tuyến hoàn toàn}\par Dùng ứng dụng khi không có mạng rồi tự đồng bộ sau: là định hướng phát triển, chưa có trong sản phẩm.
 \end{columns}
-\source{Chương 3, mục 3.6.2 và 3.6.3: đồng bộ ngoại tuyến, outbox.}
+\source{Chương 3, mục 3.6.2 và 3.6.3; Chương 6, ca K2-25, K4-03, K4-15, K4-16.}
 \end{frame}
 % 28
 \begin{frame}{Kỹ thuật 4 và 5: thời gian thực (định hướng), nhắc hạn dùng}
@@ -558,18 +561,18 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \end{frame}
 % 34
 \begin{frame}{Nguyên lý SOLID trong dự án}
-\fontsize{7.6}{9.1}\selectfont\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{@{}P{0.9cm}P{12.9cm}@{}}\toprule
-\textbf{Nguyên lý} & \textbf{Dẫn chứng trong mã nguồn}\\\midrule
-\textbf{S} & \texttt{kernel.Quantity} chỉ làm số học đơn vị; \texttt{platform.Handle} chỉ chuyển lỗi; \texttt{mealai.Provider} chỉ là hợp đồng gọi AI còn \texttt{Service}, worker lo hàng đợi và khóa; phía ứng dụng tách \texttt{actions.ts}, \texttt{scene.ts} và \texttt{CookingCoach.tsx}.\\
-\textbf{O} & Thêm Gemini chỉ thêm \texttt{gemini.go} và một nhánh chọn trong \texttt{ai\_config.go}, không sửa \texttt{Service} hay worker; thêm kỹ thuật nấu là thêm dữ liệu trong \texttt{variants.ts}. Giới hạn: \texttt{scene.ts} còn \texttt{switch} cho cảnh đặc biệt.\\
-\textbf{L} & \texttt{openAI}, \texttt{gemini} và bản giả cùng thỏa \texttt{Provider} và thay thế nhau được; \texttt{SMTP}, \texttt{FCM} cùng thỏa \texttt{EmailSender}/\texttt{PushSender}; \texttt{secureTokenStore} và bản giả cùng thỏa \texttt{TokenStore}.\\
-\textbf{I} & Cổng nhỏ một mục đích: \texttt{EmailSender} một phương thức; \texttt{Reporter} tách \texttt{Store}; \texttt{Planner} chỉ có \texttt{Suggest}, \texttt{GetRecipe}; các cổng tồn kho, danh mục, công thức, soạn danh sách tách riêng; \texttt{TokenStore} bốn phương thức.\\
-\textbf{D} & Service nhận giao diện qua hàm khởi tạo (\texttt{New}, \texttt{NewSystem}); \texttt{NewHandler} nhận hàm xác thực; màn hình phụ thuộc hook và \texttt{api}; client nhận \texttt{TokenStore} và \texttt{fetch} tiêm từ ngoài.\\
+\fontsize{9.5}{11.6}\selectfont\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}P{4.6cm}P{9.2cm}@{}}\toprule
+\textbf{Nguyên lý} & \textbf{Trong dự án}\\\midrule
+\textbf{S} -- Mỗi phần một việc & Phần tính số lượng, gửi thông báo, gọi AI, vẽ hình nấu ăn được tách riêng\\
+\textbf{O} -- Thêm mới không sửa cũ & Thêm Gemini bên cạnh OpenAI, thêm thao tác nấu mới mà không sửa phần đang chạy\\
+\textbf{L} -- Thay được cho nhau & Đổi qua lại OpenAI và Gemini; khi kiểm thử dùng bản giả thay dịch vụ thật\\
+\textbf{I} -- Chỉ đòi đúng thứ cần & Mỗi điểm kết nối nhỏ gọn, chỉ có vài chức năng cần thiết\\
+\textbf{D} -- Dựa vào chuẩn, không dựa vào hãng & Phần nghiệp vụ chỉ biết “dịch vụ gửi thư”, “dịch vụ AI”; chọn nhà cung cấp cụ thể ở một chỗ khi khởi động\\
 \bottomrule
 \end{tabular}
-\par\vspace{0.05cm}{\fontsize{7.2}{8.6}\selectfont\color{black!60}Giới hạn ghi nhận: service backend vẫn nhận \texttt{*platform.DB} và cổng còn dùng \texttt{pgx.Tx}; ứng dụng chưa có ESLint chặn phụ thuộc vòng \texttt{plan}--\texttt{recipes}.\par}
-\source{Chương 3, mục mẫu thiết kế và nguyên lý SOLID.}
+\gap\key{Lợi ích:} thêm tính năng ít ảnh hưởng phần cũ, dễ kiểm thử, dễ đổi nhà cung cấp.
+\source{Chương 3, mục 3.6.3: dẫn chứng chi tiết trong mã nguồn.}
 \end{frame}
 % 33
 \begin{frame}{Tổ chức gói và quy mô mã nguồn}
@@ -608,7 +611,7 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \column{0.67\textwidth}\centering\fig{c5-05-seq-xac-nhan-nau}{4.6cm}
 \end{columns}
 \par\vspace{0.1cm}\fontsize{8}{9.5}\selectfont\raggedright
-\key{Hai hình:} trái là yêu cầu gặp 401 rồi làm mới token và gửi lại; phải là xác nhận đã nấu (UC19) từ màn hình đến backend. Mã lũy đẳng sinh một lần cho mỗi thao tác nên gửi lại sau mất mạng không trừ kho lần hai. Sau khi nấu, ứng dụng làm mất hiệu lực 12 nhóm khóa truy vấn để tủ lạnh và thẻ sắp hết hạn đổi ngay.
+\key{Hai hình:} trái là yêu cầu gặp 401 rồi làm mới token và gửi lại; phải là xác nhận đã nấu (UC19) từ màn hình đến backend. Mã chống gửi trùng sinh một lần cho mỗi thao tác nên gửi lại sau mất mạng không trừ kho lần hai. Sau khi nấu, ứng dụng làm mất hiệu lực 12 nhóm khóa truy vấn để tủ lạnh và thẻ sắp hết hạn đổi ngay.
 \source{Chương 5, mục 5.4 và 5.5.}
 \end{frame}
 % 36
