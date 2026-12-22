@@ -1,0 +1,58 @@
+@startuml c3-02c-c4-container-hien-thuc
+!$TECHN_FONT_SIZE = 14
+!$LEGEND_TITLE_TEXT = "Chú giải"
+!include <C4/C4_Container>
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowFontSize 13
+skinparam wrapWidth 200
+skinparam nodesep 40
+skinparam ranksep 45
+HIDE_STEREOTYPE()
+LAYOUT_TOP_DOWN()
+HIDE_PERSON_SPRITE()
+UpdateElementStyle("person", $legendText="tác nhân")
+UpdateElementStyle("container", $legendText="vùng chứa")
+UpdateElementStyle("external_system", $legendText="hệ thống bên ngoài")
+UpdateBoundaryStyle($legendText="ranh giới")
+UpdateSystemBoundaryStyle($legendText="ranh giới hệ thống")
+
+Person(user, "Người dùng, Quản trị viên", "Trên Android hoặc iOS")
+
+System_Boundary(sys, "Hệ thống Đi chợ tiện lợi") {
+  Container(app, "Ứng dụng di động", "React Native (Expo), TypeScript", "Giao diện, gọi API, lưu phiên trong SecureStore")
+  Container(proxy, "Cổng HTTPS", "Traefik", "TLS, chuyển tiếp tới API")
+  Container(api, "Máy chủ API", "Go", "REST /it4788/v1, kiểm tra quyền, xử lý nghiệp vụ")
+  Container(worker, "Bộ chạy việc nền", "Go, River", "Thư, nhắc hạn, xuất báo cáo, gợi ý AI")
+  Boundary(data, "Lưu trữ") {
+    ContainerDb(redis, "Bộ nhớ tạm", "Redis", "Giới hạn số lần gọi")
+    ContainerDb(pg, "Cơ sở dữ liệu", "PostgreSQL", "Dữ liệu chính thức, tìm kiếm không dấu, hàng đợi việc nền")
+    ContainerDb(s3, "Kho ảnh, tệp", "Tương thích S3 (SeaweedFS)", "Ảnh, tệp báo cáo xuất")
+  }
+}
+
+Boundary(ext, "Dịch vụ bên ngoài") {
+  System_Ext(ai, "OpenAI / Gemini", "Xếp hạng gợi ý món")
+  System_Ext(smtp, "Dịch vụ thư (SMTP)", "Mã xác thực, thư tài khoản")
+  System_Ext(fcm, "FCM / APNs", "Thông báo đẩy (đã viết mã, chưa bật)")
+}
+
+Rel_D(user, app, "Sử dụng")
+Rel_D(app, proxy, "Gọi API", "HTTPS")
+Rel_D(proxy, api, "Chuyển tiếp", "HTTP")
+Rel(app, s3, "Tải ảnh lên, tải tệp về", "URL ký sẵn")
+Rel_D(api, redis, "Đếm số lần gọi")
+Rel_D(api, pg, "Đọc/ghi, xếp việc nền", "pgx")
+Rel_D(api, s3, "Ký URL, kiểm tra ảnh", "S3")
+Rel_D(worker, pg, "Nhận việc, ghi kết quả", "pgx")
+Rel_D(worker, s3, "Lưu tệp xuất", "S3")
+Rel_L(worker, ext, "Gọi AI, gửi thư, gửi đẩy", "HTTPS, SMTP")
+
+Lay_R(api, worker)
+Lay_R(redis, pg)
+Lay_R(pg, s3)
+Lay_D(ai, smtp)
+Lay_D(smtp, fcm)
+
+@enduml

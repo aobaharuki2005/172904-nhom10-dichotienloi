@@ -380,8 +380,8 @@ Hợp nhóm 4 người & Hợp & Hợp & Quá nặng & Khó xử lý mạng ch�
 % 23
 \begin{frame}{Kiến trúc tổng thể theo mô hình C4}
 \begin{columns}[T,onlytextwidth]
-\column{0.40\textwidth}\centering\fig{c3-02-c4-container}{5.2cm}
-\column{0.57\textwidth}\fontsize{7.6}{9}\selectfont
+\column{0.50\textwidth}\centering\fig{c3-02c-c4-container-hien-thuc}{6.0cm}
+\column{0.47\textwidth}\fontsize{7.3}{8.7}\selectfont
 \key{Ứng dụng}\par React Native, gọi máy chủ qua HTTPS; ảnh tải thẳng lên kho lưu trữ bằng đường dẫn có hạn dùng. Chưa lưu dữ liệu trên máy vì dùng không cần mạng mới là định hướng.
 \gap\key{Máy chủ trả lời ứng dụng (API)}\par Nhận yêu cầu, kiểm tra quyền, xử lý nghiệp vụ, ghi vào PostgreSQL. Không giữ trạng thái đăng nhập trong bộ nhớ nên chạy thêm bản được khi đông người.
 \gap\key{Bộ chạy việc nền (worker)}\par Lấy việc từ hàng đợi River: gửi thư, nhắc hạn, xuất báo cáo, gợi ý AI. Việc chậm không bắt ứng dụng phải chờ.
