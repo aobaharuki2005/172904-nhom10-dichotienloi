@@ -320,113 +320,123 @@ Học kỳ 20261\quad GVHD: Thầy Nguyễn Mạnh Tuấn\par
 % 20
 \begin{frame}{Yêu cầu kiến trúc và quy mô thiết kế}
 \begin{columns}[T,onlytextwidth]
-\column{0.5\textwidth}\small
+\column{0.5\textwidth}\fontsize{8.2}{9.8}\selectfont
 \key{Yêu cầu chất lượng dẫn dắt kiến trúc}\par
-Chương 2 có 23 yêu cầu phi chức năng. Nhóm chuyển chúng thành 10 kịch bản chất lượng, trong đó 3 kịch bản quyết định kiến trúc:
-\begin{itemize}\setlength\itemsep{3pt}
-\item \textbf{Thời gian thực:} đánh dấu đã mua hiện trên máy khác trong 3 giây.
-\item \textbf{Ngoại tuyến:} mất mạng khi đi chợ, gửi lặp vẫn áp dụng đúng một lần.
-\item \textbf{Toàn vẹn kho:} hai người cùng nấu hoặc nhập tủ không tạo lô âm hay trừ kho trùng.
+Chương 2 có 23 yêu cầu phi chức năng. Nhóm chuyển thành 10 tình huống cần bảo đảm, trong đó 3 tình huống quyết định kiến trúc:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Cập nhật tức thời (định hướng):} một người đánh dấu đã mua, máy khác thấy trong 3 giây.
+\item \textbf{Mạng chập chờn:} mất mạng khi đi chợ, gửi lại nhiều lần vẫn chỉ ghi nhận một lần.
+\item \textbf{Đúng số lượng trong tủ:} hai người cùng nấu hoặc cùng cất hàng không làm kho bị âm hay bị trừ hai lần.
 \end{itemize}
-\gap\key{Nguyên tắc thiết kế}\par PostgreSQL là nguồn sự thật duy nhất. Máy chủ quyết định quyền. Mọi thao tác ghi đều chống gửi trùng (idempotency). Thiết kế cho mạng chập chờn.
-\column{0.4\textwidth}
-\key{Giả định tải năm đầu}\par\small\renewcommand{\arraystretch}{1.3}
+\gap\key{Nguyên tắc thiết kế}\par PostgreSQL là nơi lưu dữ liệu chính thức duy nhất. Máy chủ quyết định ai được làm gì. Mọi thao tác ghi đều chống gửi trùng (idempotency). Thiết kế cho mạng chập chờn.
+\column{0.42\textwidth}\fontsize{8.2}{9.8}\selectfont
+\key{Giả định tải năm đầu}\par\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{@{}P{3.1cm}P{3.1cm}@{}}\toprule
 5.000 tài khoản, 30\% hoạt động & 1.500 người/ngày\\
-60 yêu cầu API mỗi người & 90.000 yêu cầu/ngày\\
-Giờ cao điểm 17:00--19:00 & 5 yêu cầu/giây\\
-Hệ số an toàn 10 & \textbf{50 yêu cầu/giây}\\
+60 lượt gọi máy chủ mỗi người & 90.000 lượt/ngày\\
+Giờ cao điểm 17:00--19:00 & 5 lượt/giây\\
+Nhân 10 để dự phòng & \textbf{50 lượt/giây}\\
 Dữ liệu PostgreSQL & Khoảng 1,6 GB/năm\\\bottomrule
 \end{tabular}
-\noteinfo{Giả định thiết kế để định cỡ hệ thống, không phải số liệu đo.}
+\noteinfo{Con số giả định để chọn cấu hình máy, không phải số liệu đo.}
 \end{columns}
 \source{Chương 3, mục 3.1: kịch bản chất lượng KB01--KB10 và ước lượng tải.}
 \end{frame}
 % 21
-\begin{frame}{Nền tảng công nghệ lựa chọn}
-\fontsize{8}{9.5}\selectfont\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}P{3.4cm}P{4.2cm}P{6.2cm}@{}}\toprule
-\textbf{Thành phần} & \textbf{Công nghệ} & \textbf{Vai trò}\\\midrule
-Ứng dụng di động & Flutter, SQLite (thiết kế) & Một mã nguồn cho hai nền tảng; thực tế dùng Expo, xem Chương 5\\
-API và worker & Go 1.23, chi, pgx, sqlc & Một tệp thực thi, hai chế độ chạy: API và tác vụ nền\\
-Cơ sở dữ liệu chính & PostgreSQL 16 & Giao dịch ACID, khóa dòng, nguồn sự thật\\
-Hàng đợi tác vụ & River & Tác vụ nền, định kỳ, duy nhất; chèn cùng giao dịch nghiệp vụ\\
-Bộ nhớ đệm & Redis 7 & Cache, giới hạn tần suất, Pub/Sub giữa các bản API\\
-Tìm kiếm & Elasticsearch 8.15 & Tìm tiếng Việt không dấu, chịu lỗi gõ, gợi ý trong 500 ms\\
-Lưu trữ ảnh, tệp xuất & MinIO (S3) & URL ký sẵn, ứng dụng tải thẳng lên kho\\
-Biên và vận hành & Caddy, Docker Compose & TLS tự động, chia tải; Prometheus, Grafana, Loki\\\bottomrule
+\begin{frame}{Nền tảng công nghệ đang dùng}
+\fontsize{7.6}{8.9}\selectfont\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}P{3.3cm}P{4.4cm}P{6.1cm}@{}}\toprule
+\textbf{Thành phần} & \textbf{Công nghệ} & \textbf{Dùng để}\\\midrule
+Ứng dụng di động & React Native (Expo), TypeScript & Một mã nguồn chạy cả Android và iOS\\
+Máy chủ & Go & Một chương trình chạy hai vai trò: trả lời ứng dụng (API) và chạy việc nền\\
+Cơ sở dữ liệu & PostgreSQL & Lưu toàn bộ dữ liệu chính thức; tìm kiếm tiếng Việt không dấu\\
+Hàng đợi việc nền & River (chạy trên PostgreSQL) & Gửi thư, nhắc hạn dùng, xuất báo cáo, gợi ý AI\\
+Bộ nhớ tạm & Redis & Giới hạn số lần gọi để chống dò mật khẩu, đăng ký ồ ạt\\
+Lưu ảnh, tệp xuất & Kho tương thích S3 (SeaweedFS khi chạy thử) & Ứng dụng tải ảnh thẳng lên kho bằng đường dẫn có hạn dùng\\
+Gợi ý món bằng AI & OpenAI hoặc Gemini & Xếp hạng món từ danh sách ứng viên; chọn nhà cung cấp bằng cấu hình\\
+Gửi thư, theo dõi & SMTP (Mailpit khi chạy thử); Prometheus, OpenTelemetry & Gửi mã xác thực; theo dõi tốc độ và lỗi\\\bottomrule
 \end{tabular}
-\gap\key{Thông báo đẩy:} FCM gửi trực tiếp tới Android và chuyển qua APNs tới iOS.
-\source{Chương 3, mục 3.2 và bảng vùng chứa.}
+\gap\noteinfo{Thiết kế ban đầu ở Chương 3 còn có Flutter, Elasticsearch, MinIO, Caddy; khi xây dựng, nhóm dùng các công nghệ trong bảng. Thông báo đẩy (FCM) đã viết mã nhưng chưa bật.}
+\source{Chương 3, mục 3.2; mã nguồn \texttt{backend/} và \texttt{frontend/}.}
 \end{frame}
 % 22
-\begin{frame}{Chọn kiến trúc: nguyên khối chia module}
-\small\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{@{}P{3.2cm}P{2.6cm}P{2.9cm}P{2.6cm}P{2.6cm}@{}}\toprule
-\textbf{Tiêu chí} & \textbf{Phân tầng} & \textbf{Chia module} & \textbf{Microsystem} & \textbf{BaaS}\\\midrule
-Vận hành & Thấp & Thấp & Cao & Thấp\\
-Giao dịch UC11, UC19 & ACID cục bộ & ACID cục bộ & Saga, giao dịch bù & Dồn vào hàm\\
-Ranh giới, bảo trì & Dễ xói mòn & Rõ nhờ gói api & Rất rõ & Logic rải rác\\
-Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
+\begin{frame}{Chọn kiến trúc: một khối chia mô-đun}
+\fontsize{7.9}{9.3}\selectfont\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}P{3.1cm}P{2.4cm}P{2.5cm}P{2.9cm}P{2.9cm}@{}}\toprule
+\textbf{Tiêu chí} & \textbf{Một khối nhiều lớp} & \textbf{Một khối chia mô-đun} & \textbf{Nhiều dịch vụ nhỏ (microservices)} & \textbf{Dịch vụ dựng sẵn (Firebase\dots)}\\\midrule
+Công sức vận hành & Thấp & Thấp & Cao & Thấp\\
+Lưu nhiều thứ cùng lúc (nhập tủ, nấu) & Dễ & Dễ & Khó, phải bù trừ khi lỗi & Phải viết hàm riêng trên nền tảng\\
+Ranh giới, bảo trì & Dễ rối dần & Rõ theo mô-đun & Rất rõ & Logic rải rác\\
+Hợp nhóm 4 người & Hợp & Hợp & Quá nặng & Khó xử lý mạng chập chờn\\\midrule
 \textbf{Kết luận} & Loại & \textbf{Chọn} & Loại & Loại\\\bottomrule
 \end{tabular}
 \vspace{5pt}
 \begin{columns}[T,onlytextwidth]
-\column{0.49\textwidth}\key{Lý do quyết định}\par Nhập tủ và xác nhận nấu chỉ cần một giao dịch PostgreSQL. BaaS không thể hiện FEFO và đồng bộ xung đột theo từng trường.
-\column{0.47\textwidth}\key{Cái giá và cách giảm thiểu}\par Cả khối nhân bản cùng nhau. Nhóm kiểm tra phụ thuộc trong CI, tách worker riêng và truyền tác dụng phụ bằng sự kiện miền.
+\column{0.49\textwidth}\fontsize{8.2}{9.8}\selectfont\key{Lý do quyết định}\par Nhập tủ và xác nhận nấu phải lưu trọn vẹn nhiều bảng trong một lần; dùng chung một cơ sở dữ liệu làm việc này dễ nhất. Dịch vụ dựng sẵn khó thể hiện quy tắc “hết hạn trước, dùng trước”.
+\column{0.47\textwidth}\fontsize{8.2}{9.8}\selectfont\key{Cái giá và cách giảm thiểu}\par Cả hệ thống chạy chung một khối. Nhóm tách việc nền sang tiến trình riêng và giữ các mô-đun ít gọi thẳng vào nhau.
 \end{columns}
 \source{Chương 3, mục 3.3.1 và bản ghi quyết định kiến trúc ADR-01.}
 \end{frame}
 % 23
 \begin{frame}{Kiến trúc tổng thể theo mô hình C4}
 \begin{columns}[T,onlytextwidth]
-\column{0.40\textwidth}\centering\fig{c3-02-c4-container}{5.85cm}
-\column{0.57\textwidth}\fontsize{8}{9.5}\selectfont
-\key{Ứng dụng và biên}\par Ứng dụng React Native (Expo); chưa có SQLite cục bộ vì ngoại tuyến chỉ là định hướng. Mọi lời gọi qua Caddy bằng HTTPS. Ảnh tải thẳng lên MinIO bằng URL ký sẵn.
-\gap\key{Hai bản API không giữ phiên}\par Chia tải tùy ý, cập nhật cuốn chiếu. Thay đổi giữa các bản đi qua Redis Pub/Sub.
-\gap\key{Worker}\par Nhận tác vụ từ bảng River trong PostgreSQL: nhắc hạn, đẩy thông báo, thư, chỉ mục, xuất tệp. Độ trễ của FCM, SMTP không cộng vào phản hồi API.
-\gap\key{Dịch vụ ngoài}\par FCM và APNs để đẩy thông báo, SMTP để gửi OTP.
-\gap\key{Kho dữ liệu}\par PostgreSQL, Redis, Elasticsearch, MinIO nằm trong mạng nội bộ. Chỉ PostgreSQL là nguồn sự thật.
+\column{0.40\textwidth}\centering\fig{c3-02-c4-container}{5.2cm}
+\column{0.57\textwidth}\fontsize{7.6}{9}\selectfont
+\key{Ứng dụng}\par React Native, gọi máy chủ qua HTTPS; ảnh tải thẳng lên kho lưu trữ bằng đường dẫn có hạn dùng. Chưa lưu dữ liệu trên máy vì dùng không cần mạng mới là định hướng.
+\gap\key{Máy chủ trả lời ứng dụng (API)}\par Nhận yêu cầu, kiểm tra quyền, xử lý nghiệp vụ, ghi vào PostgreSQL. Không giữ trạng thái đăng nhập trong bộ nhớ nên chạy thêm bản được khi đông người.
+\gap\key{Bộ chạy việc nền (worker)}\par Lấy việc từ hàng đợi River: gửi thư, nhắc hạn, xuất báo cáo, gợi ý AI. Việc chậm không bắt ứng dụng phải chờ.
+\gap\key{Dịch vụ bên ngoài}\par Gửi thư (SMTP) cho mã xác thực; OpenAI hoặc Gemini gợi ý món; FCM cho thông báo đẩy (đã viết mã, chưa bật).
+\gap\key{Nơi lưu}\par PostgreSQL (dữ liệu chính thức), Redis (bộ nhớ tạm), kho S3 (ảnh, tệp xuất).
 \end{columns}
+\noteinfo{Hình là sơ đồ thiết kế ở Chương 3; phần chữ mô tả hệ thống đang chạy.}
 \source{Chương 3, mục 3.3.2: sơ đồ vùng chứa theo mô hình C4 (mức 2).}
 \end{frame}
 % 24
-\begin{frame}{13 module và quy tắc phụ thuộc}
+\begin{frame}{Chia mô-đun và quy tắc phụ thuộc}
 \begin{columns}[T,onlytextwidth]
-\column{0.50\textwidth}\centering\fig{c3-07-phan-tang-module}{5.6cm}
-\column{0.47\textwidth}\fontsize{8}{9.5}\selectfont
-\key{Mỗi module là một ngữ cảnh giới hạn}\par Có mô hình miền và schema PostgreSQL riêng, chỉ công bố gói \texttt{api} làm cổng.
-\gap\key{Phụ thuộc không chu trình}\par Luôn hướng xuống. Thông tin đi ngược lên bằng sự kiện miền (River), không gọi hàm.
-\gap\key{Cưỡng chế ranh giới ở ba lớp}
-\begin{enumerate}\setlength\itemsep{2pt}\item Ngôn ngữ: Go cấm chu trình nhập và gói \texttt{internal} từ ngoài.
-\item Công cụ: luật \texttt{depguard} trong CI.
-\item Dữ liệu: mỗi module chỉ truy vấn schema của mình.\end{enumerate}
-\gap\key{Lộ trình tách dịch vụ}\par Ứng viên đầu tiên là \texttt{notification}, vì chỉ nhận sự kiện.
+\column{0.52\textwidth}\fontsize{8.4}{10}\selectfont
+\key{Máy chủ gom thành 7 gói theo mảng nghiệp vụ}\par\vspace{2pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}P{2.1cm}P{5.0cm}@{}}\toprule
+\textbf{Gói} & \textbf{Lo việc gì}\\\midrule
+\texttt{accounts} & Tài khoản, đăng nhập, nhóm gia đình, danh mục thực phẩm, quản trị\\
+\texttt{inventory} & Tủ lạnh, danh sách mua sắm\\
+\texttt{planning} & Công thức, lịch bữa ăn, gợi ý món, thống kê, tìm kiếm\\
+\texttt{exports} & Xuất báo cáo PDF, CSV\\
+\texttt{mealai} & Gợi ý món bằng AI\\
+\texttt{media} & Ảnh đại diện, ảnh nhóm, ảnh công thức\\
+\texttt{notification} & Hộp thư, nhắc hạn, gửi thư\\\bottomrule
+\end{tabular}
+\column{0.45\textwidth}\fontsize{8.6}{10.4}\selectfont
+\key{Thiết kế và hiện thực}\par Chương 3 thiết kế 13 mô-đun; khi viết mã, nhóm gom các mô-đun gần nhau thành 7 gói. Dữ liệu vẫn chia thành 12 nhóm bảng (schema) theo thiết kế.
+\gap\key{Các gói ít gọi thẳng nhau}\par Chỉ \texttt{exports} và \texttt{mealai} dùng \texttt{planning}. Các gói còn lại trao đổi qua những “cổng” chung (cổng tồn kho, cổng soạn danh sách\dots), được lắp ở một chỗ khi khởi động.
+\gap\key{Không phụ thuộc vòng}\par Ngôn ngữ Go không cho hai gói phụ thuộc vòng lẫn nhau.
+\gap\key{Lộ trình tách dịch vụ}\par \texttt{notification} dễ tách riêng nhất vì phần lớn việc của nó chạy từ hàng đợi.
 \end{columns}
-\source{Chương 3, mục 3.3.4: phân tầng module và cưỡng chế phụ thuộc.}
+\source{Chương 3, mục 3.3.4; mã nguồn \texttt{backend/internal/modules}.}
 \end{frame}
 % 25
 \begin{frame}{Thiết kế chi tiết: chuỗi xử lý một yêu cầu}
 \begin{columns}[T,onlytextwidth]
 \column{0.50\textwidth}\centering\fig{c3-10-pipeline-yeu-cau}{5.55cm}
 \column{0.47\textwidth}\fontsize{8.2}{9.8}\selectfont
-\key{Kiểm tra rẻ trước, đắt sau}\par Mã yêu cầu, giới hạn thân 1 MB, phiên bản ứng dụng, xác thực, giới hạn tần suất, phân quyền rồi mới mở giao dịch.
-\gap\key{Kiến trúc lục giác trong module}\par Các tầng \texttt{api}, \texttt{domain}, \texttt{app}, \texttt{adapter}. Lõi nghiệp vụ không phụ thuộc HTTP hay CSDL.
+\key{Kiểm tra nhanh trước, việc nặng sau}\par Phiên bản ứng dụng (quá cũ thì yêu cầu cập nhật), kích thước dữ liệu tối đa 1 MB, đăng nhập, quyền theo vai trò, giới hạn số lần gọi, chống gửi trùng, rồi mới xử lý nghiệp vụ.
 \gap\key{Chống gửi trùng ngay từ đầu}\par Mỗi thao tác ghi mang một mã riêng. Gửi lại cùng mã thì máy chủ trả kết quả cũ, không làm lại. Nếu thao tác lỗi, mã bị hủy theo nên người dùng vẫn thử lại được.
-\gap\key{Lỗi ánh xạ tại một nơi}\par Lỗi miền thành mã HTTP và mã phản hồi, ví dụ 409/4002 xung đột phiên bản, 422/2003 vượt lượng còn lại.
+\gap\key{Một khuôn lưu dữ liệu chung}\par Mỗi thao tác ghi lưu dữ liệu, ghi lịch sử thay đổi và xếp việc nền trong cùng một lần lưu; lỗi giữa chừng thì hủy toàn bộ.
+\gap\key{Lỗi báo theo một kiểu thống nhất}\par Mọi lỗi được chuyển thành mã lỗi kèm câu thông báo tiếng Việt tại một chỗ, ví dụ “Dữ liệu đã thay đổi” khi hai người cùng sửa.
 \end{columns}
-\source{Chương 3, mục 3.5: luồng xử lý yêu cầu và lớp miền.}
+\source{Chương 3, mục 3.5: luồng xử lý một yêu cầu.}
 \end{frame}
 % 26
-\begin{frame}{Kỹ thuật 1: trừ kho FEFO nguyên tử (UC19)}
+\begin{frame}{Kỹ thuật 1: trừ kho theo hạn dùng khi nấu (UC19)}
 \begin{columns}[T,onlytextwidth]
 \column{0.40\textwidth}\centering\fig{c3-14-seq-xac-nhan-nau}{5.85cm}
-\column{0.57\textwidth}\fontsize{8}{9.5}\selectfont
-\key{Vấn đề}\par Hai người cùng đọc 0,5 kg rồi cùng trừ 0,4 kg thì mất một lần cập nhật.
-\gap\key{Giải pháp}\par Một giao dịch READ COMMITTED, khóa dòng bằng \texttt{SELECT ... FOR UPDATE}, các lô sắp theo hạn dùng (FEFO) và nguyên liệu sắp theo \texttt{food\_id} để tránh bế tắc.
-\gap\key{Ranh giới module}\par \texttt{mealplan} điều phối. \texttt{pantry} sở hữu tồn kho, được gọi qua cổng \texttt{StockConsumer} trong cùng giao dịch.
+\column{0.57\textwidth}\fontsize{8.1}{9.7}\selectfont
+\key{Vấn đề}\par Hai người cùng thấy trong tủ còn 0,5 kg rồi cùng trừ 0,4 kg thì số trong tủ bị sai.
+\gap\key{Giải pháp}\par Khi xác nhận nấu, hệ thống khóa tạm các lô của nguyên liệu, trừ lô hết hạn trước dùng trước (FEFO) rồi mới mở khóa. Người thứ hai phải chờ và thấy số đã cập nhật.
+\gap\key{Phân chia trách nhiệm}\par Phần kế hoạch bữa ăn điều phối; phần tủ lạnh tự trừ kho qua “cổng tồn kho”, tất cả trong cùng một lần lưu.
 \gap\key{Gửi lại không trừ lần hai}\par Mã chống gửi trùng được ghi nhận đầu tiên; món đã nấu thì trả kết quả cũ.
-\gap\key{Ngày nghiệp vụ}\par Dùng tham số \texttt{\$today} theo giờ Asia/Ho\_Chi\_Minh. \texttt{current\_date} chạy UTC sẽ coi lô hết hạn hôm qua là còn hạn trong khoảng 00:00--07:00.
+\gap\key{Ngày tính theo giờ Việt Nam}\par Nếu tính theo giờ quốc tế (UTC), từ 0 giờ đến 7 giờ sáng lô hết hạn hôm qua vẫn bị coi là còn hạn.
 \end{columns}
 \source{Chương 3, mục 3.6.1 và sơ đồ tuần tự xác nhận đã nấu.}
 \end{frame}
@@ -449,73 +459,80 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \source{Chương 3, mục 3.6.2 và 3.6.3; Chương 6, ca K2-25, K4-03, K4-15, K4-16.}
 \end{frame}
 % 28
-\begin{frame}{Kỹ thuật 4 và 5: thời gian thực (định hướng), nhắc hạn dùng}
+\begin{frame}{Kỹ thuật 4 và 5: gộp thông báo phân công, nhắc hạn dùng}
 \begin{columns}[T,onlytextwidth]
-\column{0.40\textwidth}\centering\fig{c3-17-seq-thoi-gian-thuc}{5.85cm}
-\column{0.57\textwidth}\small
-\key{Ba kênh theo trạng thái ứng dụng (định hướng)}\par WebSocket khi ở tiền cảnh. FCM khi chạy nền. Redis Pub/Sub nối các bản API.
-\gap\key{WebSocket chỉ gửi gợi ý}\par Thiết bị nhận gọi \texttt{GET /changes} để kéo phần thay đổi. Một đường đọc cho cả trực tuyến và ngoại tuyến, vẫn trong 3 giây.
-\gap\key{Gộp thông báo phân công}\par Tác vụ \texttt{AssignmentDigest} duy nhất theo người và danh sách, chạy lùi 5 giây, nên nhiều phân công chỉ báo một lần.
-\gap\key{Nhắc hạn không gửi trùng}\par Tác vụ định kỳ mỗi phút, duy nhất theo người và ngày, tối đa một thông báo tổng hợp mỗi người mỗi ngày. FCM lỗi thử lại 3 lần.
-\gap\noteinfo{Mục tiêu: tạo thông báo trong 15 phút sau giờ nhắc ở ít nhất 99\% trường hợp.}
+\column{0.40\textwidth}\centering\fig{c3-18-seq-nhac-han-dung-be}{5.85cm}
+\column{0.57\textwidth}\fontsize{8.8}{10.6}\selectfont
+\key{Gộp thông báo phân công}\par Trưởng nhóm giao nhiều món liền nhau, hệ thống chờ 5 giây rồi gửi một thông báo “Bạn được giao mua $k$ mặt hàng” thay vì nhiều thông báo rời.
+\gap\key{Nhắc hạn dùng mỗi ngày}\par Đến giờ nhắc (mặc định 08:00), hệ thống gom các lô sắp hết hạn của từng người thành một thông báo. Mỗi người tối đa một thông báo nhắc mỗi ngày; gửi lỗi thì thử lại tối đa 3 lần.
+\gap\key{Nơi nhận thông báo}\par Thông báo hiện trong hộp thư của ứng dụng. Thông báo đẩy ra màn hình điện thoại đã viết mã nhưng chưa bật.
+\gap\key{Cập nhật tức thời giữa các máy (định hướng)}\par Chưa làm. Dữ liệu được làm mới khi mở màn, chọn tab hoặc quay lại ứng dụng.
 \end{columns}
-\source{Chương 3, mục 3.6.4 và 3.6.5.}
+\source{Chương 3, mục 3.6.4 và 3.6.5; sơ đồ tuần tự nhắc hạn dùng.}
 \end{frame}
 % 29
 \begin{frame}{Thiết kế cơ sở dữ liệu}
 \begin{columns}[T,onlytextwidth]
 \column{0.38\textwidth}\centering\fig{c3-20-erd-tong-quan}{5.85cm}
-\column{0.59\textwidth}\small
-\key{29 bảng trong 12 schema}\par Mỗi module một schema. Điều kiện \texttt{space\_id} trên mọi truy vấn vừa lọc dữ liệu vừa là ranh giới phân quyền.
-\gap\key{Quy ước dữ liệu}\par Khóa chính UUIDv7 do thiết bị sinh khi ngoại tuyến. Số lượng \texttt{numeric(12,2)}. Khóa lạc quan bằng \texttt{version} và \texttt{If-Match}.
-\gap\key{Ràng buộc bằng chỉ mục duy nhất từng phần}\par Mỗi nhóm một trưởng nhóm, mỗi người một nhóm gia đình, mỗi nhóm một mã mời còn hiệu lực.
-\gap\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}P{2.6cm}P{5.4cm}@{}}\toprule
-\textbf{PostgreSQL} & Nguồn sự thật, sao lưu WAL\\
-\textbf{Redis} & Tạm thời, tự nạp lại\\
-\textbf{Elasticsearch} & Dẫn xuất, dựng lại được\\
-\textbf{MinIO} & Ảnh gốc và tệp xuất\\\bottomrule
+\column{0.59\textwidth}\fontsize{7.6}{9}\selectfont
+\key{33 bảng trong 12 nhóm bảng (schema)}\par Mỗi mảng nghiệp vụ một nhóm bảng: tài khoản, nhóm gia đình, danh mục, tủ lạnh, mua sắm, công thức, lịch bữa ăn, thông báo\dots
+\gap\key{Không lộ dữ liệu nhóm khác}\par Truy vấn dữ liệu gia đình luôn lọc theo mã nhóm (\texttt{space\_id}); đây cũng là ranh giới phân quyền.
+\gap\key{Quy ước dữ liệu}\par Mã bản ghi dạng UUIDv7 (sắp được theo thời gian tạo). Số lượng lưu chính xác, không làm tròn sai. Mỗi bản ghi có số phiên bản để chặn hai người ghi đè nhau.
+\gap\key{Ràng buộc ngay trong cơ sở dữ liệu}\par Mỗi nhóm một trưởng nhóm, mỗi người một nhóm gia đình, mỗi nhóm một mã mời còn hiệu lực.
+\gap\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}P{2.4cm}P{5.8cm}@{}}\toprule
+\textbf{PostgreSQL} & Dữ liệu chính thức\\
+\textbf{Redis} & Bộ nhớ tạm, mất đi cũng không sai dữ liệu\\
+\textbf{Kho S3} & Ảnh và tệp báo cáo xuất ra\\\bottomrule
 \end{tabular}
 \end{columns}
-\source{Chương 3, mục 3.8: ERD tổng quan và phân bổ dữ liệu.}
+\source{Chương 3, mục 3.8 (thiết kế ghi 29 bảng); số 33 bảng đếm từ \texttt{backend/migrations} hiện tại.}
 \end{frame}
 % 30
 \begin{frame}{Thiết kế API và bảo mật}
 \begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}\small
-\key{API}
-\begin{itemize}\setlength\itemsep{3pt}
-\item 88 mã API, 10 nhóm theo module, REST/JSON tại \texttt{/it4788/v1}.
-\item Dữ liệu nhóm nằm dưới \texttt{/spaces/\{sid\}}. Middleware xác nhận thành viên chặn truy cập đối tượng trái phép.
-\item Chuyển trạng thái có điều kiện là lệnh \texttt{POST}, như \texttt{.../purchase} và \texttt{.../cook}.
-\item Xóa mềm với bản ghi bia mộ cho đồng bộ.
-\item Hợp đồng OpenAPI 3.1, sinh mã client. Bản ứng dụng quá cũ nhận HTTP 426.
+\column{0.48\textwidth}\fontsize{7.9}{9.4}\selectfont
+\key{API (giao diện máy chủ cho ứng dụng)}
+\begin{itemize}\setlength\itemsep{1pt}
+\item 106 thao tác, mô tả bằng hợp đồng OpenAPI; trao đổi dữ liệu JSON qua HTTPS.
+\item Dữ liệu của nhóm nằm dưới đường dẫn \texttt{/spaces/\{sid\}}; máy chủ kiểm tra người gọi có là thành viên nhóm không.
+\item Đổi trạng thái (đánh dấu đã mua, xác nhận nấu) là lệnh riêng, có kiểm tra điều kiện.
+\item Xóa mềm: đánh dấu đã xóa thay vì xóa hẳn.
+\item Ứng dụng quá cũ được yêu cầu cập nhật.
 \end{itemize}
-\column{0.49\textwidth}\small
-\key{Xác thực và phiên}
-\begin{itemize}\setlength\itemsep{3pt}
-\item Mật khẩu băm Argon2id.
-\item Access token JWT ký EdDSA, sống 30 phút.
-\item Refresh token 256 bit, lưu SHA-256, xoay vòng mỗi lần dùng.
-\item Dùng lại mã đã xoay thì thu hồi cả họ phiên (3008). Có ân hạn 30 giây cho phản hồi bị mất.
-\item Sai mật khẩu 5 lần khóa tạm 15 phút (423/3004).
-\item Đăng nhập không lộ email có tồn tại hay không.
+\column{0.49\textwidth}\fontsize{7.9}{9.4}\selectfont
+\key{Đăng nhập và phiên}
+\begin{itemize}\setlength\itemsep{1pt}
+\item Mật khẩu mã hóa một chiều (Argon2id); máy chủ không giữ mật khẩu gốc.
+\item Phiên đăng nhập 30 phút, tự gia hạn bằng mã làm mới (30 ngày), mã này đổi mới sau mỗi lần dùng.
+\item Mã làm mới cũ bị dùng lại (dấu hiệu bị đánh cắp) thì cả phiên đăng nhập đó bị thu hồi.
+\item Sai mật khẩu 5 lần khóa tạm 15 phút.
+\item Báo lỗi đăng nhập không tiết lộ email có tồn tại hay không.
 \end{itemize}
 \end{columns}
-\gap{\fontsize{8}{11}\selectfont\key{Phân quyền:} Máy chủ kiểm tra vai trò và không gian ở mọi API, ẩn nút trên giao diện không thay thế điều này.\par}
+\gap{\fontsize{7.6}{9.1}\selectfont\key{Phân quyền:} máy chủ luôn kiểm tra vai trò ở mọi thao tác; ẩn nút trên giao diện chỉ để tiện, không thay thế kiểm tra này. Quản trị viên không truy cập được dữ liệu gia đình.\par}
+\noteinfo{Báo cáo Chương 3 đánh 88 mã API theo thiết kế; số 106 đếm từ \texttt{openapi.json} hiện tại.}
 \source{Chương 3, mục 3.9 và 3.10.}
 \end{frame}
 % 31
-\begin{frame}{Triển khai, sẵn sàng và lộ trình mở rộng}
+\begin{frame}{Triển khai và lộ trình mở rộng}
 \begin{columns}[T,onlytextwidth]
-\column{0.36\textwidth}\centering\fig{c3-26-trien-khai}{5.85cm}
-\column{0.61\textwidth}\fontsize{8}{9.5}\selectfont
-\key{Giai đoạn 1: một VPS, Docker Compose}\par Phù hợp đỉnh 50 yêu cầu/giây. Hai bản API sau Caddy, cập nhật cuốn chiếu. Kubernetes chưa đáng chi phí vận hành ở quy mô này.
-\gap\key{CI/CD trên GitLab}\par Kiểm tra, kiểm thử, quét lỗ hổng, xây image. Production cần phê duyệt thủ công. Di trú lược đồ theo expand--contract để quay lui an toàn.
-\gap\key{Sẵn sàng và phục hồi}\par Mục tiêu 99\% trong khung 06:00--23:00. Sao lưu pgBackRest kèm WAL liên tục: RPO tối đa 5 phút, RTO tối đa 1 giờ. Mất Redis hay Elasticsearch chỉ làm suy giảm, vẫn đúng dữ liệu.
-\gap\key{Giai đoạn 2, khoảng 50.000 người dùng}\par Kích hoạt khi CPU vượt 70\% kéo dài hoặc p95 gần 1 giây. PostgreSQL primary kèm bản sao chỉ đọc, từ ba bản API, Redis Sentinel, Elasticsearch ba nút.
+\column{0.34\textwidth}\centering\fig{c3-26-trien-khai}{5.6cm}
+\par{\fontsize{7.5}{9}\selectfont\color{black!60}Sơ đồ triển khai theo thiết kế giai đoạn 1.\par}
+\column{0.63\textwidth}\fontsize{7.9}{9.4}\selectfont
+\key{Đã làm}
+\begin{itemize}\setlength\itemsep{1.5pt}
+\item \textbf{Chạy trên máy cá nhân} bằng Docker Compose: PostgreSQL, Redis, kho S3 (SeaweedFS), máy chủ thư thử (Mailpit) và máy chủ ứng dụng.
+\item \textbf{Môi trường chạy thử trên máy ảo} (17/12): Nomad điều phối API và việc nền, Consul giữ cấu hình và khóa bí mật, Traefik cung cấp HTTPS nội bộ; iPhone, iPad ảo kết nối được.
+\item \textbf{Kiểm tra tự động trên GitLab CI}: kiểm tra mã, kiểm tra hợp đồng API, quét lộ khóa bí mật, kiểm thử tích hợp với PostgreSQL, Redis, S3, máy chủ thư thật.
+\end{itemize}
+\key{Thiết kế cho bản chính thức (chưa triển khai)}
+\begin{itemize}\setlength\itemsep{1.5pt}
+\item \textbf{Giai đoạn 1:} một máy chủ thuê, đủ 50 lượt gọi/giây; mục tiêu hoạt động 99\% từ 6 giờ đến 23 giờ; sao lưu liên tục, mất tối đa 5 phút dữ liệu, khôi phục trong 1 giờ.
+\item \textbf{Giai đoạn 2} (khoảng 50.000 người dùng): tách cơ sở dữ liệu sang máy riêng, thêm bản sao chỉ đọc và nhiều bản API.
+\end{itemize}
 \end{columns}
-\source{Chương 3, mục 3.11: triển khai, sẵn sàng và mở rộng.}
+\source{Chương 3, mục 3.11; \texttt{backend/compose.yaml}, \texttt{backend/deploy/staging}, \texttt{.gitlab-ci.yml}.}
 \end{frame}
 \section{Chương 5. Xây dựng ứng dụng đa nền tảng}
 % 32
@@ -533,31 +550,24 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \end{frame}
 % 33
 \begin{frame}{Mẫu thiết kế đã áp dụng trong dự án}
-\fontsize{7.1}{8.5}\selectfont
-\begin{columns}[T,onlytextwidth]
-\column{0.49\textwidth}
-\key{Backend (Go)}
-\begin{itemize}\setlength\itemsep{0.5pt}
-\item \textbf{Strategy + Adapter:} \texttt{mealai.Provider} với \texttt{NewOpenAI}, \texttt{NewGemini}; chọn theo \texttt{AI\_PROVIDER}. \texttt{EmailSender}, \texttt{PushSender} (SMTP, FCM), \texttt{Store} (\texttt{S3Store}).
-\item \textbf{Cổng và bộ chuyển đổi:} \texttt{StockPort}, \texttt{StockInPort}, \texttt{CatalogPort}, \texttt{RecipePort}, \texttt{ListComposer} trong \texttt{platform/contracts.go}.
-\item \textbf{Chain of Responsibility:} chuỗi middleware \texttt{Auth} $\to$ \texttt{scopeGuard} $\to$ \texttt{rate} $\to$ \texttt{Idempotency} trong \texttt{app/http.go}.
-\item \textbf{Factory + Composition Root:} \texttt{NewSystem} và \texttt{main.go} tạo dịch vụ, chọn cài đặt, nối cổng.
-\item \textbf{Publish--Subscribe + Outbox:} \texttt{Enqueue} ghi tác vụ River trong cùng giao dịch; worker xử lý sau commit.
-\item \textbf{Facade, Value Object:} \texttt{platform.DB}, \texttt{kernel.Quantity}, hàm FEFO thuần trong \texttt{inventory/domain.go}.
-\end{itemize}
-\column{0.49\textwidth}
-\key{Ứng dụng (React Native, TypeScript)}
-\begin{itemize}\setlength\itemsep{0.5pt}
-\item \textbf{Adapter:} \texttt{createApiClient} và \texttt{TokenStore}; mọi màn dùng chung một client HTTP.
-\item \textbf{Factory, Builder:} \texttt{buildCookingScript}, \texttt{buildCookingScene} dựng kịch bản và hoạt cảnh từ dữ liệu công thức.
-\item \textbf{Strategy theo dữ liệu:} 100 thao tác nấu = 17 chuyển động nền + 83 biến thể trong \texttt{variants.ts}.
-\item \textbf{Observer:} TanStack Query làm mất hiệu lực khóa truy vấn; Zustand giữ phiên, không gian, toast.
-\item \textbf{Facade, Repository:} \texttt{features/*/queries.ts} gói API, khóa truy vấn và logic thuần.
-\item \textbf{Hàm thuần tách khỏi UI:} \texttt{actions.ts}, \texttt{scene.ts} so với \texttt{CookingCoach.tsx}.
-\end{itemize}
-\end{columns}
-\par\vspace{0.05cm}{\fontsize{7}{8.4}\selectfont\color{black!60}Mức áp dụng vừa đủ: không vi dịch vụ, không khung DI nặng, không Redux; ưu tiên dễ đọc và kiểm thử được.\par}
-\source{Chương 3, mục mẫu thiết kế và nguyên lý SOLID.}
+\fontsize{6.9}{8.1}\selectfont\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}P{4.2cm}P{9.6cm}@{}}\toprule
+\textbf{Mẫu thiết kế} & \textbf{Trong dự án}\\\midrule
+\multicolumn{2}{@{}l}{\key{Máy chủ (Go)}}\\
+Strategy + Adapter & Gợi ý AI dùng chung một giao diện; OpenAI và Gemini là hai cách cài đặt, chọn bằng cấu hình. Gửi thư, thông báo đẩy, lưu ảnh cũng đổi nhà cung cấp được theo cách này\\
+Cổng kết nối (Adapter) & Tủ lạnh, danh mục, công thức, soạn danh sách trao đổi với nhau qua các “cổng” chung, không gọi thẳng vào nhau\\
+Chain of Responsibility & Mỗi yêu cầu đi qua chuỗi bước kiểm tra: đăng nhập, quyền, giới hạn số lần gọi, chống gửi trùng\\
+Factory + Composition Root & Một chỗ duy nhất khởi tạo và lắp ghép các phần của máy chủ khi khởi động\\
+Publish--Subscribe + Outbox & Việc như gửi thư được xếp hàng cùng lúc với lưu dữ liệu và chỉ chạy sau khi lưu xong\\
+Facade, Value Object & Một bộ phận chung lo việc lưu dữ liệu; số lượng và tiền là kiểu riêng để tính chính xác\\\midrule
+\multicolumn{2}{@{}l}{\key{Ứng dụng (React Native)}}\\
+Adapter & Mọi màn hình gọi máy chủ qua một bộ phận chung\\
+Factory, Builder & Hàm dựng kịch bản nấu và hoạt cảnh từ dữ liệu công thức\\
+Strategy theo dữ liệu & 100 thao tác nấu khai báo dạng dữ liệu; thêm thao tác mới không phải sửa bộ vẽ\\
+Observer & Lưu xong ở một màn thì các màn liên quan tự tải lại\\
+Hàm thuần tách khỏi giao diện & Phần tính toán, dựng hình tách riêng nên dễ kiểm thử\\\bottomrule
+\end{tabular}
+\source{Chương 3, mục 3.6.1 và 3.6.2: vị trí trong mã và lý do lựa chọn.}
 \end{frame}
 % 34
 \begin{frame}{Nguyên lý SOLID trong dự án}
@@ -597,21 +607,22 @@ Hợp quy mô, 4 người & Hợp & Hợp & Thừa & Khó áp NFR11\\\midrule
 \begin{frame}{Thiết kế lớp: tầng truy cập máy chủ}
 \begin{columns}[T,onlytextwidth]
 \column{0.58\textwidth}\centering\fig{c5-03-lop-api}{4.9cm}
-\column{0.39\textwidth}\fontsize{8}{9.5}\selectfont
-\key{Một ApiClient duy nhất}\par Gắn \texttt{Idempotency-Key} cho mọi thao tác ghi, hỗ trợ \texttt{If-Match}, hết thời gian chờ sau 15 giây.
-\gap\key{Lỗi chuẩn hóa}\par \texttt{ApiError} có ba loại: http, network, timeout. Mất mạng hiện MSG33; xung đột phiên bản hiện MSG35.
-\gap\key{Phiên}\par Token lưu ở SecureStore. Gặp 401 thì làm mới một lần; nhiều yêu cầu cùng lỗi chỉ gọi một lần làm mới (single-flight).
+\column{0.39\textwidth}\fontsize{8.4}{10}\selectfont
+\key{Một bộ phận gọi máy chủ duy nhất}\par Mọi màn hình gửi yêu cầu qua đây (\texttt{ApiClient}). Bộ phận này tự gắn mã chống gửi trùng cho thao tác ghi, gửi kèm số phiên bản để chống ghi đè, chờ tối đa 15 giây.
+\gap\key{Phân loại lỗi thống nhất}\par Mất mạng, quá thời gian hay máy chủ báo lỗi đều được phân loại; màn hình hiện đúng câu, ví dụ “Mất kết nối” kèm nút Thử lại (MSG33), “Dữ liệu đã thay đổi” (MSG35).
+\gap\key{Phiên đăng nhập}\par Mã đăng nhập lưu trong kho bảo mật của điện thoại. Hết phiên thì tự gia hạn ngầm; nhiều yêu cầu cùng hết phiên cũng chỉ gia hạn một lần.
 \end{columns}
 \source{Chương 5, mục 5.4.}
 \end{frame}
 % 35
-\begin{frame}{Giải pháp kỹ thuật: làm mới token và xác nhận nấu}
+\begin{frame}{Giải pháp kỹ thuật: tự gia hạn đăng nhập và xác nhận nấu}
 \begin{columns}[T,onlytextwidth]
-\column{0.30\textwidth}\centering\fig{c5-04-seq-yeu-cau-lam-moi}{4.6cm}
-\column{0.67\textwidth}\centering\fig{c5-05-seq-xac-nhan-nau}{4.6cm}
+\column{0.30\textwidth}\centering\fig{c5-04-seq-yeu-cau-lam-moi}{4.4cm}
+\column{0.67\textwidth}\centering\fig{c5-05-seq-xac-nhan-nau}{4.4cm}
 \end{columns}
-\par\vspace{0.1cm}\fontsize{8}{9.5}\selectfont\raggedright
-\key{Hai hình:} trái là yêu cầu gặp 401 rồi làm mới token và gửi lại; phải là xác nhận đã nấu (UC19) từ màn hình đến backend. Mã chống gửi trùng sinh một lần cho mỗi thao tác nên gửi lại sau mất mạng không trừ kho lần hai. Sau khi nấu, ứng dụng làm mất hiệu lực 12 nhóm khóa truy vấn để tủ lạnh và thẻ sắp hết hạn đổi ngay.
+\par\vspace{0.1cm}\fontsize{7.8}{9.2}\selectfont\raggedright
+\key{Hình trái:} phiên đăng nhập hết hạn giữa chừng, ứng dụng tự gia hạn ngầm rồi gửi lại yêu cầu, người dùng không phải đăng nhập lại.
+\key{Hình phải:} luồng xác nhận đã nấu (UC19) từ màn hình đến máy chủ. Mỗi thao tác có một mã chống gửi trùng nên gửi lại sau khi mất mạng không trừ kho lần hai. Nấu xong, ứng dụng báo cho các màn liên quan tải lại để tủ lạnh và thẻ sắp hết hạn đổi ngay.
 \source{Chương 5, mục 5.4 và 5.5.}
 \end{frame}
 % 36
@@ -659,19 +670,19 @@ Hướng dẫn nấu bằng hình & Không có trong thiết kế gốc & Bổ s
 \section{Chương 6. Kiểm thử chương trình}
 % 37
 \begin{frame}{Chiến lược và số liệu kiểm thử}
-\fontsize{8.3}{9.9}\selectfont\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{@{}P{3.6cm}P{7.9cm}P{2.3cm}@{}}\toprule
+\fontsize{7.5}{8.8}\selectfont\renewcommand{\arraystretch}{1.03}
+\begin{tabular}{@{}P{3.9cm}P{7.6cm}P{2.3cm}@{}}\toprule
 \textbf{Hạng mục} & \textbf{Kết quả} & \textbf{Thời điểm}\\\midrule
-Kiểu ứng dụng (\texttt{tsc}) & Không lỗi & 18/12/2026\\
-Jest ứng dụng & 87 bộ, 718 ca, đều đạt & 18/12/2026\\
-Backend Go & 830 ca, 0 lỗi, 0 bỏ qua; 8 ca Python; bao phủ 86,40\% & 16/11/2026\\
-Đo tải backend & 1\,500 GET trong 30 giây, 0 lỗi; p95 4,3 / 12,2 / 35,6 / 7,6 ms & 14/11/2026\\
-Fuzz backend & Hơn 3,2 triệu lần chạy, không vi phạm bất biến & 13/11/2026\\
-Android thật (SM-G610F, API 27) & Các nhóm K1--K7 và KH đã chạy với backend thật; lỗi tìm được đều sửa và ghi nhật ký & 08--16/12/2026\\
-Staging HTTPS (Lima VM) & \path{/readyz} đạt; máy ảo iPhone/iPad chạy Trang chủ, Mua sắm, Gợi ý AI Gemini thật & 17/12/2026\\\bottomrule
+Kiểm tra kiểu mã ứng dụng (TypeScript) & Không lỗi & 18/12/2026\\
+Kiểm thử tự động ứng dụng (Jest) & 87 bộ, 718 ca, đều đạt & 18/12/2026\\
+Kiểm thử tự động máy chủ (Go) & 830 ca, 0 lỗi, 0 bỏ qua; 8 ca Python; 86,40\% mã được kiểm thử chạy qua & 16/11/2026\\
+Thử chịu tải máy chủ & 1\,500 yêu cầu đọc trong 30 giây, 0 lỗi; 95\% yêu cầu xong trong 4--36 ms tùy chức năng & 14/11/2026\\
+Thử dữ liệu ngẫu nhiên (fuzz) & Hơn 3,2 triệu lần chạy, không phát hiện vi phạm quy tắc & 13/11/2026\\
+Android thật (SM-G610F, Android 8.1) & Các nhóm kịch bản K1--K7 và KH đã chạy với máy chủ thật; lỗi tìm được đều sửa và ghi nhật ký & 08--16/12/2026\\
+Môi trường chạy thử HTTPS trên máy ảo & Máy chủ báo sẵn sàng; iPhone, iPad ảo chạy Trang chủ, Mua sắm, Gợi ý AI Gemini thật & 17/12/2026\\\bottomrule
 \end{tabular}
-\gap\key{Phương pháp hỏi--đáp hai tác nhân}\par Điện thoại do người thực hiện thao tác, “thiết bị B” là script gọi API để tạo xung đột (phiên bản, món đã nấu ở nơi khác) và ngắt mạng thật.
-\noteinfo{Số liệu backend lấy từ nhật ký tiến độ, chưa chạy lại khi viết chương. Đo tải chỉ gồm yêu cầu đọc, cục bộ.}
+\gap\key{Kiểm thử hai người dùng cùng lúc:} một điện thoại do người thật thao tác, “thiết bị B” là đoạn mã gọi thẳng máy chủ để tạo tranh chấp (cùng sửa, món đã nấu ở nơi khác) và ngắt mạng thật.
+\par{\fontsize{7}{8.2}\selectfont\color{black!60}Số liệu máy chủ lấy từ nhật ký tiến độ, chưa chạy lại. Thử chịu tải chỉ gồm yêu cầu đọc, chạy trên máy cục bộ.\par}
 \source{Chương 6, mục 6.1.}
 \end{frame}
 % 38
@@ -712,7 +723,7 @@ Staging HTTPS (Lima VM) & \path{/readyz} đạt; máy ảo iPhone/iPad chạy Tr
 \item Không ca nào làm kho âm hay trừ hai lần.
 \end{itemize}
 \end{columns}
-\gap\fontsize{9.5}{12}\selectfont\key{Cơ chế phối hợp:} \texttt{If-Match} theo phiên bản, \texttt{Idempotency-Key} giữ trong ứng dụng và khóa dòng FEFO ở backend.
+\gap\fontsize{9.5}{12}\selectfont\key{Ba cơ chế phối hợp:} chống ghi đè bằng số phiên bản, chống gửi trùng bằng mã thao tác, khóa tạm các lô khi trừ kho.
 \source{Chương 6, mục 6.2.2 và 6.2.3.}
 \end{frame}
 % 40
@@ -746,23 +757,23 @@ Ngoài phạm vi & 3 & Ngoại tuyến và thời gian thực (NFR10, NFR11, NFR
 % 42
 \begin{frame}{Hạn chế và hướng phát triển}
 \begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}\fontsize{9.3}{11.4}\selectfont
+\column{0.48\textwidth}\fontsize{8.5}{10.3}\selectfont
 \key{Hạn chế}
 \begin{itemize}\setlength\itemsep{1.5pt}
 \item iOS mới kiểm một phần trên máy ảo; chưa đủ theo luồng trên máy thật.
-\item Thông báo đẩy và liên kết mời chưa bật (thiếu Firebase, Apple Developer, tên miền).
+\item Thông báo đẩy và liên kết mời chưa bật (thiếu Firebase, tài khoản Apple Developer, tên miền).
 \item Gợi ý AI mới kiểm trên máy ảo iOS, chưa kiểm Android thật và Hộp thư. Hướng dẫn nấu bằng hình còn kiểm giảm chuyển động, xoay màn hình và iOS.
 \item Chưa có chế độ tối, tiếng Anh; chưa đo NFR05, NFR08.
-\item Nợ kỹ thuật: chưa có ESLint, phụ thuộc vòng \texttt{plan}--\texttt{recipes}.
+\item Ứng dụng chưa có công cụ kiểm tra mã (ESLint); hai phần Kế hoạch và Công thức còn phụ thuộc lẫn nhau.
 \end{itemize}
-\column{0.49\textwidth}\fontsize{9.3}{11.4}\selectfont
+\column{0.49\textwidth}\fontsize{8.5}{10.3}\selectfont
 \key{Hướng phát triển}
 \begin{enumerate}\setlength\itemsep{1.5pt}
-\item Kiểm chứng đa nền tảng trên iPhone, iPad; đo hiệu năng và khả năng tiếp cận.
-\item Bật Firebase, APNs, Universal/App Links, SPF/DKIM.
-\item Ngoại tuyến và đồng bộ thời gian thực.
+\item Kiểm chứng đủ trên iPhone, iPad; đo hiệu năng và khả năng tiếp cận.
+\item Bật thông báo đẩy (Firebase, APNs), liên kết mời mở thẳng ứng dụng, xác thực tên miền gửi thư (SPF/DKIM).
+\item Dùng không cần mạng và cập nhật tức thời giữa các máy.
 \item Quét mã vạch, đa ngôn ngữ, chế độ tối.
-\item ESLint, kiểm tra phụ thuộc, chạy kiểm thử trên CI.
+\item Thêm công cụ kiểm tra mã và chạy kiểm thử ứng dụng tự động trên CI.
 \end{enumerate}
 \end{columns}
 \source{Kết luận và hướng phát triển.}
