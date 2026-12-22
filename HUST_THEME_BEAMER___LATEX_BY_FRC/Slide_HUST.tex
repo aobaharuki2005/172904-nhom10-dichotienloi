@@ -356,7 +356,7 @@ Lưu ảnh, tệp xuất & Kho tương thích S3 (SeaweedFS khi chạy thử) & 
 Gợi ý món bằng AI & OpenAI hoặc Gemini & Xếp hạng món từ danh sách ứng viên; chọn nhà cung cấp bằng cấu hình\\
 Gửi thư, theo dõi & SMTP (Mailpit khi chạy thử); Prometheus, OpenTelemetry & Gửi mã xác thực; theo dõi tốc độ và lỗi\\\bottomrule
 \end{tabular}
-\gap\noteinfo{Thiết kế ban đầu ở Chương 3 còn có Flutter, Elasticsearch, MinIO, Caddy; khi xây dựng, nhóm dùng các công nghệ trong bảng. Thông báo đẩy (FCM) đã viết mã nhưng chưa bật.}
+\gap\noteinfo{Thông báo đẩy (FCM) đã viết mã nhưng chưa bật.}
 \source{Chương 3, mục 3.2; mã nguồn \texttt{backend/} và \texttt{frontend/}.}
 \end{frame}
 % 22
@@ -388,7 +388,6 @@ Hợp nhóm 4 người & Hợp & Hợp & Quá nặng & Khó xử lý mạng ch�
 \gap\key{Dịch vụ bên ngoài}\par Gửi thư (SMTP) cho mã xác thực; OpenAI hoặc Gemini gợi ý món; FCM cho thông báo đẩy (đã viết mã, chưa bật).
 \gap\key{Nơi lưu}\par PostgreSQL (dữ liệu chính thức), Redis (bộ nhớ tạm), kho S3 (ảnh, tệp xuất).
 \end{columns}
-\noteinfo{Hình là sơ đồ thiết kế ở Chương 3; phần chữ mô tả hệ thống đang chạy.}
 \source{Chương 3, mục 3.3.2: sơ đồ vùng chứa theo mô hình C4 (mức 2).}
 \end{frame}
 % 24
@@ -408,7 +407,7 @@ Hợp nhóm 4 người & Hợp & Hợp & Quá nặng & Khó xử lý mạng ch�
 \texttt{notification} & Hộp thư, nhắc hạn, gửi thư\\\bottomrule
 \end{tabular}
 \column{0.45\textwidth}\fontsize{8.6}{10.4}\selectfont
-\key{Thiết kế và hiện thực}\par Chương 3 thiết kế 13 mô-đun; khi viết mã, nhóm gom các mô-đun gần nhau thành 7 gói. Dữ liệu vẫn chia thành 12 nhóm bảng (schema) theo thiết kế.
+\key{Dữ liệu theo mảng nghiệp vụ}\par Mỗi gói lo một nhóm chức năng gần nhau; dữ liệu chia thành 12 nhóm bảng (schema) theo mảng nghiệp vụ.
 \gap\key{Các gói ít gọi thẳng nhau}\par Chỉ \texttt{exports} và \texttt{mealai} dùng \texttt{planning}. Các gói còn lại trao đổi qua những “cổng” chung (cổng tồn kho, cổng soạn danh sách\dots), được lắp ở một chỗ khi khởi động.
 \gap\key{Không phụ thuộc vòng}\par Ngôn ngữ Go không cho hai gói phụ thuộc vòng lẫn nhau.
 \gap\key{Lộ trình tách dịch vụ}\par \texttt{notification} dễ tách riêng nhất vì phần lớn việc của nó chạy từ hàng đợi.
@@ -486,7 +485,7 @@ Hợp nhóm 4 người & Hợp & Hợp & Quá nặng & Khó xử lý mạng ch�
 \textbf{Kho S3} & Ảnh và tệp báo cáo xuất ra\\\bottomrule
 \end{tabular}
 \end{columns}
-\source{Chương 3, mục 3.8 (thiết kế ghi 29 bảng); số 33 bảng đếm từ \texttt{backend/migrations} hiện tại.}
+\source{Chương 3, mục 3.8: thiết kế cơ sở dữ liệu.}
 \end{frame}
 % 30
 \begin{frame}{Thiết kế API và bảo mật}
@@ -511,7 +510,6 @@ Hợp nhóm 4 người & Hợp & Hợp & Quá nặng & Khó xử lý mạng ch�
 \end{itemize}
 \end{columns}
 \gap{\fontsize{7.6}{9.1}\selectfont\key{Phân quyền:} máy chủ luôn kiểm tra vai trò ở mọi thao tác; ẩn nút trên giao diện chỉ để tiện, không thay thế kiểm tra này. Quản trị viên không truy cập được dữ liệu gia đình.\par}
-\noteinfo{Báo cáo Chương 3 đánh 88 mã API theo thiết kế; số 106 đếm từ \texttt{openapi.json} hiện tại.}
 \source{Chương 3, mục 3.9 và 3.10.}
 \end{frame}
 % 31
