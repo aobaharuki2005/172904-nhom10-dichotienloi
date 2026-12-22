@@ -27,4 +27,16 @@ func (s *Service) Register(mux *http.ServeMux) {
 		platform.Write(w, 200, out)
 		return nil
 	}))
+	mux.HandleFunc("POST /it4788/v1/spaces/{sid}/ai-chat", platform.Handle(func(w http.ResponseWriter, r *http.Request) error {
+		var in ChatInput
+		if err := platform.Decode(r, &in); err != nil {
+			return err
+		}
+		out, err := s.Chat(r.Context(), platform.Current(r).UserID, r.PathValue("sid"), in)
+		if err != nil {
+			return err
+		}
+		platform.Write(w, 200, out)
+		return nil
+	}))
 }

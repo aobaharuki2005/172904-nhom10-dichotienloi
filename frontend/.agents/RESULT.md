@@ -173,3 +173,8 @@ Chi tiết công thức và gợi ý AI mở được trình minh họa pixel th
 
 - Bộ xuất tăng lên 104 GIF và 12 sprite nguyên liệu. App dùng cảnh cận 96×60 cho rắc muối, rắc tiêu và bốn trạng thái bếp.
 - iPhone và iPad staging đã mở được màn Trang chủ từ Metro 8087. Backend trả sẵn sàng qua HTTPS.
+
+## 22/12/2026 · Khung hỏi đáp AI ở Gợi ý món ăn
+
+- Màn Gợi ý món ăn có ô "Hỏi về món ăn, tủ lạnh…" mở màn Hỏi đáp món ăn (`recipe-chat`, API AI03). Hi-fi không có màn này; bố cục tự dựng từ thành phần có sẵn theo yêu cầu của người thực hiện.
+- Typecheck đạt, Jest 88 suites / 724 tests đạt. Android SM-G610F đạt luồng chính với Gemini thật. Phần chưa kiểm ở TESTER.md (K4-CHAT).

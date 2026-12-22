@@ -114,6 +114,12 @@ describe('UC18 · 02 Gợi ý món ăn', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/recipe-detail', params: { id: 't1' } });
   });
 
+  it('ô hỏi đáp mở khung chat với khẩu phần đang lọc', async () => {
+    await setup();
+    await fireEvent.press(screen.getByRole('button', { name: 'Hỏi đáp món ăn' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/recipe-chat', params: { servings: '3' } });
+  });
+
   it('E01: chưa có công thức mẫu thì báo thay vì để trống', async () => {
     pq.useSuggestions.mockReturnValue(result('empty_pantry', []));
     await setup();

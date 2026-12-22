@@ -40,6 +40,7 @@ Quyết định 01/12/2026: ưu tiên dựng toàn bộ frontend trước, kiể
 | Mã | Kịch bản | Cách thực hiện / điều kiện | Kết quả mong đợi |
 |---|---|---|---|
 | K4-AI | UC18 · Gợi ý bằng AI (còn nhánh thành công) | Cần khóa và hạn mức của nhà cung cấp AI đang cấu hình. Docker local chọn Gemini và còn thiếu khóa thử thật. Mở Gợi ý món ăn, Gợi ý bằng AI → Đồng ý và gửi; lần khác rời màn trước khi xong rồi mở thông báo hoàn tất ở Hộp thư. | Hiện trạng thái chờ rồi tên món và lý do, chạm mở công thức; thoát giữa chừng vẫn đọc lại đúng kết quả từ Hộp thư. (Đã đạt 16/12: Hủy giữ màn; thiếu key báo “Gợi ý AI hiện chưa khả dụng.” và danh sách theo tồn kho vẫn dùng được.) |
+| K4-CHAT | UC18 · Hỏi đáp AI (còn nhánh lỗi và iOS) | Luồng chính đã đạt trên Android 22/12/2026. Còn: câu hỏi mẫu, hỏi nhiều lượt, câu ngoài phạm vi, mất mạng rồi "Thử lại", "Bỏ câu hỏi", không gian Cá nhân trống, toàn bộ trên iOS. | Ngoài phạm vi: "Mình chỉ trả lời được dựa trên dữ liệu trong ứng dụng…"; mất mạng: MSG33 và hội thoại không nhân đôi câu hỏi; hết lượt: "Đã đạt giới hạn hỏi đáp AI. Vui lòng thử lại sau." |
 | K5-05 | UC22 xuất báo cáo: các nhánh còn lại | (Đã kiểm: PDF/CSV mở bảng chia sẻ, báo cáo rỗng MSG26, mất mạng MSG33 + Thử lại; **rời màn khi đang tạo đạt 16/12/2026**.) Còn: thất bại xuất E01 (`failed`, không tái hiện được bằng backend thật), iOS | E01: màn lỗi + "Thử lại"; rời màn: tệp vẫn tạo xong và thông báo "Báo cáo đã sẵn sàng" đến hộp thư; iOS: bảng chia sẻ hệ điều hành mở được |
 
 

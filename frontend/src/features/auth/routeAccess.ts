@@ -23,6 +23,7 @@ export const USER_ROUTES = [
   'recipe-detail',
   'recipe-form',
   'recipe-suggestions',
+  'recipe-chat',
   'ai-recommendation',
   'search',
   'shopping-copy',

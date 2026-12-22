@@ -32,7 +32,7 @@ const SLOTS: MealSlot[] = ['breakfast', 'lunch', 'dinner'];
 
 /** UC18 · 02 Gợi ý món ăn: danh sách theo điểm (M05), bộ lọc bữa và khẩu phần (01), tủ trống (E01) và chưa có món phù hợp (E02, MSG31). */
 export default function RecipeSuggestionsScreen() {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   const params = useLocalSearchParams<{ date?: string; mealSlot?: string }>();
   const { spaceId, space } = useActiveSpace();
   const members = useSpaceDetail(space?.kind === 'family' ? space.id : undefined).data?.members.length;
@@ -132,6 +132,18 @@ export default function RecipeSuggestionsScreen() {
         )}
       </ScrollView>
 
+      <View style={[styles.chatBar, { paddingBottom: bottom + 8 }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Hỏi đáp món ăn"
+          style={styles.chatEntry}
+          onPress={() => router.push({ pathname: '/recipe-chat', params: { servings: String(active.servings) } })}
+        >
+          <Text style={styles.chatPlaceholder}>Hỏi về món ăn, tủ lạnh…</Text>
+          <Icon name="chevronRight" size={20} color={colors.gray.g04} />
+        </Pressable>
+      </View>
+
       <SuggestionFilterSheet visible={filtering} value={active} onClose={() => setFiltering(false)} onApply={(v) => { setFilter(v); setFiltering(false); }} />
       <AddToPlanSheet visible={!!planRecipe} recipe={planRecipe ? { id: planRecipe.id, name: planRecipe.name, mealSlot: planRecipe.mealSlot || undefined } : null} onClose={() => setPlanRecipe(null)} />
       {missing ? <MissingSheet visible recipe={missing.recipe} servings={missing.servings} names={names} onClose={() => setMissing(null)} /> : null}
@@ -147,6 +159,9 @@ const styles = StyleSheet.create({
   title: { fontFamily: font.semibold, fontSize: 18, lineHeight: 24, color: colors.black },
   subtitle: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: colors.gray.g04 },
   body: { gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40 },
+  chatBar: { paddingHorizontal: 16, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.gray.g02, backgroundColor: colors.white },
+  chatEntry: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.gray.g01 },
+  chatPlaceholder: { fontFamily: font.regular, fontSize: 15, lineHeight: 20, color: colors.gray.g04 },
   filterPill: { alignSelf: 'flex-start' },
   loading: { marginTop: 24 },
   error: { gap: 8, alignItems: 'flex-start' },

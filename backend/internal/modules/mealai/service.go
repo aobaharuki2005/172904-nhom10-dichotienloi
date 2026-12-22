@@ -172,12 +172,18 @@ func (s *Service) Cleanup(ctx context.Context) error {
 		if _, err := tx.Exec(ctx, "DELETE FROM mealplan.ai_jobs WHERE expires_at<=$1", now); err != nil {
 			return err
 		}
+		if _, err := tx.Exec(ctx, "DELETE FROM mealplan.ai_chat_quotas WHERE day<$1", now.UTC().Format("2006-01-02")); err != nil {
+			return err
+		}
 		_, err := tx.Exec(ctx, "DELETE FROM mealplan.ai_daily_quotas WHERE day<$1", now.UTC().Format("2006-01-02"))
 		return err
 	})
 }
 func (s *Service) PurgeUser(ctx context.Context, tx pgx.Tx, user string) error {
 	if _, err := tx.Exec(ctx, "DELETE FROM mealplan.ai_jobs WHERE requested_by=$1", user); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, "DELETE FROM mealplan.ai_chat_quotas WHERE user_id=$1", user); err != nil {
 		return err
 	}
 	_, err := tx.Exec(ctx, "DELETE FROM mealplan.ai_daily_quotas WHERE user_id=$1", user)

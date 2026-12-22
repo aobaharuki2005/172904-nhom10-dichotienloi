@@ -44,6 +44,8 @@ Hợp đồng tại `/openapi.json`, nguồn [api/build.py](api/build.py) và ar
 
 AI hỗ trợ UC18 qua job chạy nền. Đặt `AI_PROVIDER=gemini` để gọi Gemini API hoặc giữ mặc định `openai` để gọi OpenAI Responses. Gemini dùng `GEMINI_API_KEY_FILE` và `GEMINI_MODEL` (mặc định `gemini-3.1-flash-lite`). OpenAI dùng `OPENAI_API_KEY_FILE` và `OPENAI_MODEL` (mặc định `gpt-5.6-terra`). File khóa cần quyền 0400 hoặc 0600, tối đa 4 KiB. Provider được chọn cần có khóa để dùng UC18. Xem [cấu hình tích hợp](../docs/backend/runbooks/integrations.md).
 
+AI03 `POST /spaces/{sid}/ai-chat` hỏi đáp đồng bộ với cùng nhà cung cấp. Backend chỉ gửi dữ liệu của không gian (tủ lạnh, công thức xem được, lịch bữa ăn, danh sách mua sắm chưa hoàn tất), không gửi tên thành viên, email hay giá tiền. Mỗi người có 50 câu mỗi ngày UTC. Khi Gemini từ chối, log ghi mã trạng thái; `404 NOT_FOUND` nghĩa là key không dùng được `GEMINI_MODEL` đang đặt.
+
 M06 hỗ trợ nguyên liệu lấy ngoài tủ (lượng0), chọn nhiều lô, actor/thời điểm đã nấu và replay không trừ kho lần nữa. Xem [hợp đồng xác nhận nấu](../docs/backend/runbooks/cooking.md) về lượng cơ sở trong deductions, lỗi409/current và tương thích client cũ.
 
 `S3_ENDPOINT` dùng cho I/O nội bộ. `S3_PUBLIC_ENDPOINT` dùng khi ký URL cho client, mặc định bằng endpoint nội bộ. Cả hai dùng cùng bucket/key/region/credentials; không sửa host của URL sau khi ký. Compose đặt internal=`http://s3:8333`, public=`http://127.0.0.1:59000`.

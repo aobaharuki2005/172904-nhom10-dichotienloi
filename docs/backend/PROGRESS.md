@@ -893,3 +893,10 @@ Feature-ID: F28-cooking-contract. Trạng thái LOCAL_PASS; không đánh releas
 ### F34 · Tên người thao tác trong nhật ký quản trị (15/12/2026)
 
 D10 bổ sung trường tùy chọn `actorName` từ hồ sơ hiện tại. Bản ghi và ID vẫn được trả khi hồ sơ đã xóa. Test tích hợp đối chiếu tên, ID, thứ tự cursor và dữ liệu công khai trong nhật ký; test quản trị danh mục kiểm tra phạm vi quyền hiện tại.
+
+### F38 · AI03 hỏi đáp trên dữ liệu của không gian — 22/12/2026
+
+- `POST /spaces/{sid}/ai-chat` nhận tối đa 11 tin nhắn, trả `answer`, `inScope`, `recipes`. Migration 052 thêm hạn mức riêng 50 câu/người/ngày UTC.
+- Lời gọi AI chạy ngoài transaction. Lặp cùng Idempotency-Key trả kết quả đã lưu sau khi kiểm lại quyền thành viên. Câu ngoài phạm vi bị thay bằng câu từ chối cố định ở backend; khóa món lạ bị từ chối.
+- Giới hạn: tối đa 30 công thức mỗi lượt (món được nhắc tên đứng trước). Việc bám dữ liệu dựa vào chỉ dẫn cho mô hình nên không bảo đảm tuyệt đối.
+- Kiểm với Gemini thật (`gemini-3.1-flash-lite`): 9 lượt hỏi trả 200 trong khoảng 1–4 giây. `gemini-2.5-flash-lite` trả 404 với key hiện tại, AI01 cũng lỗi tương tự.

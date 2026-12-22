@@ -79,9 +79,25 @@ func (p *openAI) Recommend(ctx context.Context, prompt Prompt) ([]Choice, error)
 	if err := validatePrompt(prompt); err != nil {
 		return nil, err
 	}
-	data, err := json.Marshal(prompt)
+	text, err := p.generate(ctx, "meal_recommendations", mealInstructions, prompt, choiceSchema(prompt))
 	if err != nil {
-		return nil, ErrRejected
+		return nil, err
+	}
+	return decodeChoices(prompt, text)
+}
+
+func (p *openAI) Chat(ctx context.Context, prompt ChatPrompt) (ChatAnswer, error) {
+	text, err := p.generate(ctx, "household_chat", chatInstructions, prompt, chatSchema(prompt))
+	if err != nil {
+		return ChatAnswer{}, err
+	}
+	return decodeChat(prompt, text)
+}
+
+func (p *openAI) generate(ctx context.Context, name, instructions string, input any, schema map[string]any) (string, error) {
+	data, err := json.Marshal(input)
+	if err != nil {
+		return "", ErrRejected
 	}
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
@@ -89,34 +105,34 @@ func (p *openAI) Recommend(ctx context.Context, prompt Prompt) ([]Choice, error)
 	response, err := p.service.New(ctx, responses.ResponseNewParams{
 		Model: shared.ResponsesModel(p.model), Store: openai.Bool(false), MaxOutputTokens: openai.Int(4096),
 		Reasoning:    shared.ReasoningParam{Effort: shared.ReasoningEffortNone},
-		Instructions: openai.String(mealInstructions),
+		Instructions: openai.String(instructions),
 		Input:        responses.ResponseNewParamsInputUnion{OfString: openai.String(string(data))},
-		Text:         responses.ResponseTextConfigParam{Format: responses.ResponseFormatTextConfigUnionParam{OfJSONSchema: &responses.ResponseFormatTextJSONSchemaConfigParam{Name: "meal_recommendations", Strict: openai.Bool(true), Schema: choiceSchema(prompt)}}},
+		Text:         responses.ResponseTextConfigParam{Format: responses.ResponseFormatTextConfigUnionParam{OfJSONSchema: &responses.ResponseFormatTextJSONSchemaConfigParam{Name: name, Strict: openai.Bool(true), Schema: schema}}},
 	}, option.WithResponseInto(&raw))
 	if err != nil {
 		if ctx.Err() != nil {
-			return nil, errors.Join(ErrUnavailable, ctx.Err())
+			return "", errors.Join(ErrUnavailable, ctx.Err())
 		}
 		if errors.Is(err, ErrInvalidResponse) {
-			return nil, ErrInvalidResponse
+			return "", ErrInvalidResponse
 		}
 		if errors.Is(err, ErrRejected) {
-			return nil, ErrRejected
+			return "", ErrRejected
 		}
 		var apiErr *openai.Error
 		if errors.As(err, &apiErr) {
 			if apiErr.StatusCode == 408 || apiErr.StatusCode == 429 || apiErr.StatusCode >= 500 {
-				return nil, ErrUnavailable
+				return "", ErrUnavailable
 			}
-			return nil, ErrRejected
+			return "", ErrRejected
 		}
 		if raw != nil && raw.StatusCode >= 200 && raw.StatusCode < 300 {
-			return nil, ErrInvalidResponse
+			return "", ErrInvalidResponse
 		}
-		return nil, ErrUnavailable
+		return "", ErrUnavailable
 	}
 	if response == nil || response.Status != responses.ResponseStatusCompleted || response.Error.Code != "" || response.Error.Message != "" {
-		return nil, ErrInvalidResponse
+		return "", ErrInvalidResponse
 	}
 	var text string
 	for _, item := range response.Output {
@@ -124,23 +140,23 @@ func (p *openAI) Recommend(ctx context.Context, prompt Prompt) ([]Choice, error)
 			continue
 		}
 		if item.Type != "message" {
-			return nil, ErrInvalidResponse
+			return "", ErrInvalidResponse
 		}
 		message := item.AsMessage()
 		if message.Phase == responses.ResponseOutputMessagePhaseCommentary {
 			continue
 		}
 		if message.Phase != "" && message.Phase != responses.ResponseOutputMessagePhaseFinalAnswer || message.Status != responses.ResponseOutputMessageStatusCompleted {
-			return nil, ErrInvalidResponse
+			return "", ErrInvalidResponse
 		}
 		for _, part := range message.Content {
 			if part.Type != "output_text" || text != "" || part.Text == "" {
-				return nil, ErrInvalidResponse
+				return "", ErrInvalidResponse
 			}
 			text = part.Text
 		}
 	}
-	return decodeChoices(prompt, text)
+	return text, nil
 }
 
 type boundedTransport struct{ next http.RoundTripper }

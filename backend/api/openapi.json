@@ -7796,6 +7796,113 @@
         "description": "Chỉ chủ job đang là thành viên được đọc. Công thức không còn hiển thị được loại khỏi items. Không thay đổi tồn kho hoặc lịch bữa ăn."
       }
     },
+    "/it4788/v1/spaces/{sid}/ai-chat": {
+      "post": {
+        "operationId": "AI03_post",
+        "summary": "Hỏi đáp trên dữ liệu của không gian",
+        "tags": [
+          "AI"
+        ],
+        "x-api-code": "AI03",
+        "x-use-case": [
+          "UC18"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AppVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Thành công",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AI03_postResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "X-Trace-ID": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$",
+                  "description": "Mã trace OpenTelemetry để đối chiếu log; runtime trả trong X-Trace-ID."
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "423": {
+            "$ref": "#/components/responses/Error"
+          },
+          "426": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Trả lời chỉ từ tủ lạnh, công thức xem được, lịch bữa ăn và danh sách mua sắm chưa hoàn tất của không gian. Tin nhắn cuối là câu hỏi, tối đa500 ký tự. Ngoài phạm vi thì inScope=false kèm câu từ chối cố định. Tối đa50 câu/người/ngày UTC. Provider chưa cấu hình hoặc lỗi trả503. Không thay đổi dữ liệu nghiệp vụ.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIChatInput"
+              }
+            }
+          }
+        }
+      }
+    },
     "/it4788/v1/spaces/{sid}/meals/{mealId}/cook-preview": {
       "get": {
         "operationId": "M06_get",
@@ -15387,6 +15494,87 @@
           "items"
         ]
       },
+      "AIChatInput": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "role",
+                "text"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 11
+          },
+          "servings": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "messages"
+        ]
+      },
+      "AIChatReply": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "inScope": {
+            "type": "boolean"
+          },
+          "recipes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name"
+              ]
+            },
+            "maxItems": 5
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "answer",
+          "inScope",
+          "recipes"
+        ]
+      },
       "ReportSummary": {
         "type": "object",
         "properties": {
@@ -18967,6 +19155,23 @@
           "data"
         ]
       },
+      "AI03_postResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "const": 1000
+          },
+          "data": {
+            "$ref": "#/components/schemas/AIChatReply"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "data"
+        ]
+      },
       "M06_getResponse": {
         "type": "object",
         "properties": {
@@ -20021,7 +20226,8 @@
     ],
     "extensionCodes": [
       "AI01",
-      "AI02"
+      "AI02",
+      "AI03"
     ],
     "source": "chapters/c3/api.tex; backmatter/pl/f-dac-ta-api.tex; current Go registrations"
   },

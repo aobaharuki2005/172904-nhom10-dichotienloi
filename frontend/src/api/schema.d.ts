@@ -877,6 +877,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/it4788/v1/spaces/{sid}/ai-chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hỏi đáp trên dữ liệu của không gian
+         * @description Trả lời chỉ từ tủ lạnh, công thức xem được, lịch bữa ăn và danh sách mua sắm chưa hoàn tất của không gian. Tin nhắn cuối là câu hỏi, tối đa500 ký tự. Ngoài phạm vi thì inScope=false kèm câu từ chối cố định. Tối đa50 câu/người/ngày UTC. Provider chưa cấu hình hoặc lỗi trả503. Không thay đổi dữ liệu nghiệp vụ.
+         */
+        post: operations["AI03_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/it4788/v1/spaces/{sid}/meals/{mealId}/cook-preview": {
         parameters: {
             query?: never;
@@ -2198,6 +2218,23 @@ export interface components {
             /** @enum {string} */
             errorCode?: "provider_unavailable" | "provider_rejected" | "invalid_response" | "access_revoked" | "expired" | "invalid_request";
         };
+        AIChatInput: {
+            messages: {
+                /** @enum {string} */
+                role: "user" | "assistant";
+                text: string;
+            }[];
+            servings?: number;
+        };
+        AIChatReply: {
+            answer: string;
+            inScope: boolean;
+            recipes: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            }[];
+        };
         ReportSummary: {
             /** Format: date */
             from: string;
@@ -3132,6 +3169,11 @@ export interface components {
             /** @constant */
             code: 1000;
             data: components["schemas"]["AIRecommendationJob"];
+        };
+        AI03_postResponse: {
+            /** @constant */
+            code: 1000;
+            data: components["schemas"]["AIChatReply"];
         };
         M06_getResponse: {
             /** @constant */
@@ -6904,6 +6946,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AI02_getResponse"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            409: components["responses"]["Error"];
+            413: components["responses"]["Error"];
+            415: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            423: components["responses"]["Error"];
+            426: components["responses"]["Error"];
+            429: components["responses"]["Error"];
+            500: components["responses"]["Error"];
+            503: components["responses"]["Error"];
+        };
+    };
+    AI03_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Phiên bản ứng dụng x.y.z; thấp hơn mức tối thiểu nhận HTTP426.
+                 * @example 1.0.0
+                 */
+                "X-App-Version": components["parameters"]["AppVersion"];
+                /**
+                 * @description Giữ nguyên khóa khi thử lại cùng method, URL và body; đổi nội dung cùng khóa nhận400.
+                 * @example 01a1d000-0000-7000-8000-000000000001
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                sid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AIChatInput"];
+            };
+        };
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    "X-Request-ID"?: string;
+                    "X-Trace-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AI03_postResponse"];
                 };
             };
             400: components["responses"]["Error"];

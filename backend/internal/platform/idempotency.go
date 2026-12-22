@@ -47,7 +47,11 @@ func Idempotency(db *DB, next http.Handler) http.Handler {
 		sum := sha256.Sum256(append([]byte(r.Method+" "+r.URL.RequestURI()+"\n"), body...))
 		hash := hex.EncodeToString(sum[:])
 		if r.Method == "POST" && strings.HasPrefix(r.URL.Path, "/it4788/v1/media/") && strings.HasSuffix(r.URL.Path, "/complete") {
-			externalCommand(db, next, w, r, key, hash)
+			externalCommand(db, next, w, r, key, hash, "")
+			return
+		}
+		if sid, ok := chatSpace(r); ok {
+			externalCommand(db, next, w, r, key, hash, sid)
 			return
 		}
 		var result *httptest.ResponseRecorder
@@ -139,11 +143,28 @@ func uuidKey(key string) bool {
 	return err == nil
 }
 
-func externalCommand(db *DB, next http.Handler, w http.ResponseWriter, r *http.Request, key, hash string) {
+// chatSpace nhận diện hỏi đáp AI: gọi dịch vụ ngoài nên không được giữ transaction.
+func chatSpace(r *http.Request) (string, bool) {
+	segments := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	if r.Method != "POST" || len(segments) != 5 || segments[2] != "spaces" || segments[4] != "ai-chat" || !uuidKey(segments[3]) {
+		return "", false
+	}
+	return segments[3], true
+}
+
+// externalCommand chạy lệnh ngoài transaction. cachedSpace khác rỗng thì lần lặp trả lại kết quả đã lưu sau khi kiểm quyền thành viên.
+func externalCommand(db *DB, next http.Handler, w http.ResponseWriter, r *http.Request, key, hash, cachedSpace string) {
 	replay := false
+	var cached, cachedHeaders []byte
+	var cachedStatus int
 	err := db.Tx(r.Context(), func(tx pgx.Tx) error {
 		if _, err := db.CheckActor(r.Context(), tx, Current(r).UserID); err != nil {
 			return err
+		}
+		if cachedSpace != "" {
+			if _, err := db.RequireMember(r.Context(), tx, cachedSpace, Current(r).UserID); err != nil {
+				return err
+			}
 		}
 		if _, err := tx.Exec(r.Context(), "INSERT INTO platform.idempotency_keys(user_id,key,request_hash,status) VALUES($1,$2,$3,102) ON CONFLICT DO NOTHING", Current(r).UserID, key, hash); err != nil {
 			return err
@@ -157,10 +178,24 @@ func externalCommand(db *DB, next http.Handler, w http.ResponseWriter, r *http.R
 			return Invalid("Idempotency-Key đã dùng cho yêu cầu khác")
 		}
 		replay = status >= 200 && status < 300
+		if replay && cachedSpace != "" {
+			return tx.QueryRow(r.Context(), "SELECT status,response,headers FROM platform.idempotency_keys WHERE user_id=$1 AND key=$2", Current(r).UserID, key).Scan(&cachedStatus, &cached, &cachedHeaders)
+		}
 		return nil
 	})
 	if err != nil {
 		Fail(w, err)
+		return
+	}
+	if cachedStatus != 0 {
+		var headers http.Header
+		_ = json.Unmarshal(cachedHeaders, &headers)
+		for name, values := range headers {
+			w.Header()[name] = values
+		}
+		w.Header().Set("Idempotent-Replayed", "true")
+		w.WriteHeader(cachedStatus)
+		_, _ = w.Write(cached)
 		return
 	}
 	result := commandRecorder(w)
